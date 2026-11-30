@@ -19,6 +19,18 @@ var appMessageSurfaceRows = []surfaceRow{
 		_, err := e.client.AppMessages.Get(context.Background(), appArchiveTestUUID)
 		return err
 	}},
+	{id: "admin-api GET /api/v1/app/messages/{messageUuid}/context", path: "/api/v1/app/messages/" + appArchiveTestUUID + "/context", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.Context(context.Background(), &AppMessageContextRequest{
+			MessageUUID: appArchiveTestUUID, Limit: 10, Before: "older",
+		})
+		return err
+	}},
+	{id: "admin-api GET /api/v1/app/messages/{messageUuid}/context", path: "/api/v1/app/messages/" + appArchiveTestUUID + "/context", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.Context(context.Background(), &AppMessageContextRequest{
+			MessageUUID: appArchiveTestUUID, After: "newer",
+		})
+		return err
+	}},
 	{id: "admin-api DELETE /api/v1/app/messages/sources/{source}", path: "/api/v1/app/messages/sources/sms", call: func(e *surfaceEnv) error {
 		_, err := e.client.AppMessages.DeleteSource(context.Background(), AppMessageSourceSMS)
 		return err

@@ -28,7 +28,7 @@ func TestAppMessageArchiveMedia(t *testing.T) {
 				t.Error("archive image upload changed the original bytes")
 			}
 			w.Header().Set("Content-Type", "application/json")
-			if _, err := fmt.Fprintf(w, `{"mediaUuid":%q,"contentType":"image/jpeg","byteCount":4,"ocrStatus":"pending"}`, appArchiveTestUUID); err != nil {
+			if _, err := fmt.Fprintf(w, `{"mediaUuid":%q,"contentType":"image/jpeg","byteCount":4,"ocrStatus":"pending","thumbnail":{"status":"pending"}}`, appArchiveTestUUID); err != nil {
 				t.Error(err)
 			}
 		case http.MethodGet:
@@ -63,7 +63,7 @@ func TestAppMessageArchiveMedia(t *testing.T) {
 func TestAppMessageConnectorWritesUseBoundGeneration(t *testing.T) {
 	generation := int64(17)
 	image := []byte{0xff, 0xd8, 0xff, 0xd9}
-	doer := newCaptureDoer(http.StatusOK, `{"results":[],"mediaUuid":"image-1","contentType":"image/jpeg","byteCount":4,"ocrStatus":"pending"}`)
+	doer := newCaptureDoer(http.StatusOK, `{"results":[],"mediaUuid":"image-1","contentType":"image/jpeg","byteCount":4,"ocrStatus":"pending","thumbnail":{"status":"pending"}}`)
 	client := NewClient(&ClientConfig{BaseURL: "https://custd.example", APIKey: "connector-test-bearer", HTTPClient: fakeTransport(doer)})
 	t.Cleanup(func() { _ = client.Close(context.Background()) })
 	if _, err := client.AppMessages.Import(context.Background(), &AppMessageBatchRequest{
@@ -84,5 +84,22 @@ func TestAppMessageConnectorWritesUseBoundGeneration(t *testing.T) {
 		requests[1].Headers[appMessageSourceGenerationHeader] != "17" ||
 		!bytes.Equal(requests[1].Body, image) {
 		t.Fatal("connector writes did not preserve their bearer, source generation and payload")
+	}
+}
+
+func TestAppMessageContextRefusesInvalidRequestBeforeSending(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"anchorMessageUuid":"m","messages":[]}`)
+	client := NewClient(&ClientConfig{BaseURL: "https://custd.example", APIKey: "test-bearer", HTTPClient: fakeTransport(doer)})
+	t.Cleanup(func() { _ = client.Close(context.Background()) })
+	for _, request := range []*AppMessageContextRequest{
+		{MessageUUID: appArchiveTestUUID, Before: "older", After: "newer"},
+		{MessageUUID: appArchiveTestUUID, Limit: maxAppMessageContextLimit + 1},
+	} {
+		if _, err := client.AppMessages.Context(context.Background(), request); err == nil {
+			t.Fatalf("Context(%+v) was accepted", request)
+		}
+	}
+	if len(doer.requests) != 0 {
+		t.Fatalf("an invalid context request was sent: %d requests", len(doer.requests))
 	}
 }

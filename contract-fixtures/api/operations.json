@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-11-28",
     "sha256": {
-      "admin-api.openapi.yaml": "08bba40abe0ecf3adb0f278ff3bc3429a5d0af6c45dd8bd64b237468c42db395",
+      "admin-api.openapi.yaml": "9d1ccc2f48fb740145b9e624c34336f93f053af01ab350793a118cc0d20d0f05",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "dc8f0c2f1caa9716c16d8ae267ae24d7e1ca2f8438c54ca0bdb0084ec2b5537c"
+      "api-operations.json": "5152c42d365ad94e6c26a984249d5c1f57a3a251a1e094cdd41eb5c255b5f9ff"
     }
   },
   "operations": [
@@ -2860,6 +2860,29 @@
       "sdk": "required",
       "operationId": "getAppMessage",
       "example": "examples/getAppMessage.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/app/messages/{messageUuid}/context",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/app/messages/{messageUuid}/context",
+      "sdk": "required",
+      "operationId": "getAppMessageContext",
+      "query": [
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "before",
+          "required": false
+        },
+        {
+          "name": "after",
+          "required": false
+        }
+      ],
+      "example": "examples/getAppMessageContext.json"
     },
     {
       "id": "admin-api GET /api/v1/app/messages/{messageUuid}/media/{mediaUuid}",

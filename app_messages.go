@@ -14,6 +14,7 @@ import (
 
 const appMessagePath = "/api/v1/app/messages"
 const maxAppMessageMediaBytes = 10 << 20
+const maxAppMessageContextLimit = 100
 
 // AppMessageClient operates on the signed-in tenant user's private archive.
 type AppMessageClient struct {
@@ -62,15 +63,49 @@ type AppMessageBatchResponse struct {
 	Results []AppMessageImportResult `json:"results"`
 }
 
+// AppMessageAttachmentFilter keeps messages with at least one current attachment of the named kind.
+type AppMessageAttachmentFilter string
+
+const (
+	AppMessageAttachmentAny        AppMessageAttachmentFilter = "any"
+	AppMessageAttachmentImage      AppMessageAttachmentFilter = "image"
+	AppMessageAttachmentPDF        AppMessageAttachmentFilter = "pdf"
+	AppMessageAttachmentPhoto      AppMessageAttachmentFilter = "photo"
+	AppMessageAttachmentScreenshot AppMessageAttachmentFilter = "screenshot"
+	AppMessageAttachmentDocument   AppMessageAttachmentFilter = "document"
+)
+
+// AppMessageSearchRequest filters the archive. Query holds up to 512 characters: words, a quoted
+// phrase or a whole number; a blank query browses.
 type AppMessageSearchRequest struct {
-	Query    string           `json:"query,omitempty"`
-	Sender   string           `json:"sender,omitempty"`
-	Source   AppMessageSource `json:"source,omitempty"`
-	ThreadID string           `json:"threadId,omitempty"`
-	From     *time.Time       `json:"from,omitempty"`
-	To       *time.Time       `json:"to,omitempty"`
-	Limit    int              `json:"limit,omitempty"`
-	Cursor   string           `json:"cursor,omitempty"`
+	Query      string                     `json:"query,omitempty"`
+	Sender     string                     `json:"sender,omitempty"`
+	Source     AppMessageSource           `json:"source,omitempty"`
+	ThreadID   string                     `json:"threadId,omitempty"`
+	From       *time.Time                 `json:"from,omitempty"`
+	To         *time.Time                 `json:"to,omitempty"`
+	Limit      int                        `json:"limit,omitempty"`
+	Cursor     string                     `json:"cursor,omitempty"`
+	Attachment AppMessageAttachmentFilter `json:"attachment,omitempty"`
+}
+
+// AppMessageThumbnailStatus tells a client what to show for an attachment's thumbnail.
+type AppMessageThumbnailStatus string
+
+const (
+	AppMessageThumbnailPending       AppMessageThumbnailStatus = "pending"
+	AppMessageThumbnailReady         AppMessageThumbnailStatus = "ready"
+	AppMessageThumbnailFailed        AppMessageThumbnailStatus = "failed"
+	AppMessageThumbnailNotApplicable AppMessageThumbnailStatus = "not_applicable"
+)
+
+// AppMessageMediaThumbnail is an attachment's thumbnail state. When ready, DownloadThumbnail reads
+// it, and the size lets a client reserve its layout.
+type AppMessageMediaThumbnail struct {
+	Status      AppMessageThumbnailStatus `json:"status"`
+	ContentType string                    `json:"contentType,omitempty"`
+	Width       int                       `json:"width,omitempty"`
+	Height      int                       `json:"height,omitempty"`
 }
 
 type AppMessageMediaMetadata struct {
@@ -82,6 +117,8 @@ type AppMessageMediaMetadata struct {
 	ImageKind      string `json:"imageKind,omitempty"`
 	OCRDecision    string `json:"ocrDecision,omitempty"`
 	TextLikelihood string `json:"textLikelihood,omitempty"`
+	// Thumbnail is always present; its status says whether a thumbnail can be read.
+	Thumbnail AppMessageMediaThumbnail `json:"thumbnail"`
 }
 
 // AppMessageAttachmentPageMatch names one attachment page that matched an archive search.
@@ -112,6 +149,26 @@ type AppMessageSearchResponse struct {
 
 type AppMessageReadResponse struct {
 	Message AppMessage `json:"message"`
+}
+
+// AppMessageContextRequest asks for the conversation around one message. Without a cursor it
+// returns the message and up to Limit (1-100, default 20) messages on each side; Before or After
+// loads the next page on that side only, and they cannot be combined.
+type AppMessageContextRequest struct {
+	MessageUUID string
+	Limit       int
+	Before      string
+	After       string
+}
+
+type AppMessageContextResponse struct {
+	AnchorMessageUUID string `json:"anchorMessageUuid"`
+	// Messages are oldest first.
+	Messages []AppMessage `json:"messages"`
+	// BeforeCursor loads older messages when passed as Before.
+	BeforeCursor string `json:"beforeCursor,omitempty"`
+	// AfterCursor loads newer messages when passed as After.
+	AfterCursor string `json:"afterCursor,omitempty"`
 }
 
 type AppMessageDeleteSourceResponse struct {
@@ -161,6 +218,36 @@ func (c *AppMessageClient) Get(ctx context.Context, messageUUID string) (*AppMes
 	return &out, err
 }
 
+// Context reads the conversation around one archived message, oldest first.
+func (c *AppMessageClient) Context(ctx context.Context, req *AppMessageContextRequest) (*AppMessageContextResponse, error) {
+	if req == nil {
+		return nil, validationErrorf("custd: archive context request is required")
+	}
+	if req.Before != "" && req.After != "" {
+		return nil, validationErrorf("custd: archive context takes before or after, not both")
+	}
+	if req.Limit < 0 || req.Limit > maxAppMessageContextLimit {
+		return nil, validationErrorf("custd: archive context limit must be 1 to %d", maxAppMessageContextLimit)
+	}
+	query := url.Values{}
+	if req.Limit > 0 {
+		query.Set("limit", strconv.Itoa(req.Limit))
+	}
+	if req.Before != "" {
+		query.Set("before", req.Before)
+	}
+	if req.After != "" {
+		query.Set("after", req.After)
+	}
+	path := "/" + url.PathEscape(req.MessageUUID) + "/context"
+	if len(query) > 0 {
+		path += "?" + query.Encode()
+	}
+	var out AppMessageContextResponse
+	err := c.jsonRequest(ctx, http.MethodGet, path, nil, &out, "anchorMessageUuid", "messages")
+	return &out, err
+}
+
 // DeleteSource deletes all archived data for one source owned by the signed-in user.
 func (c *AppMessageClient) DeleteSource(ctx context.Context, source AppMessageSource) (*AppMessageDeleteSourceResponse, error) {
 	var out AppMessageDeleteSourceResponse
@@ -185,7 +272,7 @@ func (c *AppMessageClient) UploadMedia(ctx context.Context, upload *AppMessageMe
 		return nil, err
 	}
 	var out AppMessageMediaMetadata
-	err = decodeAppMessageResponse(body, &out, "mediaUuid", "contentType", "byteCount", "ocrStatus")
+	err = decodeAppMessageResponse(body, &out, "mediaUuid", "contentType", "byteCount", "ocrStatus", "thumbnail")
 	return &out, err
 }
 

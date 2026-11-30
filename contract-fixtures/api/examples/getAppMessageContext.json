@@ -1,0 +1,50 @@
+{
+  "maximal": {
+    "afterCursor": "example",
+    "anchorMessageUuid": "example",
+    "beforeCursor": "example",
+    "messages": [
+      {
+        "attachmentPageMatches": [
+          {
+            "mediaUuid": "example",
+            "pageNumber": 1
+          }
+        ],
+        "direction": "example",
+        "externalId": "example",
+        "media": [
+          {
+            "byteCount": 1,
+            "contentType": "example",
+            "imageKind": "example",
+            "mediaUuid": "example",
+            "ocrDecision": "example",
+            "ocrStatus": "example",
+            "ocrText": "example",
+            "textLikelihood": "example",
+            "thumbnail": {
+              "contentType": "example",
+              "height": 1,
+              "status": "pending",
+              "width": 1
+            }
+          }
+        ],
+        "messageUuid": "example",
+        "participants": [
+          "example"
+        ],
+        "sender": "example",
+        "source": "example",
+        "text": "example",
+        "threadId": "example",
+        "timestamp": "2026-11-20T06:00:00Z"
+      }
+    ]
+  },
+  "minimal": {
+    "anchorMessageUuid": "example",
+    "messages": null
+  }
+}
