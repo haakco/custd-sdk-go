@@ -49,15 +49,16 @@ type ApplicationPrincipalProfileValueView struct {
 // ApplicationPrincipalExport contains public identity traits and application data,
 // never credential, token, code or session material. Each identity states its own completeness.
 type ApplicationPrincipalExport struct {
-	ProjectID     string                                 `json:"projectId"`
-	EnvironmentID string                                 `json:"environmentId"`
-	DirectoryID   string                                 `json:"directoryId"`
-	PrincipalID   string                                 `json:"principalId"`
-	Enabled       bool                                   `json:"enabled"`
-	CreatedAt     string                                 `json:"createdAt"`
-	Identities    []ApplicationPrincipalIdentityExport   `json:"identities"`
-	Memberships   []ApplicationPrincipalMembershipView   `json:"memberships"`
-	ProfileValues []ApplicationPrincipalProfileValueView `json:"profileValues"`
+	ProjectID      string                                 `json:"projectId"`
+	EnvironmentID  string                                 `json:"environmentId"`
+	DirectoryID    string                                 `json:"directoryId"`
+	PrincipalID    string                                 `json:"principalId"`
+	Enabled        bool                                   `json:"enabled"`
+	CreatedAt      string                                 `json:"createdAt"`
+	Identities     []ApplicationPrincipalIdentityExport   `json:"identities"`
+	Memberships    []ApplicationPrincipalMembershipView   `json:"memberships"`
+	ProfileValues  []ApplicationPrincipalProfileValueView `json:"profileValues"`
+	ProfileAddress *ApplicationProfileAddress             `json:"profileAddress,omitempty"`
 }
 
 func (c *AuthProjectAdminClient) ExportPrincipal(

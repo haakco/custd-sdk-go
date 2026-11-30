@@ -358,6 +358,17 @@ path (`Register`, `EnableVersion`, `DryRun`, `Validate`, `Audit`).
 takes a `custd.AppItemAccess` with the item's link token and, when someone is
 signed in, their user token. The client's own API credential is never sent.
 
+## Signed-in member identity
+
+`GetCurrentAppProfile` and `UpdateCurrentAppProfile` read and change the signed-in
+member's own profile with their application bearer, including `Address` and
+`PhoneNumberVerified`. `ApplicationIdentityClaims` is the typed shape of the OIDC
+standard claims on an application ID token and userinfo, decoded after the token is
+verified. Request only the scopes the application needs (`ApplicationProfileScope`,
+`ApplicationEmailScope`, `ApplicationPhoneScope`, `ApplicationAddressScope`). Key
+accounts by issuer and `Subject`, never by `Email`, and trust `Email` only when
+`EmailVerified` is true.
+
 ## Lifecycle administration
 
 The Go SDK exposes typed admin clients for the five lifecycle
@@ -461,7 +472,12 @@ application principals a directory holds, through `/api/v1/admin/auth-projects`:
   deploy only that app (its secret is shown once) and `DeleteAppDeployCredential`
 - Hosted app releases: `CreateAppRelease` (manifest files and routing),
   `UploadAppReleaseFile` (one file's raw bytes, sent as `application/octet-stream`),
-  `VerifyAppRelease`, `PromoteAppRelease` and `ListAppReleases`
+  `VerifyAppRelease`, `PromoteAppRelease` and `ListAppReleases`; the optional
+  `AppReleaseCreateRequest.Label` names a release, such as its commit
+- Principal profiles: `GetPrincipalProfile`, `SetPrincipalProfile` and `ExportPrincipal`
+  carry the structured `ApplicationProfileAddress` (`Address`, `ProfileAddress`) and
+  `PhoneNumberVerified`. An empty `Value` clears an optional field; an address whose
+  parts are all empty clears it, and `Formatted` is derived by Custd on read only
 
 An apply or preview keeps every realm field it leaves nil: `EntryPath`,
 `BrandAccent` and `LoginPaused` are pointers, and nil `SignInMethods` or

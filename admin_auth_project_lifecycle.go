@@ -22,15 +22,32 @@ type ApplicationProfileField struct {
 // fields the environment's policy marks visible, and it names the required fields
 // that have no stored value as MissingRequired rather than inventing a default.
 type ApplicationPrincipalProfile struct {
-	ProjectID       string                    `json:"projectId"`
-	EnvironmentID   string                    `json:"environmentId"`
-	DirectoryID     string                    `json:"directoryId"`
-	PrincipalID     string                    `json:"principalId"`
-	Fields          []ApplicationProfileField `json:"fields"`
-	MissingRequired []string                  `json:"missingRequired"`
+	ProjectID       string                     `json:"projectId"`
+	EnvironmentID   string                     `json:"environmentId"`
+	DirectoryID     string                     `json:"directoryId"`
+	PrincipalID     string                     `json:"principalId"`
+	Fields          []ApplicationProfileField  `json:"fields"`
+	MissingRequired []string                   `json:"missingRequired"`
+	Address         *ApplicationProfileAddress `json:"address,omitempty"`
+	// PhoneNumberVerified is false until Custd can verify a number; a stored
+	// phone_number is the person's own unverified claim.
+	PhoneNumberVerified bool `json:"phoneNumberVerified"`
 }
 
-// ApplicationProfileValue is one field value a caller asks to store.
+// ApplicationProfileAddress is a principal's postal address on the profile API.
+// Country is an ISO 3166-1 alpha-2 code. Formatted is derived by Custd on read
+// and ignored on write. Writing an address whose parts are all empty clears it.
+type ApplicationProfileAddress struct {
+	StreetAddress string `json:"streetAddress,omitempty"`
+	Locality      string `json:"locality,omitempty"`
+	Region        string `json:"region,omitempty"`
+	PostalCode    string `json:"postalCode,omitempty"`
+	Country       string `json:"country,omitempty"`
+	Formatted     string `json:"formatted,omitempty"`
+}
+
+// ApplicationProfileValue is one field value a caller asks to store. An empty
+// Value clears an optional field.
 type ApplicationProfileValue struct {
 	FieldKey string `json:"fieldKey"`
 	Value    string `json:"value"`
@@ -39,8 +56,10 @@ type ApplicationProfileValue struct {
 // ApplicationProfileValuesRequest is one principal's requested profile values.
 // The environment, directory and principal come from the address, so the body can
 // name no boundary of its own. A write is an upsert, so repeating it converges.
+// A non-nil Address replaces the stored address; nil leaves it unchanged.
 type ApplicationProfileValuesRequest struct {
-	Values []ApplicationProfileValue `json:"values"`
+	Values  []ApplicationProfileValue  `json:"values,omitempty"`
+	Address *ApplicationProfileAddress `json:"address,omitempty"`
 }
 
 // ApplicationMembershipRole is the role a person holds in an application's organisation.

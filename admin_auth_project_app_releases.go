@@ -104,10 +104,12 @@ type AppReleaseShareableRoute struct {
 }
 
 // AppReleaseCreateRequest is a new release's files and routing. The server
-// assigns the release identifier and creation time.
+// assigns the release identifier and creation time. Label is an optional short
+// human name for the release, such as a commit.
 type AppReleaseCreateRequest struct {
 	Files   []AppReleaseFile  `json:"files"`
 	Routing AppReleaseRouting `json:"routing"`
+	Label   string            `json:"label,omitempty"`
 }
 
 // AppReleaseManifest is the stored manifest of one release.

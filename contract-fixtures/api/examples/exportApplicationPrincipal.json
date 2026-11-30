@@ -28,6 +28,14 @@
       }
     ],
     "principalId": "example",
+    "profileAddress": {
+      "country": "example",
+      "formatted": "example",
+      "locality": "example",
+      "postalCode": "example",
+      "region": "example",
+      "streetAddress": "example"
+    },
     "profileValues": [
       {
         "fieldKey": "example",

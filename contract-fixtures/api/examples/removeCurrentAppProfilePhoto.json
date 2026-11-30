@@ -1,5 +1,13 @@
 {
   "maximal": {
+    "address": {
+      "country": "example",
+      "formatted": "example",
+      "locality": "example",
+      "postalCode": "example",
+      "region": "example",
+      "streetAddress": "example"
+    },
     "fields": [
       {
         "editable": true,
@@ -11,9 +19,11 @@
         "value": "example"
       }
     ],
-    "managedPhoto": true
+    "managedPhoto": true,
+    "phoneNumberVerified": true
   },
   "minimal": {
-    "fields": null
+    "fields": null,
+    "phoneNumberVerified": true
   }
 }

@@ -19,8 +19,11 @@ const (
 // member. Fields report whether the member can edit them. ManagedPhoto means
 // the uploaded photo must be read with the same app profile grant.
 type CurrentAppProfile struct {
-	Fields       []CurrentAppProfileField `json:"fields"`
-	ManagedPhoto bool                     `json:"managedPhoto,omitempty"`
+	Fields  []CurrentAppProfileField   `json:"fields"`
+	Address *ApplicationProfileAddress `json:"address,omitempty"`
+	// PhoneNumberVerified is false until Custd can verify a number.
+	PhoneNumberVerified bool `json:"phoneNumberVerified"`
+	ManagedPhoto        bool `json:"managedPhoto,omitempty"`
 }
 
 // CurrentAppProfileField includes whether a field has ever been written.

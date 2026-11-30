@@ -1,5 +1,13 @@
 {
   "maximal": {
+    "address": {
+      "country": "example",
+      "formatted": "example",
+      "locality": "example",
+      "postalCode": "example",
+      "region": "example",
+      "streetAddress": "example"
+    },
     "directoryId": "example",
     "environmentId": "example",
     "fields": [
@@ -15,6 +23,7 @@
     "missingRequired": [
       "example"
     ],
+    "phoneNumberVerified": true,
     "principalId": "example",
     "projectId": "example"
   },
@@ -23,6 +32,7 @@
     "environmentId": "example",
     "fields": null,
     "missingRequired": null,
+    "phoneNumberVerified": true,
     "principalId": "example",
     "projectId": "example"
   }

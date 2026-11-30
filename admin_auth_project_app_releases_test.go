@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -121,5 +122,20 @@ func TestAppReleaseCreateRequestUsesTheManifestJSONNames(t *testing.T) {
 		`"routing":{"headers":[{"route":"/","framing":"deny"}],"cache":[{"match":"assets/*","mode":"immutable"}]}}`
 	if string(encoded) != want {
 		t.Fatalf("body = %s\nwant  %s", encoded, want)
+	}
+}
+
+// custdctl strict-decodes its release body into AppReleaseCreateRequest, so a
+// label the server accepts must be a known field.
+func TestAppReleaseCreateRequestCarriesAnOptionalLabel(t *testing.T) {
+	decoder := json.NewDecoder(strings.NewReader(`{"files":[],"routing":{},"label":"main@abc1234"}`))
+	decoder.DisallowUnknownFields()
+	var request AppReleaseCreateRequest
+	if err := decoder.Decode(&request); err != nil || request.Label != "main@abc1234" {
+		t.Fatalf("decode = %#v, %v", request, err)
+	}
+	encoded, err := json.Marshal(AppReleaseCreateRequest{})
+	if err != nil || strings.Contains(string(encoded), "label") {
+		t.Fatalf("an unset label must be omitted: %s, %v", encoded, err)
 	}
 }
