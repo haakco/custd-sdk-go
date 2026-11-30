@@ -74,11 +74,20 @@ type AppMessageSearchRequest struct {
 }
 
 type AppMessageMediaMetadata struct {
-	MediaUUID   string `json:"mediaUuid"`
-	ContentType string `json:"contentType"`
-	ByteCount   int64  `json:"byteCount"`
-	OCRStatus   string `json:"ocrStatus"`
-	OCRText     string `json:"ocrText,omitempty"`
+	MediaUUID      string `json:"mediaUuid"`
+	ContentType    string `json:"contentType"`
+	ByteCount      int64  `json:"byteCount"`
+	OCRStatus      string `json:"ocrStatus"`
+	OCRText        string `json:"ocrText,omitempty"`
+	ImageKind      string `json:"imageKind,omitempty"`
+	OCRDecision    string `json:"ocrDecision,omitempty"`
+	TextLikelihood string `json:"textLikelihood,omitempty"`
+}
+
+// AppMessageAttachmentPageMatch names one attachment page that matched an archive search.
+type AppMessageAttachmentPageMatch struct {
+	MediaUUID  string `json:"mediaUuid"`
+	PageNumber int64  `json:"pageNumber"`
 }
 
 type AppMessage struct {
@@ -92,6 +101,8 @@ type AppMessage struct {
 	Direction    string                    `json:"direction"`
 	Text         string                    `json:"text"`
 	Media        []AppMessageMediaMetadata `json:"media,omitempty"`
+	// AttachmentPageMatches lists the attachment pages that matched a search query.
+	AttachmentPageMatches []AppMessageAttachmentPageMatch `json:"attachmentPageMatches,omitempty"`
 }
 
 type AppMessageSearchResponse struct {
@@ -180,25 +191,38 @@ func (c *AppMessageClient) UploadMedia(ctx context.Context, upload *AppMessageMe
 
 // DownloadMedia reads one original image, bounded by the archive's maximum size.
 func (c *AppMessageClient) DownloadMedia(ctx context.Context, ref AppMessageMediaRef) (*AppMessageMedia, error) {
-	path := "/" + url.PathEscape(ref.MessageUUID) + "/media/" + url.PathEscape(ref.MediaUUID)
+	return c.downloadImage(ctx, appMessageMediaPath(ref), "archive image")
+}
+
+// DownloadThumbnail reads the verified thumbnail of one archive image. Custd answers not found
+// until the thumbnail rendition exists.
+func (c *AppMessageClient) DownloadThumbnail(ctx context.Context, ref AppMessageMediaRef) (*AppMessageMedia, error) {
+	return c.downloadImage(ctx, appMessageMediaPath(ref)+"/thumbnail", "archive thumbnail")
+}
+
+func appMessageMediaPath(ref AppMessageMediaRef) string {
+	return "/" + url.PathEscape(ref.MessageUUID) + "/media/" + url.PathEscape(ref.MediaUUID)
+}
+
+func (c *AppMessageClient) downloadImage(ctx context.Context, path, noun string) (*AppMessageMedia, error) {
 	response, err := send(ctx, c.client.httpClient, c.request(http.MethodGet, path, nil))
 	if err != nil {
-		return nil, fmt.Errorf("custd: archive image download: %w", err)
+		return nil, fmt.Errorf("custd: %s download: %w", noun, err)
 	}
 	recordMetadata(ctx, response.Header.Get(requestIDHeader))
 	body, readErr := io.ReadAll(io.LimitReader(response.Body, maxAppMessageMediaBytes+1))
 	if err := errors.Join(readErr, response.Body.Close()); err != nil {
-		return nil, fmt.Errorf("custd: read archive image: %w", err)
+		return nil, fmt.Errorf("custd: read %s: %w", noun, err)
 	}
 	if len(body) > maxAppMessageMediaBytes {
-		return nil, fmt.Errorf("custd: archive image exceeds %d bytes", maxAppMessageMediaBytes)
+		return nil, fmt.Errorf("custd: %s exceeds %d bytes", noun, maxAppMessageMediaBytes)
 	}
 	if err := c.client.checkStatus(response.StatusCode, body); err != nil {
 		return nil, err
 	}
 	contentType := response.Header.Get("Content-Type")
 	if len(body) == 0 || (contentType != "image/jpeg" && contentType != "image/png") {
-		return nil, validationErrorf("custd: archive image response must contain JPEG or PNG data")
+		return nil, validationErrorf("custd: %s response must contain JPEG or PNG data", noun)
 	}
 	return &AppMessageMedia{ContentType: contentType, Image: body}, nil
 }

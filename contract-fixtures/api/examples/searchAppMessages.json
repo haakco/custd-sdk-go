@@ -2,15 +2,24 @@
   "maximal": {
     "messages": [
       {
+        "attachmentPageMatches": [
+          {
+            "mediaUuid": "example",
+            "pageNumber": 1
+          }
+        ],
         "direction": "example",
         "externalId": "example",
         "media": [
           {
             "byteCount": 1,
             "contentType": "example",
+            "imageKind": "example",
             "mediaUuid": "example",
+            "ocrDecision": "example",
             "ocrStatus": "example",
-            "ocrText": "example"
+            "ocrText": "example",
+            "textLikelihood": "example"
           }
         ],
         "messageUuid": "example",

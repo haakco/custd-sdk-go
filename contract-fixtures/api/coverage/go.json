@@ -196,6 +196,7 @@
     "admin-api GET /api/v1/app/messages/session",
     "admin-api GET /api/v1/app/messages/{messageUuid}",
     "admin-api GET /api/v1/app/messages/{messageUuid}/media/{mediaUuid}",
+    "admin-api GET /api/v1/app/messages/{messageUuid}/media/{mediaUuid}/thumbnail",
     "admin-api GET /api/v1/app/profile",
     "admin-api GET /api/v1/app/profile/photo",
     "admin-api GET /api/v1/auth-domain-monitoring/inventory",

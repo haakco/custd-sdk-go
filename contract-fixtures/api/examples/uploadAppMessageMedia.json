@@ -2,9 +2,12 @@
   "maximal": {
     "byteCount": 1,
     "contentType": "example",
+    "imageKind": "example",
     "mediaUuid": "example",
+    "ocrDecision": "example",
     "ocrStatus": "example",
-    "ocrText": "example"
+    "ocrText": "example",
+    "textLikelihood": "example"
   },
   "minimal": {
     "byteCount": 1,

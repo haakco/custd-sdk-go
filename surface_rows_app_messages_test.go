@@ -35,6 +35,12 @@ var appMessageSurfaceRows = []surfaceRow{
 		})
 		return err
 	}},
+	{id: "admin-api GET /api/v1/app/messages/{messageUuid}/media/{mediaUuid}/thumbnail", path: "/api/v1/app/messages/" + appArchiveTestUUID + "/media/" + appArchiveTestUUID + "/thumbnail", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.DownloadThumbnail(context.Background(), AppMessageMediaRef{
+			MessageUUID: appArchiveTestUUID, MediaUUID: appArchiveTestUUID,
+		})
+		return err
+	}},
 
 	{id: "admin-api GET /api/v1/app/messages/connector", path: "/api/v1/app/messages/connector", call: func(e *surfaceEnv) error {
 		_, err := e.client.AppMessages.GetConnector(context.Background())

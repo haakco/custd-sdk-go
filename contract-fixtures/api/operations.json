@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-11-28",
     "sha256": {
-      "admin-api.openapi.yaml": "842678eb8f0cb690f18f231880bf9a4a5dab9c31e19ba5ee6b4e6c03ca0f381c",
+      "admin-api.openapi.yaml": "08bba40abe0ecf3adb0f278ff3bc3429a5d0af6c45dd8bd64b237468c42db395",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "90309ef6488c0a8a477e7a03f6c52b1f8506d38f8097ec81b2f11d81d49c9f51"
+      "api-operations.json": "dc8f0c2f1caa9716c16d8ae267ae24d7e1ca2f8438c54ca0bdb0084ec2b5537c"
     }
   },
   "operations": [
@@ -2868,6 +2868,14 @@
       "path": "/api/v1/app/messages/{messageUuid}/media/{mediaUuid}",
       "sdk": "required",
       "operationId": "getAppMessageMedia"
+    },
+    {
+      "id": "admin-api GET /api/v1/app/messages/{messageUuid}/media/{mediaUuid}/thumbnail",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/app/messages/{messageUuid}/media/{mediaUuid}/thumbnail",
+      "sdk": "required",
+      "operationId": "getAppMessageMediaThumbnail"
     },
     {
       "id": "admin-api GET /api/v1/app/profile",
