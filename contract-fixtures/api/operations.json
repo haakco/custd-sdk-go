@@ -2,7 +2,7 @@
   "source": {
     "apiReviewedAt": "2026-11-28",
     "sha256": {
-      "admin-api.openapi.yaml": "54fc4d5d0ee3e9afe964d788058708dd5a8e26b7c57111b31e39a601e08d19b9",
+      "admin-api.openapi.yaml": "25bf8d1ffe218496d98f4a2cf391f79e8caa269771613175b25b06d44092016b",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
       "api-operations.json": "326609d263227816cc15225edb50ea7c0d2798c9e544e378ff191453c3281917"
     }
@@ -6805,8 +6805,8 @@
       "method": "POST",
       "path": "/api/v1/app/messages/aliases",
       "sdk": "required",
-      "operationId": "linkAppMessageAlias",
-      "example": "examples/linkAppMessageAlias.json"
+      "operationId": "linkAppMessageAliases",
+      "example": "examples/linkAppMessageAliases.json"
     },
     {
       "id": "admin-api POST /api/v1/app/messages/batch",

@@ -173,17 +173,31 @@ type AppMessageContactBatchResponse struct {
 	LinkedPeople  int `json:"linkedPeople"`
 }
 
-// AppMessageAliasRequest records that two addresses on one source account name the same
-// correspondent or chat, such as a phone address and its WhatsApp linked ID.
-type AppMessageAliasRequest struct {
-	Source           AppMessageSource `json:"source"`
-	SourceGeneration *int64           `json:"sourceGeneration,omitempty"`
-	Address          string           `json:"address"`
-	Alias            string           `json:"alias"`
+// AppMessageAliasBatch records that pairs of addresses on one source account name the same
+// correspondent or chat, such as a phone address and its WhatsApp linked ID. Up to 500 pairs.
+type AppMessageAliasBatch struct {
+	Source           AppMessageSource  `json:"source"`
+	SourceGeneration *int64            `json:"sourceGeneration,omitempty"`
+	Aliases          []AppMessageAlias `json:"aliases"`
 }
 
-type AppMessageAliasResponse struct {
-	MergedMessages int `json:"mergedMessages"`
+type AppMessageAlias struct {
+	Address string `json:"address"`
+	Alias   string `json:"alias"`
+}
+
+// AppMessageAliasBatchResponse has one result per pair, in request order. Status is "linked"
+// or "invalid"; an invalid pair changed nothing and did not block the others.
+type AppMessageAliasBatchResponse struct {
+	Results []AppMessageAliasResult `json:"results"`
+}
+
+type AppMessageAliasResult struct {
+	Address        string `json:"address"`
+	Alias          string `json:"alias"`
+	Status         string `json:"status"`
+	MergedMessages int    `json:"mergedMessages"`
+	ErrorCode      string `json:"errorCode,omitempty"`
 }
 
 // Coverage reads the archive's coverage report. The owner's token and the connector bearer both
@@ -237,9 +251,10 @@ func (c *AppMessageClient) RecordContacts(
 	return &out, err
 }
 
-// LinkAlias records that two addresses name the same correspondent and merges what they name.
-func (c *AppMessageClient) LinkAlias(ctx context.Context, req *AppMessageAliasRequest) (*AppMessageAliasResponse, error) {
-	var out AppMessageAliasResponse
-	err := c.jsonRequest(ctx, http.MethodPost, "/aliases", req, &out, "mergedMessages")
+// LinkAliases records that each pair of addresses names the same correspondent and merges
+// what they name, returning one result per pair.
+func (c *AppMessageClient) LinkAliases(ctx context.Context, req *AppMessageAliasBatch) (*AppMessageAliasBatchResponse, error) {
+	var out AppMessageAliasBatchResponse
+	err := c.jsonRequest(ctx, http.MethodPost, "/aliases", req, &out, "results")
 	return &out, err
 }

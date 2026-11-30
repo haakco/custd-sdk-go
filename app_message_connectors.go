@@ -67,12 +67,18 @@ const (
 	AppMessageMutationRevoke AppMessageMutationKind = "revoke"
 )
 
+// AppMessageMutation is one edit or revoke. A revoke may name the message's provider identity
+// (ProviderMessageID and ChatAddress, plus AuthorAddress in a group), so it suppresses a
+// later sighting from any source even before Custd has seen the message.
 type AppMessageMutation struct {
-	ExternalID  string                 `json:"externalId"`
-	OperationID string                 `json:"operationId"`
-	Kind        AppMessageMutationKind `json:"kind"`
-	Revision    int64                  `json:"revision"`
-	Text        *string                `json:"text,omitempty"`
+	ExternalID        string                 `json:"externalId"`
+	OperationID       string                 `json:"operationId"`
+	Kind              AppMessageMutationKind `json:"kind"`
+	Revision          int64                  `json:"revision"`
+	Text              *string                `json:"text,omitempty"`
+	ProviderMessageID string                 `json:"providerMessageId,omitempty"`
+	ChatAddress       string                 `json:"chatAddress,omitempty"`
+	AuthorAddress     string                 `json:"authorAddress,omitempty"`
 }
 
 type AppMessageMutationBatch struct {

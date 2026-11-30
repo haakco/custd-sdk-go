@@ -1,0 +1,16 @@
+{
+  "maximal": {
+    "results": [
+      {
+        "address": "example",
+        "alias": "example",
+        "errorCode": "example",
+        "mergedMessages": 1,
+        "status": "linked"
+      }
+    ]
+  },
+  "minimal": {
+    "results": null
+  }
+}

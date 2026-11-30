@@ -95,8 +95,8 @@ var appMessageSurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "admin-api POST /api/v1/app/messages/aliases", path: "/api/v1/app/messages/aliases", call: func(e *surfaceEnv) error {
-		_, err := e.client.AppMessages.LinkAlias(context.Background(), &AppMessageAliasRequest{
-			Source: AppMessageSourceSMS, Address: "+27820000001", Alias: "+27820000002",
+		_, err := e.client.AppMessages.LinkAliases(context.Background(), &AppMessageAliasBatch{
+			Source: AppMessageSourceSMS, Aliases: []AppMessageAlias{{Address: "+27820000001", Alias: "+27820000002"}},
 		})
 		return err
 	}},
