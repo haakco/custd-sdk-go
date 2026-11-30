@@ -1,0 +1,10 @@
+{
+  "maximal": {
+    "linkedPeople": 1,
+    "recordedNames": 1
+  },
+  "minimal": {
+    "linkedPeople": 1,
+    "recordedNames": 1
+  }
+}

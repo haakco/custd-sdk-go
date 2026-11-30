@@ -11,6 +11,16 @@
             "pageNumber": 1
           }
         ],
+        "author": {
+          "actorUuid": "example",
+          "displayName": "example",
+          "personUuid": "example",
+          "self": true
+        },
+        "conversation": {
+          "conversationUuid": "example",
+          "displayName": "example"
+        },
         "direction": "example",
         "externalId": "example",
         "media": [

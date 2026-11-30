@@ -78,4 +78,26 @@ var appMessageSurfaceRows = []surfaceRow{
 		_, err := e.client.AppMessages.Mutate(context.Background(), AppMessageMutationBatch{Source: AppMessageSourceWhatsApp, SourceGeneration: 2, Mutations: []AppMessageMutation{}})
 		return err
 	}},
+	{id: "admin-api GET /api/v1/app/messages/coverage", path: "/api/v1/app/messages/coverage", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.Coverage(context.Background())
+		return err
+	}},
+	{id: "admin-api GET /api/v1/app/messages/people", path: "/api/v1/app/messages/people", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.People(context.Background(), &AppMessagePeopleRequest{Query: "ann", Limit: 10})
+		return err
+	}},
+	{id: "admin-api POST /api/v1/app/messages/observations", path: "/api/v1/app/messages/observations", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.Observe(context.Background(), &AppMessageObservationBatch{Source: AppMessageSourceSMS})
+		return err
+	}},
+	{id: "admin-api POST /api/v1/app/messages/contacts", path: "/api/v1/app/messages/contacts", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.RecordContacts(context.Background(), &AppMessageContactBatch{Source: AppMessageSourceSMS})
+		return err
+	}},
+	{id: "admin-api POST /api/v1/app/messages/aliases", path: "/api/v1/app/messages/aliases", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.LinkAlias(context.Background(), &AppMessageAliasRequest{
+			Source: AppMessageSourceSMS, Address: "+27820000001", Alias: "+27820000002",
+		})
+		return err
+	}},
 }

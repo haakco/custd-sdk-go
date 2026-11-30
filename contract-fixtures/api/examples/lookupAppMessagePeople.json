@@ -1,0 +1,13 @@
+{
+  "maximal": {
+    "people": [
+      {
+        "displayName": "example",
+        "personUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "people": null
+  }
+}

@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -78,8 +79,10 @@ const (
 // AppMessageSearchRequest filters the archive. Query holds up to 512 characters: words, a quoted
 // phrase or a whole number; a blank query browses.
 type AppMessageSearchRequest struct {
-	Query      string                     `json:"query,omitempty"`
-	Sender     string                     `json:"sender,omitempty"`
+	Query  string `json:"query,omitempty"`
+	Sender string `json:"sender,omitempty"`
+	// PersonUUID keeps only messages this person wrote, under any of their linked addresses.
+	PersonUUID string                     `json:"personUuid,omitempty"`
 	Source     AppMessageSource           `json:"source,omitempty"`
 	ThreadID   string                     `json:"threadId,omitempty"`
 	From       *time.Time                 `json:"from,omitempty"`
@@ -140,6 +143,25 @@ type AppMessage struct {
 	Media        []AppMessageMediaMetadata `json:"media,omitempty"`
 	// AttachmentPageMatches lists the attachment pages that matched a search query.
 	AttachmentPageMatches []AppMessageAttachmentPageMatch `json:"attachmentPageMatches,omitempty"`
+	// Author and Conversation are absent until the archive places the message.
+	Author       *AppMessageAuthor       `json:"author,omitempty"`
+	Conversation *AppMessageConversation `json:"conversation,omitempty"`
+}
+
+// AppMessageAuthor is who wrote a placed message. DisplayName is "You" for the owner, then the
+// linked person's name, the best recorded name or an address.
+type AppMessageAuthor struct {
+	ActorUUID   string `json:"actorUuid"`
+	PersonUUID  string `json:"personUuid,omitempty"`
+	DisplayName string `json:"displayName"`
+	Self        bool   `json:"self"`
+}
+
+// AppMessageConversation is the merged chat a placed message belongs to, whichever address it
+// was seen under.
+type AppMessageConversation struct {
+	ConversationUUID string `json:"conversationUuid"`
+	DisplayName      string `json:"displayName"`
 }
 
 type AppMessageSearchResponse struct {
@@ -188,6 +210,8 @@ type AppMessageMediaRef struct {
 	MediaUUID   string
 }
 
+// AppMessageMedia is a downloaded attachment. ContentType is the server's: image/jpeg or
+// image/png, or application/pdf for an original PDF. Image holds the bytes of either kind.
 type AppMessageMedia struct {
 	ContentType string
 	Image       []byte
@@ -276,22 +300,35 @@ func (c *AppMessageClient) UploadMedia(ctx context.Context, upload *AppMessageMe
 	return &out, err
 }
 
-// DownloadMedia reads one original image, bounded by the archive's maximum size.
+// DownloadMedia reads one original JPEG, PNG or PDF, bounded by the archive's maximum size.
 func (c *AppMessageClient) DownloadMedia(ctx context.Context, ref AppMessageMediaRef) (*AppMessageMedia, error) {
-	return c.downloadImage(ctx, appMessageMediaPath(ref), "archive image")
+	return c.downloadFile(ctx, appMessageMediaPath(ref), "archive attachment", appMessageOriginalTypes)
 }
 
 // DownloadThumbnail reads the verified thumbnail of one archive image. Custd answers not found
 // until the thumbnail rendition exists.
 func (c *AppMessageClient) DownloadThumbnail(ctx context.Context, ref AppMessageMediaRef) (*AppMessageMedia, error) {
-	return c.downloadImage(ctx, appMessageMediaPath(ref)+"/thumbnail", "archive thumbnail")
+	return c.downloadFile(ctx, appMessageMediaPath(ref)+"/thumbnail", "archive thumbnail", appMessageThumbnailTypes)
 }
+
+// appMessageFileTypes names the content types one download accepts, and how to describe them.
+type appMessageFileTypes struct {
+	allowed []string
+	label   string
+}
+
+var (
+	appMessageOriginalTypes  = appMessageFileTypes{[]string{"image/jpeg", "image/png", "application/pdf"}, "JPEG, PNG or PDF"}
+	appMessageThumbnailTypes = appMessageFileTypes{[]string{"image/jpeg", "image/png"}, "JPEG or PNG"}
+)
 
 func appMessageMediaPath(ref AppMessageMediaRef) string {
 	return "/" + url.PathEscape(ref.MessageUUID) + "/media/" + url.PathEscape(ref.MediaUUID)
 }
 
-func (c *AppMessageClient) downloadImage(ctx context.Context, path, noun string) (*AppMessageMedia, error) {
+func (c *AppMessageClient) downloadFile(
+	ctx context.Context, path, noun string, types appMessageFileTypes,
+) (*AppMessageMedia, error) {
 	response, err := send(ctx, c.client.httpClient, c.request(http.MethodGet, path, nil))
 	if err != nil {
 		return nil, fmt.Errorf("custd: %s download: %w", noun, err)
@@ -308,8 +345,8 @@ func (c *AppMessageClient) downloadImage(ctx context.Context, path, noun string)
 		return nil, err
 	}
 	contentType := response.Header.Get("Content-Type")
-	if len(body) == 0 || (contentType != "image/jpeg" && contentType != "image/png") {
-		return nil, validationErrorf("custd: %s response must contain JPEG or PNG data", noun)
+	if len(body) == 0 || !slices.Contains(types.allowed, contentType) {
+		return nil, validationErrorf("custd: %s response must contain %s data", noun, types.label)
 	}
 	return &AppMessageMedia{ContentType: contentType, Image: body}, nil
 }
@@ -340,7 +377,7 @@ func decodeAppMessageResponse(body []byte, out any, fields ...string) error {
 		return err
 	}
 	for _, field := range fields {
-		if field == "results" || field == "messages" {
+		if field == "results" || field == "messages" || field == "people" {
 			if err := requireJSONObjectList(document, label, field); err != nil {
 				return err
 			}

@@ -1,0 +1,118 @@
+{
+  "maximal": {
+    "attachments": {
+      "extraction": {
+        "failed": 1,
+        "partial": 1,
+        "pending": 1,
+        "ready": 1,
+        "skipped": 1
+      },
+      "stored": 1,
+      "thumbnails": {
+        "failed": 1,
+        "notRequested": 1,
+        "pending": 1,
+        "ready": 1
+      },
+      "uploading": 1
+    },
+    "chats": [
+      {
+        "attachmentsStored": 1,
+        "chatUuid": "0198a3b2-0000-7000-8000-000000000001",
+        "kind": "direct",
+        "messages": 1,
+        "name": "example",
+        "newestMessageAt": "2026-11-20T06:00:00Z",
+        "oldestMessageAt": "2026-11-20T06:00:00Z",
+        "openConflicts": 1,
+        "source": "sms",
+        "sources": {
+          "behindBestSource": 1,
+          "bestSource": "native",
+          "observed": [
+            {
+              "messages": 1,
+              "observations": 1,
+              "source": "native"
+            }
+          ],
+          "primarySource": "native"
+        }
+      }
+    ],
+    "conflicts": [
+      {
+        "kind": "timestamp_mismatch",
+        "open": 1
+      }
+    ],
+    "connector": {
+      "connectionState": "connecting",
+      "createdAt": "2026-11-20T06:00:00Z",
+      "grantId": "0198a3b2-0000-7000-8000-000000000001",
+      "lastReportAt": "2026-11-20T06:00:00Z",
+      "pendingMedia": 1,
+      "sourceGeneration": 1,
+      "state": "active",
+      "updatedAt": "2026-11-20T06:00:00Z"
+    },
+    "generatedAt": "2026-11-20T06:00:00Z",
+    "reasons": [
+      "example"
+    ],
+    "sources": [
+      {
+        "messages": 1,
+        "observations": 1,
+        "source": "native"
+      }
+    ],
+    "status": "complete",
+    "summary": {
+      "chats": 1,
+      "chatsBehindBestSource": 1,
+      "messages": 1,
+      "newestMessageAt": "2026-11-20T06:00:00Z",
+      "oldestMessageAt": "2026-11-20T06:00:00Z",
+      "openConflicts": 1,
+      "unplacedMessages": 1
+    }
+  },
+  "minimal": {
+    "attachments": {
+      "extraction": {
+        "failed": 1,
+        "partial": 1,
+        "pending": 1,
+        "ready": 1,
+        "skipped": 1
+      },
+      "stored": 1,
+      "thumbnails": {
+        "failed": 1,
+        "notRequested": 1,
+        "pending": 1,
+        "ready": 1
+      },
+      "uploading": 1
+    },
+    "chats": null,
+    "conflicts": null,
+    "connector": {
+      "state": "active"
+    },
+    "generatedAt": "2026-11-20T06:00:00Z",
+    "reasons": null,
+    "sources": null,
+    "status": "complete",
+    "summary": {
+      "chats": 1,
+      "chatsBehindBestSource": 1,
+      "messages": 1,
+      "openConflicts": 1,
+      "unplacedMessages": 1
+    }
+  }
+}

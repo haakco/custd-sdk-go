@@ -103,3 +103,23 @@ func TestAppMessageContextRefusesInvalidRequestBeforeSending(t *testing.T) {
 		t.Fatalf("an invalid context request was sent: %d requests", len(doer.requests))
 	}
 }
+
+func TestAppMessageDownloadAcceptsPDFOriginalsOnly(t *testing.T) {
+	pdf := []byte("%PDF-1.7\n%%EOF\n")
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/pdf")
+		if _, err := w.Write(pdf); err != nil {
+			t.Error(err)
+		}
+	}))
+	t.Cleanup(server.Close)
+	client := NewClient(&ClientConfig{BaseURL: server.URL, APIKey: "tenant-human", HTTPClient: server.Client()})
+	ref := AppMessageMediaRef{MessageUUID: appArchiveTestUUID, MediaUUID: appArchiveTestUUID}
+	original, err := client.AppMessages.DownloadMedia(context.Background(), ref)
+	if err != nil || original.ContentType != "application/pdf" || !bytes.Equal(original.Image, pdf) {
+		t.Fatalf("download PDF original = %+v, error = %v", original, err)
+	}
+	if _, err := client.AppMessages.DownloadThumbnail(context.Background(), ref); err == nil {
+		t.Fatal("a PDF thumbnail was accepted")
+	}
+}

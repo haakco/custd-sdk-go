@@ -1,0 +1,15 @@
+{
+  "maximal": {
+    "results": [
+      {
+        "errorCode": "example",
+        "messageUuid": "example",
+        "outcome": "created",
+        "recordKey": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "results": null
+  }
+}
