@@ -369,6 +369,37 @@ verified. Request only the scopes the application needs (`ApplicationProfileScop
 accounts by issuer and `Subject`, never by `Email`, and trust `Email` only when
 `EmailVerified` is true.
 
+## Verifying application sign-in on a server
+
+`NewApplicationTokenVerifier` checks an application access token offline against the
+issuer's published signing keys: RS256 signature, issuer, the application audience,
+expiry (30s leeway), the environment, and the audience group Custd derives for that
+environment and audience. Keys are cached for `KeyRefreshInterval` (15m) and re-read
+when a token names an unknown key, so a key rotation needs no restart.
+
+```go
+verifier, err := custd.NewApplicationTokenVerifier(custd.ApplicationTokenVerifierConfig{
+    Issuer:        "https://auth.custd.com/",
+    Audience:      "meridian-api",                         // the access-token audience, not the client ID
+    EnvironmentID: "01a104c3-fd1a-7f1e-8cf4-442b200c62dc", // tokens from other environments are refused
+})
+if err != nil {
+    log.Fatal(err)
+}
+mux.Handle("/api/", verifier.Middleware(apiHandler))
+
+// Inside apiHandler:
+principal, _ := custd.ApplicationPrincipalFromContext(r.Context())
+// principal.Subject, .OrganisationID, .Role, .Groups, .AMR, .ExpiresAt
+```
+
+The middleware answers 401 for a missing or refused token and 503 when the signing
+keys cannot be read. Each token names one organisation; a person in several
+organisations switches by signing in for a new token. `AMR` is empty when the token
+carries no `amr` claim. An offline check trusts a token until it expires (Custd issues
+270-second access tokens); call `CheckApplicationAuthority` when a withdrawal must take
+effect immediately.
+
 ## Lifecycle administration
 
 The Go SDK exposes typed admin clients for the five lifecycle
