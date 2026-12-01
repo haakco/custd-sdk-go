@@ -105,11 +105,22 @@ type AuthProjectCreation struct {
 	RuntimeReady bool               `json:"runtimeReady"`
 }
 
-// AuthProjectListResponse is the page of GET /api/v1/admin/auth-projects.
+// AuthProjectListResponse is the page of GET /api/v1/admin/auth-projects: an
+// entry per environment, and each project that has no environment yet.
 // NextAfter is empty on the last page.
 type AuthProjectListResponse struct {
-	Projects  []AuthProjectSummary `json:"projects"`
-	NextAfter string               `json:"nextAfter,omitempty"`
+	Projects      []AuthProjectSummary `json:"projects"`
+	EmptyProjects []AuthEmptyProject   `json:"emptyProjects"`
+	NextAfter     string               `json:"nextAfter,omitempty"`
+}
+
+// AuthEmptyProject is a project with no environment. Give it one with
+// CreateEnvironment or remove it with DeleteProject.
+type AuthEmptyProject struct {
+	ProjectID   string  `json:"projectId"`
+	Slug        string  `json:"slug"`
+	Name        string  `json:"name"`
+	CompanyUUID *string `json:"companyUuid"`
 }
 
 // ApplicationSession is one session a directory holds for an application

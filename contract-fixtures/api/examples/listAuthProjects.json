@@ -1,5 +1,13 @@
 {
   "maximal": {
+    "emptyProjects": [
+      {
+        "companyUuid": "0198a3b2-0000-7000-8000-000000000001",
+        "name": "example",
+        "projectId": "example",
+        "slug": "example"
+      }
+    ],
     "nextAfter": "example",
     "projects": [
       {
@@ -15,6 +23,7 @@
     ]
   },
   "minimal": {
+    "emptyProjects": null,
     "projects": null
   }
 }
