@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-const maxAppMessagePeopleLimit = 50
+const maxAppMessageLookupLimit = 50
 
 // AppMessageCoverageReport answers, for one archive owner, what the archive holds, what is missing
 // and what is still recovering. Status and Reasons are the headline; Chats is the per-chat detail.
@@ -106,6 +106,33 @@ type AppMessagePerson struct {
 type AppMessagePeopleResponse struct {
 	// People lists names starting with the query first, then by name.
 	People []AppMessagePerson `json:"people"`
+}
+
+// AppMessageChatsRequest lists the owner's conversations for the conversation filter. Query keeps
+// the conversations whose name contains it, ignoring case; a blank query lists all. Limit is 1-50,
+// default 20.
+type AppMessageChatsRequest struct {
+	Query string
+	Limit int
+}
+
+// AppMessageChatKind says whether a conversation is with one person or a group.
+type AppMessageChatKind string
+
+const (
+	AppMessageChatDirect AppMessageChatKind = "direct"
+	AppMessageChatGroup  AppMessageChatKind = "group"
+)
+
+type AppMessageChat struct {
+	ConversationUUID string             `json:"conversationUuid"`
+	DisplayName      string             `json:"displayName"`
+	Kind             AppMessageChatKind `json:"kind"`
+}
+
+type AppMessageChatsResponse struct {
+	// Chats lists names starting with the query first, then the most recently active.
+	Chats []AppMessageChat `json:"chats"`
 }
 
 // AppMessageObservationBatch records sightings of messages from one source. Each item names its
@@ -214,23 +241,46 @@ func (c *AppMessageClient) People(ctx context.Context, req *AppMessagePeopleRequ
 	if req == nil {
 		req = &AppMessagePeopleRequest{}
 	}
-	if req.Limit < 0 || req.Limit > maxAppMessagePeopleLimit {
-		return nil, validationErrorf("custd: archive people limit must be 1 to %d", maxAppMessagePeopleLimit)
-	}
-	query := url.Values{}
-	if req.Query != "" {
-		query.Set("query", req.Query)
-	}
-	if req.Limit > 0 {
-		query.Set("limit", strconv.Itoa(req.Limit))
-	}
-	path := "/people"
-	if len(query) > 0 {
-		path += "?" + query.Encode()
+	path, err := appMessageLookupPath("people", req.Query, req.Limit)
+	if err != nil {
+		return nil, err
 	}
 	var out AppMessagePeopleResponse
-	err := c.jsonRequest(ctx, http.MethodGet, path, nil, &out, "people")
+	err = c.jsonRequest(ctx, http.MethodGet, path, nil, &out, "people")
 	return &out, err
+}
+
+// Chats lists the archive owner's conversations, for the search conversation filter.
+func (c *AppMessageClient) Chats(ctx context.Context, req *AppMessageChatsRequest) (*AppMessageChatsResponse, error) {
+	if req == nil {
+		req = &AppMessageChatsRequest{}
+	}
+	path, err := appMessageLookupPath("chats", req.Query, req.Limit)
+	if err != nil {
+		return nil, err
+	}
+	var out AppMessageChatsResponse
+	err = c.jsonRequest(ctx, http.MethodGet, path, nil, &out, "chats")
+	return &out, err
+}
+
+// appMessageLookupPath builds a name lookup path; a zero limit takes the server default.
+func appMessageLookupPath(lookup, query string, limit int) (string, error) {
+	if limit < 0 || limit > maxAppMessageLookupLimit {
+		return "", validationErrorf("custd: archive %s limit must be 1 to %d", lookup, maxAppMessageLookupLimit)
+	}
+	values := url.Values{}
+	if query != "" {
+		values.Set("query", query)
+	}
+	if limit > 0 {
+		values.Set("limit", strconv.Itoa(limit))
+	}
+	path := "/" + lookup
+	if len(values) > 0 {
+		path += "?" + values.Encode()
+	}
+	return path, nil
 }
 
 // Observe records keyed message sightings and returns the outcome of each.

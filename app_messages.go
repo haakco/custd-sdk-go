@@ -79,17 +79,17 @@ const (
 // AppMessageSearchRequest filters the archive. Query holds up to 512 characters: words, a quoted
 // phrase or a whole number; a blank query browses.
 type AppMessageSearchRequest struct {
-	Query  string `json:"query,omitempty"`
-	Sender string `json:"sender,omitempty"`
+	Query string `json:"query,omitempty"`
 	// PersonUUID keeps only messages this person wrote, under any of their linked addresses.
-	PersonUUID string                     `json:"personUuid,omitempty"`
-	Source     AppMessageSource           `json:"source,omitempty"`
-	ThreadID   string                     `json:"threadId,omitempty"`
-	From       *time.Time                 `json:"from,omitempty"`
-	To         *time.Time                 `json:"to,omitempty"`
-	Limit      int                        `json:"limit,omitempty"`
-	Cursor     string                     `json:"cursor,omitempty"`
-	Attachment AppMessageAttachmentFilter `json:"attachment,omitempty"`
+	PersonUUID string `json:"personUuid,omitempty"`
+	// ConversationUUID keeps only messages in this merged conversation, from the chats lookup.
+	ConversationUUID string                     `json:"conversationUuid,omitempty"`
+	Source           AppMessageSource           `json:"source,omitempty"`
+	From             *time.Time                 `json:"from,omitempty"`
+	To               *time.Time                 `json:"to,omitempty"`
+	Limit            int                        `json:"limit,omitempty"`
+	Cursor           string                     `json:"cursor,omitempty"`
+	Attachment       AppMessageAttachmentFilter `json:"attachment,omitempty"`
 }
 
 // AppMessageThumbnailStatus tells a client what to show for an attachment's thumbnail.
@@ -377,7 +377,7 @@ func decodeAppMessageResponse(body []byte, out any, fields ...string) error {
 		return err
 	}
 	for _, field := range fields {
-		if field == "results" || field == "messages" || field == "people" {
+		if field == "results" || field == "messages" || field == "people" || field == "chats" {
 			if err := requireJSONObjectList(document, label, field); err != nil {
 				return err
 			}

@@ -191,6 +191,7 @@
     "admin-api GET /api/v1/app/item/plan/forecast",
     "admin-api GET /api/v1/app/item/runs",
     "admin-api GET /api/v1/app/items",
+    "admin-api GET /api/v1/app/messages/chats",
     "admin-api GET /api/v1/app/messages/connector",
     "admin-api GET /api/v1/app/messages/connector/session",
     "admin-api GET /api/v1/app/messages/coverage",

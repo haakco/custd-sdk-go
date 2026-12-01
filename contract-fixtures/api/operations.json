@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-11-28",
     "sha256": {
-      "admin-api.openapi.yaml": "c87a914ea391686e186f840e4661f68a94996a4fa67b630e10e3a28fcdc8748a",
+      "admin-api.openapi.yaml": "3905f5a19596d8e4a4caf930fb53ff42d1cdabfba525c167944bee32cf8057ce",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "326609d263227816cc15225edb50ea7c0d2798c9e544e378ff191453c3281917"
+      "api-operations.json": "e48b58195f2c8aad3baf9513a848a3f1cbec74e7ca853de138a37c58ad6b83dd"
     }
   },
   "operations": [
@@ -2824,6 +2824,25 @@
       "sdk": "required",
       "operationId": "listAppItems",
       "example": "examples/listAppItems.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/app/messages/chats",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/app/messages/chats",
+      "sdk": "required",
+      "operationId": "lookupAppMessageChats",
+      "query": [
+        {
+          "name": "query",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/lookupAppMessageChats.json"
     },
     {
       "id": "admin-api GET /api/v1/app/messages/connector",

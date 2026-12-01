@@ -86,6 +86,10 @@ var appMessageSurfaceRows = []surfaceRow{
 		_, err := e.client.AppMessages.People(context.Background(), &AppMessagePeopleRequest{Query: "ann", Limit: 10})
 		return err
 	}},
+	{id: "admin-api GET /api/v1/app/messages/chats", path: "/api/v1/app/messages/chats", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.Chats(context.Background(), &AppMessageChatsRequest{Query: "fam", Limit: 10})
+		return err
+	}},
 	{id: "admin-api POST /api/v1/app/messages/observations", path: "/api/v1/app/messages/observations", call: func(e *surfaceEnv) error {
 		_, err := e.client.AppMessages.Observe(context.Background(), &AppMessageObservationBatch{Source: AppMessageSourceSMS})
 		return err

@@ -1,0 +1,14 @@
+{
+  "maximal": {
+    "chats": [
+      {
+        "conversationUuid": "example",
+        "displayName": "example",
+        "kind": "direct"
+      }
+    ]
+  },
+  "minimal": {
+    "chats": null
+  }
+}
