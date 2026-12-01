@@ -1,10 +1,10 @@
 {
   "source": {
-    "apiReviewedAt": "2026-11-28",
+    "apiReviewedAt": "2026-12-01",
     "sha256": {
-      "admin-api.openapi.yaml": "3905f5a19596d8e4a4caf930fb53ff42d1cdabfba525c167944bee32cf8057ce",
+      "admin-api.openapi.yaml": "be968a9b11cc5a75a6b8b2c7d11565592553edabbc033170e776e0a3ca477730",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "e48b58195f2c8aad3baf9513a848a3f1cbec74e7ca853de138a37c58ad6b83dd"
+      "api-operations.json": "c6c1529106686f232de4b1498f666e94900aa26f12571ef724f4558cce67d253"
     }
   },
   "operations": [
@@ -6889,6 +6889,15 @@
       "sdk": "required",
       "operationId": "observeAppMessages",
       "example": "examples/observeAppMessages.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/app/messages/people/address-book",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/app/messages/people/address-book",
+      "sdk": "required",
+      "operationId": "importAppMessageAddressBook",
+      "example": "examples/importAppMessageAddressBook.json"
     },
     {
       "id": "admin-api POST /api/v1/app/messages/search",

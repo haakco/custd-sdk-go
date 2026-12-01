@@ -1,0 +1,16 @@
+{
+  "maximal": {
+    "conflicts": 1,
+    "created": 1,
+    "linkedSenders": 1,
+    "merged": 1,
+    "updated": 1
+  },
+  "minimal": {
+    "conflicts": 1,
+    "created": 1,
+    "linkedSenders": 1,
+    "merged": 1,
+    "updated": 1
+  }
+}

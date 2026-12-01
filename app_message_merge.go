@@ -200,6 +200,29 @@ type AppMessageContactBatchResponse struct {
 	LinkedPeople  int `json:"linkedPeople"`
 }
 
+// AppMessageAddressBookRequest imports the owner's contact cards, up to 500. Each card becomes one
+// person who owns its phones and emails across every message source.
+type AppMessageAddressBookRequest struct {
+	Cards []AppMessageAddressBookCard `json:"cards"`
+}
+
+type AppMessageAddressBookCard struct {
+	DisplayName string `json:"displayName"`
+	// Phones are international format: + and digits, for example +27821234567.
+	Phones []string `json:"phones,omitempty"`
+	Emails []string `json:"emails,omitempty"`
+}
+
+// AppMessageAddressBookResponse counts what the import changed. A card touching a person the owner
+// confirmed is counted in Conflicts and changes nothing.
+type AppMessageAddressBookResponse struct {
+	Created       int `json:"created"`
+	Updated       int `json:"updated"`
+	Merged        int `json:"merged"`
+	Conflicts     int `json:"conflicts"`
+	LinkedSenders int `json:"linkedSenders"`
+}
+
 // AppMessageAliasBatch records that pairs of addresses on one source account name the same
 // correspondent or chat, such as a phone address and its WhatsApp linked ID. Up to 500 pairs.
 type AppMessageAliasBatch struct {
@@ -298,6 +321,16 @@ func (c *AppMessageClient) RecordContacts(
 ) (*AppMessageContactBatchResponse, error) {
 	var out AppMessageContactBatchResponse
 	err := c.jsonRequest(ctx, http.MethodPost, "/contacts", req, &out, "recordedNames", "linkedPeople")
+	return &out, err
+}
+
+// ImportAddressBook imports the owner's contact cards as people across every source.
+func (c *AppMessageClient) ImportAddressBook(
+	ctx context.Context, req *AppMessageAddressBookRequest,
+) (*AppMessageAddressBookResponse, error) {
+	var out AppMessageAddressBookResponse
+	err := c.jsonRequest(ctx, http.MethodPost, "/people/address-book", req, &out,
+		"created", "updated", "merged", "conflicts", "linkedSenders")
 	return &out, err
 }
 

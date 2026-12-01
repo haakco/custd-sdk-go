@@ -90,6 +90,12 @@ var appMessageSurfaceRows = []surfaceRow{
 		_, err := e.client.AppMessages.Chats(context.Background(), &AppMessageChatsRequest{Query: "fam", Limit: 10})
 		return err
 	}},
+	{id: "admin-api POST /api/v1/app/messages/people/address-book", path: "/api/v1/app/messages/people/address-book", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppMessages.ImportAddressBook(context.Background(), &AppMessageAddressBookRequest{
+			Cards: []AppMessageAddressBookCard{{DisplayName: "Ann", Phones: []string{"+27821234567"}, Emails: []string{"ann@example.com"}}},
+		})
+		return err
+	}},
 	{id: "admin-api POST /api/v1/app/messages/observations", path: "/api/v1/app/messages/observations", call: func(e *surfaceEnv) error {
 		_, err := e.client.AppMessages.Observe(context.Background(), &AppMessageObservationBatch{Source: AppMessageSourceSMS})
 		return err
