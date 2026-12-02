@@ -22,4 +22,8 @@ var appWriteSurfaceRows = []surfaceRow{
 		_, err := e.client.Admin.AuthProjects.RecordAppUsage(context.Background(), "a1", AppUsageBatch{Facts: []AppUsageFact{{Sequence: 1, Meter: "messages_processed", Unit: "count", Quantity: 1}}})
 		return err
 	}},
+	{id: "admin-api POST /api/v1/admin/apps/{slug}/principal-authority", path: "/api/v1/admin/apps/a1/principal-authority", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.CheckAppPrincipalAuthority(context.Background(), "a1", AppPrincipalAuthorityRequest{OrganisationID: "o1", PrincipalID: "p1"})
+		return err
+	}},
 }

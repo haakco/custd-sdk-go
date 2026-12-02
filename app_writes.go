@@ -88,8 +88,8 @@ func (c *AuthProjectAdminClient) ListAppServerCredentials(
 }
 
 // CreateAppServerCredential creates a client-credentials OAuth client holding
-// apps.audit.write and apps.usage.write that reaches only this app's audit
-// and usage writes.
+// apps.audit.write, apps.usage.write and apps.authority.read that reaches only
+// this app's audit and usage writes and its principal authority check.
 func (c *AuthProjectAdminClient) CreateAppServerCredential(
 	ctx context.Context, slug string, options AuthProjectRequestOptions,
 ) (*AppServerCredential, error) {
@@ -124,5 +124,39 @@ func (c *AuthProjectAdminClient) RecordAppUsage(
 ) (*AppWriteResult, error) {
 	var out AppWriteResult
 	err := c.admin.request(ctx, http.MethodPost, appPath(slug)+"/usage", batch, &out)
+	return &out, err
+}
+
+// App principal authority reasons. Authorized is the only one that admits.
+const (
+	AppPrincipalAuthorized       = "authorized"
+	AppPrincipalNotMember        = "not_member"
+	AppPrincipalSuspended        = "suspended"
+	AppPrincipalAppAccessRevoked = "app_access_revoked"
+	AppPrincipalUnknown          = "unknown_principal"
+)
+
+// AppPrincipalAuthorityRequest asks about a principal the app stored, such as
+// the owner of a connector grant. It carries no token of that principal.
+type AppPrincipalAuthorityRequest struct {
+	OrganisationID string `json:"organisationId"`
+	PrincipalID    string `json:"principalId"`
+}
+
+// AppPrincipalAuthorityDecision is Custd's current answer. A refusal has
+// Authorized false and one of the AppPrincipal reasons.
+type AppPrincipalAuthorityDecision struct {
+	Authorized bool   `json:"authorized"`
+	Reason     string `json:"reason"`
+}
+
+// CheckAppPrincipalAuthority asks whether a principal is still an enabled
+// member of the organisation with access to the app. Call it with the app's
+// server credential. An error means Custd could not answer, never a refusal.
+func (c *AuthProjectAdminClient) CheckAppPrincipalAuthority(
+	ctx context.Context, slug string, request AppPrincipalAuthorityRequest,
+) (*AppPrincipalAuthorityDecision, error) {
+	var out AppPrincipalAuthorityDecision
+	err := c.admin.request(ctx, http.MethodPost, appPath(slug)+"/principal-authority", request, &out)
 	return &out, err
 }

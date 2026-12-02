@@ -1,0 +1,10 @@
+{
+  "maximal": {
+    "authorized": true,
+    "reason": "authorized"
+  },
+  "minimal": {
+    "authorized": true,
+    "reason": "authorized"
+  }
+}

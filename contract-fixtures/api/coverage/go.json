@@ -303,6 +303,7 @@
     "admin-api POST /api/v1/admin/apps/{slug}/audit-events",
     "admin-api POST /api/v1/admin/apps/{slug}/deploy-credentials",
     "admin-api POST /api/v1/admin/apps/{slug}/pause",
+    "admin-api POST /api/v1/admin/apps/{slug}/principal-authority",
     "admin-api POST /api/v1/admin/apps/{slug}/purchase-handoff-credentials",
     "admin-api POST /api/v1/admin/apps/{slug}/repair",
     "admin-api POST /api/v1/admin/apps/{slug}/resume",

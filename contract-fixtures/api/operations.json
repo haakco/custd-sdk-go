@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-02",
     "sha256": {
-      "admin-api.openapi.yaml": "9f43daa0f716c8e16554a80cdb55ce2ccaa1232e5589c7e0ba631d6d08fa2672",
+      "admin-api.openapi.yaml": "94cbb3f08ee90e7ae76c16a31fd0d7e86265cf0402237e554d35200aeade558d",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "a228601d08fd65c0a7bb143a5567dff9d87d72d41a3952b757fe3ade2597ae23"
+      "api-operations.json": "1e743b285ccbfc560dbb713b058e5c7400494299abdcef615c86bd08664486cb"
     }
   },
   "operations": [
@@ -4614,6 +4614,15 @@
       "sdk": "required",
       "operationId": "pauseApp",
       "example": "examples/pauseApp.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/apps/{slug}/principal-authority",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/apps/{slug}/principal-authority",
+      "sdk": "required",
+      "operationId": "checkAppPrincipalAuthority",
+      "example": "examples/checkAppPrincipalAuthority.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/apps/{slug}/purchase-handoff-credentials",
