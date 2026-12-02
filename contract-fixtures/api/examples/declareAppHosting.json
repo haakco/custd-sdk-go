@@ -14,6 +14,9 @@
         ]
       },
       "server": {
+        "buildCommand": [
+          "example"
+        ],
         "env": [
           {
             "name": "example",

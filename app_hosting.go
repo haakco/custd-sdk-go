@@ -30,15 +30,18 @@ type AppHostingDeclaration struct {
 	Server   AppHostingServer    `json:"server"`
 }
 
-// AppHostingServer is the app server. RepositorySelectionUUID comes from SelectRepository. Runtime is
-// dotnet, go, laravel, node, python, ruby or rust. RunCommand starts the server, run in SourceRoot,
-// the repository directory the build runs in (empty for its root). SystemPackages are up to 16
-// unique operating system package names the build installs. Secrets name environment values whose
-// values are written with SetSecret; the server starts once every one has a value.
-// DATABASE_URL, the S3_* names and CUSTD_* names are reserved and may not appear in Env or Secrets.
+// AppHostingServer is the app server. RepositorySelectionUUID comes from SelectRepository. Runtime
+// is dotnet, go, laravel, node, python, ruby or rust. BuildCommand builds the server in SourceRoot;
+// a compiled runtime's build must write the executable RunCommand names. RunCommand starts the
+// server, run in SourceRoot, the repository directory the build runs in (empty for its root).
+// SystemPackages are up to 16 unique operating system package names the build installs. Secrets
+// name environment values whose values are written with SetSecret; the server starts once every one
+// has a value. DATABASE_URL, the S3_* names and CUSTD_* names are reserved and may not appear in
+// Env or Secrets.
 type AppHostingServer struct {
 	RepositorySelectionUUID string                    `json:"repositorySelectionUuid"`
 	SourceRoot              string                    `json:"sourceRoot,omitempty"`
+	BuildCommand            []string                  `json:"buildCommand,omitempty"`
 	RunCommand              []string                  `json:"runCommand"`
 	Runtime                 string                    `json:"runtime"`
 	RuntimeVersion          string                    `json:"runtimeVersion,omitempty"`
