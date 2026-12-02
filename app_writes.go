@@ -19,6 +19,18 @@ const (
 	AppAuditOutcomeDenied  = "denied"
 )
 
+// Problem codes the app write routes answer with (409).
+const (
+	// ProblemCodeAppUsageMeterLimit refuses a usage batch that would register a meter past the
+	// app's 32; nothing in the batch is stored.
+	ProblemCodeAppUsageMeterLimit = "app_usage_meter_limit"
+	// ProblemCodeAppServerCredentialLimit refuses a credential past the app's limit.
+	ProblemCodeAppServerCredentialLimit = "app_server_credential_limit"
+	// ProblemCodeAppAuditReplayChanged refuses a replayed audit event id with other content; the
+	// batch is rolled back.
+	ProblemCodeAppAuditReplayChanged = "app_audit_replay_changed"
+)
+
 // AppServerCredential is a credential the app's own server uses to record
 // its audit events and usage. The secret is in this response only.
 type AppServerCredential struct {

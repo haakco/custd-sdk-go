@@ -29,3 +29,25 @@ func TestAppHostingSetSecretKeepsTheValueOutOfErrors(t *testing.T) {
 		t.Fatal("SetSecret accepted an empty name")
 	}
 }
+
+// A removal names the environment it removes, and the status it answers carries the receipt.
+func TestAppHostingRemoveSendsTheConfirmationAndReadsTheReceipt(t *testing.T) {
+	doer := newCaptureDoer(http.StatusAccepted, `{"state":"removing","declaredRevision":1,"appliedRevision":1,`+
+		`"attempts":0,"deployPending":false,"removalRequested":true,"running":false,`+
+		`"removal":{"reference":"ref-1","dataRecoverableUntil":"2027-01-01T00:00:00Z"}}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+
+	if _, err := client.AppHosting.Remove(context.Background(), appHostingSurfaceEnv, " "); err == nil {
+		t.Fatal("Remove accepted an empty confirmation")
+	}
+	status, err := client.AppHosting.Remove(context.Background(), appHostingSurfaceEnv, "env-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := doer.requests[0].URL; !strings.HasSuffix(got, appHostingSurfacePath+"?confirm=env-1") {
+		t.Fatalf("url = %s", got)
+	}
+	if status.Removal == nil || status.Removal.Reference != "ref-1" || status.Removal.DataRecoverableUntil == nil {
+		t.Fatalf("receipt = %+v", status.Removal)
+	}
+}

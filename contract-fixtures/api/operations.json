@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-02",
     "sha256": {
-      "admin-api.openapi.yaml": "e24e55764cc724d5a5bf7a94f9227f1815e47bc28a76803dbbc78b043a27b83a",
+      "admin-api.openapi.yaml": "4969a6dd39378a43c5d6e05c9bd8687333e5384aba79351a728b4192b627cadf",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "4220e5ab4080da4ee10a3f3b26299d20d0ae9a296dc8b6812d600a89c55bebf9"
+      "api-operations.json": "95d3dd4c665ea0e7de14eb96a9d91c9a903f1fc49dbdbc4feb6cb5ec435b4f0c"
     }
   },
   "operations": [
@@ -7631,6 +7631,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api POST /internal/app-hosting/server-identity",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/app-hosting/server-identity",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api POST /internal/application-profile",
       "service": "admin-api",
       "method": "POST",
@@ -8911,7 +8919,22 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}",
       "sdk": "required",
       "operationId": "removeAppHosting",
+      "query": [
+        {
+          "name": "confirm",
+          "required": true
+        }
+      ],
       "example": "examples/removeAppHosting.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environment-limit",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environment-limit",
+      "sdk": "required",
+      "operationId": "getAppHostingEnvironmentLimit",
+      "example": "examples/getAppHostingEnvironmentLimit.json"
     },
     {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments",
@@ -8921,6 +8944,15 @@
       "sdk": "required",
       "operationId": "listAppHostingEnvironments",
       "example": "examples/listAppHostingEnvironments.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports",
+      "sdk": "required",
+      "operationId": "listAppHostingDatabaseExports",
+      "example": "examples/listAppHostingDatabaseExports.json"
     },
     {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration",
@@ -9001,6 +9033,24 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports",
+      "sdk": "required",
+      "operationId": "requestAppHostingDatabaseExport",
+      "example": "examples/requestAppHostingDatabaseExport.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports/{exportId}/download",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports/{exportId}/download",
+      "sdk": "required",
+      "operationId": "downloadAppHostingDatabaseExport",
+      "example": "examples/downloadAppHostingDatabaseExport.json"
+    },
+    {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/deploys",
       "service": "app-delivery",
       "method": "POST",
@@ -9059,6 +9109,15 @@
       "path": "/internal/app-hosting/removals",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environment-limit",
+      "service": "app-delivery",
+      "method": "PUT",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environment-limit",
+      "sdk": "required",
+      "operationId": "setAppHostingEnvironmentLimit",
+      "example": "examples/setAppHostingEnvironmentLimit.json"
     },
     {
       "id": "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration",

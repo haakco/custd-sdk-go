@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "exports": [
+      {
+        "completedAt": "2026-11-20T06:00:00Z",
+        "downloadable": true,
+        "expiresAt": "2026-11-20T06:00:00Z",
+        "failureReason": "example",
+        "format": "example",
+        "id": "0198a3b2-0000-7000-8000-000000000001",
+        "requestedAt": "2026-11-20T06:00:00Z",
+        "restoreTool": "example",
+        "sizeBytes": 1,
+        "status": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "exports": null
+  }
+}

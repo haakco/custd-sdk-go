@@ -16,7 +16,7 @@ var appHostingSurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}", path: appHostingSurfacePath, call: func(e *surfaceEnv) error {
-		_, err := e.client.AppHosting.Remove(context.Background(), appHostingSurfaceEnv)
+		_, err := e.client.AppHosting.Remove(context.Background(), appHostingSurfaceEnv, "env-1")
 		return err
 	}},
 	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/status", path: appHostingSurfacePath + "/status", call: func(e *surfaceEnv) error {
@@ -64,5 +64,25 @@ var appHostingSurfaceRows = []surfaceRow{
 	}},
 	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/server-credential", path: appHostingSurfacePath + "/server-credential", call: func(e *surfaceEnv) error {
 		return e.client.AppHosting.GiveServerCredential(context.Background(), appHostingSurfaceEnv)
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environment-limit", path: "/api/v1/app-hosting/companies/acme/environment-limit", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.EnvironmentLimit(context.Background(), "acme")
+		return err
+	}},
+	{id: "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environment-limit", path: "/api/v1/app-hosting/companies/acme/environment-limit", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.SetEnvironmentLimit(context.Background(), "acme", AppHostingEnvironmentLimitRequest{Limit: 3})
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports", path: appHostingSurfacePath + "/database-exports", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.RequestDatabaseExport(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports", path: appHostingSurfacePath + "/database-exports", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.DatabaseExports(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports/{exportId}/download", path: appHostingSurfacePath + "/database-exports/exp-1/download", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.DownloadDatabaseExport(context.Background(), appHostingSurfaceEnv, "exp-1")
+		return err
 	}},
 }

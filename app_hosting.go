@@ -16,6 +16,23 @@ type AppHostingClient struct {
 	client *CustdClient
 }
 
+// Problem codes app hosting answers with, beyond the generic ones.
+const (
+	// ProblemCodeRemovalNotConfirmed refuses a removal whose confirmation does not name the
+	// project environment it removes; nothing was removed.
+	ProblemCodeRemovalNotConfirmed = "removal_not_confirmed"
+	// ProblemCodeEnvironmentLimitReached refuses a first declaration past the company's limit.
+	ProblemCodeEnvironmentLimitReached = "environment_limit_reached"
+	// ProblemCodeInvalidLimit refuses an environment limit outside 0 to 100.
+	ProblemCodeInvalidLimit = "invalid_limit"
+	// ProblemCodeNoDatabase refuses an export of an app that has no database.
+	ProblemCodeNoDatabase = "no_database"
+	// ProblemCodeDatabaseExportRefused is Hosting's refusal of an export or download, in its words.
+	ProblemCodeDatabaseExportRefused = "database_export_refused"
+	// ProblemCodeDatabaseExportNotFound answers a download of an export the app does not have.
+	ProblemCodeDatabaseExportNotFound = "database_export_not_found"
+)
+
 // AppHostingEnvironment addresses one company's project environment.
 type AppHostingEnvironment struct {
 	CompanySlug            string
@@ -99,18 +116,88 @@ type AppHostingDeclarationResponse struct {
 // AppHostingStatus is the app's one state with its reason, and what is declared, applied and deployed.
 // State is provisioning, applying, ready, failed, removing or removed.
 type AppHostingStatus struct {
-	NextAttemptAt    *time.Time `json:"nextAttemptAt,omitempty"`
-	ObservedAt       *time.Time `json:"observedAt,omitempty"`
-	State            string     `json:"state"`
-	ReasonCode       string     `json:"reasonCode,omitempty"`
-	ReasonDetail     string     `json:"reasonDetail,omitempty"`
-	SourceCommitSHA  string     `json:"sourceCommitSha,omitempty"`
-	DeclaredRevision int        `json:"declaredRevision"`
-	AppliedRevision  int        `json:"appliedRevision"`
-	Attempts         int        `json:"attempts"`
-	DeployPending    bool       `json:"deployPending"`
-	RemovalRequested bool       `json:"removalRequested"`
-	Running          bool       `json:"running"`
+	NextAttemptAt   *time.Time `json:"nextAttemptAt,omitempty"`
+	ObservedAt      *time.Time `json:"observedAt,omitempty"`
+	State           string     `json:"state"`
+	ReasonCode      string     `json:"reasonCode,omitempty"`
+	ReasonDetail    string     `json:"reasonDetail,omitempty"`
+	SourceCommitSHA string     `json:"sourceCommitSha,omitempty"`
+	// Removal is the removal's receipt, once Hosting has accepted it; nil before then.
+	Removal          *AppHostingRemovalReceipt `json:"removal,omitempty"`
+	DeclaredRevision int                       `json:"declaredRevision"`
+	AppliedRevision  int                       `json:"appliedRevision"`
+	Attempts         int                       `json:"attempts"`
+	DeployPending    bool                      `json:"deployPending"`
+	RemovalRequested bool                      `json:"removalRequested"`
+	Running          bool                      `json:"running"`
+}
+
+// AppHostingRemovalReceipt is what a removal's caller keeps: a Reference to quote, when deleting
+// the environment was approved, and until when backups can still restore the data. After
+// DataRecoverableUntil nothing of the app's data remains.
+type AppHostingRemovalReceipt struct {
+	DeletionApprovedAt   *time.Time `json:"deletionApprovedAt,omitempty"`
+	DataRecoverableUntil *time.Time `json:"dataRecoverableUntil,omitempty"`
+	Reference            string     `json:"reference"`
+}
+
+// AppHostingEnvironmentLimitRequest is a platform operator's new limit for a company, 0 to 100.
+type AppHostingEnvironmentLimitRequest struct {
+	Limit int `json:"limit"`
+}
+
+// AppHostingEnvironmentLimit is how many server-side app environments the company may hold and
+// holds. Only a platform operator sees HostingPool, or HostingPoolDetail when it could not be read.
+type AppHostingEnvironmentLimit struct {
+	HostingPool       *AppHostingPool `json:"hostingPool,omitempty"`
+	HostingPoolDetail string          `json:"hostingPoolDetail,omitempty"`
+	Limit             int             `json:"limit"`
+	Used              int             `json:"used"`
+}
+
+// AppHostingPool is Custd's Hosting capacity in units and what is left after every live
+// environment's slice. Each is nil when Hosting records no pool.
+type AppHostingPool struct {
+	Units     *int                  `json:"units"`
+	Total     *AppHostingPoolBudget `json:"total"`
+	Remaining *AppHostingPoolBudget `json:"remaining"`
+}
+
+// AppHostingPoolBudget is one pool budget. A remaining dimension is negative when more is held
+// than the recorded pool.
+type AppHostingPoolBudget struct {
+	CPURequestMillicores int `json:"cpuRequestMillicores"`
+	MemoryRequestMib     int `json:"memoryRequestMib"`
+	StorageLimitMib      int `json:"storageLimitMib"`
+}
+
+// AppHostingDatabaseExport is one export of the app's database: a dump the owner downloads before
+// ExpiresAt. ID is what DownloadDatabaseExport names.
+type AppHostingDatabaseExport struct {
+	RequestedAt   *time.Time `json:"requestedAt,omitempty"`
+	CompletedAt   *time.Time `json:"completedAt,omitempty"`
+	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
+	SizeBytes     *int64     `json:"sizeBytes,omitempty"`
+	FailureReason string     `json:"failureReason,omitempty"`
+	ID            string     `json:"id"`
+	Status        string     `json:"status"`
+	Format        string     `json:"format"`
+	RestoreTool   string     `json:"restoreTool"`
+	Downloadable  bool       `json:"downloadable"`
+}
+
+// AppHostingDatabaseExportList is the app's exports, newest first.
+type AppHostingDatabaseExportList struct {
+	Exports []AppHostingDatabaseExport `json:"exports"`
+}
+
+// AppHostingDatabaseExportDownload is a short-lived link to one export file. The link hands over
+// every row of the database: keep it out of logs.
+type AppHostingDatabaseExportDownload struct {
+	ExpiresAt   *time.Time `json:"expiresAt,omitempty"`
+	URL         string     `json:"url"`
+	FileName    string     `json:"fileName"`
+	RestoreTool string     `json:"restoreTool"`
 }
 
 // AppHostingLogs are the app's recent container output. Readable is false, with Detail, when the
@@ -304,9 +391,54 @@ func (h *AppHostingClient) Deploy(ctx context.Context, env AppHostingEnvironment
 	return appHostingRequest[AppHostingStatus](ctx, h, http.MethodPost, env, "/deploys", nil)
 }
 
-// Remove schedules removal of the app server, database and bucket.
-func (h *AppHostingClient) Remove(ctx context.Context, env AppHostingEnvironment) (*AppHostingStatus, error) {
-	return appHostingRequest[AppHostingStatus](ctx, h, http.MethodDelete, env, "", nil)
+// Remove schedules removal of the app server, database and bucket. confirm must name the project
+// environment's UUID again, so a caller names what it removes; app-delivery refuses any other
+// value with ProblemCodeRemovalNotConfirmed. The receipt arrives on a later Status once Hosting
+// accepts the removal.
+func (h *AppHostingClient) Remove(ctx context.Context, env AppHostingEnvironment, confirm string) (*AppHostingStatus, error) {
+	confirmation := strings.TrimSpace(confirm)
+	if confirmation == "" {
+		return nil, validationErrorf("custd: app hosting removal needs the project environment UUID as its confirmation")
+	}
+	return appHostingRequest[AppHostingStatus](ctx, h, http.MethodDelete, env, "?confirm="+url.QueryEscape(confirmation), nil)
+}
+
+// EnvironmentLimit reads how many server-side app environments the company may hold and holds.
+func (h *AppHostingClient) EnvironmentLimit(ctx context.Context, companySlug string) (*AppHostingEnvironmentLimit, error) {
+	path, err := appHostingLimitPath(companySlug)
+	if err != nil {
+		return nil, err
+	}
+	return appHostingCall[AppHostingEnvironmentLimit](ctx, h, http.MethodGet, path, nil)
+}
+
+// SetEnvironmentLimit changes the company's limit. Only a Custd platform operator may.
+func (h *AppHostingClient) SetEnvironmentLimit(ctx context.Context, companySlug string, request AppHostingEnvironmentLimitRequest) (*AppHostingEnvironmentLimit, error) {
+	path, err := appHostingLimitPath(companySlug)
+	if err != nil {
+		return nil, err
+	}
+	return appHostingCall[AppHostingEnvironmentLimit](ctx, h, http.MethodPut, path, request)
+}
+
+// RequestDatabaseExport asks for an export of the app's live database, as the owner does before
+// removal.
+func (h *AppHostingClient) RequestDatabaseExport(ctx context.Context, env AppHostingEnvironment) (*AppHostingDatabaseExport, error) {
+	return appHostingRequest[AppHostingDatabaseExport](ctx, h, http.MethodPost, env, "/database-exports", nil)
+}
+
+// DatabaseExports lists the app's database exports, without links.
+func (h *AppHostingClient) DatabaseExports(ctx context.Context, env AppHostingEnvironment) (*AppHostingDatabaseExportList, error) {
+	return appHostingRequest[AppHostingDatabaseExportList](ctx, h, http.MethodGet, env, "/database-exports", nil)
+}
+
+// DownloadDatabaseExport takes a short-lived link to one finished export.
+func (h *AppHostingClient) DownloadDatabaseExport(ctx context.Context, env AppHostingEnvironment, exportID string) (*AppHostingDatabaseExportDownload, error) {
+	export := strings.TrimSpace(exportID)
+	if export == "" {
+		return nil, validationErrorf("custd: app hosting export download needs an export id")
+	}
+	return appHostingRequest[AppHostingDatabaseExportDownload](ctx, h, http.MethodPost, env, "/database-exports/"+url.PathEscape(export)+"/download", nil)
 }
 
 // Status reads the app's state.
@@ -341,6 +473,14 @@ func (h *AppHostingClient) SelectRepository(ctx context.Context, env AppHostingE
 
 func appHostingCompanyPath(company string) string {
 	return "/api/v1/app-hosting/companies/" + url.PathEscape(company) + "/environments"
+}
+
+func appHostingLimitPath(companySlug string) (string, error) {
+	company := strings.TrimSpace(companySlug)
+	if company == "" {
+		return "", validationErrorf("custd: app hosting needs a company slug")
+	}
+	return "/api/v1/app-hosting/companies/" + url.PathEscape(company) + "/environment-limit", nil
 }
 
 func appHostingPath(env AppHostingEnvironment) (string, error) {

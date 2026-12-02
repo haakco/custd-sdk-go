@@ -1,0 +1,13 @@
+{
+  "maximal": {
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "fileName": "example",
+    "restoreTool": "example",
+    "url": "example"
+  },
+  "minimal": {
+    "fileName": "example",
+    "restoreTool": "example",
+    "url": "example"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "hostingPool": {
+      "remaining": {
+        "cpuRequestMillicores": 1,
+        "memoryRequestMib": 1,
+        "storageLimitMib": 1
+      },
+      "total": {
+        "cpuRequestMillicores": 1,
+        "memoryRequestMib": 1,
+        "storageLimitMib": 1
+      },
+      "units": 1
+    },
+    "hostingPoolDetail": "example",
+    "limit": 1,
+    "used": 1
+  },
+  "minimal": {
+    "limit": 1,
+    "used": 1
+  }
+}

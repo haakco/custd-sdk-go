@@ -29,7 +29,9 @@ type AppDiscoverySignIn struct {
 // AppDiscoveryDocument is a hosted app's public /.well-known/custd.json: where
 // its API is, its public Site key and what it can do.
 type AppDiscoveryDocument struct {
-	APIBaseURL            string              `json:"apiBaseUrl"`
+	APIBaseURL string `json:"apiBaseUrl"`
+	// AppServerURL is where the app's own server answers; empty when the app has no server.
+	AppServerURL          string              `json:"appServerUrl,omitempty"`
 	Host                  string              `json:"host"`
 	SiteUUID              string              `json:"siteUuid"`
 	BrowserKey            string              `json:"browserKey"`

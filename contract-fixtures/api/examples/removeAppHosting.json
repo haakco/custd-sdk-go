@@ -8,6 +8,11 @@
     "observedAt": "2026-11-20T06:00:00Z",
     "reasonCode": "hosting_refused",
     "reasonDetail": "example",
+    "removal": {
+      "dataRecoverableUntil": "2026-11-20T06:00:00Z",
+      "deletionApprovedAt": "2026-11-20T06:00:00Z",
+      "reference": "example"
+    },
     "removalRequested": true,
     "running": true,
     "sourceCommitSha": "example",

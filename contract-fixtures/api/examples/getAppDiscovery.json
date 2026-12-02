@@ -4,6 +4,7 @@
       "example"
     ],
     "apiBaseUrl": "example",
+    "appServerUrl": "https://example.com/",
     "browserKey": "example",
     "capabilities": [
       "example"
