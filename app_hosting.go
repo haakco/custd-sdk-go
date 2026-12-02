@@ -31,16 +31,33 @@ type AppHostingDeclaration struct {
 }
 
 // AppHostingServer is the app server. RepositorySelectionUUID comes from SelectRepository. Runtime is
-// dotnet, go, laravel, node, php, python, ruby or rust.
-// DATABASE_URL, the S3_* names and CUSTD_* names are reserved and may not appear in Env.
+// dotnet, go, laravel, node, python, ruby or rust. RunCommand starts the server, run in SourceRoot,
+// the repository directory the build runs in (empty for its root). SystemPackages are up to 16
+// unique operating system package names the build installs. Secrets name environment values whose
+// values are written with SetSecret; the server starts once every one has a value.
+// DATABASE_URL, the S3_* names and CUSTD_* names are reserved and may not appear in Env or Secrets.
 type AppHostingServer struct {
 	RepositorySelectionUUID string                    `json:"repositorySelectionUuid"`
+	SourceRoot              string                    `json:"sourceRoot,omitempty"`
+	RunCommand              []string                  `json:"runCommand"`
 	Runtime                 string                    `json:"runtime"`
 	RuntimeVersion          string                    `json:"runtimeVersion,omitempty"`
+	SystemPackages          []string                  `json:"systemPackages,omitempty"`
 	HealthPath              string                    `json:"healthPath"`
 	Env                     []AppHostingEnvVar        `json:"env,omitempty"`
+	Secrets                 []AppHostingSecretEnv     `json:"secrets,omitempty"`
 	Resources               AppHostingServerResources `json:"resources"`
 	Port                    int                       `json:"port"`
+}
+
+// AppHostingSecretEnv names one secret environment value. The declaration holds only its name.
+type AppHostingSecretEnv struct {
+	Name string `json:"name"`
+}
+
+// AppHostingSecretValue is one declared secret's value. It is written once and never returned.
+type AppHostingSecretValue struct {
+	Value string `json:"value"`
 }
 
 // AppHostingServerResources are CPU and memory requests and limits. A zero limit means none.
@@ -252,6 +269,33 @@ func (h *AppHostingClient) Declare(ctx context.Context, env AppHostingEnvironmen
 	return appHostingRequest[AppHostingDeclarationResponse](ctx, h, http.MethodPut, env, "/declaration", declaration)
 }
 
+// SetSecret writes the value of a secret the latest declaration names. The value goes to the app's
+// secret store and no call returns it. It is accepted once the app's status is secrets_required or
+// it runs its latest declaration.
+func (h *AppHostingClient) SetSecret(ctx context.Context, env AppHostingEnvironment, name, value string) error {
+	secret := strings.TrimSpace(name)
+	if secret == "" {
+		return validationErrorf("custd: app hosting secret needs a name")
+	}
+	path, err := appHostingPath(env)
+	if err != nil {
+		return err
+	}
+	_, err = appHostingSend(ctx, h, http.MethodPut, path+"/secrets/"+url.PathEscape(secret), AppHostingSecretValue{Value: value})
+	return err
+}
+
+// GiveServerCredential issues the app's server a new Custd credential and writes it into the
+// server's reserved CUSTD_* secrets; it is never returned. Calling it again rotates the credential.
+func (h *AppHostingClient) GiveServerCredential(ctx context.Context, env AppHostingEnvironment) error {
+	path, err := appHostingPath(env)
+	if err != nil {
+		return err
+	}
+	_, err = appHostingSend(ctx, h, http.MethodPost, path+"/server-credential", nil)
+	return err
+}
+
 // Deploy schedules a build of the selected repository's default branch.
 func (h *AppHostingClient) Deploy(ctx context.Context, env AppHostingEnvironment) (*AppHostingStatus, error) {
 	return appHostingRequest[AppHostingStatus](ctx, h, http.MethodPost, env, "/deploys", nil)
@@ -313,14 +357,7 @@ func appHostingRequest[T any](ctx context.Context, h *AppHostingClient, method s
 }
 
 func appHostingCall[T any](ctx context.Context, h *AppHostingClient, method, path string, payload any) (*T, error) {
-	body, err := encodeRequestBody(payload, "app hosting")
-	if err != nil {
-		return nil, err
-	}
-	_, response, err := h.client.exchangeChecked(ctx, "app hosting request", &bufferedRequest{
-		Method: method, URL: strings.TrimRight(h.client.config.BaseURL, "/") + path,
-		Headers: h.client.headers(false), Body: body,
-	})
+	response, err := appHostingSend(ctx, h, method, path, payload)
 	if err != nil {
 		return nil, err
 	}
@@ -329,4 +366,17 @@ func appHostingCall[T any](ctx context.Context, h *AppHostingClient, method, pat
 		return nil, fmt.Errorf("custd: decode app hosting response: %w", err)
 	}
 	return &out, nil
+}
+
+// appHostingSend sends one request and returns the accepted response body.
+func appHostingSend(ctx context.Context, h *AppHostingClient, method, path string, payload any) ([]byte, error) {
+	body, err := encodeRequestBody(payload, "app hosting")
+	if err != nil {
+		return nil, err
+	}
+	_, response, err := h.client.exchangeChecked(ctx, "app hosting request", &bufferedRequest{
+		Method: method, URL: strings.TrimRight(h.client.config.BaseURL, "/") + path,
+		Headers: h.client.headers(false), Body: body,
+	})
+	return response, err
 }

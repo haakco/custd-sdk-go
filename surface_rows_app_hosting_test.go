@@ -8,7 +8,7 @@ var appHostingSurfaceEnv = AppHostingEnvironment{CompanySlug: "acme", ProjectEnv
 
 var appHostingSurfaceRows = []surfaceRow{
 	{id: "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration", path: appHostingSurfacePath + "/declaration", call: func(e *surfaceEnv) error {
-		_, err := e.client.AppHosting.Declare(context.Background(), appHostingSurfaceEnv, &AppHostingDeclaration{Server: AppHostingServer{RepositorySelectionUUID: "sel-1", Runtime: "node", HealthPath: "/health", Port: 8080}})
+		_, err := e.client.AppHosting.Declare(context.Background(), appHostingSurfaceEnv, &AppHostingDeclaration{Server: AppHostingServer{RepositorySelectionUUID: "sel-1", Runtime: "node", RunCommand: []string{"./server"}, HealthPath: "/health", Port: 8080}})
 		return err
 	}},
 	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/deploys", path: appHostingSurfacePath + "/deploys", call: func(e *surfaceEnv) error {
@@ -58,5 +58,11 @@ var appHostingSurfaceRows = []surfaceRow{
 	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github", path: appHostingSurfacePath + "/github", call: func(e *surfaceEnv) error {
 		_, err := e.client.AppHosting.GitHub(context.Background(), appHostingSurfaceEnv)
 		return err
+	}},
+	{id: "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/secrets/{name}", path: appHostingSurfacePath + "/secrets/API_KEY", call: func(e *surfaceEnv) error {
+		return e.client.AppHosting.SetSecret(context.Background(), appHostingSurfaceEnv, "API_KEY", "value")
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/server-credential", path: appHostingSurfacePath + "/server-credential", call: func(e *surfaceEnv) error {
+		return e.client.AppHosting.GiveServerCredential(context.Background(), appHostingSurfaceEnv)
 	}},
 }

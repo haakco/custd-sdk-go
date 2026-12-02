@@ -29,8 +29,20 @@
           "memoryLimitMib": 1,
           "memoryRequestMib": 1
         },
+        "runCommand": [
+          "example"
+        ],
         "runtime": "dotnet",
-        "runtimeVersion": "example"
+        "runtimeVersion": "example",
+        "secrets": [
+          {
+            "name": "example"
+          }
+        ],
+        "sourceRoot": "example",
+        "systemPackages": [
+          "example"
+        ]
       }
     },
     "revision": 1
@@ -45,6 +57,7 @@
           "cpuRequestMillicores": 1,
           "memoryRequestMib": 1
         },
+        "runCommand": null,
         "runtime": "dotnet"
       }
     },
