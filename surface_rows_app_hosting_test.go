@@ -1,0 +1,54 @@
+package custd
+
+import "context"
+
+const appHostingSurfacePath = "/api/v1/app-hosting/companies/acme/environments/env-1"
+
+var appHostingSurfaceEnv = AppHostingEnvironment{CompanySlug: "acme", ProjectEnvironmentUUID: "env-1"}
+
+var appHostingSurfaceRows = []surfaceRow{
+	{id: "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration", path: appHostingSurfacePath + "/declaration", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Declare(context.Background(), appHostingSurfaceEnv, &AppHostingDeclaration{Server: AppHostingServer{RepositorySelectionUUID: "sel-1", Runtime: "node", HealthPath: "/health", Port: 8080}})
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/deploys", path: appHostingSurfacePath + "/deploys", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Deploy(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}", path: appHostingSurfacePath, call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Remove(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/status", path: appHostingSurfacePath + "/status", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Status(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/logs", path: appHostingSurfacePath + "/logs", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Logs(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/resources", path: appHostingSurfacePath + "/resources", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Resources(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/connect", path: appHostingSurfacePath + "/github/connect", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.ConnectGitHub(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/callback", path: appHostingSurfacePath + "/github/callback", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.CompleteGitHub(context.Background(), appHostingSurfaceEnv, AppHostingGitHubCallbackRequest{State: "s", Code: "c", InstallationID: 7})
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/repository", path: appHostingSurfacePath + "/github/repository", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.SelectRepository(context.Background(), appHostingSurfaceEnv, AppHostingGitHubRepositoryRequest{InstallationID: 7, RepositoryID: 9})
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration", path: appHostingSurfacePath + "/declaration", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Declaration(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/repository", path: appHostingSurfacePath + "/github/repository", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Repository(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+}

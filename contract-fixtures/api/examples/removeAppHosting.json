@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "appliedRevision": 1,
+    "attempts": 1,
+    "declaredRevision": 1,
+    "deployPending": true,
+    "nextAttemptAt": "2026-11-20T06:00:00Z",
+    "observedAt": "2026-11-20T06:00:00Z",
+    "reasonCode": "hosting_refused",
+    "reasonDetail": "example",
+    "removalRequested": true,
+    "running": true,
+    "sourceCommitSha": "example",
+    "state": "provisioning"
+  },
+  "minimal": {
+    "appliedRevision": 1,
+    "attempts": 1,
+    "declaredRevision": 1,
+    "deployPending": true,
+    "removalRequested": true,
+    "running": true,
+    "state": "provisioning"
+  }
+}

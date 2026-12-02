@@ -1,10 +1,10 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-01",
+    "apiReviewedAt": "2026-12-02",
     "sha256": {
-      "admin-api.openapi.yaml": "be968a9b11cc5a75a6b8b2c7d11565592553edabbc033170e776e0a3ca477730",
+      "admin-api.openapi.yaml": "358a121b06d2145e009a6c140d0fcb51e6ce0b733e9fed7de9038db3084baeb0",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "c6c1529106686f232de4b1498f666e94900aa26f12571ef724f4558cce67d253"
+      "api-operations.json": "b6fcad32c07c36209ffcc09973215238bc67aec896305b1ad39cb73ae28df003"
     }
   },
   "operations": [
@@ -7546,6 +7546,22 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api POST /internal/app-hosting/access",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/app-hosting/access",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/app-hosting/audit-events",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/app-hosting/audit-events",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api POST /internal/application-profile",
       "service": "admin-api",
       "method": "POST",
@@ -8810,6 +8826,145 @@
       "sdk": "required",
       "operationId": "queryReporting",
       "example": "examples/queryReporting.json"
+    },
+    {
+      "id": "app-delivery ANY /api/v1/app-hosting/companies/",
+      "service": "app-delivery",
+      "method": "ANY",
+      "path": "/api/v1/app-hosting/companies/",
+      "sdk": "excluded",
+      "reason": "router mount prefix with no operation at this exact path"
+    },
+    {
+      "id": "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}",
+      "service": "app-delivery",
+      "method": "DELETE",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}",
+      "sdk": "required",
+      "operationId": "removeAppHosting",
+      "example": "examples/removeAppHosting.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration",
+      "sdk": "required",
+      "operationId": "getAppHostingDeclaration",
+      "example": "examples/getAppHostingDeclaration.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/repository",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/repository",
+      "sdk": "required",
+      "operationId": "getAppHostingRepository",
+      "example": "examples/getAppHostingRepository.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/logs",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/logs",
+      "sdk": "required",
+      "operationId": "getAppHostingLogs",
+      "example": "examples/getAppHostingLogs.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/resources",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/resources",
+      "sdk": "required",
+      "operationId": "getAppHostingResources",
+      "example": "examples/getAppHostingResources.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/status",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/status",
+      "sdk": "required",
+      "operationId": "getAppHostingStatus",
+      "example": "examples/getAppHostingStatus.json"
+    },
+    {
+      "id": "app-delivery GET /health/live",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery GET /health/ready",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery GET /metrics",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/deploys",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/deploys",
+      "sdk": "required",
+      "operationId": "deployAppHosting",
+      "example": "examples/deployAppHosting.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/callback",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/callback",
+      "sdk": "required",
+      "operationId": "completeAppHostingGitHub",
+      "example": "examples/completeAppHostingGitHub.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/connect",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/connect",
+      "sdk": "required",
+      "operationId": "connectAppHostingGitHub",
+      "example": "examples/connectAppHostingGitHub.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/repository",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/repository",
+      "sdk": "required",
+      "operationId": "selectAppHostingRepository",
+      "example": "examples/selectAppHostingRepository.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/github/webhooks",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/github/webhooks",
+      "sdk": "excluded",
+      "reason": "signed GitHub App webhook delivery; GitHub is its only caller"
+    },
+    {
+      "id": "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration",
+      "service": "app-delivery",
+      "method": "PUT",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration",
+      "sdk": "required",
+      "operationId": "declareAppHosting",
+      "example": "examples/declareAppHosting.json"
     },
     {
       "id": "billing DELETE /api/v1/billing/merchant",

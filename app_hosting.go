@@ -1,0 +1,270 @@
+package custd
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
+// AppHostingClient manages a project environment's server-side app: its declaration (an app
+// server built from a GitHub repository, with an optional PostgreSQL database and private bucket),
+// deploys, removal, read-back, and the Custd GitHub App connection.
+type AppHostingClient struct {
+	client *CustdClient
+}
+
+// AppHostingEnvironment addresses one company's project environment.
+type AppHostingEnvironment struct {
+	CompanySlug            string
+	ProjectEnvironmentUUID string
+}
+
+// AppHostingDeclaration is what the environment's server-side app needs. A nil Database or Bucket
+// is not provisioned.
+type AppHostingDeclaration struct {
+	Database *AppHostingDatabase `json:"database,omitempty"`
+	Bucket   *AppHostingBucket   `json:"bucket,omitempty"`
+	Server   AppHostingServer    `json:"server"`
+}
+
+// AppHostingServer is the app server. RepositorySelectionUUID comes from SelectRepository. Runtime is
+// dotnet, go, laravel, node, php, python, ruby or rust.
+// DATABASE_URL, the S3_* names and CUSTD_* names are reserved and may not appear in Env.
+type AppHostingServer struct {
+	RepositorySelectionUUID string                    `json:"repositorySelectionUuid"`
+	Runtime                 string                    `json:"runtime"`
+	RuntimeVersion          string                    `json:"runtimeVersion,omitempty"`
+	HealthPath              string                    `json:"healthPath"`
+	Env                     []AppHostingEnvVar        `json:"env,omitempty"`
+	Resources               AppHostingServerResources `json:"resources"`
+	Port                    int                       `json:"port"`
+}
+
+// AppHostingServerResources are CPU and memory requests and limits. A zero limit means none.
+type AppHostingServerResources struct {
+	CPURequestMillicores int `json:"cpuRequestMillicores"`
+	CPULimitMillicores   int `json:"cpuLimitMillicores,omitempty"`
+	MemoryRequestMib     int `json:"memoryRequestMib"`
+	MemoryLimitMib       int `json:"memoryLimitMib,omitempty"`
+}
+
+// AppHostingEnvVar is one public (non-secret) environment value.
+type AppHostingEnvVar struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// AppHostingDatabase is the app's PostgreSQL database. MigrationCommand runs once per release
+// before it serves; a failed run keeps the previous release serving.
+type AppHostingDatabase struct {
+	Engine           string   `json:"engine"`
+	Extensions       []string `json:"extensions,omitempty"`
+	MigrationCommand []string `json:"migrationCommand,omitempty"`
+}
+
+// AppHostingBucket is the environment's private bucket, sized in GiB.
+type AppHostingBucket struct {
+	PackageGib int `json:"packageGib"`
+}
+
+// AppHostingDeclarationResponse is the recorded declaration revision.
+type AppHostingDeclarationResponse struct {
+	Declaration AppHostingDeclaration `json:"declaration"`
+	Revision    int                   `json:"revision"`
+}
+
+// AppHostingStatus is the app's one state with its reason, and what is declared, applied and deployed.
+// State is provisioning, applying, ready, failed, removing or removed.
+type AppHostingStatus struct {
+	NextAttemptAt    *time.Time `json:"nextAttemptAt,omitempty"`
+	ObservedAt       *time.Time `json:"observedAt,omitempty"`
+	State            string     `json:"state"`
+	ReasonCode       string     `json:"reasonCode,omitempty"`
+	ReasonDetail     string     `json:"reasonDetail,omitempty"`
+	SourceCommitSHA  string     `json:"sourceCommitSha,omitempty"`
+	DeclaredRevision int        `json:"declaredRevision"`
+	AppliedRevision  int        `json:"appliedRevision"`
+	Attempts         int        `json:"attempts"`
+	DeployPending    bool       `json:"deployPending"`
+	RemovalRequested bool       `json:"removalRequested"`
+	Running          bool       `json:"running"`
+}
+
+// AppHostingLogs are the app's recent container output. Readable is false, with Detail, when the
+// output cannot be read yet.
+type AppHostingLogs struct {
+	Detail   string               `json:"detail,omitempty"`
+	Entries  []AppHostingLogEntry `json:"entries"`
+	Readable bool                 `json:"readable"`
+}
+
+// AppHostingLogEntry is one container's recent lines.
+type AppHostingLogEntry struct {
+	Container string   `json:"container"`
+	Lines     []string `json:"lines"`
+}
+
+// AppHostingResourceStatus is the environment's database and bucket, without credentials.
+type AppHostingResourceStatus struct {
+	Databases []AppHostingDatabaseStatus `json:"databases"`
+	Buckets   []AppHostingBucketStatus   `json:"buckets"`
+}
+
+// AppHostingDatabaseStatus is one database.
+type AppHostingDatabaseStatus struct {
+	RetirementFailure *string  `json:"retirementFailure,omitempty"`
+	Name              string   `json:"name"`
+	Engine            string   `json:"engine"`
+	RetirementStatus  string   `json:"retirementStatus,omitempty"`
+	Extensions        []string `json:"extensions"`
+}
+
+// AppHostingBucketStatus is one bucket's state and usage.
+type AppHostingBucketStatus struct {
+	UsedBytes     *int64 `json:"usedBytes,omitempty"`
+	Name          string `json:"name"`
+	Status        string `json:"status"`
+	StatusMessage string `json:"statusMessage,omitempty"`
+	CapacityBytes int64  `json:"capacityBytes"`
+	UsageStale    bool   `json:"usageStale"`
+}
+
+// AppHostingGitHubConnect is the Custd GitHub App install URL to open in a browser, and its expiry.
+type AppHostingGitHubConnect struct {
+	ExpiresAt  time.Time `json:"expiresAt"`
+	InstallURL string    `json:"installUrl"`
+}
+
+// AppHostingGitHubCallbackRequest is what GitHub's redirect gave the callback page.
+type AppHostingGitHubCallbackRequest struct {
+	State          string `json:"state"`
+	Code           string `json:"code"`
+	InstallationID int64  `json:"installationId"`
+}
+
+// AppHostingGitHubCallback is the verified installation and the repositories the company may select.
+type AppHostingGitHubCallback struct {
+	AccountLogin   string                       `json:"accountLogin"`
+	Repositories   []AppHostingGitHubRepository `json:"repositories"`
+	InstallationID int64                        `json:"installationId"`
+}
+
+// AppHostingGitHubRepository is one repository the installer and the installation can both access.
+type AppHostingGitHubRepository struct {
+	FullName      string `json:"fullName"`
+	DefaultBranch string `json:"defaultBranch"`
+	ID            int64  `json:"id"`
+	Private       bool   `json:"private"`
+}
+
+// AppHostingGitHubRepositoryRequest selects one repository of a connected installation.
+type AppHostingGitHubRepositoryRequest struct {
+	InstallationID int64 `json:"installationId"`
+	RepositoryID   int64 `json:"repositoryId"`
+}
+
+// AppHostingGitHubRepositorySelection is the environment's selected repository. Status is active,
+// suspended or removed.
+type AppHostingGitHubRepositorySelection struct {
+	RepositorySelectionUUID string `json:"repositorySelectionUuid"`
+	RepositoryFullName      string `json:"repositoryFullName"`
+	Status                  string `json:"status"`
+	InstallationID          int64  `json:"installationId"`
+	RepositoryID            int64  `json:"repositoryId"`
+}
+
+// AppHostingSelectedRepository is the environment's repository: Connected is false, with no
+// Repository, until one is selected.
+type AppHostingSelectedRepository struct {
+	Repository *AppHostingGitHubRepositorySelection `json:"repository,omitempty"`
+	Connected  bool                                 `json:"connected"`
+}
+
+// Declaration reads the latest declared revision.
+func (h *AppHostingClient) Declaration(ctx context.Context, env AppHostingEnvironment) (*AppHostingDeclarationResponse, error) {
+	return appHostingRequest[AppHostingDeclarationResponse](ctx, h, http.MethodGet, env, "/declaration", nil)
+}
+
+// Repository reads the environment's selected repository.
+func (h *AppHostingClient) Repository(ctx context.Context, env AppHostingEnvironment) (*AppHostingSelectedRepository, error) {
+	return appHostingRequest[AppHostingSelectedRepository](ctx, h, http.MethodGet, env, "/github/repository", nil)
+}
+
+// Declare records the environment's declaration; an identical declaration returns its revision.
+func (h *AppHostingClient) Declare(ctx context.Context, env AppHostingEnvironment, declaration *AppHostingDeclaration) (*AppHostingDeclarationResponse, error) {
+	return appHostingRequest[AppHostingDeclarationResponse](ctx, h, http.MethodPut, env, "/declaration", declaration)
+}
+
+// Deploy schedules a build of the selected repository's default branch.
+func (h *AppHostingClient) Deploy(ctx context.Context, env AppHostingEnvironment) (*AppHostingStatus, error) {
+	return appHostingRequest[AppHostingStatus](ctx, h, http.MethodPost, env, "/deploys", nil)
+}
+
+// Remove schedules removal of the app server, database and bucket.
+func (h *AppHostingClient) Remove(ctx context.Context, env AppHostingEnvironment) (*AppHostingStatus, error) {
+	return appHostingRequest[AppHostingStatus](ctx, h, http.MethodDelete, env, "", nil)
+}
+
+// Status reads the app's state.
+func (h *AppHostingClient) Status(ctx context.Context, env AppHostingEnvironment) (*AppHostingStatus, error) {
+	return appHostingRequest[AppHostingStatus](ctx, h, http.MethodGet, env, "/status", nil)
+}
+
+// Logs reads the app's recent container output.
+func (h *AppHostingClient) Logs(ctx context.Context, env AppHostingEnvironment) (*AppHostingLogs, error) {
+	return appHostingRequest[AppHostingLogs](ctx, h, http.MethodGet, env, "/logs", nil)
+}
+
+// Resources reads the environment's database and bucket.
+func (h *AppHostingClient) Resources(ctx context.Context, env AppHostingEnvironment) (*AppHostingResourceStatus, error) {
+	return appHostingRequest[AppHostingResourceStatus](ctx, h, http.MethodGet, env, "/resources", nil)
+}
+
+// ConnectGitHub starts connecting GitHub and returns the install URL to open in a browser.
+func (h *AppHostingClient) ConnectGitHub(ctx context.Context, env AppHostingEnvironment) (*AppHostingGitHubConnect, error) {
+	return appHostingRequest[AppHostingGitHubConnect](ctx, h, http.MethodPost, env, "/github/connect", nil)
+}
+
+// CompleteGitHub finishes a connection the same principal started, with what GitHub's redirect gave.
+func (h *AppHostingClient) CompleteGitHub(ctx context.Context, env AppHostingEnvironment, request AppHostingGitHubCallbackRequest) (*AppHostingGitHubCallback, error) {
+	return appHostingRequest[AppHostingGitHubCallback](ctx, h, http.MethodPost, env, "/github/callback", request)
+}
+
+// SelectRepository selects the environment's repository; a declaration names it by its UUID.
+func (h *AppHostingClient) SelectRepository(ctx context.Context, env AppHostingEnvironment, request AppHostingGitHubRepositoryRequest) (*AppHostingGitHubRepositorySelection, error) {
+	return appHostingRequest[AppHostingGitHubRepositorySelection](ctx, h, http.MethodPost, env, "/github/repository", request)
+}
+
+func appHostingPath(env AppHostingEnvironment) (string, error) {
+	company, environment := strings.TrimSpace(env.CompanySlug), strings.TrimSpace(env.ProjectEnvironmentUUID)
+	if company == "" || environment == "" {
+		return "", validationErrorf("custd: app hosting needs a company slug and a project environment UUID")
+	}
+	return "/api/v1/app-hosting/companies/" + url.PathEscape(company) + "/environments/" + url.PathEscape(environment), nil
+}
+
+func appHostingRequest[T any](ctx context.Context, h *AppHostingClient, method string, env AppHostingEnvironment, suffix string, payload any) (*T, error) {
+	path, err := appHostingPath(env)
+	if err != nil {
+		return nil, err
+	}
+	body, err := encodeRequestBody(payload, "app hosting")
+	if err != nil {
+		return nil, err
+	}
+	_, response, err := h.client.exchangeChecked(ctx, "app hosting request", &bufferedRequest{
+		Method: method, URL: strings.TrimRight(h.client.config.BaseURL, "/") + path + suffix,
+		Headers: h.client.headers(false), Body: body,
+	})
+	if err != nil {
+		return nil, err
+	}
+	var out T
+	if err := unmarshalResponse(response, &out); err != nil {
+		return nil, fmt.Errorf("custd: decode app hosting response: %w", err)
+	}
+	return &out, nil
+}

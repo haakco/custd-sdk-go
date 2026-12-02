@@ -1,0 +1,29 @@
+{
+  "maximal": {
+    "buckets": [
+      {
+        "capacityBytes": 1,
+        "name": "example",
+        "status": "example",
+        "statusMessage": "example",
+        "usageStale": true,
+        "usedBytes": 1
+      }
+    ],
+    "databases": [
+      {
+        "engine": "example",
+        "extensions": [
+          "example"
+        ],
+        "name": "example",
+        "retirementFailure": "example",
+        "retirementStatus": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "buckets": null,
+    "databases": null
+  }
+}

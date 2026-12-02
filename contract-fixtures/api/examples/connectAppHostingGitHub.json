@@ -1,0 +1,10 @@
+{
+  "maximal": {
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "installUrl": "https://example.com/"
+  },
+  "minimal": {
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "installUrl": "https://example.com/"
+  }
+}

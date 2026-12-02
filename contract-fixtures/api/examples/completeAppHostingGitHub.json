@@ -1,0 +1,19 @@
+{
+  "maximal": {
+    "accountLogin": "example",
+    "installationId": 1,
+    "repositories": [
+      {
+        "defaultBranch": "example",
+        "fullName": "example",
+        "id": 1,
+        "private": true
+      }
+    ]
+  },
+  "minimal": {
+    "accountLogin": "example",
+    "installationId": 1,
+    "repositories": null
+  }
+}

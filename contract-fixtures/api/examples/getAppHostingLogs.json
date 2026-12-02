@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "detail": "example",
+    "entries": [
+      {
+        "container": "example",
+        "lines": [
+          "example"
+        ]
+      }
+    ],
+    "readable": true
+  },
+  "minimal": {
+    "entries": null,
+    "readable": true
+  }
+}
