@@ -183,6 +183,60 @@ type AppHostingSelectedRepository struct {
 	Connected  bool                                 `json:"connected"`
 }
 
+// AppHostingEnvironmentList is the company's server-side apps, ordered by project environment UUID.
+type AppHostingEnvironmentList struct {
+	Environments []AppHostingEnvironmentSummary `json:"environments"`
+}
+
+// AppHostingEnvironmentSummary is one project environment's app at a glance.
+type AppHostingEnvironmentSummary struct {
+	ObservedAt             *time.Time `json:"observedAt,omitempty"`
+	ProjectEnvironmentUUID string     `json:"projectEnvironmentUuid"`
+	State                  string     `json:"state"`
+	ReasonCode             string     `json:"reasonCode,omitempty"`
+	DeclaredRevision       int        `json:"declaredRevision"`
+	AppliedRevision        int        `json:"appliedRevision"`
+	DeployPending          bool       `json:"deployPending"`
+	RemovalRequested       bool       `json:"removalRequested"`
+	Running                bool       `json:"running"`
+}
+
+// AppHostingGitHubConnection is the company's GitHub connection: whether the Custd GitHub App is
+// configured, and each installation with the repositories its installer was shown.
+type AppHostingGitHubConnection struct {
+	Installations []AppHostingGitHubInstallation `json:"installations"`
+	Configured    bool                           `json:"configured"`
+}
+
+// AppHostingGitHubInstallation is one live installation. Status is active, suspended or removed.
+type AppHostingGitHubInstallation struct {
+	Status         string                            `json:"status"`
+	AccountLogin   string                            `json:"accountLogin"`
+	Repositories   []AppHostingGitHubShownRepository `json:"repositories"`
+	InstallationID int64                             `json:"installationId"`
+}
+
+// AppHostingGitHubShownRepository is one repository the installer was shown.
+type AppHostingGitHubShownRepository struct {
+	FullName string `json:"fullName"`
+	ID       int64  `json:"id"`
+}
+
+// List reads the company's server-side apps.
+func (h *AppHostingClient) List(ctx context.Context, companySlug string) (*AppHostingEnvironmentList, error) {
+	company := strings.TrimSpace(companySlug)
+	if company == "" {
+		return nil, validationErrorf("custd: app hosting needs a company slug")
+	}
+	return appHostingCall[AppHostingEnvironmentList](ctx, h, http.MethodGet, appHostingCompanyPath(company), nil)
+}
+
+// GitHub reads the company's GitHub connection, so a client without a browser callback can select
+// a repository.
+func (h *AppHostingClient) GitHub(ctx context.Context, env AppHostingEnvironment) (*AppHostingGitHubConnection, error) {
+	return appHostingRequest[AppHostingGitHubConnection](ctx, h, http.MethodGet, env, "/github", nil)
+}
+
 // Declaration reads the latest declared revision.
 func (h *AppHostingClient) Declaration(ctx context.Context, env AppHostingEnvironment) (*AppHostingDeclarationResponse, error) {
 	return appHostingRequest[AppHostingDeclarationResponse](ctx, h, http.MethodGet, env, "/declaration", nil)
@@ -238,12 +292,16 @@ func (h *AppHostingClient) SelectRepository(ctx context.Context, env AppHostingE
 	return appHostingRequest[AppHostingGitHubRepositorySelection](ctx, h, http.MethodPost, env, "/github/repository", request)
 }
 
+func appHostingCompanyPath(company string) string {
+	return "/api/v1/app-hosting/companies/" + url.PathEscape(company) + "/environments"
+}
+
 func appHostingPath(env AppHostingEnvironment) (string, error) {
 	company, environment := strings.TrimSpace(env.CompanySlug), strings.TrimSpace(env.ProjectEnvironmentUUID)
 	if company == "" || environment == "" {
 		return "", validationErrorf("custd: app hosting needs a company slug and a project environment UUID")
 	}
-	return "/api/v1/app-hosting/companies/" + url.PathEscape(company) + "/environments/" + url.PathEscape(environment), nil
+	return appHostingCompanyPath(company) + "/" + url.PathEscape(environment), nil
 }
 
 func appHostingRequest[T any](ctx context.Context, h *AppHostingClient, method string, env AppHostingEnvironment, suffix string, payload any) (*T, error) {
@@ -251,12 +309,16 @@ func appHostingRequest[T any](ctx context.Context, h *AppHostingClient, method s
 	if err != nil {
 		return nil, err
 	}
+	return appHostingCall[T](ctx, h, method, path+suffix, payload)
+}
+
+func appHostingCall[T any](ctx context.Context, h *AppHostingClient, method, path string, payload any) (*T, error) {
 	body, err := encodeRequestBody(payload, "app hosting")
 	if err != nil {
 		return nil, err
 	}
 	_, response, err := h.client.exchangeChecked(ctx, "app hosting request", &bufferedRequest{
-		Method: method, URL: strings.TrimRight(h.client.config.BaseURL, "/") + path + suffix,
+		Method: method, URL: strings.TrimRight(h.client.config.BaseURL, "/") + path,
 		Headers: h.client.headers(false), Body: body,
 	})
 	if err != nil {

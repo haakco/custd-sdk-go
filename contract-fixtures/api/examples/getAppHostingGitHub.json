@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "configured": true,
+    "installations": [
+      {
+        "accountLogin": "example",
+        "installationId": 1,
+        "repositories": [
+          {
+            "fullName": "example",
+            "id": 1
+          }
+        ],
+        "status": "active"
+      }
+    ]
+  },
+  "minimal": {
+    "configured": true,
+    "installations": null
+  }
+}

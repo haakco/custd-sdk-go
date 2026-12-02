@@ -51,4 +51,12 @@ var appHostingSurfaceRows = []surfaceRow{
 		_, err := e.client.AppHosting.Repository(context.Background(), appHostingSurfaceEnv)
 		return err
 	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments", path: "/api/v1/app-hosting/companies/acme/environments", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.List(context.Background(), "acme")
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github", path: appHostingSurfacePath + "/github", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.GitHub(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
 }
