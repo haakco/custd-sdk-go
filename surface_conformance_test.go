@@ -85,6 +85,7 @@ func allSurfaceRows() []surfaceRow {
 	rows = append(rows, appItemSurfaceRows...)
 	rows = append(rows, appMessageSurfaceRows...)
 	rows = append(rows, appHostingSurfaceRows...)
+	rows = append(rows, appWriteSurfaceRows...)
 	rows = append(rows, storefrontSurfaceRows...)
 	rows = append(rows, emailSurfaceRows...)
 	rows = append(rows, operationsSurfaceRows...)

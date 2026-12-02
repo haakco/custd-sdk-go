@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-02",
     "sha256": {
-      "admin-api.openapi.yaml": "f611062f3e9848853a1971739dde344d84265a12471ccaf591d763b0686f69ae",
+      "admin-api.openapi.yaml": "9f43daa0f716c8e16554a80cdb55ce2ccaa1232e5589c7e0ba631d6d08fa2672",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "d2014465f1f3f21580540fef38d6f3e0a29f752b373b0b1e6ea991dc6f42bf7a"
+      "api-operations.json": "a228601d08fd65c0a7bb143a5567dff9d87d72d41a3952b757fe3ade2597ae23"
     }
   },
   "operations": [
@@ -119,6 +119,14 @@
       "path": "/api/v1/admin/apps/{slug}/purchase-handoff-credentials/{clientId}",
       "sdk": "required",
       "operationId": "deleteAppPurchaseHandoffCredential"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/apps/{slug}/server-credentials/{clientId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/apps/{slug}/server-credentials/{clientId}",
+      "sdk": "required",
+      "operationId": "deleteAppServerCredential"
     },
     {
       "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/logo",
@@ -701,6 +709,15 @@
       "sdk": "required",
       "operationId": "listAppPurchaseHandoffCredentials",
       "example": "examples/listAppPurchaseHandoffCredentials.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/apps/{slug}/server-credentials",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/apps/{slug}/server-credentials",
+      "sdk": "required",
+      "operationId": "listAppServerCredentials",
+      "example": "examples/listAppServerCredentials.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/audit/events",
@@ -4572,6 +4589,15 @@
       "example": "examples/createApp.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/apps/{slug}/audit-events",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/apps/{slug}/audit-events",
+      "sdk": "required",
+      "operationId": "recordAppAuditEvents",
+      "example": "examples/recordAppAuditEvents.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/apps/{slug}/deploy-credentials",
       "service": "admin-api",
       "method": "POST",
@@ -4617,6 +4643,15 @@
       "example": "examples/resumeApp.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/apps/{slug}/server-credentials",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/apps/{slug}/server-credentials",
+      "sdk": "required",
+      "operationId": "createAppServerCredential",
+      "example": "examples/createAppServerCredential.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/apps/{slug}/sign-in",
       "service": "admin-api",
       "method": "POST",
@@ -4624,6 +4659,15 @@
       "sdk": "required",
       "operationId": "setAppSignIn",
       "example": "examples/setAppSignIn.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/apps/{slug}/usage",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/apps/{slug}/usage",
+      "sdk": "required",
+      "operationId": "recordAppUsage",
+      "example": "examples/recordAppUsage.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/auth-projects",

@@ -1,0 +1,128 @@
+package custd
+
+import (
+	"context"
+	"net/http"
+	"net/url"
+	"time"
+)
+
+// An app's own running server sends Custd its audit events and usage with an
+// app server credential. The app keeps its records; Custd keeps only names,
+// ids, outcomes and quantities, which the tenant reads through the audit
+// events read and the usage report.
+
+// App audit outcomes. An app records what finished.
+const (
+	AppAuditOutcomeSuccess = "success"
+	AppAuditOutcomeFailure = "failure"
+	AppAuditOutcomeDenied  = "denied"
+)
+
+// AppServerCredential is a credential the app's own server uses to record
+// its audit events and usage. The secret is in this response only.
+type AppServerCredential struct {
+	ClientID     string `json:"clientId"`
+	ClientSecret string `json:"clientSecret"`
+	App          string `json:"app"`
+	Scope        string `json:"scope"`
+}
+
+// AppServerCredentialList is the metadata of an app's active server credentials.
+type AppServerCredentialList struct {
+	Credentials []AppDeployCredentialSummary `json:"credentials"`
+}
+
+// AppAuditEvent is one finished action the app records. EventID is the app's
+// own UUID for it; sending it again is a duplicate. Action and ResourceType
+// are lowercase dot-separated names, stored as app.<name>. ResourceID is an
+// id, never content or personal data.
+type AppAuditEvent struct {
+	EventID      string    `json:"eventId"`
+	Action       string    `json:"action"`
+	ResourceType string    `json:"resourceType"`
+	ResourceID   string    `json:"resourceId,omitempty"`
+	Outcome      string    `json:"outcome"`
+	OccurredAt   time.Time `json:"occurredAt"`
+}
+
+// AppAuditEventBatch is 1 to 100 audit events.
+type AppAuditEventBatch struct {
+	Events []AppAuditEvent `json:"events"`
+}
+
+// AppUsageFact is one usage quantity the app measured. Sequence is the app's
+// own increasing id for it, such as its outbox row id; sending it again with
+// the same values is a duplicate. The meter is shown as app.<slug>.<meter>
+// and keeps the unit of its first fact.
+type AppUsageFact struct {
+	Sequence   int64     `json:"sequence"`
+	Meter      string    `json:"meter"`
+	Unit       string    `json:"unit"`
+	Quantity   int64     `json:"quantity"`
+	OccurredAt time.Time `json:"occurredAt"`
+}
+
+// AppUsageBatch is 1 to 200 usage facts.
+type AppUsageBatch struct {
+	Facts []AppUsageFact `json:"facts"`
+}
+
+// AppWriteResult counts what one write recorded and what Custd already had.
+type AppWriteResult struct {
+	Recorded   int `json:"recorded"`
+	Duplicates int `json:"duplicates"`
+}
+
+func appServerCredentialsPath(slug string) string {
+	return appPath(slug) + "/server-credentials"
+}
+
+// ListAppServerCredentials lists an app's server credentials.
+func (c *AuthProjectAdminClient) ListAppServerCredentials(
+	ctx context.Context, slug string, options AuthProjectRequestOptions,
+) (*AppServerCredentialList, error) {
+	var out AppServerCredentialList
+	err := c.admin.requestWithHeaders(ctx, http.MethodGet, appServerCredentialsPath(slug), nil, &out, authProjectHeaders(options))
+	return &out, err
+}
+
+// CreateAppServerCredential creates a client-credentials OAuth client holding
+// apps.audit.write and apps.usage.write that reaches only this app's audit
+// and usage writes.
+func (c *AuthProjectAdminClient) CreateAppServerCredential(
+	ctx context.Context, slug string, options AuthProjectRequestOptions,
+) (*AppServerCredential, error) {
+	var out AppServerCredential
+	err := c.admin.requestWithHeaders(ctx, http.MethodPost, appServerCredentialsPath(slug), nil, &out, authProjectHeaders(options))
+	return &out, err
+}
+
+// DeleteAppServerCredential removes a server credential. Repeating a delete
+// that failed part-way finishes it.
+func (c *AuthProjectAdminClient) DeleteAppServerCredential(
+	ctx context.Context, slug, clientID string, options AuthProjectRequestOptions,
+) error {
+	path := appServerCredentialsPath(slug) + "/" + url.PathEscape(clientID)
+	return c.admin.requestWithHeaders(ctx, http.MethodDelete, path, nil, nil, authProjectHeaders(options))
+}
+
+// RecordAppAuditEvents records the app's audit events. Call it with the app's
+// server credential.
+func (c *AuthProjectAdminClient) RecordAppAuditEvents(
+	ctx context.Context, slug string, batch AppAuditEventBatch,
+) (*AppWriteResult, error) {
+	var out AppWriteResult
+	err := c.admin.request(ctx, http.MethodPost, appPath(slug)+"/audit-events", batch, &out)
+	return &out, err
+}
+
+// RecordAppUsage records the app's usage facts. Call it with the app's server
+// credential.
+func (c *AuthProjectAdminClient) RecordAppUsage(
+	ctx context.Context, slug string, batch AppUsageBatch,
+) (*AppWriteResult, error) {
+	var out AppWriteResult
+	err := c.admin.request(ctx, http.MethodPost, appPath(slug)+"/usage", batch, &out)
+	return &out, err
+}
