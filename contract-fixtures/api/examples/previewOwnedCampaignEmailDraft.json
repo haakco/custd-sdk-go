@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "preview": {
+      "html": "example",
+      "subject": "example",
+      "text": "example"
+    },
+    "publication": {
+      "artifactJson": "example",
+      "revision": "example"
+    }
+  },
+  "minimal": {
+    "preview": {
+      "html": "example",
+      "subject": "example",
+      "text": "example"
+    },
+    "publication": {
+      "artifactJson": "example",
+      "revision": "example"
+    }
+  }
+}

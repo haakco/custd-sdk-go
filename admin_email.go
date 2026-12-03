@@ -59,6 +59,48 @@ type PublishCampaignEmailRevisionRequest struct {
 	Revision     string `json:"revision"`
 }
 
+type PublishOwnedCampaignEmailRevisionRequest struct {
+	ArtifactJSON string `json:"artifactJson"`
+	OwnerSubject string `json:"ownerSubject"`
+	Revision     string `json:"revision"`
+}
+
+type PreviewOwnedCampaignEmailRevisionRequest struct {
+	OwnerSubject string            `json:"ownerSubject"`
+	Slots        map[string]string `json:"slots"`
+}
+
+type CampaignDraftSource struct {
+	SourceFormat string            `json:"sourceFormat"`
+	Markup       string            `json:"markup"`
+	Subject      string            `json:"subject"`
+	PreviewText  string            `json:"previewText"`
+	Text         string            `json:"text"`
+	Variables    map[string]string `json:"variables"`
+}
+
+type PreviewOwnedCampaignEmailDraftRequest struct {
+	OwnerSubject string              `json:"ownerSubject"`
+	Source       CampaignDraftSource `json:"source"`
+	Values       map[string]string   `json:"values"`
+}
+
+type CampaignDraftPreviewContent struct {
+	Subject string `json:"subject"`
+	HTML    string `json:"html"`
+	Text    string `json:"text"`
+}
+
+type CampaignDraftPublication struct {
+	Revision     string `json:"revision"`
+	ArtifactJSON string `json:"artifactJson"`
+}
+
+type CampaignDraftPreviewResult struct {
+	Preview     CampaignDraftPreviewContent `json:"preview"`
+	Publication CampaignDraftPublication    `json:"publication"`
+}
+
 type CampaignEmailRevision struct {
 	ArtifactJSON string    `json:"artifactJson"`
 	PublishedAt  time.Time `json:"publishedAt"`
@@ -71,6 +113,7 @@ type CampaignRenderRequest struct {
 
 type CampaignRenderResult struct {
 	CompanyUUID string `json:"companyUuid"`
+	CompanySlug string `json:"companySlug"`
 	HTML        string `json:"html"`
 	Subject     string `json:"subject"`
 	Text        string `json:"text"`

@@ -134,6 +134,43 @@ var clientSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api POST /api/v1/data-spaces/{slug}/campaign-email-revisions",
+		path: "/api/v1/data-spaces/a1/campaign-email-revisions",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Provisioning.DataSpaces.PublishOwnedCampaignEmailRevision(
+				context.Background(), "a1", PublishOwnedCampaignEmailRevisionRequest{
+					ArtifactJSON: "x", OwnerSubject: "actor", Revision: "revision",
+				},
+			)
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/data-spaces/{slug}/campaign-email-drafts/preview",
+		path: "/api/v1/data-spaces/a1/campaign-email-drafts/preview",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Provisioning.DataSpaces.PreviewOwnedCampaignEmailDraft(
+				context.Background(), "a1", PreviewOwnedCampaignEmailDraftRequest{
+					OwnerSubject: "actor",
+					Source:       CampaignDraftSource{SourceFormat: "mjml", Markup: "<mjml/>", Subject: "Subject", PreviewText: "Preview", Text: "Text", Variables: map[string]string{}},
+					Values:       map[string]string{},
+				},
+			)
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/data-spaces/{slug}/campaign-email-revisions/{revision}/preview",
+		path: "/api/v1/data-spaces/a1/campaign-email-revisions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/preview",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Provisioning.DataSpaces.PreviewOwnedCampaignEmailRevision(
+				context.Background(), "a1", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				PreviewOwnedCampaignEmailRevisionRequest{OwnerSubject: "actor", Slots: map[string]string{}},
+			)
+			return err
+		},
+	},
+	{
 		id:   "admin-api GET /api/v1/data-spaces",
 		path: "/api/v1/data-spaces",
 		call: func(e *surfaceEnv) error {

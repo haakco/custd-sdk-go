@@ -125,6 +125,9 @@ const ScopeTemplateHostingEmailDelivery = "hosting-email-delivery"
 // space's reporting and Site Insights with.
 const ScopeTemplateHostingPanelRead = "hosting-panel-read"
 
+// ScopeTemplateHostingCampaignRender mints a credential limited to rendering campaign email revisions.
+const ScopeTemplateHostingCampaignRender = "hosting-campaign-render"
+
 type ProducerProvisionRequest struct {
 	CompanySlug   string   `json:"companySlug"`
 	ProducerSlug  string   `json:"producerSlug"`

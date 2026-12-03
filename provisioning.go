@@ -101,6 +101,43 @@ func (c *DataSpaceProvisioningClient) Revoke(ctx context.Context, slug, parentCo
 	return c.provisioning.request(ctx, http.MethodDelete, path, nil, nil)
 }
 
+// PublishOwnedCampaignEmailRevision publishes an immutable campaign revision in the named data space.
+func (c *DataSpaceProvisioningClient) PublishOwnedCampaignEmailRevision(
+	ctx context.Context,
+	slug string,
+	req PublishOwnedCampaignEmailRevisionRequest,
+) (*CampaignEmailRevision, error) {
+	var revision CampaignEmailRevision
+	path := "/data-spaces/" + url.PathEscape(slug) + "/campaign-email-revisions"
+	err := c.provisioning.request(ctx, http.MethodPost, path, req, &revision)
+	return &revision, err
+}
+
+// PreviewOwnedCampaignEmailRevision renders an exact published revision in the named data space without sending.
+func (c *DataSpaceProvisioningClient) PreviewOwnedCampaignEmailRevision(
+	ctx context.Context,
+	slug string,
+	revision string,
+	req PreviewOwnedCampaignEmailRevisionRequest,
+) (*CampaignRenderResult, error) {
+	var result CampaignRenderResult
+	path := "/data-spaces/" + url.PathEscape(slug) + "/campaign-email-revisions/" + url.PathEscape(revision) + "/preview"
+	err := c.provisioning.request(ctx, http.MethodPost, path, req, &result)
+	return &result, err
+}
+
+// PreviewOwnedCampaignEmailDraft compiles a new campaign email draft in the named data space without sending.
+func (c *DataSpaceProvisioningClient) PreviewOwnedCampaignEmailDraft(
+	ctx context.Context,
+	slug string,
+	req PreviewOwnedCampaignEmailDraftRequest,
+) (*CampaignDraftPreviewResult, error) {
+	var result CampaignDraftPreviewResult
+	path := "/data-spaces/" + url.PathEscape(slug) + "/campaign-email-drafts/preview"
+	err := c.provisioning.request(ctx, http.MethodPost, path, req, &result)
+	return &result, err
+}
+
 // DataSpaceErasureStatus is where a data space erasure is in its life.
 type DataSpaceErasureStatus string
 
