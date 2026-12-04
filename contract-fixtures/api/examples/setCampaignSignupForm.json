@@ -1,0 +1,9 @@
+{
+  "maximal": {
+    "enabled": true,
+    "url": "https://example.com/"
+  },
+  "minimal": {
+    "enabled": true
+  }
+}

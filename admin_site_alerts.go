@@ -10,8 +10,16 @@ import (
 // EmailRecipient means the tenant's own alert destinations; a set one emails that Site's alerts
 // there instead, so a reseller can alert the customer whose site it is.
 type AdminSiteAlertDestination struct {
-	SiteUUID       string `json:"siteUuid"`
-	EmailRecipient string `json:"emailRecipient,omitempty"`
+	SiteUUID       string               `json:"siteUuid"`
+	EmailRecipient string               `json:"emailRecipient,omitempty"`
+	ErrorAlerts    *SiteErrorAlertRoute `json:"errorAlerts,omitempty"`
+}
+
+// SiteErrorAlertRoute describes the effective destination without exposing recipient addresses.
+type SiteErrorAlertRoute struct {
+	Source         string `json:"source"`
+	Channel        string `json:"channel,omitempty"`
+	RecipientCount int    `json:"recipientCount"`
 }
 
 type adminSiteAlertDestinationRequest struct {

@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-02",
     "sha256": {
-      "admin-api.openapi.yaml": "515122090429f270c81c569e84df69705724345d6c7e6726275dea7e821c6259",
+      "admin-api.openapi.yaml": "6073670e7fa34d44a1239192e1984c0ec215c62543b777625a3c7873bf9f016c",
       "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "2f9129b223757fc5d46fb05deaacaa062410cf6875ed7ca557f0473968ef7edd"
+      "api-operations.json": "281597425e81ff39b78f1b06887a70956ecc03bd4339836114b098abc21d763b"
     }
   },
   "operations": [
@@ -9928,6 +9928,41 @@
       "method": "POST",
       "path": "/api/v1/reprocess",
       "sdk": "required"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/audience-lists/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/audience-lists/{companySlug}",
+      "sdk": "required",
+      "operationId": "listCampaignEmailAudienceLists",
+      "example": "examples/listCampaignEmailAudienceLists.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/signup-forms/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/signup-forms/{companySlug}",
+      "sdk": "required",
+      "operationId": "getCampaignSignupForm",
+      "example": "examples/getCampaignSignupForm.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/audience-lists/{companySlug}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/audience-lists/{companySlug}",
+      "sdk": "required",
+      "operationId": "createCampaignEmailAudienceList"
+    },
+    {
+      "id": "notification-api PUT /api/v1/campaign-email/signup-forms/{companySlug}",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/api/v1/campaign-email/signup-forms/{companySlug}",
+      "sdk": "required",
+      "operationId": "setCampaignSignupForm",
+      "example": "examples/setCampaignSignupForm.json"
     },
     {
       "id": "schema-registry ANY /debug/pprof/",

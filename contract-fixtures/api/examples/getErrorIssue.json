@@ -28,6 +28,7 @@
       "environment": "example",
       "exceptions": [
         {
+          "captureMechanism": "window_error",
           "frames": [
             {
               "column": 1,

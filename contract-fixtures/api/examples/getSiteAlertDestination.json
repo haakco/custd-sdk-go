@@ -1,9 +1,18 @@
 {
   "maximal": {
     "emailRecipient": "example",
+    "errorAlerts": {
+      "channel": "example",
+      "recipientCount": 1,
+      "source": "site"
+    },
     "siteUuid": "example"
   },
   "minimal": {
+    "errorAlerts": {
+      "recipientCount": 1,
+      "source": "site"
+    },
     "siteUuid": "example"
   }
 }

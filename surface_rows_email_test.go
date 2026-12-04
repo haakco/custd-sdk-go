@@ -3,6 +3,22 @@ package custd
 import "context"
 
 var emailSurfaceRows = []surfaceRow{
+	{id: "notification-api PUT /api/v1/campaign-email/signup-forms/{companySlug}", path: "/api/v1/campaign-email/signup-forms/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.SetSignupForm(context.Background(), "acme", CampaignSignupFormRequest{Enabled: false})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/signup-forms/{companySlug}", path: "/api/v1/campaign-email/signup-forms/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.GetSignupForm(context.Background(), "acme")
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/audience-lists/{companySlug}", path: "/api/v1/campaign-email/audience-lists/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListAudienceLists(context.Background(), "acme")
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/audience-lists/{companySlug}", path: "/api/v1/campaign-email/audience-lists/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.CreateAudienceList(context.Background(), "acme", CampaignAudienceListCreateRequest{Name: "Product News"})
+		return err
+	}},
 	{
 		id:   "admin-api POST /api/v1/admin/campaign-email-permissions/check",
 		path: "/api/v1/admin/campaign-email-permissions/check",
@@ -63,7 +79,7 @@ var emailSurfaceRows = []surfaceRow{
 		id:   "admin-api POST /api/v1/admin/campaign-email-runs",
 		path: "/api/v1/admin/campaign-email-runs",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.CampaignEmail.StartRun(context.Background(), "", CampaignRunScheduleRequest{})
+			_, err := e.client.Admin.CampaignEmail.StartRun(context.Background(), "", CampaignRunScheduleRequest{AudienceListID: "0198a3b2-0000-7000-8000-000000000001"})
 			return err
 		},
 	},

@@ -526,8 +526,9 @@ type ErrorIssueFrame struct {
 }
 
 type ErrorIssueException struct {
-	Frames        []ErrorIssueFrame `json:"frames,omitempty"`
-	FramesOmitted int64             `json:"framesOmitted,omitempty"`
+	CaptureMechanism string            `json:"captureMechanism,omitempty"`
+	Frames           []ErrorIssueFrame `json:"frames,omitempty"`
+	FramesOmitted    int64             `json:"framesOmitted,omitempty"`
 	// Handled is nil when the reporting SDK did not say; an explicit false is kept.
 	Handled *bool  `json:"handled,omitempty"`
 	Module  string `json:"module,omitempty"`
