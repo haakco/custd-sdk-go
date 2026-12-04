@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-02",
     "sha256": {
-      "admin-api.openapi.yaml": "6073670e7fa34d44a1239192e1984c0ec215c62543b777625a3c7873bf9f016c",
-      "analytics-api.openapi.yaml": "e521f61d1cffb8c8a9fdd7f4d50e2afbfad93f83e8a295b9dc6398dde3747997",
-      "api-operations.json": "281597425e81ff39b78f1b06887a70956ecc03bd4339836114b098abc21d763b"
+      "admin-api.openapi.yaml": "40e92dd19b119ff7064a4d96c9e64539af9d2e5e3d29713bdcfaf49704120cb0",
+      "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
+      "api-operations.json": "dc6b1653850780775e0a8b5193588967fdb6a70e0c71c8a3c62a25eca2df22ed"
     }
   },
   "operations": [
@@ -9939,6 +9939,47 @@
       "example": "examples/listCampaignEmailAudienceLists.json"
     },
     {
+      "id": "notification-api GET /api/v1/campaign-email/contacts/{companySlug}/export",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}/export",
+      "sdk": "required",
+      "operationId": "exportCampaignEmailContacts",
+      "query": [
+        {
+          "name": "after",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/contacts/{companySlug}/fields",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}/fields",
+      "sdk": "required",
+      "operationId": "listCampaignEmailContactFields",
+      "example": "examples/listCampaignEmailContactFields.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/contacts/{companySlug}/profiles/{profileID}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}/profiles/{profileID}",
+      "sdk": "required",
+      "operationId": "getCampaignEmailContactProfile",
+      "example": "examples/getCampaignEmailContactProfile.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/contacts/{companySlug}/segments",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}/segments",
+      "sdk": "required",
+      "operationId": "listCampaignEmailAudienceSegments",
+      "example": "examples/listCampaignEmailAudienceSegments.json"
+    },
+    {
       "id": "notification-api GET /api/v1/campaign-email/signup-forms/{companySlug}",
       "service": "notification-api",
       "method": "GET",
@@ -9954,6 +9995,42 @@
       "path": "/api/v1/campaign-email/audience-lists/{companySlug}",
       "sdk": "required",
       "operationId": "createCampaignEmailAudienceList"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/contacts/{companySlug}/fields",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}/fields",
+      "sdk": "required",
+      "operationId": "createCampaignEmailContactField",
+      "example": "examples/createCampaignEmailContactField.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/contacts/{companySlug}/import",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}/import",
+      "sdk": "required",
+      "operationId": "importCampaignEmailContacts",
+      "example": "examples/importCampaignEmailContacts.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/contacts/{companySlug}/segments",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}/segments",
+      "sdk": "required",
+      "operationId": "createCampaignEmailAudienceSegment",
+      "example": "examples/createCampaignEmailAudienceSegment.json"
+    },
+    {
+      "id": "notification-api PUT /api/v1/campaign-email/contacts/{companySlug}",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}",
+      "sdk": "required",
+      "operationId": "upsertCampaignEmailContactProfile",
+      "example": "examples/upsertCampaignEmailContactProfile.json"
     },
     {
       "id": "notification-api PUT /api/v1/campaign-email/signup-forms/{companySlug}",

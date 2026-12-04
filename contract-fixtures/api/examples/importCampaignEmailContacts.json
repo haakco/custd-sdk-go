@@ -1,0 +1,16 @@
+{
+  "maximal": {
+    "imported": 1,
+    "refusals": [
+      {
+        "field": "example",
+        "reason": "example",
+        "row": 1
+      }
+    ]
+  },
+  "minimal": {
+    "imported": 1,
+    "refusals": null
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "audienceListId": "0198a3b2-0000-7000-8000-000000000001",
+    "name": "example",
+    "predicates": [
+      {
+        "boolean": true,
+        "date": "2026-11-20",
+        "integer": 1,
+        "key": "example",
+        "text": "example"
+      }
+    ],
+    "uuid": "0198a3b2-0000-7000-8000-000000000001"
+  },
+  "minimal": {
+    "audienceListId": "0198a3b2-0000-7000-8000-000000000001",
+    "name": "example",
+    "predicates": null,
+    "uuid": "0198a3b2-0000-7000-8000-000000000001"
+  }
+}

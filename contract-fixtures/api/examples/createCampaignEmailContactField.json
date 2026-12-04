@@ -1,0 +1,12 @@
+{
+  "maximal": {
+    "key": "example",
+    "label": "example",
+    "type": "text"
+  },
+  "minimal": {
+    "key": "example",
+    "label": "example",
+    "type": "text"
+  }
+}

@@ -172,6 +172,7 @@
         "complete": true,
         "recipients": [
           {
+            "deliveryRoute": "shared_pool",
             "occurredAt": "2026-11-20T06:00:00Z",
             "outcome": "deferred",
             "recipientId": "example"

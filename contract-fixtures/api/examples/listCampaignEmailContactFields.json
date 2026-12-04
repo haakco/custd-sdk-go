@@ -1,0 +1,14 @@
+{
+  "maximal": {
+    "fields": [
+      {
+        "key": "example",
+        "label": "example",
+        "type": "text"
+      }
+    ]
+  },
+  "minimal": {
+    "fields": null
+  }
+}

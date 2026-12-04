@@ -88,11 +88,21 @@ const (
 	EmailDeliveryOutcomeTerminalFailure EmailDeliveryOutcome = "terminal_failure"
 )
 
+// EmailDeliveryRoute identifies the observed delivery path.
+type EmailDeliveryRoute string
+
+const (
+	EmailDeliveryRouteSharedPool EmailDeliveryRoute = "shared_pool"
+	EmailDeliveryRouteDedicated  EmailDeliveryRoute = "dedicated"
+	EmailDeliveryRouteMailbox    EmailDeliveryRoute = "mailbox"
+)
+
 // EmailDeliveryRecipient is one recipient's latest delivery outcome.
 type EmailDeliveryRecipient struct {
-	RecipientID string               `json:"recipientId"`
-	Outcome     EmailDeliveryOutcome `json:"outcome"`
-	OccurredAt  string               `json:"occurredAt"`
+	RecipientID   string               `json:"recipientId"`
+	Outcome       EmailDeliveryOutcome `json:"outcome"`
+	OccurredAt    string               `json:"occurredAt"`
+	DeliveryRoute EmailDeliveryRoute   `json:"deliveryRoute,omitempty"`
 }
 
 // SnapshotLabelMetadata names a data label and its values used by a result.
