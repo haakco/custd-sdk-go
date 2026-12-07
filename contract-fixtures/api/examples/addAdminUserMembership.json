@@ -10,7 +10,7 @@
     "lastLoginAt": "example",
     "membershipState": "active",
     "roles": [
-      "tenant_admin"
+      "tenant_owner"
     ],
     "userUuid": "example",
     "welcomeNotificationStatus": "example"

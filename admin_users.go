@@ -44,6 +44,7 @@ const (
 type TenantRole string
 
 const (
+	TenantRoleTenantOwner         TenantRole = "tenant_owner"
 	TenantRoleTenantAdmin         TenantRole = "tenant_admin"
 	TenantRoleTenantIngestManager TenantRole = "tenant_ingest_manager"
 	TenantRoleTenantAnalyst       TenantRole = "tenant_analyst"
