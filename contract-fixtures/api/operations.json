@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "8cfd00ba322b3662a56fc3ad362e7d8ff293bf95937966391b6da3f96738883a",
+      "admin-api.openapi.yaml": "3388ea72e20762f65d457ab2922d304812abb18b667fb3b4160b15cf679a1247",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "8782f2ce6a5ddf16c32966398a4e00b2cb65e6e746b194257f41e0cddb04327b"
+      "api-operations.json": "55afc69821759c90611ef31211c1fb5185ae4dae617570097113443d0ec990af"
     }
   },
   "operations": [
@@ -1069,21 +1069,6 @@
         }
       ],
       "example": "examples/getCampaignEmailRun.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/admin/campaign-email-welcome/contacts/{contactId}",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/admin/campaign-email-welcome/contacts/{contactId}",
-      "sdk": "required",
-      "operationId": "getCampaignWelcomeEnrollment",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/getCampaignWelcomeEnrollment.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/data-label-assignments",
@@ -5179,36 +5164,6 @@
       "example": "examples/cancelCampaignEmailRun.json"
     },
     {
-      "id": "admin-api POST /api/v1/admin/campaign-email-welcome/activation",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/admin/campaign-email-welcome/activation",
-      "sdk": "required",
-      "operationId": "recordCampaignWelcomeActivation",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/recordCampaignWelcomeActivation.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/admin/campaign-email-welcome/confirmed-signup",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/admin/campaign-email-welcome/confirmed-signup",
-      "sdk": "required",
-      "operationId": "recordCampaignWelcomeSignup",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/recordCampaignWelcomeSignup.json"
-    },
-    {
       "id": "admin-api POST /api/v1/admin/data-label-values/{valueUuid}/disable",
       "service": "admin-api",
       "method": "POST",
@@ -8012,36 +7967,6 @@
       "example": "examples/setAuthProjectDomainImageOverride.json"
     },
     {
-      "id": "admin-api PUT /api/v1/admin/campaign-email-welcome/definition",
-      "service": "admin-api",
-      "method": "PUT",
-      "path": "/api/v1/admin/campaign-email-welcome/definition",
-      "sdk": "required",
-      "operationId": "configureCampaignWelcome",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/configureCampaignWelcome.json"
-    },
-    {
-      "id": "admin-api PUT /api/v1/admin/campaign-email-welcome/pause",
-      "service": "admin-api",
-      "method": "PUT",
-      "path": "/api/v1/admin/campaign-email-welcome/pause",
-      "sdk": "required",
-      "operationId": "pauseCampaignWelcome",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/pauseCampaignWelcome.json"
-    },
-    {
       "id": "admin-api PUT /api/v1/admin/email-relay/{tenantSlug}",
       "service": "admin-api",
       "method": "PUT",
@@ -10154,6 +10079,15 @@
       "example": "examples/listCampaignEmailAudienceSegments.json"
     },
     {
+      "id": "notification-api GET /api/v1/campaign-email/journeys/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/journeys/{companySlug}",
+      "sdk": "required",
+      "operationId": "listCampaignJourneys",
+      "example": "examples/listCampaignJourneys.json"
+    },
+    {
       "id": "notification-api GET /api/v1/campaign-email/signup-forms/{companySlug}",
       "service": "notification-api",
       "method": "GET",
@@ -10169,6 +10103,15 @@
       "path": "/api/v1/campaign-email/audience-lists/{companySlug}",
       "sdk": "required",
       "operationId": "createCampaignEmailAudienceList"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/contacts/{companySlug}/events",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/contacts/{companySlug}/events",
+      "sdk": "required",
+      "operationId": "recordCampaignContactEvent",
+      "example": "examples/recordCampaignContactEvent.json"
     },
     {
       "id": "notification-api POST /api/v1/campaign-email/contacts/{companySlug}/fields",
@@ -10198,6 +10141,15 @@
       "example": "examples/createCampaignEmailAudienceSegment.json"
     },
     {
+      "id": "notification-api POST /api/v1/campaign-email/journeys/{companySlug}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/journeys/{companySlug}",
+      "sdk": "required",
+      "operationId": "createCampaignJourney",
+      "example": "examples/createCampaignJourney.json"
+    },
+    {
       "id": "notification-api PUT /api/v1/campaign-email/contacts/{companySlug}",
       "service": "notification-api",
       "method": "PUT",
@@ -10205,6 +10157,24 @@
       "sdk": "required",
       "operationId": "upsertCampaignEmailContactProfile",
       "example": "examples/upsertCampaignEmailContactProfile.json"
+    },
+    {
+      "id": "notification-api PUT /api/v1/campaign-email/journeys/{companySlug}/{journeyId}",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/api/v1/campaign-email/journeys/{companySlug}/{journeyId}",
+      "sdk": "required",
+      "operationId": "saveCampaignJourney",
+      "example": "examples/saveCampaignJourney.json"
+    },
+    {
+      "id": "notification-api PUT /api/v1/campaign-email/journeys/{companySlug}/{journeyId}/running",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/api/v1/campaign-email/journeys/{companySlug}/{journeyId}/running",
+      "sdk": "required",
+      "operationId": "runCampaignJourney",
+      "example": "examples/runCampaignJourney.json"
     },
     {
       "id": "notification-api PUT /api/v1/campaign-email/sending-connections/{companySlug}/{stream}",

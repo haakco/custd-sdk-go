@@ -8,7 +8,7 @@ import (
 )
 
 // Tenant email surfaces: campaign email permissions, revisions, runs and the
-// welcome funnel; the tenant's email relay; SDK usage and deprecations;
+// journeys; the tenant's email relay; SDK usage and deprecations;
 // accounting evidence; and per-event notification destinations. An empty
 // companySlug uses the credential's own tenant.
 
@@ -179,43 +179,6 @@ type CampaignRunStatus struct {
 	Revision    string                       `json:"revision"`
 	ScheduledAt time.Time                    `json:"scheduledAt"`
 	Sent        int64                        `json:"sent"`
-}
-
-type CampaignWelcomeDefinition struct {
-	Reminder CampaignTestSelection `json:"reminder"`
-	Version  string                `json:"version"`
-	Welcome  CampaignTestSelection `json:"welcome"`
-}
-
-type CampaignWelcomeState struct {
-	Paused  bool   `json:"paused"`
-	Version string `json:"version"`
-}
-
-type CampaignWelcomePause struct {
-	Paused *bool `json:"paused"`
-}
-
-type CampaignWelcomeActivation struct {
-	ActivatedAt time.Time `json:"activatedAt"`
-	ContactID   string    `json:"contactId"`
-}
-
-type CampaignWelcomeEnrollment struct {
-	ActivatedAt        *time.Time `json:"activatedAt,omitempty"`
-	ContactID          string     `json:"contactId"`
-	EarliestReminderAt *time.Time `json:"earliestReminderAt,omitempty"`
-	ReminderRunID      string     `json:"reminderRunId,omitempty"`
-	Version            string     `json:"version,omitempty"`
-	WelcomeRunID       string     `json:"welcomeRunId,omitempty"`
-}
-
-type CampaignWelcomeSignup struct {
-	ConfirmedAt    time.Time `json:"confirmedAt"`
-	ContactID      string    `json:"contactId"`
-	Email          string    `json:"email"`
-	EvidenceRef    string    `json:"evidenceRef"`
-	EvidenceSource string    `json:"evidenceSource"`
 }
 
 type EmailRelayEffectiveSender struct {
@@ -496,41 +459,6 @@ func (c *CampaignEmailAdminClient) GetRun(ctx context.Context, companySlug strin
 func (c *CampaignEmailAdminClient) CancelRun(ctx context.Context, companySlug string, runID string) (*CampaignRunStatus, error) {
 	var out CampaignRunStatus
 	err := c.admin.request(ctx, http.MethodPost, siteQueryPath("/campaign-email-runs/"+url.PathEscape(runID)+"/cancel", url.Values{companySlugQueryParameter: {companySlug}}), nil, &out)
-	return &out, err
-}
-
-// PutWelcomeDefinition configures a pinned welcome funnel.
-func (c *CampaignEmailAdminClient) PutWelcomeDefinition(ctx context.Context, companySlug string, req CampaignWelcomeDefinition) (*CampaignWelcomeState, error) {
-	var out CampaignWelcomeState
-	err := c.admin.request(ctx, http.MethodPut, siteQueryPath("/campaign-email-welcome/definition", url.Values{companySlugQueryParameter: {companySlug}}), req, &out)
-	return &out, err
-}
-
-// SetWelcomePaused pauses or resume welcome funnel submissions.
-func (c *CampaignEmailAdminClient) SetWelcomePaused(ctx context.Context, companySlug string, req CampaignWelcomePause) (*CampaignWelcomeState, error) {
-	var out CampaignWelcomeState
-	err := c.admin.request(ctx, http.MethodPut, siteQueryPath("/campaign-email-welcome/pause", url.Values{companySlugQueryParameter: {companySlug}}), req, &out)
-	return &out, err
-}
-
-// RecordWelcomeActivation records first-party contact activation and exit the reminder.
-func (c *CampaignEmailAdminClient) RecordWelcomeActivation(ctx context.Context, companySlug string, req CampaignWelcomeActivation) (*CampaignWelcomeEnrollment, error) {
-	var out CampaignWelcomeEnrollment
-	err := c.admin.request(ctx, http.MethodPost, siteQueryPath("/campaign-email-welcome/activation", url.Values{companySlugQueryParameter: {companySlug}}), req, &out)
-	return &out, err
-}
-
-// RecordWelcomeConfirmedSignup enters a contact with recorded opt-in evidence.
-func (c *CampaignEmailAdminClient) RecordWelcomeConfirmedSignup(ctx context.Context, companySlug string, req CampaignWelcomeSignup) (*CampaignWelcomeEnrollment, error) {
-	var out CampaignWelcomeEnrollment
-	err := c.admin.request(ctx, http.MethodPost, siteQueryPath("/campaign-email-welcome/confirmed-signup", url.Values{companySlugQueryParameter: {companySlug}}), req, &out)
-	return &out, err
-}
-
-// GetWelcomeContact inspects a contact's welcome enrollment and delivery runs.
-func (c *CampaignEmailAdminClient) GetWelcomeContact(ctx context.Context, companySlug string, contactID string) (*CampaignWelcomeEnrollment, error) {
-	var out CampaignWelcomeEnrollment
-	err := c.admin.request(ctx, http.MethodGet, siteQueryPath("/campaign-email-welcome/contacts/"+url.PathEscape(contactID), url.Values{companySlugQueryParameter: {companySlug}}), nil, &out)
 	return &out, err
 }
 

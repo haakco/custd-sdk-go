@@ -1,0 +1,76 @@
+{
+  "maximal": {
+    "contacts": {
+      "active": 1,
+      "completed": 1,
+      "failed": 1,
+      "goal": 1,
+      "withdrawn": 1
+    },
+    "definition": {
+      "entry": {
+        "audienceListId": "example",
+        "event": "example",
+        "kind": "signup",
+        "segmentId": "example"
+      },
+      "goal": "example",
+      "steps": [
+        {
+          "email": {
+            "revision": "example",
+            "values": {
+              "key": "example"
+            }
+          },
+          "emailB": {
+            "revision": "example",
+            "values": {
+              "key": "example"
+            }
+          },
+          "event": "example",
+          "id": "example",
+          "kind": "send",
+          "otherwise": "example",
+          "segmentId": "example",
+          "waitHours": 1
+        }
+      ]
+    },
+    "emails": [
+      {
+        "goals": 1,
+        "linkQuery": "example",
+        "sent": 1,
+        "stepId": "example",
+        "version": "a"
+      }
+    ],
+    "name": "example",
+    "running": true,
+    "startedAt": "2026-11-20T06:00:00Z",
+    "uuid": "example",
+    "version": 1
+  },
+  "minimal": {
+    "contacts": {
+      "active": 1,
+      "completed": 1,
+      "failed": 1,
+      "goal": 1,
+      "withdrawn": 1
+    },
+    "definition": {
+      "entry": {
+        "kind": "signup"
+      },
+      "steps": null
+    },
+    "emails": null,
+    "name": "example",
+    "running": true,
+    "uuid": "example",
+    "version": 1
+  }
+}

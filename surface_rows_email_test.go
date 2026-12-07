@@ -19,6 +19,26 @@ var emailSurfaceRows = []surfaceRow{
 		_, err := e.client.Admin.CampaignEmail.CreateAudienceSegment(context.Background(), "acme", CampaignAudienceSegmentDraft{Name: "Subscribers", AudienceListID: "0193dcde-33e0-710a-a507-55fc9a4c142b", Predicates: []CampaignContactValue{}})
 		return err
 	}},
+	{id: "notification-api GET /api/v1/campaign-email/journeys/{companySlug}", path: "/api/v1/campaign-email/journeys/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListJourneys(context.Background(), "acme")
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/journeys/{companySlug}", path: "/api/v1/campaign-email/journeys/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.CreateJourney(context.Background(), "acme", CampaignJourneyDraft{})
+		return err
+	}},
+	{id: "notification-api PUT /api/v1/campaign-email/journeys/{companySlug}/{journeyId}", path: "/api/v1/campaign-email/journeys/acme/j1", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.SaveJourney(context.Background(), "acme", "j1", CampaignJourneyDraft{})
+		return err
+	}},
+	{id: "notification-api PUT /api/v1/campaign-email/journeys/{companySlug}/{journeyId}/running", path: "/api/v1/campaign-email/journeys/acme/j1/running", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.RunJourney(context.Background(), "acme", "j1", CampaignJourneyRunRequest{})
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/contacts/{companySlug}/events", path: "/api/v1/campaign-email/contacts/acme/events", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.RecordContactEvent(context.Background(), "acme", CampaignContactEvent{})
+		return err
+	}},
 	{id: "notification-api GET /api/v1/campaign-email/contacts/{companySlug}/fields", path: "/api/v1/campaign-email/contacts/acme/fields", call: func(e *surfaceEnv) error {
 		_, err := e.client.Admin.CampaignEmail.ListContactFields(context.Background(), "acme")
 		return err
@@ -135,46 +155,6 @@ var emailSurfaceRows = []surfaceRow{
 		path: "/api/v1/admin/campaign-email-runs/a1/cancel",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.Admin.CampaignEmail.CancelRun(context.Background(), "", "a1")
-			return err
-		},
-	},
-	{
-		id:   "admin-api PUT /api/v1/admin/campaign-email-welcome/definition",
-		path: "/api/v1/admin/campaign-email-welcome/definition",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.CampaignEmail.PutWelcomeDefinition(context.Background(), "", CampaignWelcomeDefinition{})
-			return err
-		},
-	},
-	{
-		id:   "admin-api PUT /api/v1/admin/campaign-email-welcome/pause",
-		path: "/api/v1/admin/campaign-email-welcome/pause",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.CampaignEmail.SetWelcomePaused(context.Background(), "", CampaignWelcomePause{})
-			return err
-		},
-	},
-	{
-		id:   "admin-api POST /api/v1/admin/campaign-email-welcome/activation",
-		path: "/api/v1/admin/campaign-email-welcome/activation",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.CampaignEmail.RecordWelcomeActivation(context.Background(), "", CampaignWelcomeActivation{})
-			return err
-		},
-	},
-	{
-		id:   "admin-api POST /api/v1/admin/campaign-email-welcome/confirmed-signup",
-		path: "/api/v1/admin/campaign-email-welcome/confirmed-signup",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.CampaignEmail.RecordWelcomeConfirmedSignup(context.Background(), "", CampaignWelcomeSignup{})
-			return err
-		},
-	},
-	{
-		id:   "admin-api GET /api/v1/admin/campaign-email-welcome/contacts/{contactId}",
-		path: "/api/v1/admin/campaign-email-welcome/contacts/a1",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.CampaignEmail.GetWelcomeContact(context.Background(), "", "a1")
 			return err
 		},
 	},
