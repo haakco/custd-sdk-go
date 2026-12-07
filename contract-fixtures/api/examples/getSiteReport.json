@@ -81,6 +81,7 @@
         {
           "key": "example",
           "provider": "google",
+          "queryKind": "search",
           "totals": {
             "clicks": 1,
             "ctr": 1.5,
@@ -93,6 +94,7 @@
         {
           "key": "example",
           "provider": "google",
+          "queryKind": "search",
           "totals": {
             "clicks": 1,
             "ctr": 1.5,
@@ -105,6 +107,7 @@
         {
           "key": "example",
           "provider": "google",
+          "queryKind": "search",
           "totals": {
             "clicks": 1,
             "ctr": 1.5,

@@ -78,20 +78,42 @@ const (
 	AdminSiteGapCoverageUnavailable AdminSiteGapCoverage = "unavailable"
 )
 
+// AdminSiteInventoryState sums up a domain's crawl across its sitemap and Wayback sources.
+type AdminSiteInventoryState string
+
+// The values of AdminSiteWebDomain.InventoryState and AdminSiteGapCompetitor.InventoryState.
+const (
+	AdminSiteInventoryNeverCrawled AdminSiteInventoryState = "never_crawled"
+	AdminSiteInventoryPending      AdminSiteInventoryState = "pending"
+	AdminSiteInventoryCrawled      AdminSiteInventoryState = "crawled"
+	AdminSiteInventoryFailed       AdminSiteInventoryState = "failed"
+)
+
+// AdminSiteTrendEmptyCause is why a trend read has nothing to show.
+type AdminSiteTrendEmptyCause string
+
+// The values of EmptyCause on topic, regional and technical trends.
+const (
+	AdminSiteTrendNoMatchingTerms   AdminSiteTrendEmptyCause = "no_matching_terms"
+	AdminSiteTrendNoDataYet         AdminSiteTrendEmptyCause = "no_data_yet"
+	AdminSiteTrendSourceUnavailable AdminSiteTrendEmptyCause = "source_unavailable"
+)
+
 // AdminSiteWebDomain is one of the Site's own or competitor domains, its Tranco rank and its
 // page inventory. TrancoRank and InventoryAt are nil when not known.
 type AdminSiteWebDomain struct {
-	Domain          string              `json:"domain"`
-	Role            AdminSiteWebRole    `json:"role"`
-	TrancoBand      AdminSiteTrancoBand `json:"trancoBand"`
-	TrancoRank      *int                `json:"trancoRank,omitempty"`
-	TrancoListDay   string              `json:"trancoListDay,omitempty"`
-	SitemapStatus   AdminSiteWebStatus  `json:"sitemapStatus"`
-	WaybackStatus   AdminSiteWebStatus  `json:"waybackStatus"`
-	PageCount       int                 `json:"pageCount"`
-	LastFailure     string              `json:"lastFailure,omitempty"`
-	InventoryAt     *time.Time          `json:"inventoryAt,omitempty"`
-	NextInventoryAt time.Time           `json:"nextInventoryAt"`
+	Domain          string                  `json:"domain"`
+	Role            AdminSiteWebRole        `json:"role"`
+	TrancoBand      AdminSiteTrancoBand     `json:"trancoBand"`
+	TrancoRank      *int                    `json:"trancoRank,omitempty"`
+	TrancoListDay   string                  `json:"trancoListDay,omitempty"`
+	SitemapStatus   AdminSiteWebStatus      `json:"sitemapStatus"`
+	WaybackStatus   AdminSiteWebStatus      `json:"waybackStatus"`
+	PageCount       int                     `json:"pageCount"`
+	LastFailure     string                  `json:"lastFailure,omitempty"`
+	InventoryAt     *time.Time              `json:"inventoryAt,omitempty"`
+	NextInventoryAt time.Time               `json:"nextInventoryAt"`
+	InventoryState  AdminSiteInventoryState `json:"inventoryState,omitempty"`
 }
 
 // AdminSiteWebDomains lists a Site's own and competitor domains.
@@ -146,8 +168,9 @@ type AdminSiteTopicTrend struct {
 
 // AdminSiteTopicTrends lists a Site's topic trends.
 type AdminSiteTopicTrends struct {
-	SiteUUID string                `json:"siteUuid"`
-	Trends   []AdminSiteTopicTrend `json:"trends"`
+	SiteUUID   string                   `json:"siteUuid"`
+	Trends     []AdminSiteTopicTrend    `json:"trends"`
+	EmptyCause AdminSiteTrendEmptyCause `json:"emptyCause,omitempty"`
 }
 
 // AdminSiteGapPage is one competitor page on a gap topic.
@@ -170,10 +193,11 @@ type AdminSiteGapTopic struct {
 
 // AdminSiteGapCompetitor is one competitor's inventory as the gap read it.
 type AdminSiteGapCompetitor struct {
-	Domain        string `json:"domain"`
-	SitemapStatus string `json:"sitemapStatus"`
-	WaybackStatus string `json:"waybackStatus"`
-	PageCount     int    `json:"pageCount"`
+	Domain         string                  `json:"domain"`
+	SitemapStatus  string                  `json:"sitemapStatus"`
+	WaybackStatus  string                  `json:"waybackStatus"`
+	PageCount      int                     `json:"pageCount"`
+	InventoryState AdminSiteInventoryState `json:"inventoryState,omitempty"`
 }
 
 // AdminSiteContentGap is the topics competitors cover that the Site does not. Partial means an

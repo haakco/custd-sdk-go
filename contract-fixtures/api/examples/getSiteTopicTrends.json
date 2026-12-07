@@ -1,5 +1,6 @@
 {
   "maximal": {
+    "emptyCause": "no_matching_terms",
     "siteUuid": "example",
     "trends": [
       {

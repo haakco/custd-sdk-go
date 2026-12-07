@@ -12,7 +12,6 @@ type AdminSiteProbeKind string
 const (
 	AdminSiteProbePing         AdminSiteProbeKind = "ping"
 	AdminSiteProbeTCP          AdminSiteProbeKind = "tcp"
-	AdminSiteProbeDNS          AdminSiteProbeKind = "dns"
 	AdminSiteProbeHTTPDelivery AdminSiteProbeKind = "http-delivery"
 )
 
@@ -26,10 +25,9 @@ const (
 
 // AdminSiteProbeSpec configures one network check.
 type AdminSiteProbeSpec struct {
-	Kind              AdminSiteProbeKind     `json:"kind"`
-	Port              int                    `json:"port,omitempty"`
-	ExpectedAddresses []string               `json:"expectedAddresses,omitempty"`
-	Protocol          AdminSiteProbeProtocol `json:"protocol,omitempty"`
+	Kind     AdminSiteProbeKind     `json:"kind"`
+	Port     int                    `json:"port,omitempty"`
+	Protocol AdminSiteProbeProtocol `json:"protocol,omitempty"`
 }
 
 // AdminSiteProbe is a configured check and its latest result.
@@ -44,16 +42,13 @@ type AdminSiteProbe struct {
 
 // AdminSiteProbeDetail contains observations relevant to the configured check.
 type AdminSiteProbeDetail struct {
-	ResolvedIP          string                    `json:"resolvedIp,omitempty"`
-	Addresses           []string                  `json:"addresses,omitempty"`
-	MissingAddresses    []string                  `json:"missingAddresses,omitempty"`
-	UnexpectedAddresses []string                  `json:"unexpectedAddresses,omitempty"`
-	StatusCode          int                       `json:"statusCode,omitempty"`
-	NegotiatedProtocol  string                    `json:"negotiatedProtocol,omitempty"`
-	TLSVersion          string                    `json:"tlsVersion,omitempty"`
-	BytesRead           int64                     `json:"bytesRead,omitempty"`
-	Timings             *AdminSiteDeliveryTimings `json:"timings,omitempty"`
-	Cache               *AdminSiteDeliveryCache   `json:"cache,omitempty"`
+	ResolvedIP         string                    `json:"resolvedIp,omitempty"`
+	StatusCode         int                       `json:"statusCode,omitempty"`
+	NegotiatedProtocol string                    `json:"negotiatedProtocol,omitempty"`
+	TLSVersion         string                    `json:"tlsVersion,omitempty"`
+	BytesRead          int64                     `json:"bytesRead,omitempty"`
+	Timings            *AdminSiteDeliveryTimings `json:"timings,omitempty"`
+	Cache              *AdminSiteDeliveryCache   `json:"cache,omitempty"`
 }
 
 // AdminSiteDeliveryTimings records delivery phases reached, in milliseconds.

@@ -15,6 +15,32 @@
     ],
     "runs": [
       {
+        "diagnostics": {
+          "lcpElement": {
+            "label": "example",
+            "selector": "example",
+            "snippet": "example",
+            "timingMs": 1
+          },
+          "opportunities": [
+            {
+              "displayValue": "example",
+              "id": "example",
+              "itemCount": 1,
+              "items": [
+                {
+                  "totalBytes": 1,
+                  "url": "example",
+                  "wastedBytes": 1,
+                  "wastedMs": 1
+                }
+              ],
+              "savingsBytes": 1,
+              "savingsMs": 1,
+              "title": "example"
+            }
+          ]
+        },
         "durationMs": 1,
         "failure": "example",
         "metrics": {

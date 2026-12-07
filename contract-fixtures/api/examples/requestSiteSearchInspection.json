@@ -9,6 +9,7 @@
     "inspectionUuid": "example",
     "lastCrawlAt": "2026-11-20T06:00:00Z",
     "mobileUsabilityVerdict": "example",
+    "nextRunAt": "2026-11-20T06:00:00Z",
     "pageFetchState": "example",
     "requestedAt": "2026-11-20T06:00:00Z",
     "resultLink": "example",

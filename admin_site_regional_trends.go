@@ -18,19 +18,21 @@ type AdminSiteRegionalTrendMatch struct {
 
 // AdminSiteRegionalTrendMarket is the evidence for one configured Site market.
 type AdminSiteRegionalTrendMarket struct {
-	Supported bool                          `json:"supported"`
-	Country   string                        `json:"country"`
-	CheckedAt *time.Time                    `json:"checkedAt,omitempty"`
-	Stale     bool                          `json:"stale"`
-	Matches   []AdminSiteRegionalTrendMatch `json:"matches"`
+	Supported  bool                          `json:"supported"`
+	Country    string                        `json:"country"`
+	CheckedAt  *time.Time                    `json:"checkedAt,omitempty"`
+	Stale      bool                          `json:"stale"`
+	Matches    []AdminSiteRegionalTrendMatch `json:"matches"`
+	EmptyCause AdminSiteTrendEmptyCause      `json:"emptyCause,omitempty"`
 }
 
 // AdminSiteTechnicalTrends is global technical discussion evidence for a Site that opted in.
 type AdminSiteTechnicalTrends struct {
-	Source    string                        `json:"source"`
-	CheckedAt *time.Time                    `json:"checkedAt,omitempty"`
-	Stale     bool                          `json:"stale"`
-	Matches   []AdminSiteRegionalTrendMatch `json:"matches"`
+	Source     string                        `json:"source"`
+	CheckedAt  *time.Time                    `json:"checkedAt,omitempty"`
+	Stale      bool                          `json:"stale"`
+	Matches    []AdminSiteRegionalTrendMatch `json:"matches"`
+	EmptyCause AdminSiteTrendEmptyCause      `json:"emptyCause,omitempty"`
 }
 
 // AdminSiteRegionalTrends is the Site's public regional and optional technical discussion evidence.
@@ -40,6 +42,7 @@ type AdminSiteRegionalTrends struct {
 	HasSavedTerms bool                           `json:"hasSavedTerms"`
 	Markets       []AdminSiteRegionalTrendMarket `json:"markets"`
 	Technical     *AdminSiteTechnicalTrends      `json:"technical,omitempty"`
+	EmptyCause    AdminSiteTrendEmptyCause       `json:"emptyCause,omitempty"`
 }
 
 // GetRegionalTrends reads public trends matching a Site's declared audience and saved terms.

@@ -98,6 +98,43 @@ type AdminSiteLighthouseRun struct {
 	ToolVersion string                     `json:"toolVersion,omitempty"`
 	Scores      AdminSiteLighthouseScores  `json:"scores"`
 	Metrics     AdminSiteLighthouseMetrics `json:"metrics"`
+	// Diagnostics is set on the latest successful run only.
+	Diagnostics *AdminSiteLighthouseDiagnostics `json:"diagnostics,omitempty"`
+}
+
+// AdminSiteLighthouseDiagnostics says what made a page slow: up to five opportunities, largest
+// savings first, and the largest contentful paint element when reported.
+type AdminSiteLighthouseDiagnostics struct {
+	Opportunities []AdminSiteLighthouseOpportunity `json:"opportunities,omitempty"`
+	LCPElement    *AdminSiteLighthouseLCPElement   `json:"lcpElement,omitempty"`
+}
+
+// AdminSiteLighthouseLCPElement is the page's largest contentful paint element.
+type AdminSiteLighthouseLCPElement struct {
+	Selector string `json:"selector,omitempty"`
+	Label    string `json:"label,omitempty"`
+	Snippet  string `json:"snippet,omitempty"`
+	TimingMs *int   `json:"timingMs,omitempty"`
+}
+
+// AdminSiteLighthouseOpportunity is one speed improvement. Items are a sample of the ItemCount
+// resources behind it.
+type AdminSiteLighthouseOpportunity struct {
+	ID           string                               `json:"id"`
+	Title        string                               `json:"title"`
+	DisplayValue string                               `json:"displayValue,omitempty"`
+	SavingsMs    int64                                `json:"savingsMs,omitempty"`
+	SavingsBytes int64                                `json:"savingsBytes,omitempty"`
+	ItemCount    int64                                `json:"itemCount,omitempty"`
+	Items        []AdminSiteLighthouseOpportunityItem `json:"items,omitempty"`
+}
+
+// AdminSiteLighthouseOpportunityItem is one resource behind an opportunity.
+type AdminSiteLighthouseOpportunityItem struct {
+	URL         string `json:"url"`
+	TotalBytes  int64  `json:"totalBytes,omitempty"`
+	WastedBytes int64  `json:"wastedBytes,omitempty"`
+	WastedMs    int64  `json:"wastedMs,omitempty"`
 }
 
 // AdminSiteLighthouseHistory is a domain's lab runs of URL over the last Days days, with the

@@ -162,6 +162,32 @@
           ],
           "runs": [
             {
+              "diagnostics": {
+                "lcpElement": {
+                  "label": "example",
+                  "selector": "example",
+                  "snippet": "example",
+                  "timingMs": 1
+                },
+                "opportunities": [
+                  {
+                    "displayValue": "example",
+                    "id": "example",
+                    "itemCount": 1,
+                    "items": [
+                      {
+                        "totalBytes": 1,
+                        "url": "example",
+                        "wastedBytes": 1,
+                        "wastedMs": 1
+                      }
+                    ],
+                    "savingsBytes": 1,
+                    "savingsMs": 1,
+                    "title": "example"
+                  }
+                ]
+              },
               "durationMs": 1,
               "failure": "example",
               "metrics": {
@@ -341,6 +367,7 @@
                 {
                   "key": "example",
                   "provider": "google",
+                  "queryKind": "search",
                   "totals": {
                     "clicks": 1,
                     "ctr": 1.5,
@@ -353,6 +380,7 @@
                 {
                   "key": "example",
                   "provider": "google",
+                  "queryKind": "search",
                   "totals": {
                     "clicks": 1,
                     "ctr": 1.5,
@@ -365,6 +393,7 @@
                 {
                   "key": "example",
                   "provider": "google",
+                  "queryKind": "search",
                   "totals": {
                     "clicks": 1,
                     "ctr": 1.5,
@@ -469,6 +498,7 @@
             "inspectionUuid": "example",
             "lastCrawlAt": "2026-11-20T06:00:00Z",
             "mobileUsabilityVerdict": "example",
+            "nextRunAt": "2026-11-20T06:00:00Z",
             "pageFetchState": "example",
             "requestedAt": "2026-11-20T06:00:00Z",
             "resultLink": "example",
@@ -479,6 +509,17 @@
             "verdict": "example"
           }
         ],
+        "summary": {
+          "crawledNotIndexed": 1,
+          "discoveredNotCrawled": 1,
+          "failed": 1,
+          "indexed": 1,
+          "inspected": 1,
+          "lastInspectedAt": "2026-11-20T06:00:00Z",
+          "queued": 1,
+          "sitemapUrls": 1,
+          "unknown": 1
+        },
         "usedToday": 1
       },
       "metricRows": 1,
@@ -588,6 +629,7 @@
         "updatedAt": "2026-11-20T06:00:00Z"
       },
       "topicTrends": {
+        "emptyCause": "no_matching_terms",
         "siteUuid": "example",
         "trends": [
           {
@@ -612,6 +654,7 @@
           {
             "domain": "example",
             "inventoryAt": "2026-11-20T06:00:00Z",
+            "inventoryState": "never_crawled",
             "lastFailure": "example",
             "nextInventoryAt": "2026-11-20T06:00:00Z",
             "pageCount": 1,

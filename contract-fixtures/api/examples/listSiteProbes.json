@@ -3,9 +3,6 @@
     "probes": [
       {
         "detail": {
-          "addresses": [
-            "example"
-          ],
           "bytesRead": 1,
           "cache": {
             "age": "example",
@@ -14,9 +11,6 @@
             "server": "example",
             "via": "example"
           },
-          "missingAddresses": [
-            "example"
-          ],
           "negotiatedProtocol": "example",
           "resolvedIp": "example",
           "statusCode": 1,
@@ -27,14 +21,8 @@
             "tlsMs": 1,
             "totalMs": 1
           },
-          "tlsVersion": "example",
-          "unexpectedAddresses": [
-            "example"
-          ]
+          "tlsVersion": "example"
         },
-        "expectedAddresses": [
-          "example"
-        ],
         "kind": "ping",
         "lastCheckedAt": "2026-11-20T06:00:00Z",
         "lastFailure": "example",

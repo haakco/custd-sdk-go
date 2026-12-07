@@ -1,10 +1,12 @@
 {
   "maximal": {
+    "emptyCause": "no_matching_terms",
     "hasSavedTerms": true,
     "markets": [
       {
         "checkedAt": "2026-11-20T06:00:00Z",
         "country": "example",
+        "emptyCause": "no_matching_terms",
         "matches": [
           {
             "discussionUrl": "example",
@@ -22,6 +24,7 @@
     "source": "example",
     "technical": {
       "checkedAt": "2026-11-20T06:00:00Z",
+      "emptyCause": "no_matching_terms",
       "matches": [
         {
           "discussionUrl": "example",

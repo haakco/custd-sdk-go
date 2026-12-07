@@ -1,10 +1,10 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-02",
+    "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "40e92dd19b119ff7064a4d96c9e64539af9d2e5e3d29713bdcfaf49704120cb0",
+      "admin-api.openapi.yaml": "ee8a024e6e47eff6f7db0aa5369cc0aba4f863a30dfd60486550160ba5984b0d",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "dc6b1653850780775e0a8b5193588967fdb6a70e0c71c8a3c62a25eca2df22ed"
+      "api-operations.json": "72ab2161fe6798993593410008ded7e218924c1faaef6c5b6b26b450d0d7fb0d"
     }
   },
   "operations": [
@@ -3239,6 +3239,21 @@
       "example": "examples/getSiteAlertDestination.json"
     },
     {
+      "id": "admin-api GET /api/v1/site-domains/alert-destinations",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/alert-destinations",
+      "sdk": "required",
+      "operationId": "listSiteAlertDestinations",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listSiteAlertDestinations.json"
+    },
+    {
       "id": "admin-api GET /api/v1/site-domains/content-gap",
       "service": "admin-api",
       "method": "GET",
@@ -3610,6 +3625,21 @@
         }
       ],
       "example": "examples/listSiteCampaignLinks.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/dns-check",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/dns-check",
+      "sdk": "required",
+      "operationId": "getSiteDNSCheck",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getSiteDNSCheck.json"
     },
     {
       "id": "admin-api GET /api/v1/site-domains/{domainUuid}/export",
@@ -4042,6 +4072,10 @@
         {
           "name": "days",
           "required": false
+        },
+        {
+          "name": "includeAllQueries",
+          "required": false
         }
       ],
       "example": "examples/getSiteSearchPerformance.json"
@@ -4114,6 +4148,10 @@
         },
         {
           "name": "limit",
+          "required": false
+        },
+        {
+          "name": "includeAllQueries",
           "required": false
         }
       ],
@@ -7250,6 +7288,21 @@
       "example": "examples/archiveSiteCampaignLink.json"
     },
     {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/dns-check",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/dns-check",
+      "sdk": "required",
+      "operationId": "requestSiteDNSCheck",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/requestSiteDNSCheck.json"
+    },
+    {
       "id": "admin-api POST /api/v1/site-domains/{domainUuid}/finding-dismissals",
       "service": "admin-api",
       "method": "POST",
@@ -7503,6 +7556,21 @@
         }
       ],
       "example": "examples/requestSiteSearchInspection.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/search/inspections/sitemap",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/search/inspections/sitemap",
+      "sdk": "required",
+      "operationId": "requestSiteSearchSitemapInspections",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/requestSiteSearchSitemapInspections.json"
     },
     {
       "id": "admin-api POST /api/v1/site-domains/{domainUuid}/search/{provider}/retry",
@@ -7782,6 +7850,14 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/oauth/authority-check",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "admin-api POST /oauth/client-admissions/approve",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/oauth/client-admissions/approve",
       "sdk": "excluded",
       "reason": "identity-provider callback or gateway hook"
     },

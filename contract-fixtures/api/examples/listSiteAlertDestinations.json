@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "destinations": [
+      {
+        "emailRecipient": "example",
+        "errorAlerts": {
+          "channel": "example",
+          "recipientCount": 1,
+          "source": "site"
+        },
+        "siteUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "destinations": null
+  }
+}

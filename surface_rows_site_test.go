@@ -272,6 +272,38 @@ var siteDomainSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/site-domains/alert-destinations",
+		path: "/api/v1/site-domains/alert-destinations",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.ListAlertDestinations(context.Background())
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/dns-check",
+		path: "/api/v1/site-domains/a1/dns-check",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.DNSCheck(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/dns-check",
+		path: "/api/v1/site-domains/a1/dns-check",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.RequestDNSCheck(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/search/inspections/sitemap",
+		path: "/api/v1/site-domains/a1/search/inspections/sitemap",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.RequestSearchSitemapInspections(context.Background(), "a1")
+			return err
+		},
+	},
+	{
 		id:   "admin-api GET /api/v1/site-domains/content-gap",
 		path: "/api/v1/site-domains/content-gap",
 		call: func(e *surfaceEnv) error {
@@ -427,7 +459,7 @@ var siteDomainSurfaceRows = []surfaceRow{
 		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/search",
 		path: "/api/v1/site-domains/a1/search",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.GetSearchPerformance(context.Background(), "a1", 2)
+			_, err := e.client.Admin.SiteDomains.GetSearchPerformance(context.Background(), "a1", 2, AdminSiteSearchPerformanceOptions{IncludeAllQueries: true})
 			return err
 		},
 	},
@@ -611,7 +643,7 @@ var siteDomainSurfaceRows = []surfaceRow{
 		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/search/rows",
 		path: "/api/v1/site-domains/a1/search/rows",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.ListSearchRows(context.Background(), "a1", AdminSiteSearchRowsQuery{Dimension: "a2", Provider: AdminSiteSearchProviderGoogle, Days: 7, Offset: 1, Limit: 5})
+			_, err := e.client.Admin.SiteDomains.ListSearchRows(context.Background(), "a1", AdminSiteSearchRowsQuery{Dimension: "a2", Provider: AdminSiteSearchProviderGoogle, Days: 7, Offset: 1, Limit: 5, IncludeAllQueries: true})
 			return err
 		},
 	},

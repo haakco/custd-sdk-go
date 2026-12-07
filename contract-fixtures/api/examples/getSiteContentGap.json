@@ -3,6 +3,7 @@
     "competitors": [
       {
         "domain": "example",
+        "inventoryState": "never_crawled",
         "pageCount": 1,
         "sitemapStatus": "example",
         "waybackStatus": "example"

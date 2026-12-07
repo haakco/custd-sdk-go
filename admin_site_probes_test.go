@@ -6,14 +6,12 @@ import (
 	"testing"
 )
 
-func TestSiteProbesDNSExpectationsAndClear(t *testing.T) {
+func TestSiteProbesSetReadAndClear(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK,
-		`{"probes":[{"kind":"dns","expectedAddresses":["1.1.1.1"],"status":"down","detail":{"addresses":["8.8.8.8"],"missingAddresses":["1.1.1.1"],"unexpectedAddresses":["8.8.8.8"]}}]}`)
+		`{"probes":[{"kind":"tcp","port":443,"status":"down","detail":{"resolvedIp":"1.1.1.1"}}]}`)
 	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
 	ctx := context.Background()
-	_, err := domains.SetProbes(ctx, "d-1", []AdminSiteProbeSpec{
-		{Kind: AdminSiteProbeDNS, ExpectedAddresses: []string{"1.1.1.1"}},
-	})
+	_, err := domains.SetProbes(ctx, "d-1", []AdminSiteProbeSpec{{Kind: AdminSiteProbeTCP, Port: 443}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,10 +19,8 @@ func TestSiteProbesDNSExpectationsAndClear(t *testing.T) {
 	if err != nil || len(list.Probes) != 1 || list.Probes[0].Status != AdminSiteUptimeDown || list.Probes[0].Detail == nil {
 		t.Fatalf("probe list = %+v, %v", list, err)
 	}
-	detail := list.Probes[0].Detail
-	if len(detail.MissingAddresses) != 1 || detail.MissingAddresses[0] != "1.1.1.1" ||
-		len(detail.UnexpectedAddresses) != 1 || detail.UnexpectedAddresses[0] != "8.8.8.8" {
-		t.Fatalf("DNS differences = %+v", detail)
+	if probe := list.Probes[0]; probe.Port != 443 || probe.Detail.ResolvedIP != "1.1.1.1" {
+		t.Fatalf("tcp probe = %+v", probe)
 	}
 	doer.body = `{"probes":[]}`
 	cleared, err := domains.SetProbes(ctx, "d-1", nil)
@@ -33,6 +29,6 @@ func TestSiteProbesDNSExpectationsAndClear(t *testing.T) {
 	}
 	path := siteTestBase + "/probes"
 	assertSiteRequests(t, doer.requests, []string{"PUT " + path, "GET " + path, "PUT " + path})
-	assertSiteBody(t, doer.requests[0], `{"probes":[{"kind":"dns","expectedAddresses":["1.1.1.1"]}]}`)
+	assertSiteBody(t, doer.requests[0], `{"probes":[{"kind":"tcp","port":443}]}`)
 	assertSiteBody(t, doer.requests[2], `{"probes":[]}`)
 }

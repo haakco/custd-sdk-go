@@ -4,6 +4,7 @@
       {
         "domain": "example",
         "inventoryAt": "2026-11-20T06:00:00Z",
+        "inventoryState": "never_crawled",
         "lastFailure": "example",
         "nextInventoryAt": "2026-11-20T06:00:00Z",
         "pageCount": 1,

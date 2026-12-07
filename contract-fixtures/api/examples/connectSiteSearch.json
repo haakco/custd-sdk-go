@@ -5,7 +5,8 @@
     "lastImportedAt": "2026-11-20T06:00:00Z",
     "property": "example",
     "provider": "google",
-    "status": "pending"
+    "status": "pending",
+    "warning": "example"
   },
   "minimal": {
     "property": "example",

@@ -22,6 +22,11 @@ type SiteErrorAlertRoute struct {
 	RecipientCount int    `json:"recipientCount"`
 }
 
+// AdminSiteAlertDestinationList is every Site's alert destination.
+type AdminSiteAlertDestinationList struct {
+	Destinations []AdminSiteAlertDestination `json:"destinations"`
+}
+
 type adminSiteAlertDestinationRequest struct {
 	EmailRecipient string `json:"emailRecipient"`
 }
@@ -34,6 +39,13 @@ func (c *SiteDomainAdminClient) GetAlertDestination(ctx context.Context, siteUUI
 	var destination AdminSiteAlertDestination
 	err := c.request(ctx, http.MethodGet, siteAlertsPathFor(siteUUID), nil, &destination)
 	return &destination, err
+}
+
+// ListAlertDestinations returns every Site's alert address and who its error alerts reach.
+func (c *SiteDomainAdminClient) ListAlertDestinations(ctx context.Context) (*AdminSiteAlertDestinationList, error) {
+	var list AdminSiteAlertDestinationList
+	err := c.request(ctx, http.MethodGet, siteDomainsPath+"/alert-destinations", nil, &list)
+	return &list, err
 }
 
 // SetAlertDestination emails a Site's alerts to emailRecipient, or sends them to the tenant's

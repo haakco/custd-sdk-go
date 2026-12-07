@@ -1,0 +1,44 @@
+{
+  "maximal": {
+    "domainUuid": "example",
+    "lastFailure": "example",
+    "snapshot": {
+      "checkedAt": "2026-11-20T06:00:00Z",
+      "lookups": [
+        {
+          "agreed": true,
+          "answers": [
+            {
+              "authoritative": true,
+              "records": [
+                {
+                  "content": "example",
+                  "recordType": "A",
+                  "ttlSeconds": 1
+                }
+              ],
+              "source": "example",
+              "status": "answer"
+            }
+          ],
+          "host": "example",
+          "outcome": "found",
+          "purpose": "delegation",
+          "recordType": "A",
+          "records": [
+            {
+              "content": "example",
+              "recordType": "A",
+              "ttlSeconds": 1
+            }
+          ]
+        }
+      ]
+    },
+    "state": "queued"
+  },
+  "minimal": {
+    "domainUuid": "example",
+    "state": "queued"
+  }
+}

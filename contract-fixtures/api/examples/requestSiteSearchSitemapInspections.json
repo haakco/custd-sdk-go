@@ -1,0 +1,23 @@
+{
+  "maximal": {
+    "dailyLimit": 1,
+    "dailyRemaining": 1,
+    "nextRunAt": "2026-11-20T06:00:00Z",
+    "queuedCount": 1,
+    "sitemapUrlCount": 1,
+    "skippedAlreadyQueuedCount": 1,
+    "skippedDailyLimitCount": 1,
+    "skippedRecentlyDoneCount": 1,
+    "usedToday": 1
+  },
+  "minimal": {
+    "dailyLimit": 1,
+    "dailyRemaining": 1,
+    "queuedCount": 1,
+    "sitemapUrlCount": 1,
+    "skippedAlreadyQueuedCount": 1,
+    "skippedDailyLimitCount": 1,
+    "skippedRecentlyDoneCount": 1,
+    "usedToday": 1
+  }
+}

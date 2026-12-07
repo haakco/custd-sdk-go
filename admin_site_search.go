@@ -64,6 +64,8 @@ type AdminSiteSearchConnection struct {
 	ImportedThrough string                          `json:"importedThrough,omitempty"`
 	LastImportedAt  *time.Time                      `json:"lastImportedAt,omitempty"`
 	LastFailure     string                          `json:"lastFailure,omitempty"`
+	// Warning is advice about the connected property.
+	Warning string `json:"warning,omitempty"`
 }
 
 // AdminSiteSearchTotals are summed search numbers. CTR is 0..1; Position is 0 when unknown.
@@ -106,11 +108,23 @@ type AdminSiteSearchDay struct {
 	Impressions int64  `json:"impressions"`
 }
 
+// AdminSiteSearchQueryKind is the class of a search query.
+type AdminSiteSearchQueryKind string
+
+// The values of AdminSiteSearchRow.QueryKind.
+const (
+	AdminSiteSearchQuerySearch            AdminSiteSearchQueryKind = "search"
+	AdminSiteSearchQueryURL               AdminSiteSearchQueryKind = "url"
+	AdminSiteSearchQueryBrandNavigational AdminSiteSearchQueryKind = "brand_navigational"
+)
+
 // AdminSiteSearchRow is one page URL or query text and its totals.
 type AdminSiteSearchRow struct {
 	Provider AdminSiteSearchProvider `json:"provider"`
 	Key      string                  `json:"key"`
 	Totals   AdminSiteSearchTotals   `json:"totals"`
+	// QueryKind is empty on dimensions other than query.
+	QueryKind AdminSiteSearchQueryKind `json:"queryKind,omitempty"`
 }
 
 // AdminSiteSearchPerformance is a domain's imported search numbers over the last Days days.
@@ -124,6 +138,14 @@ type AdminSiteSearchPerformance struct {
 	// StrikingDistance are queries averaging position 5 to 20: already shown and close to the top
 	// results, so improving their page is the cheapest gain. Busiest first.
 	StrikingDistance []AdminSiteSearchRow `json:"strikingDistance"`
+	// HiddenQueries counts URL-shaped and brand-navigational queries left out by default.
+	HiddenQueries int64 `json:"hiddenQueries,omitempty"`
+}
+
+// AdminSiteSearchPerformanceOptions widens GetSearchPerformance.
+type AdminSiteSearchPerformanceOptions struct {
+	// IncludeAllQueries keeps URL-shaped and brand-navigational queries.
+	IncludeAllQueries bool
 }
 
 // GetSearchAccount returns which providers this Custd deployment can import from.
@@ -136,12 +158,19 @@ func (c *SiteDomainAdminClient) GetSearchAccount(ctx context.Context) (*AdminSit
 // GetSearchPerformance returns a domain's search numbers over the last days days (1..90); 0
 // lets the server default to 28.
 func (c *SiteDomainAdminClient) GetSearchPerformance(
-	ctx context.Context, domainUUID string, days int,
+	ctx context.Context, domainUUID string, days int, options ...AdminSiteSearchPerformanceOptions,
 ) (*AdminSiteSearchPerformance, error) {
 	var performance AdminSiteSearchPerformance
 	path := siteDomainPath(domainUUID) + "/search"
+	values := url.Values{}
 	if days > 0 {
-		path += "?" + url.Values{"days": {strconv.Itoa(days)}}.Encode()
+		values.Set("days", strconv.Itoa(days))
+	}
+	if len(options) > 0 && options[0].IncludeAllQueries {
+		values.Set("includeAllQueries", "true")
+	}
+	if len(values) > 0 {
+		path += "?" + values.Encode()
 	}
 	err := c.request(ctx, http.MethodGet, path, nil, &performance)
 	return &performance, err
@@ -205,6 +234,8 @@ type AdminSiteSearchRowsQuery struct {
 	Days      int
 	Offset    int
 	Limit     int
+	// IncludeAllQueries keeps URL-shaped and brand-navigational queries.
+	IncludeAllQueries bool
 }
 
 func (q AdminSiteSearchRowsQuery) values() url.Values {
@@ -219,6 +250,9 @@ func (q AdminSiteSearchRowsQuery) values() url.Values {
 		if value > 0 {
 			values.Set(name, strconv.Itoa(value))
 		}
+	}
+	if q.IncludeAllQueries {
+		values.Set("includeAllQueries", "true")
 	}
 	return values
 }
@@ -242,6 +276,8 @@ type AdminSiteSearchRowPage struct {
 	Total       int                          `json:"total"`
 	Rows        []AdminSiteSearchRow         `json:"rows"`
 	Unavailable []AdminSiteSearchUnavailable `json:"unavailable"`
+	// HiddenQueries counts URL-shaped and brand-navigational queries left out by default.
+	HiddenQueries int64 `json:"hiddenQueries,omitempty"`
 }
 
 // ListSearchRows reads one page of a domain's imported rows for one dimension.
