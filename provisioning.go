@@ -138,6 +138,42 @@ func (c *DataSpaceProvisioningClient) PreviewOwnedCampaignEmailDraft(
 	return &result, err
 }
 
+// SendingStream names the mail one sending connection carries.
+type SendingStream string
+
+const (
+	// SendingStreamCampaign carries newsletters and needs a bulk sending key.
+	SendingStreamCampaign SendingStream = "campaign"
+	// SendingStreamTransactional carries receipts.
+	SendingStreamTransactional SendingStream = "transactional"
+)
+
+// SendingConnectionRequest is the sender and send-only key Custd uses for one stream.
+// Custd stores the token encrypted and never returns it.
+type SendingConnectionRequest struct {
+	From  string `json:"from"`
+	Token string `json:"token"`
+}
+
+// SetSendingConnection connects the named data space to its email sending, replacing any earlier connection.
+func (c *DataSpaceProvisioningClient) SetSendingConnection(
+	ctx context.Context,
+	slug string,
+	stream SendingStream,
+	req SendingConnectionRequest,
+) error {
+	return c.provisioning.request(ctx, http.MethodPut, sendingConnectionPath(slug, stream), req, nil)
+}
+
+// RemoveSendingConnection stops new sends for the named data space and stream. Repeating it is safe.
+func (c *DataSpaceProvisioningClient) RemoveSendingConnection(ctx context.Context, slug string, stream SendingStream) error {
+	return c.provisioning.request(ctx, http.MethodDelete, sendingConnectionPath(slug, stream), nil, nil)
+}
+
+func sendingConnectionPath(slug string, stream SendingStream) string {
+	return "/campaign-email/sending-connections/" + url.PathEscape(slug) + "/" + url.PathEscape(string(stream))
+}
+
 // DataSpaceErasureStatus is where a data space erasure is in its life.
 type DataSpaceErasureStatus string
 

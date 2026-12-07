@@ -9930,6 +9930,14 @@
       "sdk": "required"
     },
     {
+      "id": "notification-api DELETE /api/v1/campaign-email/sending-connections/{companySlug}/{stream}",
+      "service": "notification-api",
+      "method": "DELETE",
+      "path": "/api/v1/campaign-email/sending-connections/{companySlug}/{stream}",
+      "sdk": "required",
+      "operationId": "removeOwnedSendingConnection"
+    },
+    {
       "id": "notification-api GET /api/v1/campaign-email/audience-lists/{companySlug}",
       "service": "notification-api",
       "method": "GET",
@@ -10031,6 +10039,14 @@
       "sdk": "required",
       "operationId": "upsertCampaignEmailContactProfile",
       "example": "examples/upsertCampaignEmailContactProfile.json"
+    },
+    {
+      "id": "notification-api PUT /api/v1/campaign-email/sending-connections/{companySlug}/{stream}",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/api/v1/campaign-email/sending-connections/{companySlug}/{stream}",
+      "sdk": "required",
+      "operationId": "setOwnedSendingConnection"
     },
     {
       "id": "notification-api PUT /api/v1/campaign-email/signup-forms/{companySlug}",

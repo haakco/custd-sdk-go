@@ -140,6 +140,23 @@ func TestProvisioningPreviewsOwnedCampaignDraft(t *testing.T) {
 	})
 }
 
+func TestProvisioningSetsAndRemovesSendingConnection(t *testing.T) {
+	doer := newCaptureDoer(http.StatusNoContent, "")
+	spaces := newProvisioningTestClient(t, doer).Provisioning.DataSpaces
+	request := SendingConnectionRequest{From: "news@example.invalid", Token: "send-only"}
+	if err := spaces.SetSendingConnection(context.Background(), "agency store/001", SendingStreamCampaign, request); err != nil {
+		t.Fatalf("SetSendingConnection returned error: %v", err)
+	}
+	if err := spaces.RemoveSendingConnection(context.Background(), "agency store/001", SendingStreamCampaign); err != nil {
+		t.Fatalf("RemoveSendingConnection returned error: %v", err)
+	}
+	if got := string(doer.requests[0].Body); got != `{"from":"news@example.invalid","token":"send-only"}` {
+		t.Fatalf("body = %s", got)
+	}
+	const path = "http://localhost:8080/api/v1/campaign-email/sending-connections/agency%20store%2F001/campaign"
+	assertSiteRequests(t, doer.requests, []string{"PUT " + path, "DELETE " + path})
+}
+
 func TestProvisioningProducersUsePublicAPIAndKeepSecretExplicit(t *testing.T) {
 	doer := newCaptureDoer(http.StatusCreated, `{"baseUrl":"https://api.custd.test","tokenUrl":"https://auth.custd.test/oauth2/token","audience":"custd","companySlug":"agency-store-001","producerSlug":"webhook","clientId":"custd-agency-store-001-webhook","clientSecret":"once","scopes":["events.write"],"environment":"production","allowedEnvironments":["production"]}`)
 	client := newProvisioningTestClient(t, doer)

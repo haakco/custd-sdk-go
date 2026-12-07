@@ -39,6 +39,13 @@ var emailSurfaceRows = []surfaceRow{
 		_, err := e.client.Admin.CampaignEmail.SetSignupForm(context.Background(), "acme", CampaignSignupFormRequest{Enabled: false})
 		return err
 	}},
+	{id: "notification-api PUT /api/v1/campaign-email/sending-connections/{companySlug}/{stream}", path: "/api/v1/campaign-email/sending-connections/acme/campaign", call: func(e *surfaceEnv) error {
+		return e.client.Provisioning.DataSpaces.SetSendingConnection(context.Background(), "acme", SendingStreamCampaign,
+			SendingConnectionRequest{From: "news@example.invalid", Token: "send-only"})
+	}},
+	{id: "notification-api DELETE /api/v1/campaign-email/sending-connections/{companySlug}/{stream}", path: "/api/v1/campaign-email/sending-connections/acme/transactional", call: func(e *surfaceEnv) error {
+		return e.client.Provisioning.DataSpaces.RemoveSendingConnection(context.Background(), "acme", SendingStreamTransactional)
+	}},
 	{id: "notification-api GET /api/v1/campaign-email/signup-forms/{companySlug}", path: "/api/v1/campaign-email/signup-forms/acme", call: func(e *surfaceEnv) error {
 		_, err := e.client.Admin.CampaignEmail.GetSignupForm(context.Background(), "acme")
 		return err
