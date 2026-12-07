@@ -94,7 +94,8 @@
           "verifiedBy": "dns",
           "verifiedViaDomainUuid": "example"
         },
-        "siteUuid": "example"
+        "siteUuid": "example",
+        "watch": "website"
       }
     ]
   },

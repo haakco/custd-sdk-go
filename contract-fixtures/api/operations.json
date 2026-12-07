@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "ee8a024e6e47eff6f7db0aa5369cc0aba4f863a30dfd60486550160ba5984b0d",
+      "admin-api.openapi.yaml": "e4d73af4d0e8faef1391c270c1e481d13c6a39463df6fc0c508736b1b969ccb1",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "72ab2161fe6798993593410008ded7e218924c1faaef6c5b6b26b450d0d7fb0d"
+      "api-operations.json": "97b61aaa87be8035a209cf5305c43a574bfaf43e4821551a4e7023a518925983"
     }
   },
   "operations": [
@@ -3640,6 +3640,36 @@
         }
       ],
       "example": "examples/getSiteDNSCheck.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/dns-expectations",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/dns-expectations",
+      "sdk": "required",
+      "operationId": "listSiteDNSExpectations",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listSiteDNSExpectations.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/dns-history",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/dns-history",
+      "sdk": "required",
+      "operationId": "listSiteDNSHistory",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listSiteDNSHistory.json"
     },
     {
       "id": "admin-api GET /api/v1/site-domains/{domainUuid}/export",
@@ -8334,6 +8364,21 @@
         }
       ],
       "example": "examples/setSiteCheckMode.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/dns-expectations",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/site-domains/{domainUuid}/dns-expectations",
+      "sdk": "required",
+      "operationId": "setSiteDNSExpectations",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setSiteDNSExpectations.json"
     },
     {
       "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/indexnow",

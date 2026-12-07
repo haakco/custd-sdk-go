@@ -33,7 +33,8 @@ const (
 // AdminDNSRecordType is a DNS record type.
 type AdminDNSRecordType string
 
-// The record types a DNS check asks for or returns. CNAME is only ever returned.
+// The record types a DNS check asks for or returns. CNAME is asked for only when declared as
+// expected; SOA cannot be declared.
 const (
 	AdminDNSRecordTypeA     AdminDNSRecordType = "A"
 	AdminDNSRecordTypeAAAA  AdminDNSRecordType = "AAAA"
@@ -65,6 +66,61 @@ const (
 	AdminDNSAnswerStatusNoRecords     AdminDNSAnswerStatus = "no_records"
 	AdminDNSAnswerStatusServerFailure AdminDNSAnswerStatus = "server_failure"
 	AdminDNSAnswerStatusTimeout       AdminDNSAnswerStatus = "timeout"
+)
+
+// AdminDNSMatch is how a declared record is compared with what is published.
+type AdminDNSMatch string
+
+// The values of AdminDNSExpectation.Match.
+const (
+	// AdminDNSMatchExact wants exactly the declared values and no others of that type.
+	AdminDNSMatchExact AdminDNSMatch = "exact"
+	// AdminDNSMatchSPF wants one SPF policy that lets every declared sender through.
+	AdminDNSMatchSPF AdminDNSMatch = "spf"
+	// AdminDNSMatchDMARC wants one valid DMARC policy that carries every declared tag.
+	AdminDNSMatchDMARC AdminDNSMatch = "dmarc"
+)
+
+// AdminDNSExpectationResult is what the checks say about a declared record.
+type AdminDNSExpectationResult string
+
+// The values of AdminSiteDNSExpectation.Result.
+const (
+	AdminDNSExpectationPending   AdminDNSExpectationResult = "pending"
+	AdminDNSExpectationMatched   AdminDNSExpectationResult = "matched"
+	AdminDNSExpectationDifferent AdminDNSExpectationResult = "different"
+	AdminDNSExpectationMissing   AdminDNSExpectationResult = "missing"
+	// AdminDNSExpectationUnknown means no server gave an answer; never read it as missing.
+	AdminDNSExpectationUnknown AdminDNSExpectationResult = "unknown"
+)
+
+// AdminDNSRecordKind is the kind of record a history period follows. SPF and DMARC are their TXT
+// policies, followed apart from a name's other TXT records.
+type AdminDNSRecordKind string
+
+// The values of AdminDNSPeriod.RecordKind.
+const (
+	AdminDNSRecordKindA     AdminDNSRecordKind = "A"
+	AdminDNSRecordKindAAAA  AdminDNSRecordKind = "AAAA"
+	AdminDNSRecordKindCNAME AdminDNSRecordKind = "CNAME"
+	AdminDNSRecordKindMX    AdminDNSRecordKind = "MX"
+	AdminDNSRecordKindNS    AdminDNSRecordKind = "NS"
+	AdminDNSRecordKindTXT   AdminDNSRecordKind = "TXT"
+	AdminDNSRecordKindSPF   AdminDNSRecordKind = "SPF"
+	AdminDNSRecordKindDMARC AdminDNSRecordKind = "DMARC"
+)
+
+// AdminDNSAnswerState is how a record's servers answered during a period.
+type AdminDNSAnswerState string
+
+// The values of AdminDNSPeriod.State.
+const (
+	// AdminDNSAnswerStateSteady is every server giving the same answer.
+	AdminDNSAnswerStateSteady AdminDNSAnswerState = "steady"
+	// AdminDNSAnswerStateMixed is servers disagreeing; Contents is everything they gave.
+	AdminDNSAnswerStateMixed AdminDNSAnswerState = "mixed"
+	// AdminDNSAnswerStateRotating is an address changing inside one pool; Contents is the pool.
+	AdminDNSAnswerStateRotating AdminDNSAnswerState = "rotating"
 )
 
 // AdminSiteDNSCheck is a domain's DNS check. Snapshot is the last completed reading, nil before
@@ -109,6 +165,57 @@ type AdminDNSRecord struct {
 	TTLSeconds uint32             `json:"ttlSeconds"`
 }
 
+// AdminDNSExpectation is one record set the domain should publish. Host is the domain or a name
+// beneath it. Values are record contents for exact, senders such as include:x or ip4:x for spf,
+// and tags such as rua=mailto:x for dmarc, which alone may have none.
+type AdminDNSExpectation struct {
+	Host       string             `json:"host"`
+	RecordType AdminDNSRecordType `json:"recordType"`
+	Match      AdminDNSMatch      `json:"match"`
+	Values     []string           `json:"values"`
+}
+
+// AdminSiteDNSExpectation is a declared record and its result. Observed and Since describe the
+// last definite result, so a check no server answered does not lose them.
+type AdminSiteDNSExpectation struct {
+	AdminDNSExpectation
+	Result    AdminDNSExpectationResult `json:"result"`
+	Observed  []string                  `json:"observed"`
+	Since     *time.Time                `json:"since,omitempty"`
+	CheckedAt *time.Time                `json:"checkedAt,omitempty"`
+}
+
+// AdminSiteDNSExpectationsRequest replaces a domain's declared records.
+type AdminSiteDNSExpectationsRequest struct {
+	Expectations []AdminDNSExpectation `json:"expectations"`
+}
+
+// AdminSiteDNSExpectationList is a domain's declared records and their results.
+type AdminSiteDNSExpectationList struct {
+	Expectations []AdminSiteDNSExpectation `json:"expectations"`
+}
+
+// AdminDNSPeriod is a stretch of time during which one record's answer stayed the same.
+type AdminDNSPeriod struct {
+	Host       string             `json:"host"`
+	RecordKind AdminDNSRecordKind `json:"recordKind"`
+	// Contents is empty while there was no record.
+	Contents []string            `json:"contents"`
+	State    AdminDNSAnswerState `json:"state"`
+	// FromStart marks the answer when watching began, which may be older than StartedAt.
+	FromStart bool      `json:"fromStart"`
+	StartedAt time.Time `json:"startedAt"`
+	// ConfirmedAt is the last check that saw this answer.
+	ConfirmedAt time.Time `json:"confirmedAt"`
+	// EndedAt is nil while this is the current answer.
+	EndedAt *time.Time `json:"endedAt,omitempty"`
+}
+
+// AdminSiteDNSHistory is a domain's record history, newest first.
+type AdminSiteDNSHistory struct {
+	Periods []AdminDNSPeriod `json:"periods"`
+}
+
 // DNSCheck returns the domain's DNS check state and its last completed reading.
 func (c *SiteDomainAdminClient) DNSCheck(ctx context.Context, domainUUID string) (*AdminSiteDNSCheck, error) {
 	var check AdminSiteDNSCheck
@@ -121,4 +228,32 @@ func (c *SiteDomainAdminClient) RequestDNSCheck(ctx context.Context, domainUUID 
 	var check AdminSiteDNSCheck
 	err := c.request(ctx, http.MethodPost, siteDomainPath(domainUUID)+"/dns-check", nil, &check)
 	return &check, err
+}
+
+// DNSExpectations returns the records the domain should publish and whether each does.
+func (c *SiteDomainAdminClient) DNSExpectations(ctx context.Context, domainUUID string) (*AdminSiteDNSExpectationList, error) {
+	var list AdminSiteDNSExpectationList
+	err := c.request(ctx, http.MethodGet, siteDomainPath(domainUUID)+"/dns-expectations", nil, &list)
+	return &list, err
+}
+
+// SetDNSExpectations replaces the records the domain should publish. An empty list removes them all.
+func (c *SiteDomainAdminClient) SetDNSExpectations(
+	ctx context.Context, domainUUID string, request AdminSiteDNSExpectationsRequest,
+) (*AdminSiteDNSExpectationList, error) {
+	body := AdminSiteDNSExpectationsRequest{Expectations: make([]AdminDNSExpectation, len(request.Expectations))}
+	for i, expectation := range request.Expectations {
+		expectation.Values = nonNilSlice(expectation.Values)
+		body.Expectations[i] = expectation
+	}
+	var list AdminSiteDNSExpectationList
+	err := c.request(ctx, http.MethodPut, siteDomainPath(domainUUID)+"/dns-expectations", body, &list)
+	return &list, err
+}
+
+// DNSHistory returns how the domain's records have changed, newest first.
+func (c *SiteDomainAdminClient) DNSHistory(ctx context.Context, domainUUID string) (*AdminSiteDNSHistory, error) {
+	var history AdminSiteDNSHistory
+	err := c.request(ctx, http.MethodGet, siteDomainPath(domainUUID)+"/dns-history", nil, &history)
+	return &history, err
 }

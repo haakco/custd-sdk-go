@@ -1,0 +1,23 @@
+{
+  "maximal": {
+    "expectations": [
+      {
+        "checkedAt": "2026-11-20T06:00:00Z",
+        "host": "example",
+        "match": "exact",
+        "observed": [
+          "example"
+        ],
+        "recordType": "A",
+        "result": "pending",
+        "since": "2026-11-20T06:00:00Z",
+        "values": [
+          "example"
+        ]
+      }
+    ]
+  },
+  "minimal": {
+    "expectations": null
+  }
+}

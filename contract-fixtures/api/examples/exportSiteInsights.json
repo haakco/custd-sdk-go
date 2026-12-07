@@ -93,7 +93,8 @@
         "verifiedBy": "dns",
         "verifiedViaDomainUuid": "example"
       },
-      "siteUuid": "example"
+      "siteUuid": "example",
+      "watch": "website"
     },
     "exportedAt": "2026-11-20T06:00:00Z",
     "monitoring": {
@@ -694,7 +695,8 @@
         },
         "verified": true
       },
-      "siteUuid": "example"
+      "siteUuid": "example",
+      "watch": "website"
     },
     "exportedAt": "2026-11-20T06:00:00Z",
     "monitoring": {

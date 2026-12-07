@@ -77,6 +77,7 @@ const (
 	SiteRuleTLSExpiring                SiteRule = "tls.expiring"
 	SiteRuleTLSExpiringSoon            SiteRule = "tls.expiring-soon"
 	SiteRuleRegistrationExpiring       SiteRule = "registration.expiring"
+	SiteRuleDNSUnexpected              SiteRule = "dns.unexpected-record"
 	SiteRuleLighthouseDesktopDrop      SiteRule = "lighthouse.desktop-score-drop"
 	SiteRuleLighthouseMobileDrop       SiteRule = "lighthouse.mobile-score-drop"
 	SiteRuleSearchLowCTR               SiteRule = "search.low-ctr"

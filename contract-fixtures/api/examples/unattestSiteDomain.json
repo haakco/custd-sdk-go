@@ -92,7 +92,8 @@
       "verifiedBy": "dns",
       "verifiedViaDomainUuid": "example"
     },
-    "siteUuid": "example"
+    "siteUuid": "example",
+    "watch": "website"
   },
   "minimal": {
     "audit": {},
@@ -117,6 +118,7 @@
       },
       "verified": true
     },
-    "siteUuid": "example"
+    "siteUuid": "example",
+    "watch": "website"
   }
 }

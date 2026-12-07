@@ -33,7 +33,19 @@ const (
 type AdminSiteDomainCreate struct {
 	SiteUUID string `json:"siteUuid,omitempty"`
 	Host     string `json:"host"`
+	// Watch defaults to AdminSiteDomainWatchWebsite on the server when empty.
+	Watch AdminSiteDomainWatch `json:"watch,omitempty"`
 }
+
+// AdminSiteDomainWatch is what Custd checks about a domain.
+type AdminSiteDomainWatch string
+
+// The values of AdminSiteDomain.Watch.
+const (
+	AdminSiteDomainWatchWebsite AdminSiteDomainWatch = "website"
+	// AdminSiteDomainWatchRecords reads DNS only, for a domain with no website.
+	AdminSiteDomainWatchRecords AdminSiteDomainWatch = "records"
+)
 
 // AdminSiteDomainVerification tells the tenant how to prove control: publish either
 // the DNS TXT record or the well-known file. Either one is enough.
@@ -99,11 +111,12 @@ type AdminSiteDomainAudit struct {
 
 // AdminSiteDomain is a host a site has claimed, whether its tenant has proven
 // control, its latest audit and its uptime, certificate and warming checks. Only a
-// verified domain is audited or checked.
+// verified domain is audited or checked. Watch is empty from a server older than the field.
 type AdminSiteDomain struct {
 	DomainUUID string                   `json:"domainUuid"`
 	SiteUUID   string                   `json:"siteUuid"`
 	Host       string                   `json:"host"`
+	Watch      AdminSiteDomainWatch     `json:"watch"`
 	Ownership  AdminSiteDomainOwnership `json:"ownership"`
 	Audit      AdminSiteDomainAudit     `json:"audit"`
 	Checks     AdminSiteDomainChecks    `json:"checks"`
