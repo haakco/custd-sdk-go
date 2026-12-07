@@ -320,6 +320,30 @@ var siteDomainSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/mail-check",
+		path: "/api/v1/site-domains/a1/mail-check",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.MailCheck(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/mail-check",
+		path: "/api/v1/site-domains/a1/mail-check",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.RequestMailCheck(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/site-domains/{domainUuid}/mail-senders",
+		path: "/api/v1/site-domains/a1/mail-senders",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.SetMailSenders(context.Background(), "a1", AdminSiteMailSendersRequest{})
+			return err
+		},
+	},
+	{
 		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/search/inspections/sitemap",
 		path: "/api/v1/site-domains/a1/search/inspections/sitemap",
 		call: func(e *surfaceEnv) error {

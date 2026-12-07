@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "e4d73af4d0e8faef1391c270c1e481d13c6a39463df6fc0c508736b1b969ccb1",
+      "admin-api.openapi.yaml": "8cfd00ba322b3662a56fc3ad362e7d8ff293bf95937966391b6da3f96738883a",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "97b61aaa87be8035a209cf5305c43a574bfaf43e4821551a4e7023a518925983"
+      "api-operations.json": "8782f2ce6a5ddf16c32966398a4e00b2cb65e6e746b194257f41e0cddb04327b"
     }
   },
   "operations": [
@@ -3846,6 +3846,21 @@
       "example": "examples/getSiteLighthousePages.json"
     },
     {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/mail-check",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/mail-check",
+      "sdk": "required",
+      "operationId": "getSiteMailCheck",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getSiteMailCheck.json"
+    },
+    {
       "id": "admin-api GET /api/v1/site-domains/{domainUuid}/maintenance",
       "service": "admin-api",
       "method": "GET",
@@ -7423,6 +7438,21 @@
       "example": "examples/verifySiteIndexNowKey.json"
     },
     {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/mail-check",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/mail-check",
+      "sdk": "required",
+      "operationId": "requestSiteMailCheck",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/requestSiteMailCheck.json"
+    },
+    {
       "id": "admin-api POST /api/v1/site-domains/{domainUuid}/maintenance",
       "service": "admin-api",
       "method": "POST",
@@ -8409,6 +8439,21 @@
         }
       ],
       "example": "examples/setSiteLighthousePages.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/mail-senders",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/site-domains/{domainUuid}/mail-senders",
+      "sdk": "required",
+      "operationId": "setSiteMailSenders",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setSiteMailSenders.json"
     },
     {
       "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/probes",

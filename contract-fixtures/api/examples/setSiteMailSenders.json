@@ -1,0 +1,35 @@
+{
+  "maximal": {
+    "domainUuid": "example",
+    "senders": [
+      {
+        "address": "example",
+        "name": "example"
+      }
+    ],
+    "snapshot": {
+      "checkedAt": "2026-11-20T06:00:00Z",
+      "subjects": [
+        {
+          "address": "example",
+          "checks": [
+            {
+              "detail": "example",
+              "kind": "address",
+              "lastResult": "passed",
+              "result": "passed",
+              "since": "2026-11-20T06:00:00Z"
+            }
+          ],
+          "host": "example"
+        }
+      ]
+    },
+    "state": "queued"
+  },
+  "minimal": {
+    "domainUuid": "example",
+    "senders": null,
+    "state": "queued"
+  }
+}
