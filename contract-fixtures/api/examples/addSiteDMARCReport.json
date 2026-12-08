@@ -1,0 +1,30 @@
+{
+  "maximal": {
+    "days": [
+      {
+        "date": "2026-11-20",
+        "messages": 1,
+        "passed": 1,
+        "quarantined": 1,
+        "rejected": 1,
+        "reports": 1
+      }
+    ],
+    "domainUuid": "example",
+    "lastReceivedAt": "2026-11-20T06:00:00Z",
+    "sources": [
+      {
+        "address": "example",
+        "messages": 1,
+        "passed": 1,
+        "quarantined": 1,
+        "rejected": 1
+      }
+    ]
+  },
+  "minimal": {
+    "days": null,
+    "domainUuid": "example",
+    "sources": null
+  }
+}

@@ -320,6 +320,22 @@ var siteDomainSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/dmarc-reports",
+		path: "/api/v1/site-domains/a1/dmarc-reports",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.DMARCReports(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/dmarc-reports",
+		path: "/api/v1/site-domains/a1/dmarc-reports",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.AddDMARCReport(context.Background(), "a1", AdminSiteDMARCReportRequest{})
+			return err
+		},
+	},
+	{
 		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/mail-check",
 		path: "/api/v1/site-domains/a1/mail-check",
 		call: func(e *surfaceEnv) error {

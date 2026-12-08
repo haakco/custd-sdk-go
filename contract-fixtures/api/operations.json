@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "8572235ffe721a9a4b543e4512f52361f19dc1f12775a43ea133d2233028f409",
+      "admin-api.openapi.yaml": "f70c0de222d5cee8740177951ffbc7edd63555cdcce203cf4e5020dc121b16eb",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "282e206cc117d405b188eb5bd9df6ad184b82d91406560c7bafe8e622a9559dc"
+      "api-operations.json": "438f58d93edd46ebc6481dfac9f6aa6d536f54305b96cbc8211205cfcce22f2a"
     }
   },
   "operations": [
@@ -3595,6 +3595,21 @@
         }
       ],
       "example": "examples/listSiteCampaignLinks.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/dmarc-reports",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/dmarc-reports",
+      "sdk": "required",
+      "operationId": "listSiteDMARCReports",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listSiteDMARCReports.json"
     },
     {
       "id": "admin-api GET /api/v1/site-domains/{domainUuid}/dns-check",
@@ -7254,6 +7269,21 @@
         }
       ],
       "example": "examples/archiveSiteCampaignLink.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/dmarc-reports",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/dmarc-reports",
+      "sdk": "required",
+      "operationId": "addSiteDMARCReport",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/addSiteDMARCReport.json"
     },
     {
       "id": "admin-api POST /api/v1/site-domains/{domainUuid}/dns-check",
