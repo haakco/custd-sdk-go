@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "3388ea72e20762f65d457ab2922d304812abb18b667fb3b4160b15cf679a1247",
+      "admin-api.openapi.yaml": "8572235ffe721a9a4b543e4512f52361f19dc1f12775a43ea133d2233028f409",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "55afc69821759c90611ef31211c1fb5185ae4dae617570097113443d0ec990af"
+      "api-operations.json": "282e206cc117d405b188eb5bd9df6ad184b82d91406560c7bafe8e622a9559dc"
     }
   },
   "operations": [
@@ -2090,21 +2090,6 @@
         }
       ],
       "example": "examples/downloadSubjectExport.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/admin/support-access",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/admin/support-access",
-      "sdk": "required",
-      "operationId": "listSupportAccessGrants",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/listSupportAccessGrants.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/system/status",
@@ -6169,23 +6154,6 @@
         }
       ],
       "example": "examples/forceSubjectExport.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/admin/support-access",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/admin/support-access",
-      "sdk": "required",
-      "operationId": "createSupportAccessGrant",
-      "example": "examples/createSupportAccessGrant.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/admin/support-access/{supportAccessGrantUuid}/revoke",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/admin/support-access/{supportAccessGrantUuid}/revoke",
-      "sdk": "required",
-      "operationId": "revokeSupportAccessGrant"
     },
     {
       "id": "admin-api POST /api/v1/admin/tenants",

@@ -110,7 +110,6 @@ type AdminClient struct {
 
 	// Surfaces added for custdctl parity (M6.2). Each returns
 	// ResponseMetadata so a caller can quote the server's request identifier.
-	SupportAccess     *SupportAccessAdminClient
 	Impersonation     *ImpersonationAdminClient
 	Webhooks          *NotificationWebhookAdminClient
 	EnvironmentPolicy *EnvironmentPolicyAdminClient
@@ -175,7 +174,6 @@ func newAdminClient(client *CustdClient) *AdminClient {
 	admin.ErrorIssues = &ErrorIssueAdminClient{admin: admin}
 	admin.ManagedAudit = &ManagedAuditAdminClient{admin: admin}
 	admin.Ingest = &IngestAdminClient{admin: admin}
-	admin.SupportAccess = &SupportAccessAdminClient{admin: admin}
 	admin.Impersonation = &ImpersonationAdminClient{admin: admin}
 	admin.Webhooks = &NotificationWebhookAdminClient{admin: admin}
 	admin.EnvironmentPolicy = &EnvironmentPolicyAdminClient{admin: admin}

@@ -1359,30 +1359,6 @@ var adminSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api POST /api/v1/admin/support-access",
-		path: "/api/v1/admin/support-access",
-		call: func(e *surfaceEnv) error {
-			_, _, err := e.client.Admin.SupportAccess.Create(context.Background(), SupportAccessGrantCreateRequest{})
-			return err
-		},
-	},
-	{
-		id:   "admin-api GET /api/v1/admin/support-access",
-		path: "/api/v1/admin/support-access",
-		call: func(e *surfaceEnv) error {
-			_, _, err := e.client.Admin.SupportAccess.List(context.Background())
-			return err
-		},
-	},
-	{
-		id:   "admin-api POST /api/v1/admin/support-access/{supportAccessGrantUuid}/revoke",
-		path: "/api/v1/admin/support-access/a1/revoke",
-		call: func(e *surfaceEnv) error {
-			_, _, err := e.client.Admin.SupportAccess.Revoke(context.Background(), "a1")
-			return err
-		},
-	},
-	{
 		id:   "admin-api GET /api/v1/admin/impersonation-sessions",
 		path: "/api/v1/admin/impersonation-sessions",
 		call: func(e *surfaceEnv) error {

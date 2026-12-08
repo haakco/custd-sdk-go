@@ -11,8 +11,8 @@ import (
 	"time"
 )
 
-// supportContextHeader is how a caller explicitly asks the server for grant-backed
-// support context. Ordinary system-administrator targeting names the tenant through
+// supportContextHeader is how a caller explicitly asks the server to act for another
+// company. Ordinary system-administrator targeting names the tenant through
 // the companySlug query instead, so this header must only appear when the caller
 // supplies it itself.
 const supportContextHeader = "X-Custd-Effective-Company"
@@ -122,27 +122,27 @@ func TestActingCompanyTargetsByQueryOnOrdinaryRequestsOverHTTP(t *testing.T) {
 // TestActingCompanyTargetsByQueryOnMetadataRequests proves the metadata request helper
 // labels the call and names the tenant, but does not open support context.
 func TestActingCompanyTargetsByQueryOnMetadataRequests(t *testing.T) {
-	doer := newCaptureDoer(http.StatusOK, `{"grants":[]}`)
+	doer := newCaptureDoer(http.StatusOK, `{"sessions":[]}`)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 	client.config.ActingCompanySlug = "haakco"
 	client.config.ClientLabel = "custdctl"
-	client.config.CommandLabel = "support.access.list"
+	client.config.CommandLabel = "impersonate.list"
 
-	if _, _, err := client.Admin.SupportAccess.List(context.Background()); err != nil {
+	if _, _, err := client.Admin.Impersonation.List(context.Background()); err != nil {
 		t.Fatalf("List returned error: %v", err)
 	}
 	request := recordDoerRequest(doer)
 	assertTenantTargetedByQueryOnly(t, request, "haakco")
-	assertAuditLabels(t, request, "custdctl", "support.access.list")
+	assertAuditLabels(t, request, "custdctl", "impersonate.list")
 }
 
 // TestActingCompanyTargetsByQueryOnMetadataRequestsOverHTTP proves the metadata helper's
 // native HTTP branch does not synthesize the support-context header either.
 func TestActingCompanyTargetsByQueryOnMetadataRequestsOverHTTP(t *testing.T) {
-	admin, lastRequest := newNativeAdmin(t, `{"grants":[]}`)
+	admin, lastRequest := newNativeAdmin(t, `{"sessions":[]}`)
 	admin.client.config.ActingCompanySlug = "haakco"
 
-	if _, _, err := admin.SupportAccess.List(context.Background()); err != nil {
+	if _, _, err := admin.Impersonation.List(context.Background()); err != nil {
 		t.Fatalf("List returned error: %v", err)
 	}
 	assertTenantTargetedByQueryOnly(t, lastRequest(), "haakco")
@@ -214,9 +214,9 @@ func TestExplicitSupportHeaderIsPreserved(t *testing.T) {
 		{
 			name: "metadata request",
 			request: func(admin *AdminClient, headers map[string]string) error {
-				var out SupportAccessGrantListResponse
+				var out ImpersonationSessionListResponse
 				_, err := admin.requestWithMetadataHeaders(
-					context.Background(), http.MethodGet, "/support-access", nil, &out, headers,
+					context.Background(), http.MethodGet, "/impersonation-sessions", nil, &out, headers,
 				)
 				return err
 			},
@@ -246,13 +246,13 @@ func TestExplicitSupportHeaderIsPreserved(t *testing.T) {
 // TestExplicitSupportHeaderIsPreservedOverHTTP proves the native HTTP transport forwards
 // a caller-supplied support-context header: only the automatic synthesis is gone.
 func TestExplicitSupportHeaderIsPreservedOverHTTP(t *testing.T) {
-	admin, lastRequest := newNativeAdmin(t, `{"grants":[]}`)
+	admin, lastRequest := newNativeAdmin(t, `{"sessions":[]}`)
 	admin.client.config.ActingCompanySlug = "haakco"
 	headers := map[string]string{supportContextHeader: "awthy"}
 
-	var out SupportAccessGrantListResponse
+	var out ImpersonationSessionListResponse
 	if _, err := admin.requestWithMetadataHeaders(
-		context.Background(), http.MethodGet, "/support-access", nil, &out, headers,
+		context.Background(), http.MethodGet, "/impersonation-sessions", nil, &out, headers,
 	); err != nil {
 		t.Fatalf("requestWithMetadataHeaders returned error: %v", err)
 	}
