@@ -85,4 +85,23 @@ var appHostingSurfaceRows = []surfaceRow{
 		_, err := e.client.AppHosting.DownloadDatabaseExport(context.Background(), appHostingSurfaceEnv, "exp-1")
 		return err
 	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains", path: appHostingSurfacePath + "/domains", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Domains(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains", path: appHostingSurfacePath + "/domains", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.AddDomain(context.Background(), appHostingSurfaceEnv, AppHostingDomainRequest{Hostname: "app.example.com"})
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}/check", path: appHostingSurfacePath + "/domains/dom-1/check", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.CheckDomain(context.Background(), appHostingSurfaceEnv, "dom-1")
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}/main", path: appHostingSurfacePath + "/domains/dom-1/main", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.MakeDomainMain(context.Background(), appHostingSurfaceEnv, "dom-1")
+		return err
+	}},
+	{id: "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}", path: appHostingSurfacePath + "/domains/dom-1", call: func(e *surfaceEnv) error {
+		return e.client.AppHosting.RemoveDomain(context.Background(), appHostingSurfaceEnv, "dom-1")
+	}},
 }

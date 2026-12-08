@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "d56fcda4493a692ce4f85593b65dc8fa2a6abc084ad023132f654d13dae3cffd",
+      "admin-api.openapi.yaml": "9364881b70a6dff386721a3b2ae4c61ddc6ade7a3a744d82bd9a3278e0899fcf",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "9ecc6250d8eb7065c4a91c51c1f9eb3b74af5207c6738181a216c87eefc5d3a8"
+      "api-operations.json": "68f809e0d866a9febeec1ebf6a6d8abed023306cd07803d309841bfa07ff5873"
     }
   },
   "operations": [
@@ -7747,6 +7747,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api POST /internal/app-hosting/sign-in-origins",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/app-hosting/sign-in-origins",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api POST /internal/application-profile",
       "service": "admin-api",
       "method": "POST",
@@ -9044,6 +9052,14 @@
       "example": "examples/removeAppHosting.json"
     },
     {
+      "id": "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}",
+      "service": "app-delivery",
+      "method": "DELETE",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}",
+      "sdk": "required",
+      "operationId": "removeAppHostingDomain"
+    },
+    {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environment-limit",
       "service": "app-delivery",
       "method": "GET",
@@ -9078,6 +9094,15 @@
       "sdk": "required",
       "operationId": "getAppHostingDeclaration",
       "example": "examples/getAppHostingDeclaration.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains",
+      "sdk": "required",
+      "operationId": "listAppHostingDomains",
+      "example": "examples/listAppHostingDomains.json"
     },
     {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github",
@@ -9174,6 +9199,33 @@
       "sdk": "required",
       "operationId": "deployAppHosting",
       "example": "examples/deployAppHosting.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains",
+      "sdk": "required",
+      "operationId": "addAppHostingDomain",
+      "example": "examples/addAppHostingDomain.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}/check",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}/check",
+      "sdk": "required",
+      "operationId": "checkAppHostingDomain",
+      "example": "examples/checkAppHostingDomain.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}/main",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}/main",
+      "sdk": "required",
+      "operationId": "makeAppHostingDomainMain",
+      "example": "examples/makeAppHostingDomainMain.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/callback",

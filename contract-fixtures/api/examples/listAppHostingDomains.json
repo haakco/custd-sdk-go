@@ -1,0 +1,23 @@
+{
+  "maximal": {
+    "domains": [
+      {
+        "hostname": "example",
+        "id": "0198a3b2-0000-7000-8000-000000000001",
+        "main": true,
+        "records": [
+          {
+            "name": "example",
+            "purpose": "ownership",
+            "type": "example",
+            "value": "example"
+          }
+        ],
+        "state": "proof_needed"
+      }
+    ]
+  },
+  "minimal": {
+    "domains": null
+  }
+}
