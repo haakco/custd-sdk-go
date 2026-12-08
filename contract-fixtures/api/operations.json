@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "f70c0de222d5cee8740177951ffbc7edd63555cdcce203cf4e5020dc121b16eb",
+      "admin-api.openapi.yaml": "d56fcda4493a692ce4f85593b65dc8fa2a6abc084ad023132f654d13dae3cffd",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "438f58d93edd46ebc6481dfac9f6aa6d536f54305b96cbc8211205cfcce22f2a"
+      "api-operations.json": "9ecc6250d8eb7065c4a91c51c1f9eb3b74af5207c6738181a216c87eefc5d3a8"
     }
   },
   "operations": [
@@ -10086,6 +10086,15 @@
       "example": "examples/listCampaignJourneys.json"
     },
     {
+      "id": "notification-api GET /api/v1/campaign-email/newsletters/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/newsletters/{companySlug}",
+      "sdk": "required",
+      "operationId": "listCampaignNewsletters",
+      "example": "examples/listCampaignNewsletters.json"
+    },
+    {
       "id": "notification-api GET /api/v1/campaign-email/signup-forms/{companySlug}",
       "service": "notification-api",
       "method": "GET",
@@ -10146,6 +10155,24 @@
       "sdk": "required",
       "operationId": "createCampaignJourney",
       "example": "examples/createCampaignJourney.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/newsletters/{companySlug}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/newsletters/{companySlug}",
+      "sdk": "required",
+      "operationId": "scheduleCampaignNewsletter",
+      "example": "examples/scheduleCampaignNewsletter.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/newsletters/{companySlug}/{newsletterId}/cancel",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/newsletters/{companySlug}/{newsletterId}/cancel",
+      "sdk": "required",
+      "operationId": "cancelCampaignNewsletter",
+      "example": "examples/cancelCampaignNewsletter.json"
     },
     {
       "id": "notification-api PUT /api/v1/campaign-email/contacts/{companySlug}",

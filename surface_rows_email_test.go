@@ -35,6 +35,18 @@ var emailSurfaceRows = []surfaceRow{
 		_, err := e.client.Admin.CampaignEmail.RunJourney(context.Background(), "acme", "j1", CampaignJourneyRunRequest{})
 		return err
 	}},
+	{id: "notification-api GET /api/v1/campaign-email/newsletters/{companySlug}", path: "/api/v1/campaign-email/newsletters/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListNewsletters(context.Background(), "acme")
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/newsletters/{companySlug}", path: "/api/v1/campaign-email/newsletters/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ScheduleNewsletter(context.Background(), "acme", CampaignNewsletterRequest{})
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/newsletters/{companySlug}/{newsletterId}/cancel", path: "/api/v1/campaign-email/newsletters/acme/n1/cancel", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.CancelNewsletter(context.Background(), "acme", "n1")
+		return err
+	}},
 	{id: "notification-api POST /api/v1/campaign-email/contacts/{companySlug}/events", path: "/api/v1/campaign-email/contacts/acme/events", call: func(e *surfaceEnv) error {
 		_, err := e.client.Admin.CampaignEmail.RecordContactEvent(context.Background(), "acme", CampaignContactEvent{})
 		return err

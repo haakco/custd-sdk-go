@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "newsletters": [
+      {
+        "cancelled": 1,
+        "cancelledAt": "2026-11-20T06:00:00Z",
+        "excluded": 1,
+        "failed": 1,
+        "id": "0198a3b2-0000-7000-8000-000000000001",
+        "pending": 1,
+        "processing": 1,
+        "recipients": 1,
+        "revision": "example",
+        "scheduledAt": "2026-11-20T06:00:00Z",
+        "sent": 1
+      }
+    ]
+  },
+  "minimal": {
+    "newsletters": null
+  }
+}
