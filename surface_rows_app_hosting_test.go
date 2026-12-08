@@ -90,7 +90,7 @@ var appHostingSurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains", path: appHostingSurfacePath + "/domains", call: func(e *surfaceEnv) error {
-		_, err := e.client.AppHosting.AddDomain(context.Background(), appHostingSurfaceEnv, AppHostingDomainRequest{Hostname: "app.example.com"})
+		_, err := e.client.AppHosting.AddDomain(context.Background(), appHostingSurfaceEnv, AppHostingDomainRequest{Hostname: "app.example.com", Target: AppHostingDomainPages})
 		return err
 	}},
 	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}/check", path: appHostingSurfacePath + "/domains/dom-1/check", call: func(e *surfaceEnv) error {

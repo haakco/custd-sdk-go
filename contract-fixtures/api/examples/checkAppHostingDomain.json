@@ -11,13 +11,15 @@
         "value": "example"
       }
     ],
-    "state": "proof_needed"
+    "state": "proof_needed",
+    "target": "pages"
   },
   "minimal": {
     "hostname": "example",
     "id": "0198a3b2-0000-7000-8000-000000000001",
     "main": true,
     "records": null,
-    "state": "proof_needed"
+    "state": "proof_needed",
+    "target": "pages"
   }
 }

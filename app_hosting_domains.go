@@ -22,9 +22,19 @@ const (
 	AppHostingDomainRemoving     AppHostingDomainState = "removing"
 )
 
-// AppHostingDomainRequest names the domain to add.
+// AppHostingDomainTarget is the half of the app a domain serves.
+type AppHostingDomainTarget string
+
+// Domain targets.
+const (
+	AppHostingDomainPages  AppHostingDomainTarget = "pages"
+	AppHostingDomainServer AppHostingDomainTarget = "server"
+)
+
+// AppHostingDomainRequest names the domain to add and whether it serves the app's pages or its server.
 type AppHostingDomainRequest struct {
-	Hostname string `json:"hostname"`
+	Hostname string                 `json:"hostname"`
+	Target   AppHostingDomainTarget `json:"target" jsonschema:"pages or server."`
 }
 
 // AppHostingDomainRecord is one DNS record to add. Purpose is ownership or routing.
@@ -39,6 +49,7 @@ type AppHostingDomainRecord struct {
 type AppHostingDomain struct {
 	ID       string                   `json:"id"`
 	Hostname string                   `json:"hostname"`
+	Target   AppHostingDomainTarget   `json:"target"`
 	State    AppHostingDomainState    `json:"state"`
 	Records  []AppHostingDomainRecord `json:"records"`
 	Main     bool                     `json:"main"`
@@ -68,7 +79,7 @@ func (h *AppHostingClient) CheckDomain(ctx context.Context, env AppHostingEnviro
 	return appHostingRequest[AppHostingDomain](ctx, h, http.MethodPost, env, suffix+"/check", nil)
 }
 
-// MakeDomainMain makes a ready domain the app's main address.
+// MakeDomainMain makes a ready domain the server's main address.
 func (h *AppHostingClient) MakeDomainMain(ctx context.Context, env AppHostingEnvironment, domainID string) (*AppHostingDomain, error) {
 	suffix, err := appHostingDomainSuffix(domainID)
 	if err != nil {

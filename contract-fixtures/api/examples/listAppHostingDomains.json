@@ -13,7 +13,8 @@
             "value": "example"
           }
         ],
-        "state": "proof_needed"
+        "state": "proof_needed",
+        "target": "pages"
       }
     ]
   },
