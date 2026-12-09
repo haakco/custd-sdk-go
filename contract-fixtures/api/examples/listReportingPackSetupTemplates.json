@@ -371,22 +371,6 @@
               "version": 1
             }
           ],
-          "redactionRules": [
-            {
-              "allowedFields": [
-                "example"
-              ],
-              "reasonClasses": [
-                "example"
-              ],
-              "resultShape": "example",
-              "selectorFields": [
-                "example"
-              ],
-              "sourceEventType": "example",
-              "sourceSystem": "example"
-            }
-          ],
           "retentionRules": [
             {
               "activationRule": "example",

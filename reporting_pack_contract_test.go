@@ -52,7 +52,7 @@ func TestReportingPackContractOmitsUnsetOptionalFields(t *testing.T) {
 	}
 	keys := packContractKeys(t, raw)
 	for _, optional := range []string{
-		"flowRules", "rollupRules", "dashboards", "exportFormats", "redactionRules", "identity",
+		"flowRules", "rollupRules", "dashboards", "exportFormats", "identity",
 		"transitionRules", "activationRules", "retentionRules", "activityRules", "observation",
 		"reconciliations", "assetHierarchy", "accounting",
 	} {
@@ -209,10 +209,6 @@ func canonicalPackFixture() Pack {
 		}},
 		ExportFormats: []ExportFormat{FormatCSV},
 		Trust:         TrustDiagnostics{SafeFields: []string{"coverage.status"}, RedactionGuard: []string{"email"}},
-		RedactionRules: []RedactionRule{{
-			SourceSystem: "sys", SourceEventType: "audit.event", SelectorFields: []string{"payload.email"},
-			AllowedFields: []string{"payload.status"}, ReasonClasses: []string{"pii"}, ResultShape: "summary",
-		}},
 		Proof: ProofProfile{
 			Key: "audit_proof", Templates: []string{"audit_overview"}, SafeMetadataFields: []string{"coverage.status"},
 			ForbiddenFields: []string{"email"}, OutputLayout: "summary",
