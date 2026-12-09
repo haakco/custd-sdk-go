@@ -314,6 +314,7 @@
     "admin-api POST /api/v1/admin/apps/{slug}/server-credentials",
     "admin-api POST /api/v1/admin/apps/{slug}/sign-in",
     "admin-api POST /api/v1/admin/apps/{slug}/usage",
+    "admin-api POST /api/v1/admin/auth-directory-stores/{ref}/erase-approval",
     "admin-api POST /api/v1/admin/auth-projects",
     "admin-api POST /api/v1/admin/auth-projects/{projectId}/company-binding",
     "admin-api POST /api/v1/admin/auth-projects/{projectId}/delete",

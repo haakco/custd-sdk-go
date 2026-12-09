@@ -50,3 +50,24 @@ func TestSystemJobsStatusAndRetry(t *testing.T) {
 		t.Fatalf("retry job request = %s %s, body length %d", request.Method, request.URL, len(request.Body))
 	}
 }
+
+func TestApproveDirectoryStoreEraseSendsReason(t *testing.T) {
+	const baseURL = "https://example.invalid"
+	doer := &captureDoer{
+		status:  http.StatusOK,
+		body:    `{"ref":"kratos-dir-3","state":"stopped","eraseAfter":"2026-12-12T00:00:00Z","approvedAt":"2026-12-09T12:00:00Z"}`,
+		headers: map[string]string{requestIDHeader: "approve-request"},
+	}
+	approval, metadata, err := newAdminTestClient(t, doer, baseURL).Admin.System.
+		ApproveDirectoryStoreErase(t.Context(), "kratos-dir-3", "environment retired")
+	if err != nil || approval.State != "stopped" || metadata.RequestID != "approve-request" ||
+		!approval.EraseAfter.Equal(time.Date(2026, time.December, 12, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("approval = %+v, metadata = %+v, error = %v", approval, metadata, err)
+	}
+	request := doer.requests[0]
+	if request.Method != http.MethodPost ||
+		request.URL != baseURL+"/api/v1/admin/auth-directory-stores/kratos-dir-3/erase-approval" ||
+		string(request.Body) != `{"reason":"environment retired"}` {
+		t.Fatalf("approve request = %s %s %s", request.Method, request.URL, request.Body)
+	}
+}

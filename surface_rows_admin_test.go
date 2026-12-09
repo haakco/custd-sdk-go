@@ -1658,6 +1658,14 @@ var adminSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api POST /api/v1/admin/auth-directory-stores/{ref}/erase-approval",
+		path: "/api/v1/admin/auth-directory-stores/kratos-dir-3/erase-approval",
+		call: func(e *surfaceEnv) error {
+			_, _, err := e.client.Admin.System.ApproveDirectoryStoreErase(context.Background(), "kratos-dir-3", "retired")
+			return err
+		},
+	},
+	{
 		id:   "admin-api POST /api/v1/admin/scheduled-task-runs/{runUuid}/retry",
 		path: "/api/v1/admin/scheduled-task-runs/a1/retry",
 		call: func(e *surfaceEnv) error {

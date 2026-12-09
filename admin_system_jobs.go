@@ -3,6 +3,7 @@ package custd
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 )
@@ -78,5 +79,31 @@ func (c *SystemAdminClient) RetryJob(ctx context.Context, jobID int64) (*JobRetr
 	var out JobRetryReceipt
 	path := jobsPath + "/" + strconv.FormatInt(jobID, 10) + "/retry"
 	metadata, err := c.admin.requestWithMetadata(ctx, http.MethodPost, path, nil, &out)
+	return &out, metadata, err
+}
+
+// DirectoryStoreEraseApproval is an approved erasure of a sign-in directory store whose owner is unknown.
+// The store stays stopped until the provisioning worker erases it at or after EraseAfter.
+type DirectoryStoreEraseApproval struct {
+	Ref        string    `json:"ref"`
+	State      string    `json:"state"`
+	EraseAfter time.Time `json:"eraseAfter"`
+	ApprovedAt time.Time `json:"approvedAt"`
+}
+
+type directoryStoreEraseApprovalRequest struct {
+	Reason string `json:"reason"`
+}
+
+// ApproveDirectoryStoreErase releases the withheld erasure of one stopped directory store whose owning
+// company is unknown, recording reason on the audit event. Any other state is refused with 409.
+// This operation requires system administrator access.
+func (c *SystemAdminClient) ApproveDirectoryStoreErase(
+	ctx context.Context, ref, reason string,
+) (*DirectoryStoreEraseApproval, ResponseMetadata, error) {
+	var out DirectoryStoreEraseApproval
+	path := "/auth-directory-stores/" + url.PathEscape(ref) + "/erase-approval"
+	metadata, err := c.admin.requestWithMetadata(ctx, http.MethodPost, path,
+		directoryStoreEraseApprovalRequest{Reason: reason}, &out)
 	return &out, metadata, err
 }

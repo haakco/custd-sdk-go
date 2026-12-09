@@ -1,0 +1,14 @@
+{
+  "maximal": {
+    "approvedAt": "2026-11-20T06:00:00Z",
+    "eraseAfter": "2026-11-20T06:00:00Z",
+    "ref": "example",
+    "state": "stopped"
+  },
+  "minimal": {
+    "approvedAt": "2026-11-20T06:00:00Z",
+    "eraseAfter": "2026-11-20T06:00:00Z",
+    "ref": "example",
+    "state": "stopped"
+  }
+}

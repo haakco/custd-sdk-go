@@ -1,10 +1,10 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-06",
+    "apiReviewedAt": "2026-12-09",
     "sha256": {
-      "admin-api.openapi.yaml": "937bdb1ed1163a88d738d7cad8d019858026548548815b6b18134c70f0dc6825",
+      "admin-api.openapi.yaml": "944dfab65314b91dd13e7d59445a0170f4b745f3481115bd0678cce6bd2243b6",
       "analytics-api.openapi.yaml": "375a954736dcff1f158a30dd42151aefdb188308960880e26e8b579c18660968",
-      "api-operations.json": "83b16787e77919363e691b36c076ddbe424852f0b5e030526f78b1c7993f8179"
+      "api-operations.json": "7c4c575dbe8cd2bb1c86a52587314523d52ab32113ec231d974cf98d35050fb3"
     }
   },
   "operations": [
@@ -4746,6 +4746,15 @@
       "example": "examples/recordAppUsage.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/auth-directory-stores/{ref}/erase-approval",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-directory-stores/{ref}/erase-approval",
+      "sdk": "required",
+      "operationId": "approveDirectoryStoreErase",
+      "example": "examples/approveDirectoryStoreErase.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/auth-projects",
       "service": "admin-api",
       "method": "POST",
@@ -7704,6 +7713,54 @@
       "sdk": "required",
       "operationId": "createTenantStorageLocation",
       "example": "examples/createTenantStorageLocation.json"
+    },
+    {
+      "id": "admin-api POST /auth-slots/ensure",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/auth-slots/ensure",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "admin-api POST /auth-slots/erase",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/auth-slots/erase",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "admin-api POST /auth-slots/stop",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/auth-slots/stop",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "admin-api POST /directory-stores/ensure",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/directory-stores/ensure",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "admin-api POST /directory-stores/erase",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/directory-stores/erase",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "admin-api POST /directory-stores/stop",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/directory-stores/stop",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
     },
     {
       "id": "admin-api POST /internal/app-alert-recipient",
