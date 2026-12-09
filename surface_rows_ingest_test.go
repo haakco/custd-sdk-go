@@ -38,14 +38,6 @@ var ingestSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "ingest-api POST /api/v1/managed-audit/redactions",
-		path: "/api/v1/managed-audit/redactions",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Ingest.RedactManagedAudit(context.Background(), ManagedAuditRedactionRequest{})
-			return err
-		},
-	},
-	{
 		id:   "ingest-api GET /api/v1/monitoring/summary",
 		path: "/api/v1/monitoring/summary",
 		call: func(e *surfaceEnv) error {

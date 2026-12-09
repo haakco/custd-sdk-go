@@ -752,7 +752,6 @@
     "ingest-api POST /api/v1/collect/events/batch",
     "ingest-api POST /api/v1/events",
     "ingest-api POST /api/v1/events/batch",
-    "ingest-api POST /api/v1/managed-audit/redactions",
     "ingest-api POST /api/v1/parser-preview",
     "ingest-api POST /api/v1/raw",
     "ingest-api POST /api/v1/reprocess",

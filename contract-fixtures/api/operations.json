@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "7ea2ef31cdf348fecbcd0f0625c83ce46816b7aa0f5b8c6f5a6b21b52c910504",
+      "admin-api.openapi.yaml": "010fea0a9d8cf9a75b7dd9d1341b939df0256b3a3972f6bf1c2de2e0ac6b8695",
       "analytics-api.openapi.yaml": "46551da9cadd1b9055aed601437e0d34732be9960efe9f9644510bd6afdbb3af",
-      "api-operations.json": "68f809e0d866a9febeec1ebf6a6d8abed023306cd07803d309841bfa07ff5873"
+      "api-operations.json": "751f44361fda3eb020b82c020f18f97040862d551614e3ee023608f35aecd7aa"
     }
   },
   "operations": [
@@ -10040,13 +10040,6 @@
       "service": "ingest-api",
       "method": "POST",
       "path": "/api/v1/events/batch",
-      "sdk": "required"
-    },
-    {
-      "id": "ingest-api POST /api/v1/managed-audit/redactions",
-      "service": "ingest-api",
-      "method": "POST",
-      "path": "/api/v1/managed-audit/redactions",
       "sdk": "required"
     },
     {

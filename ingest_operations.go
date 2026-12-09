@@ -10,8 +10,8 @@ import (
 )
 
 // IngestAdminClient calls the ingest service's tenant operations: replaying
-// rejected events, managed audit redaction, monitoring, diagnostics, retention
-// cleanup and the raw-landing integrity check. The credential names the tenant.
+// rejected events, monitoring, diagnostics, retention cleanup and the
+// raw-landing integrity check. The credential names the tenant.
 type IngestAdminClient struct {
 	admin *AdminClient
 }
@@ -46,35 +46,6 @@ type IngestReprocessResult struct {
 	Succeeded int                      `json:"succeeded"`
 	Failed    int                      `json:"failed"`
 	Outcomes  []IngestReprocessOutcome `json:"outcomes"`
-}
-
-// ManagedAuditRedactionEvent selects one managed audit event and the fields to redact.
-type ManagedAuditRedactionEvent struct {
-	Selectors map[string]string `json:"selectors"`
-	Fields    []string          `json:"fields"`
-}
-
-// ManagedAuditRedactionRequest redacts fields of managed audit events under a
-// source system's redaction rule.
-type ManagedAuditRedactionRequest struct {
-	SourceSystem string                       `json:"sourceSystem"`
-	RedactionID  string                       `json:"redactionId"`
-	Reason       string                       `json:"reason"`
-	Events       []ManagedAuditRedactionEvent `json:"events"`
-}
-
-// ManagedAuditRedactionResult is the outcome for one selected event.
-type ManagedAuditRedactionResult struct {
-	Selectors map[string]string `json:"selectors"`
-	Status    string            `json:"status"`
-}
-
-// ManagedAuditRedactionResponse reports a redaction request's outcome.
-type ManagedAuditRedactionResponse struct {
-	Success     bool                          `json:"success"`
-	RedactionID string                        `json:"redactionId"`
-	ResultShape string                        `json:"resultShape"`
-	Results     []ManagedAuditRedactionResult `json:"results"`
 }
 
 // IngestMonitoringSummary is the tenant's ingest and storage counters.
@@ -369,15 +340,6 @@ type IngestIntegrityResult struct {
 func (c *IngestAdminClient) Reprocess(ctx context.Context) (*IngestReprocessResult, error) {
 	var out IngestReprocessResult
 	err := c.admin.requestNonAdmin(ctx, http.MethodPost, "/reprocess", nil, &out)
-	return &out, err
-}
-
-// RedactManagedAudit redacts fields of the tenant's managed audit events.
-func (c *IngestAdminClient) RedactManagedAudit(
-	ctx context.Context, req ManagedAuditRedactionRequest,
-) (*ManagedAuditRedactionResponse, error) {
-	var out ManagedAuditRedactionResponse
-	err := c.admin.requestNonAdmin(ctx, http.MethodPost, "/managed-audit/redactions", req, &out)
 	return &out, err
 }
 
