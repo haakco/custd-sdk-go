@@ -946,7 +946,7 @@ var adminSurfaceRows = []surfaceRow{
 		id:   "admin-api GET /api/v1/admin/subject-exports/{requestId}/download",
 		path: "/api/v1/admin/subject-exports/a1/download",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SubjectExports.Download(context.Background(), "a1", SubjectExportScopeAccess)
+			_, err := e.client.Admin.SubjectExports.Download(context.Background(), "a1", SubjectExportScopeAccess, io.Discard)
 			return err
 		},
 	},
@@ -1558,6 +1558,14 @@ var adminSurfaceRows = []surfaceRow{
 		path: "/api/v1/admin/user-roles",
 		call: func(e *surfaceEnv) error {
 			_, _, err := e.client.Admin.AdminUsers.ListRoles(context.Background())
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/users/{userUuid}/erase",
+		path: "/api/v1/admin/users/a1/erase",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AdminUsers.Erase(context.Background(), "a1")
 			return err
 		},
 	},

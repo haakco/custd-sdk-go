@@ -85,20 +85,11 @@ func (c *TenantStorageAdminClient) Revoke(ctx context.Context, id string) error 
 	)
 }
 
-// SubjectExportAdminClient owns per-tenant subject export requests. The
-// download surface returns artifact metadata the SDK surfaces only to the
-// caller; it must not be logged or echoed into error messages.
+// SubjectExportAdminClient owns per-tenant subject export requests. A
+// downloaded bundle is the subject's personal data; it must not be logged or
+// echoed into error messages.
 type SubjectExportAdminClient struct {
 	admin *AdminClient
-}
-
-// SubjectExportStoreProgress is one store's progress for a subject export.
-type SubjectExportStoreProgress struct {
-	Store              string `json:"store"`
-	DeletedCount       int64  `json:"deletedCount"`
-	RetainedExceptions int64  `json:"retainedExceptions"`
-	LastError          string `json:"lastError,omitempty"`
-	LastCompletedAt    string `json:"lastCompletedAt,omitempty"`
 }
 
 // SubjectExportScope is what a subject export covers. A request may ask for both; each downloadable artifact is access or portability.
@@ -128,18 +119,16 @@ const (
 // portability or both; State is queued, running, complete, failed, cancelled
 // or expired.
 type SubjectExport struct {
-	ID                 string                       `json:"id"`
-	OpaqueSubjectID    string                       `json:"opaqueSubjectId"`
-	Scope              SubjectExportScope           `json:"scope"`
-	State              SubjectExportStatus          `json:"state"`
-	IdempotencyKey     string                       `json:"idempotencyKey"`
-	RequestedAt        string                       `json:"requestedAt"`
-	ExpiresAt          string                       `json:"expiresAt"`
-	CompletedAt        string                       `json:"completedAt,omitempty"`
-	LastProgressAt     string                       `json:"lastProgressAt,omitempty"`
-	LastActionSafeNext string                       `json:"lastActionSafeNext,omitempty"`
-	Error              string                       `json:"error,omitempty"`
-	PerStoreProgress   []SubjectExportStoreProgress `json:"perStoreProgress"`
+	ID              string              `json:"id"`
+	OpaqueSubjectID string              `json:"opaqueSubjectId"`
+	Scope           SubjectExportScope  `json:"scope"`
+	State           SubjectExportStatus `json:"state"`
+	IdempotencyKey  string              `json:"idempotencyKey"`
+	RequestedAt     string              `json:"requestedAt"`
+	ExpiresAt       string              `json:"expiresAt"`
+	CompletedAt     string              `json:"completedAt,omitempty"`
+	LastProgressAt  string              `json:"lastProgressAt,omitempty"`
+	Error           string              `json:"error,omitempty"`
 }
 
 // SubjectExportListResponse is the body for GET /admin/subject-exports.
@@ -155,21 +144,13 @@ type SubjectExportCreateRequest struct {
 	IdempotencyKey  string             `json:"idempotencyKey"`
 }
 
-// SubjectExportDownloadResponse is the body for GET
-// /admin/subject-exports/{requestId}/download: the stored artifact's identity,
-// location and integrity metadata. It names an object key, not a signed URL.
-type SubjectExportDownloadResponse struct {
-	ID              string             `json:"id"`
-	RequestID       string             `json:"requestId"`
-	Scope           SubjectExportScope `json:"scope"`
-	ObjectKey       string             `json:"objectKey"`
-	S3Key           string             `json:"s3Key"`
-	EncryptionKeyID string             `json:"encryptionKeyId"`
-	ChecksumSHA256  string             `json:"checksumSha256"`
-	ByteSize        int64              `json:"byteSize"`
-	RecordCount     int64              `json:"recordCount"`
-	GeneratedAt     string             `json:"generatedAt"`
-	ExpiresAt       string             `json:"expiresAt"`
+// SubjectExportDownload describes a subject export bundle written by Download,
+// after its length and SHA-256 matched the server's integrity headers.
+type SubjectExportDownload struct {
+	ContentType    string
+	ChecksumSHA256 string
+	ByteSize       int64
+	Metadata       ResponseMetadata
 }
 
 func (c *SubjectExportAdminClient) Create(
@@ -207,18 +188,29 @@ func (c *SubjectExportAdminClient) Cancel(ctx context.Context, requestID string)
 	return &out, err
 }
 
-// Download returns one stored export artifact's identity, location and
-// integrity metadata. Scope names the artifact: SubjectExportScopeAccess or
-// SubjectExportScopePortability. The object keys are tenant data; do not log them.
+// Download streams the decrypted export bundle into w, verified the same way as an offboarding
+// download. Scope names the artifact: SubjectExportScopeAccess or SubjectExportScopePortability.
+// An expired export is a 410 problem: request a new export. On error w may hold a partial or
+// unverified bundle, which the caller must discard.
 func (c *SubjectExportAdminClient) Download(
-	ctx context.Context,
-	requestID string,
-	scope SubjectExportScope,
-) (*SubjectExportDownloadResponse, error) {
-	var out SubjectExportDownloadResponse
+	ctx context.Context, requestID string, scope SubjectExportScope, w io.Writer,
+) (*SubjectExportDownload, error) {
 	path := "/subject-exports/" + url.PathEscape(requestID) + "/download?" + url.Values{"scope": {string(scope)}}.Encode()
-	err := c.admin.request(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	download, err := c.admin.openAdminDownload(ctx, c.admin.actingCompanyPath(path), "subject export download")
+	if err != nil {
+		return nil, err
+	}
+	verified, err := writeVerifiedDownload(download, w, "subject export download")
+	if closeErr := download.body.Close(); err == nil && closeErr != nil {
+		return nil, fmt.Errorf("custd: close subject export download: %w", closeErr)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &SubjectExportDownload{
+		ContentType: verified.contentType, ChecksumSHA256: verified.checksumSHA256,
+		ByteSize: verified.byteSize, Metadata: download.metadata,
+	}, nil
 }
 
 // Force runs a stalled export now. The route requires companySlug, which it
@@ -1269,37 +1261,50 @@ func (c *OffboardingAdminClient) Download(
 	if err != nil {
 		return nil, err
 	}
-	result, err := writeVerifiedOffboardingDownload(download, w)
+	verified, err := writeVerifiedDownload(download, w, "offboarding download")
 	if closeErr := download.body.Close(); err == nil && closeErr != nil {
 		return nil, fmt.Errorf("custd: close offboarding download: %w", closeErr)
 	}
-	return result, err
+	if err != nil {
+		return nil, err
+	}
+	return &OffboardingDownload{
+		ContentType: verified.contentType, ChecksumSHA256: verified.checksumSHA256,
+		ByteSize: verified.byteSize, Metadata: download.metadata,
+	}, nil
 }
 
-func writeVerifiedOffboardingDownload(download *adminDownload, w io.Writer) (*OffboardingDownload, error) {
+// verifiedDownload is a file download whose length and SHA-256 matched the server's headers.
+type verifiedDownload struct {
+	contentType    string
+	checksumSHA256 string
+	byteSize       int64
+}
+
+// writeVerifiedDownload copies a file download into w, refusing a response without valid
+// Content-Length and X-Checksum-SHA256 headers before writing anything, and failing when the
+// bytes written do not match them.
+func writeVerifiedDownload(download *adminDownload, w io.Writer, label string) (verifiedDownload, error) {
 	declared, err := strconv.ParseInt(strings.TrimSpace(download.header.Get("Content-Length")), 10, 64)
 	if err != nil || declared < 0 {
-		return nil, errors.New("custd: offboarding download content length is invalid")
+		return verifiedDownload{}, fmt.Errorf("custd: %s content length is invalid", label)
 	}
 	checksum := strings.ToLower(strings.TrimSpace(download.header.Get("X-Checksum-SHA256")))
 	if decoded, err := hex.DecodeString(checksum); err != nil || len(decoded) != sha256.Size {
-		return nil, errors.New("custd: offboarding download checksum header is invalid")
+		return verifiedDownload{}, fmt.Errorf("custd: %s checksum header is invalid", label)
 	}
 	hash := sha256.New()
 	written, err := io.Copy(io.MultiWriter(w, hash), io.LimitReader(download.body, declared+1))
 	if err != nil {
-		return nil, fmt.Errorf("custd: stream offboarding download: %w", err)
+		return verifiedDownload{}, fmt.Errorf("custd: stream %s: %w", label, err)
 	}
 	if written != declared {
-		return nil, errors.New("custd: offboarding download content length mismatch")
+		return verifiedDownload{}, fmt.Errorf("custd: %s content length mismatch", label)
 	}
 	if checksum != hex.EncodeToString(hash.Sum(nil)) {
-		return nil, errors.New("custd: offboarding download checksum mismatch")
+		return verifiedDownload{}, fmt.Errorf("custd: %s checksum mismatch", label)
 	}
-	return &OffboardingDownload{
-		ContentType: download.header.Get("Content-Type"), ChecksumSHA256: checksum,
-		ByteSize: written, Metadata: download.metadata,
-	}, nil
+	return verifiedDownload{contentType: download.header.Get("Content-Type"), checksumSHA256: checksum, byteSize: written}, nil
 }
 
 // Acknowledge records that the export was downloaded successfully and its

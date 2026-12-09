@@ -464,6 +464,7 @@
     "admin-api POST /api/v1/admin/users",
     "admin-api POST /api/v1/admin/users/{userUuid}/disable",
     "admin-api POST /api/v1/admin/users/{userUuid}/enable",
+    "admin-api POST /api/v1/admin/users/{userUuid}/erase",
     "admin-api POST /api/v1/admin/users/{userUuid}/memberships",
     "admin-api POST /api/v1/admin/users/{userUuid}/reset-password",
     "admin-api POST /api/v1/admin/users/{userUuid}/restore",

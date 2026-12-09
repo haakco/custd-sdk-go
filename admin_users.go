@@ -329,6 +329,19 @@ func (c *AdminUsersAdminClient) RetryWelcome(
 	return c.admin.requestWithMetadata(ctx, http.MethodPost, path, nil, nil)
 }
 
+// Erase removes one platform user's personal data and cannot be undone. It is
+// system-admin only and has no tenant scope: the sign-in identity, every membership and
+// every project ownership end, and the user row stays anonymised so audit history still
+// resolves. The server refuses the final system administrator, company owner or project
+// owner with a 409 problem (user_last_system_admin, user_last_owner,
+// user_last_project_owner); a retry after a partial failure is safe.
+func (c *AdminUsersAdminClient) Erase(
+	ctx context.Context,
+	userUUID string,
+) (ResponseMetadata, error) {
+	return c.admin.requestWithMetadata(ctx, http.MethodPost, adminUserPath(userUUID)+"/erase", nil, nil)
+}
+
 // ListRoles returns the roles a caller may assign.
 func (c *AdminUsersAdminClient) ListRoles(
 	ctx context.Context,

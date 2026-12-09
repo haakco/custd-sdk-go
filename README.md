@@ -102,7 +102,7 @@ Own transport: set `HTTPClient` to anything with `Do(*http.Request) (*http.Respo
 such as an `*http.Client`, to send every Custd request through it. It then owns
 timeouts, redirects and any credential beyond `APIKey`; the OAuth client-credentials
 fields are not used with it. It answers with the unread response, so
-`Offboarding.Download`, `Audit.ExportEvents` and usage exports stream straight to the
+`Offboarding.Download`, `SubjectExports.Download`, `Audit.ExportEvents` and usage exports stream straight to the
 caller's writer without being held in memory.
 
 Downloads have no whole-body deadline. JSON calls keep the built-in client's 10-second
@@ -418,8 +418,10 @@ exp, err := admin.SubjectExports.Create(ctx, custd.SubjectExportCreateRequest{
     Scope:           "portability",
     IdempotencyKey:  "acme-2026-07-31",
 })
-// Each artifact downloads by scope: access or portability.
-art, err := admin.SubjectExports.Download(ctx, exp.ID, custd.SubjectExportScopePortability)
+// Each artifact downloads by scope (access or portability) as the verified,
+// decrypted bundle streamed into a writer. An expired export is a 410 problem.
+file, err := os.Create("subject-export.bundle")
+download, err := admin.SubjectExports.Download(ctx, exp.ID, custd.SubjectExportScopePortability, file)
 
 // Physical erasures: NO cancel/retry — server has none. Reads take an optional
 // companySlug; empty reads the credential's own tenant.

@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-06",
     "sha256": {
-      "admin-api.openapi.yaml": "e41ef2e4aede8800f842f8f0b5288175a914f97fd1ff012a23f0fbdf00b26cf7",
+      "admin-api.openapi.yaml": "937bdb1ed1163a88d738d7cad8d019858026548548815b6b18134c70f0dc6825",
       "analytics-api.openapi.yaml": "375a954736dcff1f158a30dd42151aefdb188308960880e26e8b579c18660968",
-      "api-operations.json": "751f44361fda3eb020b82c020f18f97040862d551614e3ee023608f35aecd7aa"
+      "api-operations.json": "83b16787e77919363e691b36c076ddbe424852f0b5e030526f78b1c7993f8179"
     }
   },
   "operations": [
@@ -2088,8 +2088,7 @@
           "name": "scope",
           "required": true
         }
-      ],
-      "example": "examples/downloadSubjectExport.json"
+      ]
     },
     {
       "id": "admin-api GET /api/v1/admin/system/status",
@@ -6476,6 +6475,14 @@
           "required": false
         }
       ]
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/users/{userUuid}/erase",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/users/{userUuid}/erase",
+      "sdk": "required",
+      "operationId": "eraseAdminUser"
     },
     {
       "id": "admin-api POST /api/v1/admin/users/{userUuid}/memberships",

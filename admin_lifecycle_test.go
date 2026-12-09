@@ -70,16 +70,34 @@ func TestSubjectExport_SendsBodyLimitAndScope(t *testing.T) {
 			t.Fatalf("List(%d): %v", limit, err)
 		}
 	}
-	doer.body = lifecycleExample(t, "downloadSubjectExport", "maximal")
-	if _, err := client.Admin.SubjectExports.Download(ctx, "r-1", SubjectExportScopePortability); err != nil {
-		t.Fatalf("Download: %v", err)
-	}
+	assertSubjectExportBundle(t, client, doer)
 	assertSiteRequests(t, doer.requests, []string{
 		"POST " + lifecycleBaseURL + "/subject-exports",
 		"GET " + lifecycleBaseURL + "/subject-exports?limit=25",
 		"GET " + lifecycleBaseURL + "/subject-exports",
 		"GET " + lifecycleBaseURL + "/subject-exports/r-1/download?scope=portability",
 	})
+}
+
+// assertSubjectExportBundle proves the verified bundle bytes reach the caller's writer.
+func assertSubjectExportBundle(t *testing.T, client *CustdClient, doer *captureDoer) {
+	t.Helper()
+	bundle := "subject export bundle"
+	sum := sha256.Sum256([]byte(bundle))
+	doer.body = bundle
+	doer.headers = map[string]string{
+		"Content-Length": strconv.Itoa(len(bundle)), "X-Checksum-SHA256": hex.EncodeToString(sum[:]),
+		"Content-Type": "application/octet-stream",
+	}
+	var written bytes.Buffer
+	download, err := client.Admin.SubjectExports.Download(context.Background(), "r-1", SubjectExportScopePortability, &written)
+	if err != nil {
+		t.Fatalf("Download: %v", err)
+	}
+	if written.String() != bundle || download.ByteSize != int64(len(bundle)) ||
+		download.ChecksumSHA256 != hex.EncodeToString(sum[:]) || download.ContentType != "application/octet-stream" {
+		t.Fatalf("download = %+v, wrote %q", download, written.String())
+	}
 }
 
 // A download whose artifact is not available is the server's typed 404. The
@@ -90,7 +108,7 @@ func TestSubjectExport_UnavailableArtifactSurfacesTheProblem(t *testing.T) {
 	doer := newCaptureDoer(http.StatusNotFound, notFoundProblem("subject export artifact not found", instance))
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 
-	_, err := client.Admin.SubjectExports.Download(context.Background(), "0195f0a0-export", SubjectExportScopeAccess)
+	_, err := client.Admin.SubjectExports.Download(context.Background(), "0195f0a0-export", SubjectExportScopeAccess, io.Discard)
 	problem := requireProblem(t, err, http.StatusNotFound)
 	if problem.Detail != "subject export artifact not found" || len(doer.requests) != 1 {
 		t.Fatalf("problem = %+v after %d requests", problem, len(doer.requests))
