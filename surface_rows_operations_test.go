@@ -307,14 +307,6 @@ var operationsSurfaceRows = []surfaceRow{
 	},
 
 	{
-		id:   "admin-api POST /api/v1/admin/tenants/{slug}/historical-cleanup",
-		path: "/api/v1/admin/tenants/a1/historical-cleanup",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Tenants.HistoricalCleanup(context.Background(), "a1", 7, "k1")
-			return err
-		},
-	},
-	{
 		id:   "admin-api GET /api/v1/admin/bootstrap",
 		path: "/api/v1/admin/bootstrap",
 		call: func(e *surfaceEnv) error {

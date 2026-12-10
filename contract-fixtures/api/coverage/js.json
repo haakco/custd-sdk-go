@@ -446,7 +446,6 @@
     "admin-api POST /api/v1/admin/subject-exports/{requestId}/force",
     "admin-api POST /api/v1/admin/tenants",
     "admin-api POST /api/v1/admin/tenants/{slug}/finalize",
-    "admin-api POST /api/v1/admin/tenants/{slug}/historical-cleanup",
     "admin-api POST /api/v1/admin/time-plans",
     "admin-api POST /api/v1/admin/time-plans/operations/outbox/replay",
     "admin-api POST /api/v1/admin/time-plans/preview",

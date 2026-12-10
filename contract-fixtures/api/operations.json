@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-09",
     "sha256": {
-      "admin-api.openapi.yaml": "944dfab65314b91dd13e7d59445a0170f4b745f3481115bd0678cce6bd2243b6",
+      "admin-api.openapi.yaml": "c01189d7a85be42ee294922f887526e27b8b340e4d2bc338156e3ca340c82c06",
       "analytics-api.openapi.yaml": "375a954736dcff1f158a30dd42151aefdb188308960880e26e8b579c18660968",
-      "api-operations.json": "7c4c575dbe8cd2bb1c86a52587314523d52ab32113ec231d974cf98d35050fb3"
+      "api-operations.json": "151c8cdd99f0da2755db9d0c93ea70071c55cefc2d6eee331906bedddb513d5c"
     }
   },
   "operations": [
@@ -6200,21 +6200,6 @@
           "required": true
         }
       ]
-    },
-    {
-      "id": "admin-api POST /api/v1/admin/tenants/{slug}/historical-cleanup",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/admin/tenants/{slug}/historical-cleanup",
-      "sdk": "required",
-      "operationId": "historicalCleanupTenant",
-      "query": [
-        {
-          "name": "companyId",
-          "required": true
-        }
-      ],
-      "example": "examples/historicalCleanupTenant.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/time-plans",

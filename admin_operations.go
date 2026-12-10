@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -46,24 +45,6 @@ type ManagedAuditAdminClient struct {
 // rather than repeating the mutation.
 func idempotencyKeyHeader(key string) map[string]string {
 	return map[string]string{"Idempotency-Key": strings.TrimSpace(key)}
-}
-
-// HistoricalCleanup runs the deletion cleanup again for an already deleted
-// tenant and returns its content-free receipt. companyID must name the same
-// tenant as slug; the idempotency key makes a retry finish the same cleanup.
-func (c *TenantAdminClient) HistoricalCleanup(
-	ctx context.Context, slug string, companyID int64, idempotencyKey string,
-) (*OffboardingReceiptResponse, error) {
-	if companyID <= 0 {
-		return nil, fmt.Errorf("custd: company id must be a positive integer")
-	}
-	if strings.TrimSpace(idempotencyKey) == "" {
-		return nil, fmt.Errorf("custd: historical cleanup requires an idempotency key")
-	}
-	var out OffboardingReceiptResponse
-	path := "/tenants/" + url.PathEscape(slug) + "/historical-cleanup?companyId=" + strconv.FormatInt(companyID, 10)
-	err := c.admin.requestWithHeaders(ctx, http.MethodPost, path, nil, &out, idempotencyKeyHeader(idempotencyKey))
-	return &out, err
 }
 
 // ErrorIssueStateFilter selects error issues by triage state; all lists every state.
