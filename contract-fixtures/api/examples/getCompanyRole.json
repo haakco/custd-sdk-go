@@ -1,0 +1,19 @@
+{
+  "maximal": {
+    "builtIn": true,
+    "description": "example",
+    "name": "example",
+    "permissions": [
+      "example"
+    ],
+    "slug": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "builtIn": true,
+    "description": "example",
+    "name": "example",
+    "permissions": null,
+    "slug": "example"
+  }
+}

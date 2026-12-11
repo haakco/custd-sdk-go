@@ -1,0 +1,30 @@
+{
+  "maximal": {
+    "assignablePermissions": [
+      {
+        "dangerous": true,
+        "description": "example",
+        "group": "example",
+        "name": "example"
+      }
+    ],
+    "companySlug": "example",
+    "roles": [
+      {
+        "builtIn": true,
+        "description": "example",
+        "name": "example",
+        "permissions": [
+          "example"
+        ],
+        "slug": "example",
+        "updatedAt": "2026-11-20T06:00:00Z"
+      }
+    ]
+  },
+  "minimal": {
+    "assignablePermissions": null,
+    "companySlug": "example",
+    "roles": null
+  }
+}

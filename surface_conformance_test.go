@@ -78,6 +78,7 @@ func allSurfaceRows() []surfaceRow {
 	rows = append(rows, siteDomainSurfaceRows...)
 	rows = append(rows, authProjectSurfaceRows...)
 	rows = append(rows, uncertaintySurfaceRows...)
+	rows = append(rows, companyRoleSurfaceRows...)
 	rows = append(rows, schemaRegistrySurfaceRows...)
 	rows = append(rows, measurementSurfaceRows...)
 	rows = append(rows, measurementStorySurfaceRows...)

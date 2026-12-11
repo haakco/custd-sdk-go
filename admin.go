@@ -96,6 +96,8 @@ type AdminClient struct {
 	AuthProjects             *AuthProjectAdminClient
 	DataScopes               *DataScopeAdminClient
 	UncertaintyModels        *UncertaintyModelAdminClient
+	CompanyRoles             *CompanyRoleAdminClient
+	Superusers               *SuperuserAdminClient
 	CampaignEmail            *CampaignEmailAdminClient
 	EmailRelay               *EmailRelayAdminClient
 	SDKUsage                 *SDKUsageAdminClient
@@ -163,6 +165,8 @@ func newAdminClient(client *CustdClient) *AdminClient {
 	admin.AuthProjects = &AuthProjectAdminClient{admin: admin}
 	admin.DataScopes = newDataScopeAdminClient(admin)
 	admin.UncertaintyModels = &UncertaintyModelAdminClient{admin: admin}
+	admin.CompanyRoles = &CompanyRoleAdminClient{admin: admin}
+	admin.Superusers = &SuperuserAdminClient{admin: admin}
 	admin.CampaignEmail = &CampaignEmailAdminClient{admin: admin}
 	admin.EmailRelay = &EmailRelayAdminClient{admin: admin}
 	admin.SDKUsage = &SDKUsageAdminClient{admin: admin}

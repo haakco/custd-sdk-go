@@ -146,6 +146,21 @@
       "example": "examples/clearAuthProjectDomainImageOverride.json"
     },
     {
+      "id": "admin-api DELETE /api/v1/admin/company-roles/{roleSlug}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/company-roles/{roleSlug}",
+      "sdk": "required",
+      "operationId": "deleteCompanyRole",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/deleteCompanyRole.json"
+    },
+    {
       "id": "admin-api DELETE /api/v1/admin/data-label-assignments/schema-fields/{assignmentUuid}",
       "service": "admin-api",
       "method": "DELETE",
@@ -265,6 +280,15 @@
       "path": "/api/v1/admin/storage/alerts/{tenantSlug}/{ruleId}",
       "sdk": "required",
       "operationId": "deleteStorageAlertRule"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/superusers/{userUuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/superusers/{userUuid}",
+      "sdk": "required",
+      "operationId": "removeSuperuser",
+      "example": "examples/removeSuperuser.json"
     },
     {
       "id": "admin-api DELETE /api/v1/admin/tenants/{slug}",
@@ -1085,6 +1109,36 @@
         }
       ],
       "example": "examples/getCampaignEmailRun.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/company-roles",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/company-roles",
+      "sdk": "required",
+      "operationId": "listCompanyRoles",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listCompanyRoles.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/company-roles/{roleSlug}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/company-roles/{roleSlug}",
+      "sdk": "required",
+      "operationId": "getCompanyRole",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getCompanyRole.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/data-label-assignments",
@@ -2105,6 +2159,15 @@
           "required": true
         }
       ]
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/superusers",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/superusers",
+      "sdk": "required",
+      "operationId": "listSuperusers",
+      "example": "examples/listSuperusers.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/system/status",
@@ -5203,6 +5266,21 @@
       "example": "examples/cancelCampaignEmailRun.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/company-roles",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/company-roles",
+      "sdk": "required",
+      "operationId": "createCompanyRole",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/createCompanyRole.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/data-label-values/{valueUuid}/disable",
       "service": "admin-api",
       "method": "POST",
@@ -8085,6 +8163,21 @@
       "example": "examples/setAuthProjectDomainImageOverride.json"
     },
     {
+      "id": "admin-api PUT /api/v1/admin/company-roles/{roleSlug}",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/company-roles/{roleSlug}",
+      "sdk": "required",
+      "operationId": "updateCompanyRole",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/updateCompanyRole.json"
+    },
+    {
       "id": "admin-api PUT /api/v1/admin/email-relay/{tenantSlug}",
       "service": "admin-api",
       "method": "PUT",
@@ -8180,6 +8273,15 @@
       "sdk": "required",
       "operationId": "markSDKVersionDeprecated",
       "example": "examples/markSDKVersionDeprecated.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/superusers/{userUuid}",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/superusers/{userUuid}",
+      "sdk": "required",
+      "operationId": "grantSuperuser",
+      "example": "examples/grantSuperuser.json"
     },
     {
       "id": "admin-api PUT /api/v1/admin/tenant-manifest/{tenantSlug}",

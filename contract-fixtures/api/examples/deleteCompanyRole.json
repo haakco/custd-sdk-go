@@ -1,0 +1,10 @@
+{
+  "maximal": {
+    "slug": "example",
+    "unassignedMembers": 1
+  },
+  "minimal": {
+    "slug": "example",
+    "unassignedMembers": 1
+  }
+}
