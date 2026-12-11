@@ -1,6 +1,7 @@
 {
   "settings": {
     "aiMode": "own-key",
+    "aiProvider": "openai",
     "monthlyCapUsdMicros": 10000000,
     "keyConfigured": true,
     "ownKeyAvailable": true,
@@ -11,6 +12,7 @@
   },
   "revoked": {
     "aiMode": "off",
+    "aiProvider": "deepseek",
     "monthlyCapUsdMicros": 0,
     "keyConfigured": false,
     "currentTermsVersion": "terms-v1"

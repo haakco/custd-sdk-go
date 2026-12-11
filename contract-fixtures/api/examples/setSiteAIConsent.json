@@ -2,6 +2,7 @@
   "maximal": {
     "acceptedTermsVersion": "example",
     "aiMode": "off",
+    "aiProvider": "deepseek",
     "consentAcceptedAt": "2026-11-20T06:00:00Z",
     "currentTermsVersion": "example",
     "keyConfigured": true,
@@ -11,6 +12,7 @@
   },
   "minimal": {
     "aiMode": "off",
+    "aiProvider": "deepseek",
     "keyConfigured": true,
     "monthlyCapUsdMicros": 1
   }

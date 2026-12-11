@@ -15,6 +15,16 @@ const (
 	SiteAIOwnKey   SiteAIMode = "own-key"
 )
 
+// SiteAIProvider names the AI provider that holds the key. Platform mode is always DeepSeek.
+type SiteAIProvider string
+
+const (
+	SiteAIProviderDeepSeek  SiteAIProvider = "deepseek"
+	SiteAIProviderOpenAI    SiteAIProvider = "openai"
+	SiteAIProviderAnthropic SiteAIProvider = "anthropic"
+	SiteAIProviderGoogle    SiteAIProvider = "google"
+)
+
 type SiteAIConsentAction string
 
 const (
@@ -51,10 +61,12 @@ func (value SiteAIProduct) Valid() bool {
 
 // SiteAISettings contains the current tenant policy and terms versions.
 type SiteAISettings struct {
-	Mode                 SiteAIMode `json:"aiMode"`
-	MonthlyCapUSDMicros  int64      `json:"monthlyCapUsdMicros"`
-	KeyConfigured        bool       `json:"keyConfigured"`
-	OwnKeyAvailable      bool       `json:"ownKeyAvailable,omitempty"`
+	Mode                SiteAIMode     `json:"aiMode"`
+	Provider            SiteAIProvider `json:"aiProvider"`
+	MonthlyCapUSDMicros int64          `json:"monthlyCapUsdMicros"`
+	KeyConfigured       bool           `json:"keyConfigured"`
+	OwnKeyAvailable     bool           `json:"ownKeyAvailable,omitempty"`
+	// KeyRefused reports that the provider refused the key or its balance. Replace the key.
 	KeyRefused           bool       `json:"keyRefused,omitempty"`
 	CurrentTermsVersion  string     `json:"currentTermsVersion,omitempty"`
 	AcceptedTermsVersion string     `json:"acceptedTermsVersion,omitempty"`
@@ -62,10 +74,12 @@ type SiteAISettings struct {
 }
 
 // SiteAISettingsRequest replaces the tenant policy. Omitting the key can reuse an existing own key.
+// Omitting Provider keeps the current provider; changing it requires a new APIKey.
 type SiteAISettingsRequest struct {
-	Mode                SiteAIMode `json:"aiMode"`
-	MonthlyCapUSDMicros int64      `json:"monthlyCapUsdMicros"`
-	APIKey              string     `json:"apiKey,omitempty"`
+	Mode                SiteAIMode     `json:"aiMode"`
+	Provider            SiteAIProvider `json:"aiProvider,omitempty"`
+	MonthlyCapUSDMicros int64          `json:"monthlyCapUsdMicros"`
+	APIKey              string         `json:"apiKey,omitempty"`
 }
 
 type SiteAIConsentRequest struct {
