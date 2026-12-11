@@ -81,6 +81,18 @@ const (
 	SiteAIKeyUnreadable          SiteAIKeyCheckFailure = "key-unreadable"
 )
 
+// SiteAIKeyRefusal says why the provider refused a key. It is absent when the reason is unknown.
+type SiteAIKeyRefusal string
+
+const (
+	// SiteAIKeyRejected: the provider does not accept the key. Remove it and add a new key.
+	SiteAIKeyRejected SiteAIKeyRefusal = "key-rejected"
+	// SiteAIKeyAccessDenied: the key may not use the model. Check its project, permissions or region.
+	SiteAIKeyAccessDenied SiteAIKeyRefusal = "access-denied"
+	// SiteAIKeyNoCredit: the key's account has no credit or reached its spend limit.
+	SiteAIKeyNoCredit SiteAIKeyRefusal = "no-credit"
+)
+
 // SiteAIKeyAttention asks the tenant to act on its keys.
 type SiteAIKeyAttention string
 
@@ -91,15 +103,16 @@ const (
 
 // SiteAIKey is one of the tenant's own provider keys. The key itself is never returned.
 type SiteAIKey struct {
-	UUID         string                `json:"uuid"`
-	Provider     SiteAIProvider        `json:"provider"`
-	AddedAt      time.Time             `json:"addedAt"`
-	ActiveFrom   *time.Time            `json:"activeFrom,omitempty"`
-	ActiveUntil  *time.Time            `json:"activeUntil,omitempty"`
-	VerifiedAt   *time.Time            `json:"verifiedAt,omitempty"`
-	RefusedAt    *time.Time            `json:"refusedAt,omitempty"`
-	CheckFailure SiteAIKeyCheckFailure `json:"checkFailure,omitempty"`
-	Status       SiteAIKeyStatus       `json:"status"`
+	UUID          string                `json:"uuid"`
+	Provider      SiteAIProvider        `json:"provider"`
+	AddedAt       time.Time             `json:"addedAt"`
+	ActiveFrom    *time.Time            `json:"activeFrom,omitempty"`
+	ActiveUntil   *time.Time            `json:"activeUntil,omitempty"`
+	VerifiedAt    *time.Time            `json:"verifiedAt,omitempty"`
+	RefusedAt     *time.Time            `json:"refusedAt,omitempty"`
+	RefusalReason SiteAIKeyRefusal      `json:"refusalReason,omitempty"`
+	CheckFailure  SiteAIKeyCheckFailure `json:"checkFailure,omitempty"`
+	Status        SiteAIKeyStatus       `json:"status"`
 }
 
 // SiteAISettings contains the current tenant policy, the tenant's own keys and terms versions.

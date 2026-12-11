@@ -13,6 +13,7 @@
         "addedAt": "2026-11-20T06:00:00Z",
         "checkFailure": "provider-unavailable",
         "provider": "deepseek",
+        "refusalReason": "key-rejected",
         "refusedAt": "2026-11-20T06:00:00Z",
         "status": "checking",
         "uuid": "example",

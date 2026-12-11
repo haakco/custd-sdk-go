@@ -22,7 +22,8 @@ func TestSiteAIClient(t *testing.T) {
 	settings, err := admin.SiteDomains.GetAISettings(ctx)
 	if err != nil || settings.CurrentTermsVersion != "terms-v1" || settings.ConsentAcceptedAt == nil ||
 		settings.Provider != SiteAIProviderOpenAI || settings.KeyAttention != SiteAIKeyExpiring || len(settings.Keys) != 2 ||
-		settings.Keys[0].Status != SiteAIKeyInUse || settings.Keys[0].ActiveUntil == nil || settings.Keys[1].RefusedAt == nil {
+		settings.Keys[0].Status != SiteAIKeyInUse || settings.Keys[0].ActiveUntil == nil || settings.Keys[1].RefusedAt == nil ||
+		settings.Keys[1].RefusalReason != SiteAIKeyNoCredit {
 		t.Fatalf("settings = %+v, %v", settings, err)
 	}
 	settings, err = admin.SiteDomains.SetAISettings(ctx, SiteAISettingsRequest{Mode: SiteAIOwnKey, Provider: SiteAIProviderOpenAI, MonthlyCapUSDMicros: 10_000_000})
