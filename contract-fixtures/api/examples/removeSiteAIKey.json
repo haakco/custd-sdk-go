@@ -1,0 +1,31 @@
+{
+  "maximal": {
+    "acceptedTermsVersion": "example",
+    "aiMode": "off",
+    "aiProvider": "deepseek",
+    "consentAcceptedAt": "2026-11-20T06:00:00Z",
+    "currentTermsVersion": "example",
+    "keyAttention": "key-expiring",
+    "keys": [
+      {
+        "activeFrom": "2026-11-20T06:00:00Z",
+        "activeUntil": "2026-11-20T06:00:00Z",
+        "addedAt": "2026-11-20T06:00:00Z",
+        "checkFailure": "provider-unavailable",
+        "provider": "deepseek",
+        "refusedAt": "2026-11-20T06:00:00Z",
+        "status": "checking",
+        "uuid": "example",
+        "verifiedAt": "2026-11-20T06:00:00Z"
+      }
+    ],
+    "monthlyCapUsdMicros": 1,
+    "ownKeyAvailable": true
+  },
+  "minimal": {
+    "aiMode": "off",
+    "aiProvider": "deepseek",
+    "keys": null,
+    "monthlyCapUsdMicros": 1
+  }
+}

@@ -105,24 +105,39 @@ func (s *SiteAIOwnerSession) GetSettings(ctx context.Context) (*SiteAIOwnerSetti
 
 // SetSettings replaces the session tenant's AI mode and cap.
 func (s *SiteAIOwnerSession) SetSettings(ctx context.Context, body SiteAISettingsRequest) (*SiteAISettings, error) {
-	return s.write(ctx, "/settings", body)
+	return s.write(ctx, http.MethodPut, "/settings", body)
 }
 
 // SetConsent records or revokes the session tenant's AI terms consent.
 func (s *SiteAIOwnerSession) SetConsent(ctx context.Context, body SiteAIConsentRequest) (*SiteAISettings, error) {
-	return s.write(ctx, "/consent", body)
+	return s.write(ctx, http.MethodPut, "/consent", body)
+}
+
+// AddKey adds one own provider key for the session tenant. The key is write-only.
+func (s *SiteAIOwnerSession) AddKey(ctx context.Context, body SiteAIKeyRequest) (*SiteAISettings, error) {
+	return s.write(ctx, http.MethodPost, "/keys", body)
+}
+
+// RemoveKey deletes one of the session tenant's own provider keys.
+func (s *SiteAIOwnerSession) RemoveKey(ctx context.Context, keyUUID string) (*SiteAISettings, error) {
+	return s.write(ctx, http.MethodDelete, "/keys/"+url.PathEscape(keyUUID), nil)
+}
+
+// CheckKey asks Custd to check an unchecked or refused key again.
+func (s *SiteAIOwnerSession) CheckKey(ctx context.Context, keyUUID string) (*SiteAISettings, error) {
+	return s.write(ctx, http.MethodPost, "/keys/"+url.PathEscape(keyUUID)+"/check", nil)
 }
 
 // write reads the binding first when the session has none, so a caller can
 // write straight after redeeming.
-func (s *SiteAIOwnerSession) write(ctx context.Context, path string, body any) (*SiteAISettings, error) {
+func (s *SiteAIOwnerSession) write(ctx context.Context, method, path string, body any) (*SiteAISettings, error) {
 	if s.binding == "" {
 		if _, err := s.GetSettings(ctx); err != nil {
 			return nil, err
 		}
 	}
 	var out SiteAISettings
-	if err := s.send(ctx, http.MethodPut, path, body, &out); err != nil {
+	if err := s.send(ctx, method, path, body, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -141,6 +156,8 @@ func (s *SiteAIOwnerSession) send(ctx context.Context, method, path string, body
 		}
 		payload = encoded
 		headers["Content-Type"] = "application/json"
+	}
+	if method != http.MethodGet {
 		headers["Origin"] = s.origin
 		headers[siteAIOwnerBindingHeader] = s.binding
 	}

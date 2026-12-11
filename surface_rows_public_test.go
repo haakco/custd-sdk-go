@@ -112,6 +112,30 @@ var publicReadSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api POST /api/v1/site-ai-owner/keys",
+		path: "/api/v1/site-ai-owner/keys",
+		call: func(e *surfaceEnv) error {
+			_, err := surfaceAIOwnerSession(e).AddKey(context.Background(), SiteAIKeyRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/site-ai-owner/keys/{keyUuid}",
+		path: "/api/v1/site-ai-owner/keys/a1",
+		call: func(e *surfaceEnv) error {
+			_, err := surfaceAIOwnerSession(e).RemoveKey(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-ai-owner/keys/{keyUuid}/check",
+		path: "/api/v1/site-ai-owner/keys/a1/check",
+		call: func(e *surfaceEnv) error {
+			_, err := surfaceAIOwnerSession(e).CheckKey(context.Background(), "a1")
+			return err
+		},
+	},
+	{
 		id:   "admin-api PUT /api/v1/site-ai-owner/consent",
 		path: "/api/v1/site-ai-owner/consent",
 		call: func(e *surfaceEnv) error {

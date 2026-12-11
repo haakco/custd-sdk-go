@@ -1,10 +1,10 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-09",
+    "apiReviewedAt": "2026-12-11",
     "sha256": {
-      "admin-api.openapi.yaml": "c4a2f82b6e855ebeae174784a4b22efd206c8f4b7123c9afb5f409a96fa6c7d9",
+      "admin-api.openapi.yaml": "24147ba989816d05537ca2ba96743ecb2bba8784f59fd3de755ab72c3ef2b1e6",
       "analytics-api.openapi.yaml": "375a954736dcff1f158a30dd42151aefdb188308960880e26e8b579c18660968",
-      "api-operations.json": "151c8cdd99f0da2755db9d0c93ea70071c55cefc2d6eee331906bedddb513d5c"
+      "api-operations.json": "f3c86fea264408c4eb1bae79ccc7733d04e24d718cdfeee84ca8fd3120fc3144"
     }
   },
   "operations": [
@@ -411,6 +411,22 @@
       "path": "/api/v1/producer-provisioning/{clientId}",
       "sdk": "required",
       "operationId": "revokeProducer"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/site-ai-owner/keys/{keyUuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/site-ai-owner/keys/{keyUuid}",
+      "sdk": "required"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/site-domains/ai-settings/keys/{keyUuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/site-domains/ai-settings/keys/{keyUuid}",
+      "sdk": "required",
+      "operationId": "removeSiteAIKey",
+      "example": "examples/removeSiteAIKey.json"
     },
     {
       "id": "admin-api DELETE /api/v1/site-domains/keyword-lists",
@@ -3081,6 +3097,21 @@
         }
       ],
       "example": "examples/getErrorIssue.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/notification-destinations/members",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/notification-destinations/members",
+      "sdk": "required",
+      "operationId": "listNotificationRecipientMembers",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listNotificationRecipientMembers.json"
     },
     {
       "id": "admin-api GET /api/v1/notification-destinations/{eventSlug}",
@@ -7166,6 +7197,20 @@
       "sdk": "required"
     },
     {
+      "id": "admin-api POST /api/v1/site-ai-owner/keys",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-ai-owner/keys",
+      "sdk": "required"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-ai-owner/keys/{keyUuid}/check",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-ai-owner/keys/{keyUuid}/check",
+      "sdk": "required"
+    },
+    {
       "id": "admin-api POST /api/v1/site-ai-owner/redeem",
       "service": "admin-api",
       "method": "POST",
@@ -7195,6 +7240,24 @@
       "sdk": "required",
       "operationId": "createSiteAIOwnerHandoff",
       "example": "examples/createSiteAIOwnerHandoff.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/ai-settings/keys",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/ai-settings/keys",
+      "sdk": "required",
+      "operationId": "addSiteAIKey",
+      "example": "examples/addSiteAIKey.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/ai-settings/keys/{keyUuid}/check",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/ai-settings/keys/{keyUuid}/check",
+      "sdk": "required",
+      "operationId": "checkSiteAIKey",
+      "example": "examples/checkSiteAIKey.json"
     },
     {
       "id": "admin-api POST /api/v1/site-domains/{domainUuid}/approval",

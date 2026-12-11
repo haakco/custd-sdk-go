@@ -1,0 +1,14 @@
+{
+  "maximal": {
+    "members": [
+      {
+        "email": "example",
+        "name": "example",
+        "userUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "members": null
+  }
+}

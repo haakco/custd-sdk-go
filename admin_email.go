@@ -347,18 +347,35 @@ const (
 	NotificationChannelSlack   NotificationChannel = "slack"
 )
 
-type NotificationDestination struct {
-	Channel        NotificationChannel   `json:"channel"`
-	Configured     bool                  `json:"configured"`
-	EmailRecipient string                `json:"emailRecipient,omitempty"`
-	Enabled        bool                  `json:"enabled"`
-	EventSlug      NotificationEventSlug `json:"eventSlug"`
+// AlertMember is a company member an email alert can be sent to.
+type AlertMember struct {
+	UserUUID string `json:"userUuid"`
+	Name     string `json:"name"`
+	Email    string `json:"email"`
 }
 
+// AlertMemberList is every current company member an email alert can be sent to.
+type AlertMemberList struct {
+	Members []AlertMember `json:"members"`
+}
+
+// NotificationDestination is where one event is sent for the tenant. On the email channel
+// Recipients are the chosen members who are still members of the company.
+type NotificationDestination struct {
+	Channel    NotificationChannel   `json:"channel"`
+	Configured bool                  `json:"configured"`
+	Recipients []AlertMember         `json:"recipients"`
+	Enabled    bool                  `json:"enabled"`
+	EventSlug  NotificationEventSlug `json:"eventSlug"`
+}
+
+// NotificationDestinationRequest replaces one event's destination. The email channel sends to
+// the members named by MemberUUIDs; a UUID that is not a current member is refused with
+// alert_member_unknown.
 type NotificationDestinationRequest struct {
-	Channel        NotificationChannel `json:"channel"`
-	EmailRecipient string              `json:"emailRecipient,omitempty"`
-	Enabled        bool                `json:"enabled"`
+	Channel     NotificationChannel `json:"channel"`
+	MemberUUIDs []string            `json:"memberUuids,omitempty"`
+	Enabled     bool                `json:"enabled"`
 }
 
 // REUSED existing:
@@ -518,6 +535,14 @@ func (c *AccountingEvidenceAdminClient) List(ctx context.Context, asOf string, l
 func (c *AccountingEvidenceAdminClient) Create(ctx context.Context, req AccountingEvidenceCreateRequest) (*AccountingEvidenceResponse, error) {
 	var out AccountingEvidenceResponse
 	err := c.admin.request(ctx, http.MethodPost, "/accounting/evidence", req, &out)
+	return &out, err
+}
+
+// Members lists the company members an email alert can be sent to, for tenant and Site alert
+// destinations.
+func (c *NotificationDestinationAdminClient) Members(ctx context.Context, companySlug string) (*AlertMemberList, error) {
+	var out AlertMemberList
+	err := c.admin.requestNonAdmin(ctx, http.MethodGet, c.admin.actingCompanyPath(siteQueryPath("/notification-destinations/members", url.Values{companySlugQueryParameter: {companySlug}})), nil, &out)
 	return &out, err
 }
 

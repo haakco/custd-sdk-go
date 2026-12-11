@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"testing"
+	"time"
 )
 
 func TestSiteAIClient(t *testing.T) {
@@ -19,13 +20,25 @@ func TestSiteAIClient(t *testing.T) {
 	admin := newAdminTestClient(t, doer, "http://localhost:8080").Admin
 	ctx := context.Background()
 	settings, err := admin.SiteDomains.GetAISettings(ctx)
-	if err != nil || settings.CurrentTermsVersion != "terms-v1" || settings.ConsentAcceptedAt == nil || !settings.KeyRefused ||
-		settings.Provider != SiteAIProviderOpenAI {
+	if err != nil || settings.CurrentTermsVersion != "terms-v1" || settings.ConsentAcceptedAt == nil ||
+		settings.Provider != SiteAIProviderOpenAI || settings.KeyAttention != SiteAIKeyExpiring || len(settings.Keys) != 2 ||
+		settings.Keys[0].Status != SiteAIKeyInUse || settings.Keys[0].ActiveUntil == nil || settings.Keys[1].RefusedAt == nil {
 		t.Fatalf("settings = %+v, %v", settings, err)
 	}
-	settings, err = admin.SiteDomains.SetAISettings(ctx, SiteAISettingsRequest{Mode: SiteAIOwnKey, Provider: SiteAIProviderOpenAI, MonthlyCapUSDMicros: 10_000_000, APIKey: "test-only-key"})
-	if err != nil || !settings.KeyConfigured || !settings.OwnKeyAvailable {
+	settings, err = admin.SiteDomains.SetAISettings(ctx, SiteAISettingsRequest{Mode: SiteAIOwnKey, Provider: SiteAIProviderOpenAI, MonthlyCapUSDMicros: 10_000_000})
+	if err != nil || !settings.OwnKeyAvailable {
 		t.Fatalf("updated settings = %+v, %v", settings, err)
+	}
+	until := time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
+	keyUUID := settings.Keys[1].UUID
+	if _, err = admin.SiteDomains.AddAIKey(ctx, SiteAIKeyRequest{Provider: SiteAIProviderOpenAI, APIKey: "test-only-key", ActiveUntil: &until}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = admin.SiteDomains.CheckAIKey(ctx, keyUUID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = admin.SiteDomains.RemoveAIKey(ctx, keyUUID); err != nil {
+		t.Fatal(err)
 	}
 	_, err = admin.SiteDomains.SetAIConsent(ctx, SiteAIConsentRequest{Action: SiteAIGrantConsent, TermsVersion: "terms-v1"})
 	if err != nil {
@@ -33,7 +46,7 @@ func TestSiteAIClient(t *testing.T) {
 	}
 	doer.body = string(fixture.Revoked)
 	settings, err = admin.SiteDomains.SetAIConsent(ctx, SiteAIConsentRequest{Action: SiteAIRevokeConsent})
-	if err != nil || settings.KeyRefused {
+	if err != nil || settings.Keys == nil || len(settings.Keys) != 0 {
 		t.Fatalf("revoked settings = %+v, %v", settings, err)
 	}
 	doer.body = string(fixture.TenantUsage)
@@ -50,15 +63,21 @@ func TestSiteAIClient(t *testing.T) {
 	assertSiteRequests(t, doer.requests, []string{
 		"GET " + tenantBase + "/ai-settings",
 		"PUT " + tenantBase + "/ai-settings",
+		"POST " + tenantBase + "/ai-settings/keys",
+		"POST " + tenantBase + "/ai-settings/keys/019b0c6e-1f00-7000-8000-000000000002/check",
+		"DELETE " + tenantBase + "/ai-settings/keys/019b0c6e-1f00-7000-8000-000000000002",
 		"PUT " + tenantBase + "/ai-settings/consent",
 		"PUT " + tenantBase + "/ai-settings/consent",
 		"GET " + tenantBase + "/ai-usage",
 		"GET http://localhost:8080/api/v1/admin/site-insights/ai-usage?period=previous-month",
 	})
-	if body := string(doer.requests[1].Body); body != `{"aiMode":"own-key","aiProvider":"openai","monthlyCapUsdMicros":10000000,"apiKey":"test-only-key"}` {
+	if body := string(doer.requests[1].Body); body != `{"aiMode":"own-key","aiProvider":"openai","monthlyCapUsdMicros":10000000}` {
 		t.Fatalf("settings body = %s", body)
 	}
-	if body := string(doer.requests[2].Body); body != `{"action":"grant","termsVersion":"terms-v1"}` {
+	if body := string(doer.requests[2].Body); body != `{"provider":"openai","apiKey":"test-only-key","activeUntil":"2027-01-01T00:00:00Z"}` {
+		t.Fatalf("settings body = %s", body)
+	}
+	if body := string(doer.requests[5].Body); body != `{"action":"grant","termsVersion":"terms-v1"}` {
 		t.Fatalf("consent body = %s", body)
 	}
 }

@@ -2,14 +2,21 @@
   "maximal": {
     "channel": "email",
     "configured": true,
-    "emailRecipient": "example",
     "enabled": true,
-    "eventSlug": "email_relay_test_send"
+    "eventSlug": "email_relay_test_send",
+    "recipients": [
+      {
+        "email": "example",
+        "name": "example",
+        "userUuid": "example"
+      }
+    ]
   },
   "minimal": {
     "channel": "email",
     "configured": true,
     "enabled": true,
-    "eventSlug": "email_relay_test_send"
+    "eventSlug": "email_relay_test_send",
+    "recipients": null
   }
 }

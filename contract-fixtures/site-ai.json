@@ -3,9 +3,25 @@
     "aiMode": "own-key",
     "aiProvider": "openai",
     "monthlyCapUsdMicros": 10000000,
-    "keyConfigured": true,
+    "keys": [
+      {
+        "uuid": "019b0c6e-1f00-7000-8000-000000000001",
+        "provider": "openai",
+        "addedAt": "2026-11-18T12:00:00Z",
+        "activeUntil": "2027-01-01T00:00:00Z",
+        "verifiedAt": "2026-11-18T12:01:00Z",
+        "status": "in-use"
+      },
+      {
+        "uuid": "019b0c6e-1f00-7000-8000-000000000002",
+        "provider": "openai",
+        "addedAt": "2026-11-19T12:00:00Z",
+        "refusedAt": "2026-11-19T12:01:00Z",
+        "status": "refused"
+      }
+    ],
+    "keyAttention": "key-expiring",
     "ownKeyAvailable": true,
-    "keyRefused": true,
     "currentTermsVersion": "terms-v1",
     "acceptedTermsVersion": "terms-v1",
     "consentAcceptedAt": "2026-11-18T12:00:00Z"
@@ -14,7 +30,7 @@
     "aiMode": "off",
     "aiProvider": "deepseek",
     "monthlyCapUsdMicros": 0,
-    "keyConfigured": false,
+    "keys": [],
     "currentTermsVersion": "terms-v1"
   },
   "tenantUsage": {

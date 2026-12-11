@@ -27,8 +27,9 @@ func TestSiteAIOwnerSessionRedeemsThenWritesWithBinding(t *testing.T) {
 		{StatusCode: http.StatusSeeOther, Headers: map[string]string{
 			"Set-Cookie": "__Host-custd-site-ai-owner=handle1; Path=/; Secure; HttpOnly; SameSite=Strict",
 		}},
-		{StatusCode: http.StatusOK, Body: []byte(`{"tenantSlug":"t1","sessionBinding":"bind1","settings":{"aiMode":"off","monthlyCapUsdMicros":0,"keyConfigured":false}}`)},
-		{StatusCode: http.StatusOK, Body: []byte(`{"aiMode":"platform","monthlyCapUsdMicros":5,"keyConfigured":false}`)},
+		{StatusCode: http.StatusOK, Body: []byte(`{"tenantSlug":"t1","sessionBinding":"bind1","settings":{"aiMode":"off","monthlyCapUsdMicros":0,"keys":[]}}`)},
+		{StatusCode: http.StatusOK, Body: []byte(`{"aiMode":"platform","monthlyCapUsdMicros":5,"keys":[]}`)},
+		{StatusCode: http.StatusOK, Body: []byte(`{"aiMode":"platform","monthlyCapUsdMicros":5,"keys":[]}`)},
 	}}
 	client := NewClient(&ClientConfig{BaseURL: "https://api.custd.test", APIKey: "admin-token", HTTPClient: fakeTransport(doer), FlushInterval: time.Hour})
 	t.Cleanup(func() { _ = client.Close(context.Background()) })
@@ -54,5 +55,14 @@ func TestSiteAIOwnerSessionRedeemsThenWritesWithBinding(t *testing.T) {
 	if write.Method != http.MethodPut || write.Header("Origin") != "https://custd.test" ||
 		write.Header("X-Custd-Site-AI-Session") != "bind1" || write.Header("Cookie") != read.Header("Cookie") {
 		t.Fatalf("settings write = %+v", write)
+	}
+	// A write with no body still proves the session's origin and binding.
+	if _, err := session.RemoveKey(context.Background(), "key1"); err != nil {
+		t.Fatal(err)
+	}
+	remove := doer.requests[3]
+	if remove.Method != http.MethodDelete || remove.URL != "https://custd.test/api/v1/site-ai-owner/keys/key1" ||
+		remove.Header("Origin") != "https://custd.test" || remove.Header("X-Custd-Site-AI-Session") != "bind1" || len(remove.Body) != 0 {
+		t.Fatalf("key removal = %+v", remove)
 	}
 }

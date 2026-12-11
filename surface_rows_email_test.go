@@ -241,6 +241,14 @@ var emailSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/notification-destinations/members",
+		path: "/api/v1/notification-destinations/members",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.NotificationDestinations.Members(context.Background(), "")
+			return err
+		},
+	},
+	{
 		id:   "admin-api GET /api/v1/notification-destinations/{eventSlug}",
 		path: "/api/v1/notification-destinations/a1",
 		call: func(e *surfaceEnv) error {

@@ -886,6 +886,30 @@ var siteDomainSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api POST /api/v1/site-domains/ai-settings/keys",
+		path: "/api/v1/site-domains/ai-settings/keys",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.AddAIKey(context.Background(), SiteAIKeyRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/site-domains/ai-settings/keys/{keyUuid}",
+		path: "/api/v1/site-domains/ai-settings/keys/a1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.RemoveAIKey(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/ai-settings/keys/{keyUuid}/check",
+		path: "/api/v1/site-domains/ai-settings/keys/a1/check",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.CheckAIKey(context.Background(), "a1")
+			return err
+		},
+	},
+	{
 		id:   "admin-api PUT /api/v1/site-domains/ai-settings",
 		path: "/api/v1/site-domains/ai-settings",
 		call: func(e *surfaceEnv) error {
@@ -897,7 +921,7 @@ var siteDomainSurfaceRows = []surfaceRow{
 		id:   "admin-api PUT /api/v1/site-domains/alert-destination",
 		path: "/api/v1/site-domains/alert-destination",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.SetAlertDestination(context.Background(), "a1", "a2")
+			_, err := e.client.Admin.SiteDomains.SetAlertDestination(context.Background(), "a1", AdminSiteAlertDestinationRequest{})
 			return err
 		},
 	},

@@ -116,22 +116,26 @@ func TestSiteDomainAuditOfUnverifiedDomainSurfacesProblemCode(t *testing.T) {
 	}
 }
 
-// A reseller sets and clears one Site's alert address; a site-bound credential names no Site.
+// A reseller names the company member who gets one Site's alerts; a site-bound credential names no
+// Site, and an empty member list is sent as [] so the Site goes back to the tenant's destinations.
 func TestSiteAlertDestinationRoutes(t *testing.T) {
-	doer := newCaptureDoer(http.StatusOK, `{"siteUuid":"s-1","emailRecipient":"owner@customer.example"}`)
+	doer := newCaptureDoer(http.StatusOK, `{"siteUuid":"s-1","recipients":[{"userUuid":"u-1","name":"Owner","email":"owner@customer.example"}],"errorAlerts":{"source":"site","recipientCount":1}}`)
 	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
 	ctx := context.Background()
 
-	set, err := domains.SetAlertDestination(ctx, "s-1", "owner@customer.example")
-	if err != nil || set.EmailRecipient != "owner@customer.example" {
+	set, err := domains.SetAlertDestination(ctx, "s-1", AdminSiteAlertDestinationRequest{MemberUUIDs: []string{"u-1"}})
+	if err != nil || len(set.Recipients) != 1 || set.Recipients[0].Email != "owner@customer.example" {
 		t.Fatalf("set = %+v err=%v", set, err)
 	}
 	if _, err := domains.GetAlertDestination(ctx, ""); err != nil {
 		t.Fatal(err)
 	}
-	if got := string(doer.requests[0].Body); got != `{"emailRecipient":"owner@customer.example"}` {
-		t.Fatalf("set body = %s", got)
+	if _, err := domains.SetAlertDestination(ctx, "s-1", AdminSiteAlertDestinationRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(doer.requests[0].Body) + string(doer.requests[2].Body); got != `{"memberUuids":["u-1"]}{"memberUuids":[]}` {
+		t.Fatalf("set bodies = %s", got)
 	}
 	base := "http://localhost:8080/api/v1/site-domains/alert-destination"
-	assertSiteRequests(t, doer.requests, []string{"PUT " + base + "?siteUuid=s-1", "GET " + base})
+	assertSiteRequests(t, doer.requests, []string{"PUT " + base + "?siteUuid=s-1", "GET " + base, "PUT " + base + "?siteUuid=s-1"})
 }
