@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-11",
     "sha256": {
-      "admin-api.openapi.yaml": "45a3751cfae5e3cd1034012f9e773c5a119436968b1c3e36177cb9c9dd9fc20f",
+      "admin-api.openapi.yaml": "e29d874cea1f5a5ce171353c9a9406b05401fb9ac3174d654ac4207acb02620f",
       "analytics-api.openapi.yaml": "375a954736dcff1f158a30dd42151aefdb188308960880e26e8b579c18660968",
-      "api-operations.json": "8df58722094565edc808a996935b0f05f80454883f27366fe77b81c775d3ee24"
+      "api-operations.json": "b0ea3011b071e2fc49a00302666ccc4005b2054aec5899595915db401590d0ef"
     }
   },
   "operations": [
@@ -816,6 +816,10 @@
           "required": false
         },
         {
+          "name": "environmentId",
+          "required": false
+        },
+        {
           "name": "limit",
           "required": false
         },
@@ -880,6 +884,10 @@
         },
         {
           "name": "correlationId",
+          "required": false
+        },
+        {
+          "name": "environmentId",
           "required": false
         },
         {
@@ -1362,6 +1370,12 @@
       "path": "/api/v1/admin/event-types",
       "sdk": "required",
       "operationId": "listEventTypes",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/listEventTypes.json"
     },
     {
@@ -1370,7 +1384,8 @@
       "method": "GET",
       "path": "/api/v1/admin/impersonation-sessions",
       "sdk": "required",
-      "operationId": "listImpersonationSessions"
+      "operationId": "listImpersonationSessions",
+      "example": "examples/listImpersonationSessions.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/ingest/claims/{tenantSlug}",
@@ -1704,6 +1719,12 @@
       "path": "/api/v1/admin/notification-webhooks",
       "sdk": "required",
       "operationId": "listNotificationWebhooks",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/listNotificationWebhooks.json"
     },
     {
@@ -2004,7 +2025,8 @@
       "method": "GET",
       "path": "/api/v1/admin/scheduled-tasks/{taskName}",
       "sdk": "required",
-      "operationId": "getScheduledTask"
+      "operationId": "getScheduledTask",
+      "example": "examples/getScheduledTask.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/schema/audit",
@@ -2061,6 +2083,12 @@
       "path": "/api/v1/admin/sites",
       "sdk": "required",
       "operationId": "listSites",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/listSites.json"
     },
     {
@@ -5440,7 +5468,8 @@
       "method": "POST",
       "path": "/api/v1/admin/impersonation-sessions",
       "sdk": "required",
-      "operationId": "startImpersonationSession"
+      "operationId": "startImpersonationSession",
+      "example": "examples/startImpersonationSession.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/impersonation-sessions/{impersonationSessionUuid}/stop",
@@ -5448,7 +5477,8 @@
       "method": "POST",
       "path": "/api/v1/admin/impersonation-sessions/{impersonationSessionUuid}/stop",
       "sdk": "required",
-      "operationId": "stopImpersonationSession"
+      "operationId": "stopImpersonationSession",
+      "example": "examples/stopImpersonationSession.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/impersonation-sessions/{impersonationSessionUuid}/terminate",
@@ -5456,7 +5486,8 @@
       "method": "POST",
       "path": "/api/v1/admin/impersonation-sessions/{impersonationSessionUuid}/terminate",
       "sdk": "required",
-      "operationId": "terminateImpersonationSession"
+      "operationId": "terminateImpersonationSession",
+      "example": "examples/terminateImpersonationSession.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/ingest/claims/{tenantSlug}/{objectUuid}/retry",
@@ -8563,6 +8594,21 @@
         }
       ],
       "example": "examples/setSiteDNSExpectations.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/external-findings",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/site-domains/{domainUuid}/external-findings",
+      "sdk": "required",
+      "operationId": "syncSiteExternalFindings",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/syncSiteExternalFindings.json"
     },
     {
       "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/indexnow",

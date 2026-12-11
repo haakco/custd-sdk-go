@@ -1,0 +1,10 @@
+{
+  "maximal": {
+    "sessionUuid": "example",
+    "state": "stopped"
+  },
+  "minimal": {
+    "sessionUuid": "example",
+    "state": "stopped"
+  }
+}

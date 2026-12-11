@@ -2,6 +2,7 @@
   "maximal": {
     "builtIn": true,
     "description": "example",
+    "memberCount": 1,
     "name": "example",
     "permissions": [
       "example"
@@ -12,6 +13,7 @@
   "minimal": {
     "builtIn": true,
     "description": "example",
+    "memberCount": 1,
     "name": "example",
     "permissions": null,
     "slug": "example"

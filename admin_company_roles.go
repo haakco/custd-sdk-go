@@ -20,13 +20,15 @@ type SuperuserAdminClient struct {
 }
 
 // CompanyRole is one role a company can assign. Permissions is exactly what
-// the role grants; UpdatedAt is absent for built-in roles.
+// the role grants; MemberCount is how many members hold it; UpdatedAt is
+// absent for built-in roles.
 type CompanyRole struct {
 	Slug        string     `json:"slug"`
 	Name        string     `json:"name"`
 	Description string     `json:"description"`
 	BuiltIn     bool       `json:"builtIn"`
 	Permissions []string   `json:"permissions"`
+	MemberCount int64      `json:"memberCount"`
 	UpdatedAt   *time.Time `json:"updatedAt,omitempty"`
 }
 

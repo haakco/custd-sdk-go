@@ -608,6 +608,7 @@
     "admin-api PUT /api/v1/site-domains/{domainUuid}/browser-collector",
     "admin-api PUT /api/v1/site-domains/{domainUuid}/checks",
     "admin-api PUT /api/v1/site-domains/{domainUuid}/dns-expectations",
+    "admin-api PUT /api/v1/site-domains/{domainUuid}/external-findings",
     "admin-api PUT /api/v1/site-domains/{domainUuid}/indexnow",
     "admin-api PUT /api/v1/site-domains/{domainUuid}/lighthouse/pages",
     "admin-api PUT /api/v1/site-domains/{domainUuid}/mail-senders",

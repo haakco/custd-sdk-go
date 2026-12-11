@@ -183,6 +183,16 @@ var siteDomainSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api PUT /api/v1/site-domains/{domainUuid}/external-findings",
+		path: "/api/v1/site-domains/a1/external-findings",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.SyncExternalFindings(
+				context.Background(), "a1", AdminSiteExternalFindingsSyncRequest{Reporter: "awthy"},
+			)
+			return err
+		},
+	},
+	{
 		id:   "admin-api PUT /api/v1/site-domains/{domainUuid}/indexnow",
 		path: "/api/v1/site-domains/a1/indexnow",
 		call: func(e *surfaceEnv) error {

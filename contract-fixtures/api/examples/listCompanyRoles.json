@@ -13,6 +13,7 @@
       {
         "builtIn": true,
         "description": "example",
+        "memberCount": 1,
         "name": "example",
         "permissions": [
           "example"

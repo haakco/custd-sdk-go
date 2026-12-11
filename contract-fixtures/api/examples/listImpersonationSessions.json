@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "sessions": [
+      {
+        "companySlug": "example",
+        "consentState": "example",
+        "expiresAt": "example",
+        "reason": "example",
+        "sessionUuid": "example",
+        "startedAt": "example",
+        "stopReason": "example",
+        "stoppedAt": "example",
+        "targetUserEmail": "example",
+        "targetUserUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "sessions": null
+  }
+}
