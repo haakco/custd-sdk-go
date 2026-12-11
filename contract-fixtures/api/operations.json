@@ -8239,6 +8239,15 @@
       "example": "examples/updateMachineAccessOverride.json"
     },
     {
+      "id": "admin-api PUT /api/v1/admin/oauth-clients/{clientId}/roles",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/oauth-clients/{clientId}/roles",
+      "sdk": "required",
+      "operationId": "setOAuthClientRoles",
+      "example": "examples/setOAuthClientRoles.json"
+    },
+    {
       "id": "admin-api PUT /api/v1/admin/privacy/rules",
       "service": "admin-api",
       "method": "PUT",

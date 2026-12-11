@@ -6,8 +6,14 @@
         "companySlug": "example",
         "createdAt": "2026-11-20T06:00:00Z",
         "environment": "example",
+        "permissions": [
+          "example"
+        ],
         "profile": "example",
         "purposeProfile": "example",
+        "roles": [
+          "example"
+        ],
         "scopes": [
           "example"
         ]

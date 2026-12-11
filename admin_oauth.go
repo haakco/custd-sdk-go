@@ -13,6 +13,13 @@ type AdminOAuthClientCreate struct {
 	PurposeProfile string `json:"purposeProfile,omitempty"`
 	// SiteUUID is the Site a PurposeSiteInsights credential manages; only that purpose takes it.
 	SiteUUID string `json:"siteUuid,omitempty"`
+	// Roles are the role slugs, built-in or company-defined, a tenant machine credential holds.
+	// A tenant credential without a PurposeProfile sends Roles instead of Scopes; Scopes and
+	// Profile remain for platform profiles.
+	Roles []string `json:"roles,omitempty"`
+	// Permissions narrows the credential to this subset of its roles' permissions; empty means
+	// the whole roles.
+	Permissions []string `json:"permissions,omitempty"`
 }
 
 // PurposeSiteInsights mints a credential that manages one existing Site's Site Insights domains.
@@ -25,6 +32,10 @@ type AdminOAuthClient struct {
 	Scopes         []string `json:"scopes"`
 	Profile        string   `json:"profile"`
 	PurposeProfile string   `json:"purposeProfile,omitempty"`
+	// Roles are the role slugs a tenant machine credential holds; Permissions, when set,
+	// narrows it to that subset of their permissions.
+	Roles       []string `json:"roles,omitempty"`
+	Permissions []string `json:"permissions,omitempty"`
 	// CreatedAt tells apart two clients issued the same ID; a machine access override belongs to
 	// one of them.
 	CreatedAt time.Time `json:"createdAt,omitzero"`
@@ -51,6 +62,10 @@ type AdminOAuthClientCreateResponse struct {
 	Scopes         []string `json:"scopes"`
 	Profile        string   `json:"profile"`
 	PurposeProfile string   `json:"purposeProfile,omitempty"`
+	// Roles are the role slugs a tenant machine credential holds; Permissions, when set,
+	// narrows it to that subset of their permissions.
+	Roles       []string `json:"roles,omitempty"`
+	Permissions []string `json:"permissions,omitempty"`
 	// ClientSecret is empty for a public client, which has no secret.
 	ClientSecret string `json:"clientSecret,omitempty"`
 	// LoginSetup is present instead of ClientSecret for a public login client: it has no
@@ -72,4 +87,16 @@ type AdminOAuthClientUpdateScopesRequest struct {
 	CompanySlug string   `json:"companySlug,omitempty"`
 	Profile     string   `json:"profile,omitempty"`
 	Scopes      []string `json:"scopes"`
+}
+
+// AdminOAuthClientRolesRequest replaces the roles a tenant machine credential holds.
+type AdminOAuthClientRolesRequest struct {
+	Roles []string `json:"roles"`
+	// Permissions narrows the credential to this subset of its roles' permissions; empty means
+	// the whole roles.
+	Permissions []string `json:"permissions,omitempty"`
+	// Capabilities are the credential's own capabilities that are not role permissions, today
+	// only site_domains.attest. Nil leaves them unchanged; a non-nil slice, even empty,
+	// replaces them.
+	Capabilities *[]string `json:"capabilities,omitempty"`
 }

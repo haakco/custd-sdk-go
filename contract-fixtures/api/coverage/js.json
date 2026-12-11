@@ -580,6 +580,7 @@
     "admin-api PUT /api/v1/admin/event-types/{slug}/data-label-defaults/{definitionUuid}",
     "admin-api PUT /api/v1/admin/machine-access",
     "admin-api PUT /api/v1/admin/machine-access/clients/{clientId}",
+    "admin-api PUT /api/v1/admin/oauth-clients/{clientId}/roles",
     "admin-api PUT /api/v1/admin/privacy/rules",
     "admin-api PUT /api/v1/admin/reporting-packs/drafts/{draftId}",
     "admin-api PUT /api/v1/admin/retention/policies/{tenantSlug}",

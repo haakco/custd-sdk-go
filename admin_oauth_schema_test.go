@@ -2,7 +2,9 @@ package custd
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -23,6 +25,48 @@ func TestOAuthUpdateScopesUsesPatchEndpoint(t *testing.T) {
 	if doer.requests[0].Method != http.MethodPatch ||
 		doer.requests[0].URL != "http://localhost:8080/api/v1/admin/oauth-clients/custd-acme/scopes" {
 		t.Fatalf("UpdateScopes request = %+v", doer.requests[0])
+	}
+}
+
+func TestOAuthClientRolesCreateAndSetRoles(t *testing.T) {
+	create, err := json.Marshal(AdminOAuthClientCreate{
+		ClientID: "acme-reader", CompanySlug: "acme",
+		Roles: []string{"tenant_analyst"}, Permissions: []string{"events.read"},
+	})
+	if err != nil {
+		t.Fatalf("marshal create: %v", err)
+	}
+	if !strings.Contains(string(create), `"roles":["tenant_analyst"],"permissions":["events.read"]`) {
+		t.Fatalf("create body = %s", create)
+	}
+
+	doer := newCaptureDoer(http.StatusOK,
+		`{"clientId":"acme-reader","companySlug":"acme","scopes":[],"profile":"","roles":["tenant_analyst"],"permissions":["events.read"]}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080/")
+	updated, err := client.Admin.OAuthClients.SetRoles(context.Background(), "acme-reader", AdminOAuthClientRolesRequest{
+		Roles: []string{"tenant_analyst"}, Permissions: []string{"events.read"},
+	})
+	if err != nil {
+		t.Fatalf("SetRoles error: %v", err)
+	}
+	if strings.Join(updated.Roles, ",") != "tenant_analyst" || strings.Join(updated.Permissions, ",") != "events.read" {
+		t.Fatalf("updated = %+v", updated)
+	}
+	none := []string{}
+	if _, err := client.Admin.OAuthClients.SetRoles(context.Background(), "acme-reader", AdminOAuthClientRolesRequest{
+		Roles: []string{"tenant_analyst"}, Capabilities: &none,
+	}); err != nil {
+		t.Fatalf("SetRoles with capabilities error: %v", err)
+	}
+	unset, cleared := doer.requests[0], doer.requests[1]
+	if unset.Method != http.MethodPut || unset.URL != "http://localhost:8080/api/v1/admin/oauth-clients/acme-reader/roles" {
+		t.Fatalf("SetRoles request = %+v", unset)
+	}
+	if string(unset.Body) != `{"roles":["tenant_analyst"],"permissions":["events.read"]}` {
+		t.Fatalf("SetRoles body without capabilities = %s", unset.Body)
+	}
+	if string(cleared.Body) != `{"roles":["tenant_analyst"],"capabilities":[]}` {
+		t.Fatalf("SetRoles body with empty capabilities = %s", cleared.Body)
 	}
 }
 

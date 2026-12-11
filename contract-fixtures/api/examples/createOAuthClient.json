@@ -17,8 +17,14 @@
         "example"
       ]
     },
+    "permissions": [
+      "example"
+    ],
     "profile": "example",
     "purposeProfile": "example",
+    "roles": [
+      "example"
+    ],
     "scopes": [
       "example"
     ]

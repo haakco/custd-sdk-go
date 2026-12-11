@@ -100,6 +100,14 @@ var adminSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api PUT /api/v1/admin/oauth-clients/{clientId}/roles",
+		path: "/api/v1/admin/oauth-clients/a1/roles",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.OAuthClients.SetRoles(context.Background(), "a1", AdminOAuthClientRolesRequest{})
+			return err
+		},
+	},
+	{
 		id:   "admin-api POST /api/v1/admin/oauth-client-admissions/{admissionUuid}/approve",
 		path: "/api/v1/admin/oauth-client-admissions/a1/approve",
 		call: func(e *surfaceEnv) error {
