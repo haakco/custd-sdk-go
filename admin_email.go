@@ -324,6 +324,7 @@ const (
 	NotificationEventSlugSiteFindingOpened     NotificationEventSlug = "site_finding_opened"
 	NotificationEventSlugSiteIncident          NotificationEventSlug = "site_incident"
 	NotificationEventSlugSiteAIAllowance       NotificationEventSlug = "site_ai_allowance"
+	NotificationEventSlugStorageAlertTriggered NotificationEventSlug = "storage_alert_triggered"
 	NotificationEventSlugSiteStatusPageConfirm NotificationEventSlug = "site_status_page_confirm"
 	NotificationEventSlugSiteStatusPageUpdate  NotificationEventSlug = "site_status_page_update"
 )
@@ -332,10 +333,11 @@ const (
 type NotificationDestinationEvent string
 
 const (
-	NotificationDestinationEventErrorIssueAlert   NotificationDestinationEvent = "error_issue_alert"
-	NotificationDestinationEventSiteFindingOpened NotificationDestinationEvent = "site_finding_opened"
-	NotificationDestinationEventSiteIncident      NotificationDestinationEvent = "site_incident"
-	NotificationDestinationEventSiteAIAllowance   NotificationDestinationEvent = "site_ai_allowance"
+	NotificationDestinationEventErrorIssueAlert       NotificationDestinationEvent = "error_issue_alert"
+	NotificationDestinationEventSiteFindingOpened     NotificationDestinationEvent = "site_finding_opened"
+	NotificationDestinationEventSiteIncident          NotificationDestinationEvent = "site_incident"
+	NotificationDestinationEventSiteAIAllowance       NotificationDestinationEvent = "site_ai_allowance"
+	NotificationDestinationEventStorageAlertTriggered NotificationDestinationEvent = "storage_alert_triggered"
 )
 
 // NotificationChannel is how a notification destination is delivered.

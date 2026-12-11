@@ -659,21 +659,22 @@ type StorageAlertAdminClient struct {
 	admin *AdminClient
 }
 
-// StorageAlertChannel is how a storage alert is delivered.
+// StorageAlertChannel is how one storage alert event was delivered.
 type StorageAlertChannel string
 
 const (
 	StorageAlertChannelEmail   StorageAlertChannel = "email"
 	StorageAlertChannelWebhook StorageAlertChannel = "webhook"
+	StorageAlertChannelSlack   StorageAlertChannel = "slack"
 )
 
+// StorageAlertRule watches a tenant's storage against a percent of its limit. Who hears about a
+// crossing is the tenant's notification destination for the storage_alert_triggered event.
 type StorageAlertRule struct {
 	RuleID           string                  `json:"ruleId"`
 	TenantSlug       string                  `json:"tenantSlug"`
 	Metric           string                  `json:"metric"`
 	ThresholdPercent int                     `json:"thresholdPercent"`
-	Channel          StorageAlertChannel     `json:"channel"`
-	EmailRecipient   string                  `json:"emailRecipient,omitempty"`
 	Enabled          bool                    `json:"enabled"`
 	Evaluation       *StorageAlertEvaluation `json:"evaluation,omitempty"`
 	CreatedAt        string                  `json:"createdAt"`
@@ -689,13 +690,11 @@ type StorageAlertEvaluation struct {
 }
 
 // StorageAlertRuleCreateRequest is the body for POST
-// /admin/storage/alerts/{tenantSlug}. Channel is email or webhook.
+// /admin/storage/alerts/{tenantSlug}.
 type StorageAlertRuleCreateRequest struct {
-	Metric           string              `json:"metric"`
-	ThresholdPercent int                 `json:"thresholdPercent"`
-	Channel          StorageAlertChannel `json:"channel"`
-	EmailRecipient   string              `json:"emailRecipient"`
-	Enabled          bool                `json:"enabled"`
+	Metric           string `json:"metric"`
+	ThresholdPercent int    `json:"thresholdPercent"`
+	Enabled          bool   `json:"enabled"`
 }
 
 type StorageAlertRuleListResponse struct {

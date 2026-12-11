@@ -137,7 +137,7 @@ func TestRetentionAdminClientLifecycle(t *testing.T) {
 }
 
 func TestStorageAlertAdminClientLifecycle(t *testing.T) {
-	doer := newCaptureDoer(http.StatusOK, `{"rules":[{"ruleId":"rule-1","tenantSlug":"acme","metric":"ingest_bytes","thresholdPercent":80,"channel":"webhook","enabled":true,"createdAt":"2026-07-31T10:00:00Z","updatedAt":"2026-07-31T10:00:00Z","evaluation":{"breached":true,"measuredValue":85,"evaluatedAt":"2026-07-31T10:00:00Z"}}]}`)
+	doer := newCaptureDoer(http.StatusOK, `{"rules":[{"ruleId":"rule-1","tenantSlug":"acme","metric":"ingest_bytes","thresholdPercent":80,"enabled":true,"createdAt":"2026-07-31T10:00:00Z","updatedAt":"2026-07-31T10:00:00Z","evaluation":{"breached":true,"measuredValue":85,"evaluatedAt":"2026-07-31T10:00:00Z"}}]}`)
 	client := newAdminTestClient(t, doer, "http://localhost:8080/")
 
 	list, err := client.Admin.StorageAlerts.ListRules(context.Background(), "acme")
@@ -153,12 +153,10 @@ func TestStorageAlertAdminClientLifecycle(t *testing.T) {
 	}
 
 	doer.status = http.StatusCreated
-	doer.body = `{"ruleId":"rule-2","tenantSlug":"acme","metric":"ingest_bytes","thresholdPercent":90,"channel":"email","enabled":true}`
+	doer.body = `{"ruleId":"rule-2","tenantSlug":"acme","metric":"ingest_bytes","thresholdPercent":90,"enabled":true}`
 	created, err := client.Admin.StorageAlerts.CreateRule(context.Background(), "acme", StorageAlertRuleCreateRequest{
 		Metric:           "ingest_bytes",
 		ThresholdPercent: 90,
-		Channel:          "email",
-		EmailRecipient:   "ops@example.com",
 		Enabled:          true,
 	})
 	if err != nil {
