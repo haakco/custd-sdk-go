@@ -73,7 +73,9 @@
       "attributedStorageBytes": 1,
       "effectiveLimitBytes": 1,
       "measuredAt": "2026-11-20T06:00:00Z",
+      "observed": true,
       "percentUsed": 1.5,
+      "reason": "example",
       "retainedLogicalBytes": 1,
       "tenantCount": 1
     },
@@ -128,6 +130,7 @@
       "attributedStorageBytes": 1,
       "effectiveLimitBytes": 1,
       "measuredAt": "2026-11-20T06:00:00Z",
+      "observed": true,
       "percentUsed": 1.5,
       "retainedLogicalBytes": 1,
       "tenantCount": 1

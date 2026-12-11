@@ -1,0 +1,33 @@
+{
+  "maximal": {
+    "byStep": [
+      {
+        "counts": {
+          "automatedClicks": 1,
+          "automatedOpens": 1,
+          "humanClicks": 1,
+          "humanOpens": 1
+        },
+        "emailVersion": "example",
+        "stepId": "example"
+      }
+    ],
+    "counts": {
+      "automatedClicks": 1,
+      "automatedOpens": 1,
+      "humanClicks": 1,
+      "humanOpens": 1
+    },
+    "deliveryUuid": "example",
+    "journeyId": "example",
+    "runId": "example"
+  },
+  "minimal": {
+    "counts": {
+      "automatedClicks": 1,
+      "automatedOpens": 1,
+      "humanClicks": 1,
+      "humanOpens": 1
+    }
+  }
+}

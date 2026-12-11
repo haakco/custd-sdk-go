@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "deliverWebhook": true,
+    "domain": "example",
+    "emitContactEvent": true,
+    "retentionDays": 1,
+    "revokedAt": "2026-11-20T06:00:00Z",
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "uuid": "example",
+    "verificationHost": "example",
+    "verificationToken": "example",
+    "verifiedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "deliverWebhook": true,
+    "domain": "example",
+    "emitContactEvent": true,
+    "retentionDays": 1,
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "uuid": "example",
+    "verificationHost": "example",
+    "verificationToken": "example"
+  }
+}

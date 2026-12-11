@@ -14,11 +14,13 @@
             "audienceListId": "example",
             "event": "example",
             "kind": "signup",
+            "minScore": 1,
             "segmentId": "example"
           },
           "goal": "example",
           "steps": [
             {
+              "connectorId": "example",
               "email": {
                 "revision": "example",
                 "values": {
@@ -34,9 +36,13 @@
               "event": "example",
               "id": "example",
               "kind": "send",
+              "messageBody": "example",
+              "messageTitle": "example",
+              "minScore": 1,
               "otherwise": "example",
               "segmentId": "example",
-              "waitHours": 1
+              "waitHours": 1,
+              "webhookEvent": "example"
             }
           ]
         },

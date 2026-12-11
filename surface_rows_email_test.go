@@ -90,6 +90,122 @@ var emailSurfaceRows = []surfaceRow{
 		_, err := e.client.Admin.CampaignEmail.CreateAudienceList(context.Background(), "acme", CampaignAudienceListCreateRequest{Name: "Product News"})
 		return err
 	}},
+	{id: "notification-api POST /api/v1/campaign-email/address-checks/{companySlug}", path: "/api/v1/campaign-email/address-checks/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.CheckEmailAddresses(context.Background(), "acme", CampaignEmailAddressCheckRequest{Addresses: []string{"sample@example.test"}})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/inbound-domains/{companySlug}", path: "/api/v1/campaign-email/inbound-domains/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListInboundEmailDomains(context.Background(), "acme")
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/inbound-domains/{companySlug}", path: "/api/v1/campaign-email/inbound-domains/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.CreateInboundEmailDomain(context.Background(), "acme", CampaignInboundEmailDomainCreateRequest{Domain: "reply.example.test"})
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/inbound-domains/{companySlug}/{domainId}/verify", path: "/api/v1/campaign-email/inbound-domains/acme/d1/verify", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.VerifyInboundEmailDomain(context.Background(), "acme", "d1")
+		return err
+	}},
+	{id: "notification-api DELETE /api/v1/campaign-email/inbound-domains/{companySlug}/{domainId}", path: "/api/v1/campaign-email/inbound-domains/acme/d1", call: func(e *surfaceEnv) error {
+		return e.client.Admin.CampaignEmail.RevokeInboundEmailDomain(context.Background(), "acme", "d1")
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/inbound-messages/{companySlug}/erase", path: "/api/v1/campaign-email/inbound-messages/acme/erase", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.EraseInboundEmailMessages(context.Background(), "acme", CampaignInboundEmailEraseRequest{Email: "sample@example.test"})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/tracking-settings/{companySlug}", path: "/api/v1/campaign-email/tracking-settings/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.GetTrackingSettings(context.Background(), "acme")
+		return err
+	}},
+	{id: "notification-api PUT /api/v1/campaign-email/tracking-settings/{companySlug}", path: "/api/v1/campaign-email/tracking-settings/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.UpdateTrackingSettings(context.Background(), "acme", CampaignTrackingSettingsRequest{ArchiveRetentionDays: 30})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/tracking-metrics/{companySlug}", path: "/api/v1/campaign-email/tracking-metrics/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.GetTrackingMetrics(context.Background(), "acme", CampaignTrackingMetricsFilter{
+			DeliveryUUID: "del1",
+			RunID:        "run1",
+			JourneyID:    "j1",
+		})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/archives/{companySlug}", path: "/api/v1/campaign-email/archives/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListMessageArchives(context.Background(), "acme", CampaignMessageArchiveFilter{
+			Recipient:    "sample@example.test",
+			DeliveryUUID: "del1",
+		})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/archives/{companySlug}/{deliveryUuid}", path: "/api/v1/campaign-email/archives/acme/del1", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.GetMessageArchive(context.Background(), "acme", "del1")
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/archives/{companySlug}/erase", path: "/api/v1/campaign-email/archives/acme/erase", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.EraseMessageArchives(context.Background(), "acme", CampaignMessageArchiveEraseRequest{DeliveryUUID: "del1"})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/lead-scoring/rules/{companySlug}", path: "/api/v1/campaign-email/lead-scoring/rules/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListLeadScoreRules(context.Background(), "acme")
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/lead-scoring/rules/{companySlug}", path: "/api/v1/campaign-email/lead-scoring/rules/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.CreateLeadScoreRule(context.Background(), "acme", CampaignLeadScoreRuleRequest{
+			Name:        "Trial started",
+			TriggerKind: CampaignLeadScoreTriggerEvent,
+			EventName:   "trial.started",
+			Points:      10,
+		})
+		return err
+	}},
+	{id: "notification-api PUT /api/v1/campaign-email/lead-scoring/rules/{companySlug}/{ruleId}", path: "/api/v1/campaign-email/lead-scoring/rules/acme/r1", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.UpdateLeadScoreRule(context.Background(), "acme", "r1", CampaignLeadScoreRuleRequest{
+			Name:        "Trial started",
+			TriggerKind: CampaignLeadScoreTriggerEvent,
+			EventName:   "trial.started",
+			Points:      20,
+		})
+		return err
+	}},
+	{id: "notification-api DELETE /api/v1/campaign-email/lead-scoring/rules/{companySlug}/{ruleId}", path: "/api/v1/campaign-email/lead-scoring/rules/acme/r1", call: func(e *surfaceEnv) error {
+		return e.client.Admin.CampaignEmail.DeleteLeadScoreRule(context.Background(), "acme", "r1")
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/lead-scoring/scores/{companySlug}", path: "/api/v1/campaign-email/lead-scoring/scores/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListLeadScores(context.Background(), "acme", CampaignLeadScoresFilter{
+			Email: "sample@example.test",
+			Limit: 25,
+		})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/crm-connectors/{companySlug}", path: "/api/v1/campaign-email/crm-connectors/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListCRMConnectors(context.Background(), "acme")
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/crm-connectors/{companySlug}", path: "/api/v1/campaign-email/crm-connectors/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.CreateCRMConnector(context.Background(), "acme", CampaignCRMConnectorRequest{
+			Name:        "CRM",
+			EndpointURL: "https://crm.example.test/sync",
+		})
+		return err
+	}},
+	{id: "notification-api PUT /api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}", path: "/api/v1/campaign-email/crm-connectors/acme/c1", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.UpdateCRMConnector(context.Background(), "acme", "c1", CampaignCRMConnectorRequest{
+			Name:        "CRM",
+			EndpointURL: "https://crm.example.test/sync",
+		})
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/revoke", path: "/api/v1/campaign-email/crm-connectors/acme/c1/revoke", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.RevokeCRMConnector(context.Background(), "acme", "c1")
+		return err
+	}},
+	{id: "notification-api POST /api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/sync", path: "/api/v1/campaign-email/crm-connectors/acme/c1/sync", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.QueueCRMSync(context.Background(), "acme", "c1", CampaignCRMSyncRequest{Email: "sample@example.test"})
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/deliveries", path: "/api/v1/campaign-email/crm-connectors/acme/c1/deliveries", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ListCRMSyncDeliveries(context.Background(), "acme", "c1", 25)
+		return err
+	}},
 	{
 		id:   "admin-api POST /api/v1/admin/campaign-email-permissions/check",
 		path: "/api/v1/admin/campaign-email-permissions/check",

@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "archiveEnabled": true,
+    "archiveRetentionDays": 1,
+    "brandedBaseUrl": "example",
+    "clickTrackingEnabled": true,
+    "openTrackingEnabled": true,
+    "operatorArchiveAllowed": true,
+    "trackingEnabled": true,
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "archiveEnabled": true,
+    "archiveRetentionDays": 1,
+    "brandedBaseUrl": "example",
+    "clickTrackingEnabled": true,
+    "openTrackingEnabled": true,
+    "operatorArchiveAllowed": true,
+    "trackingEnabled": true
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "maximal": {
+    "compressedBytes": 1,
+    "deliveryUuid": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "fromAddress": "example",
+    "html": "example",
+    "messageUuid": "example",
+    "recipientEmail": "example",
+    "sentAt": "2026-11-20T06:00:00Z",
+    "subject": "example",
+    "templateId": "example",
+    "text": "example"
+  },
+  "minimal": {
+    "compressedBytes": 1,
+    "deliveryUuid": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "fromAddress": "example",
+    "html": "example",
+    "messageUuid": "example",
+    "recipientEmail": "example",
+    "sentAt": "2026-11-20T06:00:00Z",
+    "subject": "example",
+    "templateId": "example",
+    "text": "example"
+  }
+}

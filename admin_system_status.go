@@ -107,14 +107,17 @@ type ScheduledTaskListResponse struct {
 	Tasks []ScheduledTaskSummary `json:"tasks"`
 }
 
-// SystemStatusStorage is the fleet-wide storage position.
+// SystemStatusStorage is the fleet-wide storage position. When Observed is false
+// the storage totals could not be read and Reason says why.
 type SystemStatusStorage struct {
+	Observed               bool      `json:"observed"`
 	TenantCount            int       `json:"tenantCount"`
 	RetainedLogicalBytes   int64     `json:"retainedLogicalBytes"`
 	AttributedStorageBytes int64     `json:"attributedStorageBytes"`
 	EffectiveLimitBytes    int64     `json:"effectiveLimitBytes"`
 	PercentUsed            float64   `json:"percentUsed"`
 	MeasuredAt             time.Time `json:"measuredAt"`
+	Reason                 string    `json:"reason,omitempty"`
 }
 
 // SystemStatusTenant is one tenant's storage position, ranked by the server.

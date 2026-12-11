@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "rules": [
+      {
+        "booleanValue": true,
+        "createdAt": "2026-11-20T06:00:00Z",
+        "dateValue": "example",
+        "enabled": true,
+        "eventName": "example",
+        "fieldKey": "example",
+        "fieldType": "example",
+        "integerValue": 1,
+        "maxPerContact": 1,
+        "name": "example",
+        "points": 1,
+        "textValue": "example",
+        "triggerKind": "event",
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "rules": null
+  }
+}

@@ -16,6 +16,7 @@ const (
 	CampaignJourneySignup  CampaignJourneyEntryKind = "signup"
 	CampaignJourneyEvent   CampaignJourneyEntryKind = "event"
 	CampaignJourneySegment CampaignJourneyEntryKind = "segment"
+	CampaignJourneyScore   CampaignJourneyEntryKind = "score"
 )
 
 // CampaignJourneyEntry chooses which contacts start a journey.
@@ -27,15 +28,20 @@ type CampaignJourneyEntry struct {
 	Event string `json:"event,omitempty"`
 	// SegmentID is set when Kind is CampaignJourneySegment.
 	SegmentID string `json:"segmentId,omitempty"`
+	// MinScore is set when Kind is CampaignJourneyScore.
+	MinScore *int `json:"minScore,omitempty"`
 }
 
 type CampaignJourneyStepKind string
 
 const (
-	CampaignJourneySend      CampaignJourneyStepKind = "send"
-	CampaignJourneyWait      CampaignJourneyStepKind = "wait"
-	CampaignJourneyCondition CampaignJourneyStepKind = "condition"
-	CampaignJourneyExit      CampaignJourneyStepKind = "exit"
+	CampaignJourneySend          CampaignJourneyStepKind = "send"
+	CampaignJourneyWait          CampaignJourneyStepKind = "wait"
+	CampaignJourneyCondition     CampaignJourneyStepKind = "condition"
+	CampaignJourneyExit          CampaignJourneyStepKind = "exit"
+	CampaignJourneyNotifySlack   CampaignJourneyStepKind = "notify_slack"
+	CampaignJourneyNotifyWebhook CampaignJourneyStepKind = "notify_webhook"
+	CampaignJourneySyncCRM       CampaignJourneyStepKind = "sync_crm"
 )
 
 // CampaignJourneyStep is one step of a journey. Steps run in order.
@@ -50,8 +56,18 @@ type CampaignJourneyStep struct {
 	// Event meets a condition when the contact has had it since starting the journey.
 	Event     string `json:"event,omitempty"`
 	SegmentID string `json:"segmentId,omitempty"`
+	// MinScore meets a condition when the contact's lead score is at least this value.
+	MinScore *int `json:"minScore,omitempty"`
 	// Otherwise is the later step to go to when a condition is not met. Empty ends the journey.
 	Otherwise string `json:"otherwise,omitempty"`
+	// MessageTitle is posted to Slack by a notify_slack step.
+	MessageTitle string `json:"messageTitle,omitempty"`
+	// MessageBody is posted to Slack by a notify_slack step.
+	MessageBody string `json:"messageBody,omitempty"`
+	// WebhookEvent is the event name delivered to signed webhooks by a notify_webhook step.
+	WebhookEvent string `json:"webhookEvent,omitempty"`
+	// ConnectorID is the CRM connector UUID targeted by a sync_crm step.
+	ConnectorID string `json:"connectorId,omitempty"`
 }
 
 type CampaignJourneyDefinition struct {

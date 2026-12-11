@@ -1,0 +1,23 @@
+{
+  "maximal": {
+    "connectors": [
+      {
+        "authHeaderName": "example",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "enabled": true,
+        "endpointUrl": "example",
+        "fieldMapping": {
+          "key": "example"
+        },
+        "hasCredential": true,
+        "name": "example",
+        "revokedAt": "2026-11-20T06:00:00Z",
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "connectors": null
+  }
+}

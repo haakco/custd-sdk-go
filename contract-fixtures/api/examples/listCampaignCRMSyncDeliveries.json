@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "deliveries": [
+      {
+        "attemptCount": 1,
+        "connectorId": "example",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "email": "example",
+        "idempotencyKey": "example",
+        "journeyId": "example",
+        "lastErrorClass": "example",
+        "lastStatus": 1,
+        "payloadHash": "example",
+        "state": "pending",
+        "stepId": "example",
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "deliveries": null
+  }
+}

@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-11",
     "sha256": {
-      "admin-api.openapi.yaml": "24147ba989816d05537ca2ba96743ecb2bba8784f59fd3de755ab72c3ef2b1e6",
+      "admin-api.openapi.yaml": "6bd387a1df7e88aadb5b02626294cc251d2ac849e3a0622e782544fe145cf166",
       "analytics-api.openapi.yaml": "375a954736dcff1f158a30dd42151aefdb188308960880e26e8b579c18660968",
-      "api-operations.json": "f3c86fea264408c4eb1bae79ccc7733d04e24d718cdfeee84ca8fd3120fc3144"
+      "api-operations.json": "d3a3a19c7f0505527182dde676f749e31441bd0d16ef8c4769a8197edbbac4c2"
     }
   },
   "operations": [
@@ -10176,12 +10176,56 @@
       "sdk": "required"
     },
     {
+      "id": "notification-api DELETE /api/v1/campaign-email/inbound-domains/{companySlug}/{domainId}",
+      "service": "notification-api",
+      "method": "DELETE",
+      "path": "/api/v1/campaign-email/inbound-domains/{companySlug}/{domainId}",
+      "sdk": "required",
+      "operationId": "revokeCampaignInboundEmailDomain"
+    },
+    {
+      "id": "notification-api DELETE /api/v1/campaign-email/lead-scoring/rules/{companySlug}/{ruleId}",
+      "service": "notification-api",
+      "method": "DELETE",
+      "path": "/api/v1/campaign-email/lead-scoring/rules/{companySlug}/{ruleId}",
+      "sdk": "required",
+      "operationId": "deleteCampaignLeadScoreRule"
+    },
+    {
       "id": "notification-api DELETE /api/v1/campaign-email/sending-connections/{companySlug}/{stream}",
       "service": "notification-api",
       "method": "DELETE",
       "path": "/api/v1/campaign-email/sending-connections/{companySlug}/{stream}",
       "sdk": "required",
       "operationId": "removeOwnedSendingConnection"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/archives/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/archives/{companySlug}",
+      "sdk": "required",
+      "operationId": "listCampaignMessageArchives",
+      "query": [
+        {
+          "name": "recipient",
+          "required": false
+        },
+        {
+          "name": "deliveryUuid",
+          "required": false
+        }
+      ],
+      "example": "examples/listCampaignMessageArchives.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/archives/{companySlug}/{deliveryUuid}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/archives/{companySlug}/{deliveryUuid}",
+      "sdk": "required",
+      "operationId": "getCampaignMessageArchive",
+      "example": "examples/getCampaignMessageArchive.json"
     },
     {
       "id": "notification-api GET /api/v1/campaign-email/audience-lists/{companySlug}",
@@ -10234,6 +10278,39 @@
       "example": "examples/listCampaignEmailAudienceSegments.json"
     },
     {
+      "id": "notification-api GET /api/v1/campaign-email/crm-connectors/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/crm-connectors/{companySlug}",
+      "sdk": "required",
+      "operationId": "listCampaignCRMConnectors",
+      "example": "examples/listCampaignCRMConnectors.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/deliveries",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/deliveries",
+      "sdk": "required",
+      "operationId": "listCampaignCRMSyncDeliveries",
+      "query": [
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listCampaignCRMSyncDeliveries.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/inbound-domains/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/inbound-domains/{companySlug}",
+      "sdk": "required",
+      "operationId": "listCampaignInboundEmailDomains",
+      "example": "examples/listCampaignInboundEmailDomains.json"
+    },
+    {
       "id": "notification-api GET /api/v1/campaign-email/journeys/{companySlug}",
       "service": "notification-api",
       "method": "GET",
@@ -10241,6 +10318,34 @@
       "sdk": "required",
       "operationId": "listCampaignJourneys",
       "example": "examples/listCampaignJourneys.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/lead-scoring/rules/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/lead-scoring/rules/{companySlug}",
+      "sdk": "required",
+      "operationId": "listCampaignLeadScoreRules",
+      "example": "examples/listCampaignLeadScoreRules.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/lead-scoring/scores/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/lead-scoring/scores/{companySlug}",
+      "sdk": "required",
+      "operationId": "listCampaignLeadScores",
+      "query": [
+        {
+          "name": "email",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listCampaignLeadScores.json"
     },
     {
       "id": "notification-api GET /api/v1/campaign-email/newsletters/{companySlug}",
@@ -10259,6 +10364,56 @@
       "sdk": "required",
       "operationId": "getCampaignSignupForm",
       "example": "examples/getCampaignSignupForm.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/tracking-metrics/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/tracking-metrics/{companySlug}",
+      "sdk": "required",
+      "operationId": "getCampaignTrackingMetrics",
+      "query": [
+        {
+          "name": "deliveryUuid",
+          "required": false
+        },
+        {
+          "name": "runId",
+          "required": false
+        },
+        {
+          "name": "journeyId",
+          "required": false
+        }
+      ],
+      "example": "examples/getCampaignTrackingMetrics.json"
+    },
+    {
+      "id": "notification-api GET /api/v1/campaign-email/tracking-settings/{companySlug}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/tracking-settings/{companySlug}",
+      "sdk": "required",
+      "operationId": "getCampaignTrackingSettings",
+      "example": "examples/getCampaignTrackingSettings.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/address-checks/{companySlug}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/address-checks/{companySlug}",
+      "sdk": "required",
+      "operationId": "checkCampaignEmailAddresses",
+      "example": "examples/checkCampaignEmailAddresses.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/archives/{companySlug}/erase",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/archives/{companySlug}/erase",
+      "sdk": "required",
+      "operationId": "eraseCampaignMessageArchives",
+      "example": "examples/eraseCampaignMessageArchives.json"
     },
     {
       "id": "notification-api POST /api/v1/campaign-email/audience-lists/{companySlug}",
@@ -10305,6 +10460,60 @@
       "example": "examples/createCampaignEmailAudienceSegment.json"
     },
     {
+      "id": "notification-api POST /api/v1/campaign-email/crm-connectors/{companySlug}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/crm-connectors/{companySlug}",
+      "sdk": "required",
+      "operationId": "createCampaignCRMConnector",
+      "example": "examples/createCampaignCRMConnector.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/revoke",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/revoke",
+      "sdk": "required",
+      "operationId": "revokeCampaignCRMConnector",
+      "example": "examples/revokeCampaignCRMConnector.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/sync",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/sync",
+      "sdk": "required",
+      "operationId": "queueCampaignCRMSync",
+      "example": "examples/queueCampaignCRMSync.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/inbound-domains/{companySlug}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/inbound-domains/{companySlug}",
+      "sdk": "required",
+      "operationId": "createCampaignInboundEmailDomain",
+      "example": "examples/createCampaignInboundEmailDomain.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/inbound-domains/{companySlug}/{domainId}/verify",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/inbound-domains/{companySlug}/{domainId}/verify",
+      "sdk": "required",
+      "operationId": "verifyCampaignInboundEmailDomain",
+      "example": "examples/verifyCampaignInboundEmailDomain.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/inbound-messages/{companySlug}/erase",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/inbound-messages/{companySlug}/erase",
+      "sdk": "required",
+      "operationId": "eraseCampaignInboundEmailMessages",
+      "example": "examples/eraseCampaignInboundEmailMessages.json"
+    },
+    {
       "id": "notification-api POST /api/v1/campaign-email/journeys/{companySlug}",
       "service": "notification-api",
       "method": "POST",
@@ -10312,6 +10521,15 @@
       "sdk": "required",
       "operationId": "createCampaignJourney",
       "example": "examples/createCampaignJourney.json"
+    },
+    {
+      "id": "notification-api POST /api/v1/campaign-email/lead-scoring/rules/{companySlug}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/api/v1/campaign-email/lead-scoring/rules/{companySlug}",
+      "sdk": "required",
+      "operationId": "createCampaignLeadScoreRule",
+      "example": "examples/createCampaignLeadScoreRule.json"
     },
     {
       "id": "notification-api POST /api/v1/campaign-email/newsletters/{companySlug}",
@@ -10341,6 +10559,15 @@
       "example": "examples/upsertCampaignEmailContactProfile.json"
     },
     {
+      "id": "notification-api PUT /api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}",
+      "sdk": "required",
+      "operationId": "updateCampaignCRMConnector",
+      "example": "examples/updateCampaignCRMConnector.json"
+    },
+    {
       "id": "notification-api PUT /api/v1/campaign-email/journeys/{companySlug}/{journeyId}",
       "service": "notification-api",
       "method": "PUT",
@@ -10359,6 +10586,15 @@
       "example": "examples/runCampaignJourney.json"
     },
     {
+      "id": "notification-api PUT /api/v1/campaign-email/lead-scoring/rules/{companySlug}/{ruleId}",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/api/v1/campaign-email/lead-scoring/rules/{companySlug}/{ruleId}",
+      "sdk": "required",
+      "operationId": "updateCampaignLeadScoreRule",
+      "example": "examples/updateCampaignLeadScoreRule.json"
+    },
+    {
       "id": "notification-api PUT /api/v1/campaign-email/sending-connections/{companySlug}/{stream}",
       "service": "notification-api",
       "method": "PUT",
@@ -10374,6 +10610,15 @@
       "sdk": "required",
       "operationId": "setCampaignSignupForm",
       "example": "examples/setCampaignSignupForm.json"
+    },
+    {
+      "id": "notification-api PUT /api/v1/campaign-email/tracking-settings/{companySlug}",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/api/v1/campaign-email/tracking-settings/{companySlug}",
+      "sdk": "required",
+      "operationId": "updateCampaignTrackingSettings",
+      "example": "examples/updateCampaignTrackingSettings.json"
     },
     {
       "id": "schema-registry ANY /debug/pprof/",

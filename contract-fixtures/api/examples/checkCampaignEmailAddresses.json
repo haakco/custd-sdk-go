@@ -1,0 +1,17 @@
+{
+  "maximal": {
+    "results": [
+      {
+        "checkedAt": "2026-11-20T06:00:00Z",
+        "input": "example",
+        "isRole": true,
+        "normalizedEmail": "example",
+        "reason": "mx_found",
+        "status": "valid"
+      }
+    ]
+  },
+  "minimal": {
+    "results": null
+  }
+}
