@@ -86,6 +86,7 @@ const (
 	EmailDeliveryOutcomeDeferred        EmailDeliveryOutcome = "deferred"
 	EmailDeliveryOutcomeRemoteAccepted  EmailDeliveryOutcome = "remote_accepted"
 	EmailDeliveryOutcomeTerminalFailure EmailDeliveryOutcome = "terminal_failure"
+	EmailDeliveryOutcomeSpamComplaint   EmailDeliveryOutcome = "spam_complaint"
 )
 
 // EmailDeliveryRoute identifies the observed delivery path.

@@ -3967,6 +3967,36 @@
       "example": "examples/getSiteMailCheck.json"
     },
     {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/mail-complaints",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/mail-complaints",
+      "sdk": "required",
+      "operationId": "listSiteMailComplaints",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listSiteMailComplaints.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/mail-postmaster",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/mail-postmaster",
+      "sdk": "required",
+      "operationId": "getSiteMailPostmaster",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getSiteMailPostmaster.json"
+    },
+    {
       "id": "admin-api GET /api/v1/site-domains/{domainUuid}/maintenance",
       "service": "admin-api",
       "method": "GET",
@@ -7577,6 +7607,36 @@
         }
       ],
       "example": "examples/requestSiteMailCheck.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/mail-complaints",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/mail-complaints",
+      "sdk": "required",
+      "operationId": "addSiteMailComplaint",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/addSiteMailComplaint.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/mail-postmaster",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/mail-postmaster",
+      "sdk": "required",
+      "operationId": "addSiteMailPostmasterReading",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/addSiteMailPostmasterReading.json"
     },
     {
       "id": "admin-api POST /api/v1/site-domains/{domainUuid}/maintenance",

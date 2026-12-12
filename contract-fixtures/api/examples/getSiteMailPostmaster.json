@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "days": [
+      {
+        "date": "2026-11-20",
+        "polledAt": "2026-11-20T06:00:00Z",
+        "spamRate": 1.5,
+        "status": "ok"
+      }
+    ],
+    "domainUuid": "example",
+    "lastPolledAt": "2026-11-20T06:00:00Z",
+    "latestMetricDate": "2026-11-20",
+    "latestSpamRate": 1.5,
+    "stale": true,
+    "status": "ok"
+  },
+  "minimal": {
+    "days": null,
+    "domainUuid": "example",
+    "stale": true,
+    "status": "ok"
+  }
+}

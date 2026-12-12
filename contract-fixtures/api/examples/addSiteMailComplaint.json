@@ -1,0 +1,32 @@
+{
+  "maximal": {
+    "days": [
+      {
+        "date": "2026-11-20",
+        "incidents": 1,
+        "reports": 1
+      }
+    ],
+    "domainUuid": "example",
+    "lastReceivedAt": "2026-11-20T06:00:00Z",
+    "recent": [
+      {
+        "incidents": 1,
+        "provider": "yahoo",
+        "receivedAt": "2026-11-20T06:00:00Z",
+        "reportKey": "example",
+        "reportedAt": "2026-11-20T06:00:00Z",
+        "reportedDomains": [
+          "example"
+        ]
+      }
+    ],
+    "totalIncidents": 1
+  },
+  "minimal": {
+    "days": null,
+    "domainUuid": "example",
+    "recent": null,
+    "totalIncidents": 1
+  }
+}

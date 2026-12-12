@@ -362,6 +362,38 @@ var siteDomainSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/mail-complaints",
+		path: "/api/v1/site-domains/a1/mail-complaints",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.MailComplaints(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/mail-complaints",
+		path: "/api/v1/site-domains/a1/mail-complaints",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.AddMailComplaint(context.Background(), "a1", AdminSiteMailComplaintRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/mail-postmaster",
+		path: "/api/v1/site-domains/a1/mail-postmaster",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.MailPostmaster(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/mail-postmaster",
+		path: "/api/v1/site-domains/a1/mail-postmaster",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.AddMailPostmasterReading(context.Background(), "a1", AdminSitePostmasterReadingRequest{})
+			return err
+		},
+	},
+	{
 		id:   "admin-api PUT /api/v1/site-domains/{domainUuid}/mail-senders",
 		path: "/api/v1/site-domains/a1/mail-senders",
 		call: func(e *surfaceEnv) error {
