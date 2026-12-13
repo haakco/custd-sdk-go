@@ -138,6 +138,14 @@ type AppSignInRequest struct {
 	Mode             AppSignInMode `json:"mode"`
 }
 
+// AppNativeSignInRequest declares or removes an app's native sign-in client: its second
+// public client for desktop and CLI clients. Enabled needs hosted web sign-in on.
+type AppNativeSignInRequest struct {
+	Enabled          bool   `json:"enabled"`
+	CustomScheme     string `json:"customScheme,omitempty"`
+	ExpectedRevision int64  `json:"expectedRevision"`
+}
+
 type StorageLimitUpdateRequest struct {
 	HardLimitEnabled      bool  `json:"hardLimitEnabled"`
 	IncludedStorageBytes  int64 `json:"includedStorageBytes"`
@@ -616,6 +624,16 @@ func (c *AuthProjectAdminClient) RepairApp(ctx context.Context, slug string, opt
 	}
 	var out AppSummary
 	err := c.admin.requestWithHeaders(ctx, http.MethodPost, "/apps/"+url.PathEscape(slug)+"/repair", nil, &out, authProjectHeaders(options))
+	return &out, err
+}
+
+// SetAppNativeSignIn declares or removes an app's native sign-in client.
+func (c *AuthProjectAdminClient) SetAppNativeSignIn(ctx context.Context, slug string, req AppNativeSignInRequest, options AuthProjectRequestOptions) (*AppSummary, error) {
+	if err := requireAuthProjectIdempotencyKey(options); err != nil {
+		return nil, err
+	}
+	var out AppSummary
+	err := c.admin.requestWithHeaders(ctx, http.MethodPost, "/apps/"+url.PathEscape(slug)+"/native-sign-in", req, &out, authProjectHeaders(options))
 	return &out, err
 }
 

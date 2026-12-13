@@ -26,21 +26,39 @@ type AppDiscoverySignIn struct {
 	PostLogoutRedirectURI string `json:"postLogoutRedirectUri"`
 }
 
+// AppDiscoveryNativeSignIn is a hosted app's native sign-in registration: the second
+// public client its desktop and CLI clients use. RedirectURIs is the exact declared list
+// (port-less loopback callbacks, matched by the provider on any port, plus the
+// custom-scheme callback when CustomScheme is set).
+type AppDiscoveryNativeSignIn struct {
+	Issuer                string   `json:"issuer"`
+	AuthorizationEndpoint string   `json:"authorizationEndpoint"`
+	TokenEndpoint         string   `json:"tokenEndpoint"`
+	EndSessionEndpoint    string   `json:"endSessionEndpoint"`
+	DeviceEndpoint        string   `json:"deviceEndpoint"`
+	ClientID              string   `json:"clientId"`
+	Audience              string   `json:"audience"`
+	RedirectURIs          []string `json:"redirectUris"`
+	CustomScheme          string   `json:"customScheme,omitempty"`
+}
+
 // AppDiscoveryDocument is a hosted app's public /.well-known/custd.json: where
 // its API is, its public Site key and what it can do.
 type AppDiscoveryDocument struct {
 	APIBaseURL string `json:"apiBaseUrl"`
 	// AppServerURL is where the app's own server answers; empty when the app has no server.
-	AppServerURL          string              `json:"appServerUrl,omitempty"`
-	Host                  string              `json:"host"`
-	SiteUUID              string              `json:"siteUuid"`
-	BrowserKey            string              `json:"browserKey"`
-	Environment           string              `json:"environment"`
-	Capabilities          []string            `json:"capabilities"`
-	SignIn                *AppDiscoverySignIn `json:"signIn,omitempty"`
-	IdentityMode          string              `json:"identityMode"`
-	AllowedOrigins        []string            `json:"allowedOrigins"`
-	PageViewSchemaVersion string              `json:"pageViewSchemaVersion,omitempty"`
+	AppServerURL string              `json:"appServerUrl,omitempty"`
+	Host         string              `json:"host"`
+	SiteUUID     string              `json:"siteUuid"`
+	BrowserKey   string              `json:"browserKey"`
+	Environment  string              `json:"environment"`
+	Capabilities []string            `json:"capabilities"`
+	SignIn       *AppDiscoverySignIn `json:"signIn,omitempty"`
+	// NativeSignIn is present only when the app declared native sign-in.
+	NativeSignIn          *AppDiscoveryNativeSignIn `json:"nativeSignIn,omitempty"`
+	IdentityMode          string                    `json:"identityMode"`
+	AllowedOrigins        []string                  `json:"allowedOrigins"`
+	PageViewSchemaVersion string                    `json:"pageViewSchemaVersion,omitempty"`
 }
 
 // AuthDomainMonitoringInventory is the realm hostnames the external checker

@@ -29,6 +29,15 @@ type AuthProjectHosting struct {
 	// IngestTarget is where the hosted Site's events land. It is required while
 	// hosting is enabled.
 	IngestTarget *AuthProjectHostingIngestTarget `json:"ingestTarget,omitempty"`
+	// NativeSignIn declares the app's native sign-in client for desktop and CLI
+	// clients. Absent or disabled registers no native client.
+	NativeSignIn *AuthProjectNativeSignIn `json:"nativeSignIn,omitempty"`
+}
+
+// AuthProjectNativeSignIn is a hosted app's native sign-in declaration.
+type AuthProjectNativeSignIn struct {
+	Enabled      bool   `json:"enabled"`
+	CustomScheme string `json:"customScheme,omitempty"`
 }
 
 // AuthProjectHostingIngestTarget names the tenant data scope and resource the
@@ -44,6 +53,16 @@ type AuthProjectHostingStatus struct {
 	Host   string                   `json:"host"`
 	Origin string                   `json:"origin"`
 	SignIn *AuthProjectHostedSignIn `json:"signIn,omitempty"`
+	// NativeSignIn is present only when the app declared native sign-in.
+	NativeSignIn *AuthProjectHostedNativeSignIn `json:"nativeSignIn,omitempty"`
+}
+
+// AuthProjectHostedNativeSignIn is the derived native public client of a hosted app.
+type AuthProjectHostedNativeSignIn struct {
+	ClientID     string   `json:"clientId"`
+	Audience     string   `json:"audience"`
+	RedirectURIs []string `json:"redirectUris"`
+	CustomScheme string   `json:"customScheme,omitempty"`
 }
 
 // AuthProjectHostedSignIn is the public client a hosted app signs people in with.
