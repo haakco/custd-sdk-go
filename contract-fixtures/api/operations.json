@@ -1,10 +1,10 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-11",
+    "apiReviewedAt": "2026-12-13",
     "sha256": {
-      "admin-api.openapi.yaml": "e29d874cea1f5a5ce171353c9a9406b05401fb9ac3174d654ac4207acb02620f",
-      "analytics-api.openapi.yaml": "375a954736dcff1f158a30dd42151aefdb188308960880e26e8b579c18660968",
-      "api-operations.json": "b0ea3011b071e2fc49a00302666ccc4005b2054aec5899595915db401590d0ef"
+      "admin-api.openapi.yaml": "284d446d4ba5b373169cebaedd0f6f562db032c64a5c4891d3ea6aa8a29f36f9",
+      "analytics-api.openapi.yaml": "d3ef87a69a0ce37c1972913a8c4861ce2f489337bcfc364d2cbf7d5890fda95d",
+      "api-operations.json": "b7693a01ee5da986589597f335dbfb9d00295ec613d7b87f0b31538e8a2c3ad4"
     }
   },
   "operations": [
@@ -948,6 +948,21 @@
       "sdk": "required",
       "operationId": "getAuthProjectCapability",
       "example": "examples/getAuthProjectCapability.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases",
+      "sdk": "required",
+      "operationId": "listAuthProjectClientReleases",
+      "query": [
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listAuthProjectClientReleases.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories",
@@ -4534,6 +4549,14 @@
       "reason": "browser CORS preflight"
     },
     {
+      "id": "admin-api OPTIONS /oauth2/register",
+      "service": "admin-api",
+      "method": "OPTIONS",
+      "path": "/oauth2/register",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
       "id": "admin-api PATCH /api/v1/admin/data-label-values/{valueUuid}",
       "service": "admin-api",
       "method": "PATCH",
@@ -4826,6 +4849,15 @@
       "example": "examples/createAppDeployCredential.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/apps/{slug}/native-sign-in",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/apps/{slug}/native-sign-in",
+      "sdk": "required",
+      "operationId": "setAppNativeSignIn",
+      "example": "examples/setAppNativeSignIn.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/apps/{slug}/pause",
       "service": "admin-api",
       "method": "POST",
@@ -4959,6 +4991,42 @@
       "sdk": "required",
       "operationId": "setAuthProjectBrandLogo",
       "example": "examples/setAuthProjectBrandLogo.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases",
+      "sdk": "required",
+      "operationId": "createAuthProjectClientRelease",
+      "example": "examples/createAuthProjectClientRelease.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/files/{os}/{arch}/{name}",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/files/{os}/{arch}/{name}",
+      "sdk": "required",
+      "operationId": "uploadAuthProjectClientReleaseFile",
+      "example": "examples/uploadAuthProjectClientReleaseFile.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/verify",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/verify",
+      "sdk": "required",
+      "operationId": "verifyAuthProjectClientRelease",
+      "example": "examples/verifyAuthProjectClientRelease.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/withdraw",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/withdraw",
+      "sdk": "required",
+      "operationId": "withdrawAuthProjectClientRelease",
+      "example": "examples/withdrawAuthProjectClientRelease.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/clients/reconcile",
@@ -8236,6 +8304,14 @@
       "reason": "identity-provider callback or gateway hook"
     },
     {
+      "id": "admin-api POST /oauth2/register",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/oauth2/register",
+      "sdk": "excluded",
+      "reason": "OAuth 2.0 dynamic client registration protocol endpoint"
+    },
+    {
       "id": "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/domain",
       "service": "admin-api",
       "method": "PUT",
@@ -9416,6 +9492,15 @@
       "example": "examples/listAppHostingDatabaseExports.json"
     },
     {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-restores/{restoreId}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-restores/{restoreId}",
+      "sdk": "required",
+      "operationId": "getAppHostingDatabaseRestore",
+      "example": "examples/getAppHostingDatabaseRestore.json"
+    },
+    {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration",
       "service": "app-delivery",
       "method": "GET",
@@ -9452,6 +9537,29 @@
       "example": "examples/getAppHostingRepository.json"
     },
     {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/log-history",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/log-history",
+      "sdk": "required",
+      "operationId": "getAppHostingLogHistory",
+      "query": [
+        {
+          "name": "start",
+          "required": false
+        },
+        {
+          "name": "end",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/getAppHostingLogHistory.json"
+    },
+    {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/logs",
       "service": "app-delivery",
       "method": "GET",
@@ -9468,6 +9576,24 @@
       "sdk": "required",
       "operationId": "getAppHostingResources",
       "example": "examples/getAppHostingResources.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules",
+      "sdk": "required",
+      "operationId": "listAppHostingSchedules",
+      "example": "examples/listAppHostingSchedules.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/runs/{runName}/log",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/runs/{runName}/log",
+      "sdk": "required",
+      "operationId": "getAppHostingScheduleRunLog",
+      "example": "examples/getAppHostingScheduleRunLog.json"
     },
     {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/status",
@@ -9519,6 +9645,15 @@
       "sdk": "required",
       "operationId": "downloadAppHostingDatabaseExport",
       "example": "examples/downloadAppHostingDatabaseExport.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-restores",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-restores",
+      "sdk": "required",
+      "operationId": "requestAppHostingDatabaseRestore",
+      "example": "examples/requestAppHostingDatabaseRestore.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/deploys",
@@ -9582,6 +9717,31 @@
       "sdk": "required",
       "operationId": "selectAppHostingRepository",
       "example": "examples/selectAppHostingRepository.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/pause",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/pause",
+      "sdk": "required",
+      "operationId": "pauseAppHostingSchedule"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/resume",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/resume",
+      "sdk": "required",
+      "operationId": "resumeAppHostingSchedule"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/run",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/run",
+      "sdk": "required",
+      "operationId": "runAppHostingScheduleNow",
+      "example": "examples/runAppHostingScheduleNow.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/server-credential",

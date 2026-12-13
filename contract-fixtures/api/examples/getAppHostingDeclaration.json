@@ -24,6 +24,7 @@
           }
         ],
         "healthPath": "example",
+        "packageSize": "1x",
         "port": 1,
         "repositorySelectionUuid": "0198a3b2-0000-7000-8000-000000000001",
         "resources": {
@@ -37,10 +38,24 @@
         ],
         "runtime": "dotnet",
         "runtimeVersion": "example",
+        "schedules": [
+          {
+            "command": [
+              "example"
+            ],
+            "cron": "example",
+            "key": "example",
+            "timeoutSeconds": 1,
+            "timezone": "example"
+          }
+        ],
         "secrets": [
           {
             "name": "example"
           }
+        ],
+        "sourceExclude": [
+          "example"
         ],
         "sourceRoot": "example",
         "systemPackages": [

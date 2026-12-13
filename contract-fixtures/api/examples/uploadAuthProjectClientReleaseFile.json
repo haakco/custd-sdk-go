@@ -1,0 +1,16 @@
+{
+  "maximal": {
+    "arch": "example",
+    "name": "example",
+    "os": "example",
+    "sha256": "example",
+    "size": 1
+  },
+  "minimal": {
+    "arch": "example",
+    "name": "example",
+    "os": "example",
+    "sha256": "example",
+    "size": 1
+  }
+}

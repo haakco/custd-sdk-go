@@ -55,7 +55,11 @@
           "resourceUuid": "example",
           "scopeUuid": "example"
         },
-        "mode": "example"
+        "mode": "example",
+        "nativeSignIn": {
+          "customScheme": "example",
+          "enabled": true
+        }
       },
       "identityMode": "isolated",
       "loginPaused": true,

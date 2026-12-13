@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "detail": "example",
+    "end": "2026-11-20T06:00:00Z",
+    "entries": [
+      {
+        "container": "example",
+        "lines": [
+          "example"
+        ]
+      }
+    ],
+    "excludedEntries": 1,
+    "readable": true,
+    "start": "2026-11-20T06:00:00Z",
+    "truncated": true
+  },
+  "minimal": {
+    "end": "2026-11-20T06:00:00Z",
+    "entries": null,
+    "excludedEntries": 1,
+    "readable": true,
+    "start": "2026-11-20T06:00:00Z",
+    "truncated": true
+  }
+}

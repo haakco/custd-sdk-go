@@ -1,0 +1,13 @@
+{
+  "maximal": {
+    "detail": "example",
+    "name": "example",
+    "output": "example",
+    "source": "example"
+  },
+  "minimal": {
+    "name": "example",
+    "output": "example",
+    "source": "example"
+  }
+}

@@ -104,4 +104,34 @@ var appHostingSurfaceRows = []surfaceRow{
 	{id: "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains/{domainId}", path: appHostingSurfacePath + "/domains/dom-1", call: func(e *surfaceEnv) error {
 		return e.client.AppHosting.RemoveDomain(context.Background(), appHostingSurfaceEnv, "dom-1")
 	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/log-history", path: appHostingSurfacePath + "/log-history", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.LogHistory(context.Background(), appHostingSurfaceEnv, AppHostingLogHistoryOptions{Start: "2026-12-08T10:00:00Z", End: "2026-12-08T11:00:00Z", Limit: 50})
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-restores", path: appHostingSurfacePath + "/database-restores", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.RequestDatabaseRestore(context.Background(), appHostingSurfaceEnv, AppHostingDatabaseRestoreRequest{ExportID: "exp-1", Confirm: true})
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-restores/{restoreId}", path: appHostingSurfacePath + "/database-restores/res-1", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.DatabaseRestore(context.Background(), appHostingSurfaceEnv, "res-1")
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules", path: appHostingSurfacePath + "/schedules", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Schedules(context.Background(), appHostingSurfaceEnv)
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/runs/{runName}/log", path: appHostingSurfacePath + "/schedules/runs/run-1/log", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.ScheduleRunLog(context.Background(), appHostingSurfaceEnv, "run-1")
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/pause", path: appHostingSurfacePath + "/schedules/cleanup/pause", call: func(e *surfaceEnv) error {
+		return e.client.AppHosting.PauseSchedule(context.Background(), appHostingSurfaceEnv, "cleanup")
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/resume", path: appHostingSurfacePath + "/schedules/cleanup/resume", call: func(e *surfaceEnv) error {
+		return e.client.AppHosting.ResumeSchedule(context.Background(), appHostingSurfaceEnv, "cleanup")
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/run", path: appHostingSurfacePath + "/schedules/cleanup/run", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.RunScheduleNow(context.Background(), appHostingSurfaceEnv, "cleanup")
+		return err
+	}},
 }

@@ -51,3 +51,54 @@ func TestAppHostingRemoveSendsTheConfirmationAndReadsTheReceipt(t *testing.T) {
 		t.Fatalf("receipt = %+v", status.Removal)
 	}
 }
+
+func TestAppHostingLogHistoryAndDatabaseRestoreAndSchedules(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"start":"2026-12-08T10:00:00Z","end":"2026-12-08T11:00:00Z","entries":[],"excludedEntries":2,"readable":true,"truncated":false}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+
+	history, err := client.AppHosting.LogHistory(context.Background(), appHostingSurfaceEnv, AppHostingLogHistoryOptions{
+		Start: "2026-12-08T10:00:00Z", End: "2026-12-08T11:00:00Z", Limit: 50,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(doer.requests[0].URL, appHostingSurfacePath+"/log-history?end=2026-12-08T11%3A00%3A00Z&limit=50&start=2026-12-08T10%3A00%3A00Z") {
+		t.Fatalf("log-history url = %s", doer.requests[0].URL)
+	}
+	if !history.Readable || history.ExcludedEntries != 2 {
+		t.Fatalf("history = %+v", history)
+	}
+
+	restoreDoer := newCaptureDoer(http.StatusCreated, `{"id":"res-1","status":"queued","phase":"pending","isOpen":true,"holdsWriters":false}`)
+	restoreClient := newAdminTestClient(t, restoreDoer, "http://localhost:8080")
+	if _, err := restoreClient.AppHosting.RequestDatabaseRestore(context.Background(), appHostingSurfaceEnv, AppHostingDatabaseRestoreRequest{}); err == nil {
+		t.Fatal("RequestDatabaseRestore accepted an empty export id")
+	}
+	restore, err := restoreClient.AppHosting.RequestDatabaseRestore(context.Background(), appHostingSurfaceEnv, AppHostingDatabaseRestoreRequest{
+		ExportID: "exp-1", Confirm: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body := string(restoreDoer.requests[0].Body); body != `{"exportId":"exp-1","confirm":true}` {
+		t.Fatalf("restore body = %s", body)
+	}
+	if restore.ID != "res-1" || !restore.IsOpen {
+		t.Fatalf("restore = %+v", restore)
+	}
+	if _, err := restoreClient.AppHosting.DatabaseRestore(context.Background(), appHostingSurfaceEnv, " "); err == nil {
+		t.Fatal("DatabaseRestore accepted an empty restore id")
+	}
+	if _, err := restoreClient.AppHosting.ScheduleRunLog(context.Background(), appHostingSurfaceEnv, " "); err == nil {
+		t.Fatal("ScheduleRunLog accepted an empty run name")
+	}
+	if err := restoreClient.AppHosting.PauseSchedule(context.Background(), appHostingSurfaceEnv, " "); err == nil {
+		t.Fatal("PauseSchedule accepted an empty key")
+	}
+	if err := restoreClient.AppHosting.ResumeSchedule(context.Background(), appHostingSurfaceEnv, " "); err == nil {
+		t.Fatal("ResumeSchedule accepted an empty key")
+	}
+	if _, err := restoreClient.AppHosting.RunScheduleNow(context.Background(), appHostingSurfaceEnv, " "); err == nil {
+		t.Fatal("RunScheduleNow accepted an empty key")
+	}
+}

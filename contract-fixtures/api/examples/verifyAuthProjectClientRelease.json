@@ -1,0 +1,44 @@
+{
+  "maximal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "fileCount": 1,
+    "manifest": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "files": [
+        {
+          "arch": "example",
+          "name": "example",
+          "os": "example",
+          "sha256": "example",
+          "size": 1
+        }
+      ],
+      "minimumVersion": "example",
+      "releaseId": "example",
+      "releaseVersion": "example",
+      "schema": 1
+    },
+    "minimumVersion": "example",
+    "releaseId": "example",
+    "state": "pending",
+    "totalBytes": 1,
+    "verifiedAt": "2026-11-20T06:00:00Z",
+    "version": "example",
+    "withdrawnAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "fileCount": 1,
+    "manifest": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "files": null,
+      "releaseId": "example",
+      "releaseVersion": "example",
+      "schema": 1
+    },
+    "releaseId": "example",
+    "state": "pending",
+    "totalBytes": 1,
+    "version": "example"
+  }
+}

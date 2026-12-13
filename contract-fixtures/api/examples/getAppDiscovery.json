@@ -12,6 +12,19 @@
     "environment": "example",
     "host": "example",
     "identityMode": "cookieless",
+    "nativeSignIn": {
+      "audience": "example",
+      "authorizationEndpoint": "example",
+      "clientId": "example",
+      "customScheme": "example",
+      "deviceEndpoint": "example",
+      "endSessionEndpoint": "example",
+      "issuer": "example",
+      "redirectUris": [
+        "example"
+      ],
+      "tokenEndpoint": "example"
+    },
     "pageViewSchemaVersion": "example",
     "signIn": {
       "audience": "example",

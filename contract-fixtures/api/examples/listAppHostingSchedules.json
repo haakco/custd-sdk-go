@@ -1,0 +1,44 @@
+{
+  "maximal": {
+    "detail": "example",
+    "jobs": [
+      {
+        "activeRuns": 1,
+        "concurrencyPolicy": "example",
+        "key": "example",
+        "lastScheduledAt": "example",
+        "lastSucceededAt": "example",
+        "name": "example",
+        "schedule": "example",
+        "suspended": true,
+        "timezone": "example"
+      }
+    ],
+    "runs": [
+      {
+        "command": "example",
+        "durationSeconds": 1,
+        "finishedAt": "example",
+        "image": "example",
+        "kind": "example",
+        "message": "example",
+        "name": "example",
+        "observedAt": "example",
+        "processKey": "example",
+        "reason": "example",
+        "release": "example",
+        "retryOf": "example",
+        "revision": "example",
+        "scheduledAt": "example",
+        "startedAt": "example",
+        "status": "example"
+      }
+    ],
+    "source": "example"
+  },
+  "minimal": {
+    "jobs": null,
+    "runs": null,
+    "source": "example"
+  }
+}

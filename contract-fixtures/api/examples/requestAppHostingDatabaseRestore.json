@@ -1,0 +1,19 @@
+{
+  "maximal": {
+    "completedAt": "2026-11-20T06:00:00Z",
+    "failure": "example",
+    "holdsWriters": true,
+    "id": "0198a3b2-0000-7000-8000-000000000001",
+    "isOpen": true,
+    "phase": "example",
+    "requestedAt": "2026-11-20T06:00:00Z",
+    "status": "example"
+  },
+  "minimal": {
+    "holdsWriters": true,
+    "id": "0198a3b2-0000-7000-8000-000000000001",
+    "isOpen": true,
+    "phase": "example",
+    "status": "example"
+  }
+}

@@ -31,6 +31,26 @@ const (
 	ProblemCodeDatabaseExportRefused = "database_export_refused"
 	// ProblemCodeDatabaseExportNotFound answers a download of an export the app does not have.
 	ProblemCodeDatabaseExportNotFound = "database_export_not_found"
+	// ProblemCodeLogHistoryRangeTooLong refuses a log-history window longer than six hours.
+	ProblemCodeLogHistoryRangeTooLong = "log_history_range_too_long"
+	// ProblemCodeLogHistoryTooOld refuses a log-history window older than 30 days.
+	ProblemCodeLogHistoryTooOld = "log_history_too_old"
+	// ProblemCodeInvalidLogHistoryRange refuses malformed start, end or limit parameters.
+	ProblemCodeInvalidLogHistoryRange = "invalid_log_history_range"
+	// ProblemCodeDatabaseRestoreNotConfirmed refuses a restore without confirm: true.
+	ProblemCodeDatabaseRestoreNotConfirmed = "database_restore_not_confirmed"
+	// ProblemCodeDatabaseRestoreRefused is Hosting's refusal of a restore, in its words.
+	ProblemCodeDatabaseRestoreRefused = "database_restore_refused"
+	// ProblemCodeDatabaseRestoreNotFound answers a read of a restore the app does not have.
+	ProblemCodeDatabaseRestoreNotFound = "database_restore_not_found"
+	// ProblemCodeNotProvisioned refuses schedule calls before the environment has been provisioned.
+	ProblemCodeNotProvisioned = "not_provisioned"
+	// ProblemCodeInvalidScheduleKey refuses a malformed scheduled job key.
+	ProblemCodeInvalidScheduleKey = "invalid_schedule_key"
+	// ProblemCodeInvalidScheduleRun refuses a malformed scheduled job run name.
+	ProblemCodeInvalidScheduleRun = "invalid_schedule_run"
+	// ProblemCodeHostingConflict answers when an active conflicting run prevents queuing a run.
+	ProblemCodeHostingConflict = "hosting_conflict"
 )
 
 // AppHostingEnvironment addresses one company's project environment.
@@ -58,16 +78,28 @@ type AppHostingDeclaration struct {
 type AppHostingServer struct {
 	RepositorySelectionUUID string                    `json:"repositorySelectionUuid"`
 	SourceRoot              string                    `json:"sourceRoot,omitempty"`
+	SourceExclude           []string                  `json:"sourceExclude,omitempty"`
 	BuildCommand            []string                  `json:"buildCommand,omitempty"`
 	RunCommand              []string                  `json:"runCommand"`
 	Runtime                 string                    `json:"runtime"`
 	RuntimeVersion          string                    `json:"runtimeVersion,omitempty"`
+	PackageSize             string                    `json:"packageSize,omitempty"`
 	SystemPackages          []string                  `json:"systemPackages,omitempty"`
 	HealthPath              string                    `json:"healthPath"`
 	Env                     []AppHostingEnvVar        `json:"env,omitempty"`
 	Secrets                 []AppHostingSecretEnv     `json:"secrets,omitempty"`
+	Schedules               []AppHostingSchedule      `json:"schedules,omitempty"`
 	Resources               AppHostingServerResources `json:"resources"`
 	Port                    int                       `json:"port"`
+}
+
+// AppHostingSchedule is a named recurring job run from the app's release bundle.
+type AppHostingSchedule struct {
+	Key            string   `json:"key"`
+	Command        []string `json:"command"`
+	Cron           string   `json:"cron"`
+	Timezone       string   `json:"timezone,omitempty"`
+	TimeoutSeconds int64    `json:"timeoutSeconds,omitempty"`
 }
 
 // AppHostingSecretEnv names one secret environment value. The declaration holds only its name.
@@ -220,13 +252,21 @@ type AppHostingResourceStatus struct {
 	Buckets   []AppHostingBucketStatus   `json:"buckets"`
 }
 
+// AppHostingDatabaseBackup is the database's backup state.
+type AppHostingDatabaseBackup struct {
+	LastSuccessAt *time.Time `json:"lastSuccessAt,omitempty"`
+	State         string     `json:"state"`
+	Detail        string     `json:"detail,omitempty"`
+}
+
 // AppHostingDatabaseStatus is one database.
 type AppHostingDatabaseStatus struct {
-	RetirementFailure *string  `json:"retirementFailure,omitempty"`
-	Name              string   `json:"name"`
-	Engine            string   `json:"engine"`
-	RetirementStatus  string   `json:"retirementStatus,omitempty"`
-	Extensions        []string `json:"extensions"`
+	Backup            *AppHostingDatabaseBackup `json:"backup,omitempty"`
+	RetirementFailure *string                   `json:"retirementFailure,omitempty"`
+	Name              string                    `json:"name"`
+	Engine            string                    `json:"engine"`
+	RetirementStatus  string                    `json:"retirementStatus,omitempty"`
+	Extensions        []string                  `json:"extensions"`
 }
 
 // AppHostingBucketStatus is one bucket's state and usage.

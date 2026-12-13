@@ -1,0 +1,14 @@
+{
+  "maximal": {
+    "message": "example",
+    "runName": "example",
+    "runToken": "example",
+    "scheduleKey": "example"
+  },
+  "minimal": {
+    "message": "example",
+    "runName": "example",
+    "runToken": "example",
+    "scheduleKey": "example"
+  }
+}
