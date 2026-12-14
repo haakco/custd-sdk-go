@@ -1,0 +1,84 @@
+{
+  "etag": "\"1a4b7f0827b3a490c0995059d282db7f5edef05fbe5b9a94a376c787c4704c56\"",
+  "export": {
+    "names": [
+      {
+        "name": "absa.co.za",
+        "source": "operator"
+      },
+      {
+        "name": "google.com",
+        "source": "operator"
+      },
+      {
+        "name": "google.com",
+        "source": "ranking"
+      }
+    ]
+  },
+  "domain": {
+    "protectedDomainUuid": "019b1f00-0000-7000-8000-000000000001",
+    "name": "absa.co.za",
+    "source": "operator",
+    "reason": "Bank impersonation risk",
+    "createdAt": "2026-12-15T06:00:00Z"
+  },
+  "list": {
+    "protectedDomains": [
+      {
+        "protectedDomainUuid": "019b1f00-0000-7000-8000-000000000001",
+        "name": "absa.co.za",
+        "source": "operator",
+        "reason": "Bank impersonation risk",
+        "createdAt": "2026-12-15T06:00:00Z"
+      },
+      {
+        "protectedDomainUuid": "019b1f00-0000-7000-8000-000000000002",
+        "name": "google.com",
+        "source": "ranking",
+        "reason": "",
+        "createdAt": "2026-12-15T06:00:00Z"
+      }
+    ],
+    "total": 9001
+  },
+  "exception": {
+    "exceptionUuid": "019b1f00-0000-7000-8000-000000000003",
+    "companySlug": "acme",
+    "companyName": "Acme Inc",
+    "name": "absa.co.za",
+    "reason": "The bank is our client",
+    "createdAt": "2026-12-15T07:00:00Z"
+  },
+  "exceptionList": {
+    "exceptions": [
+      {
+        "exceptionUuid": "019b1f00-0000-7000-8000-000000000003",
+        "companySlug": "acme",
+        "companyName": "Acme Inc",
+        "name": "absa.co.za",
+        "reason": "The bank is our client",
+        "createdAt": "2026-12-15T07:00:00Z"
+      }
+    ],
+    "total": 1
+  },
+  "held": {
+    "heldNames": [
+      {
+        "companySlug": "acme",
+        "companyName": "Acme Inc",
+        "surface": "sign_in",
+        "name": "login.absa.co.za",
+        "protectedBy": "absa.co.za"
+      }
+    ]
+  },
+  "rankingProblem": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "The name is protected by the ranking.",
+    "code": "protected_domain_ranking"
+  }
+}

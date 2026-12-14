@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "protectedDomains": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "name": "example",
+        "protectedDomainUuid": "0198a3b2-0000-7000-8000-000000000001",
+        "reason": "example",
+        "source": "ranking"
+      }
+    ],
+    "total": 1
+  },
+  "minimal": {
+    "protectedDomains": null,
+    "total": 1
+  }
+}

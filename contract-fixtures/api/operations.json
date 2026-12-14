@@ -250,6 +250,22 @@
       "example": "examples/revokePrivacyConsent.json"
     },
     {
+      "id": "admin-api DELETE /api/v1/admin/protected-domain-exceptions/{uuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/protected-domain-exceptions/{uuid}",
+      "sdk": "required",
+      "operationId": "deleteProtectedDomainException"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/protected-domains/{uuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/protected-domains/{uuid}",
+      "sdk": "required",
+      "operationId": "deleteProtectedDomain"
+    },
+    {
       "id": "admin-api DELETE /api/v1/admin/retention/policies/{tenantSlug}",
       "service": "admin-api",
       "method": "DELETE",
@@ -435,6 +451,14 @@
       "path": "/api/v1/producer-provisioning/{clientId}",
       "sdk": "required",
       "operationId": "revokeProducer"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/protected-domains/{name}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/protected-domains/{name}",
+      "sdk": "required",
+      "operationId": "removeProtectedDomain"
     },
     {
       "id": "admin-api DELETE /api/v1/site-ai-owner/keys/{keyUuid}",
@@ -1893,6 +1917,65 @@
       "example": "examples/getPrivacyRules.json"
     },
     {
+      "id": "admin-api GET /api/v1/admin/protected-domain-exceptions",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/protected-domain-exceptions",
+      "sdk": "required",
+      "operationId": "listProtectedDomainExceptions",
+      "query": [
+        {
+          "name": "search",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        }
+      ],
+      "example": "examples/listProtectedDomainExceptions.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/protected-domains",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/protected-domains",
+      "sdk": "required",
+      "operationId": "listProtectedDomains",
+      "query": [
+        {
+          "name": "search",
+          "required": false
+        },
+        {
+          "name": "source",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        }
+      ],
+      "example": "examples/listProtectedDomains.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/protected-domains/held",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/protected-domains/held",
+      "sdk": "required",
+      "operationId": "listHeldProtectedDomains",
+      "example": "examples/listHeldProtectedDomains.json"
+    },
+    {
       "id": "admin-api GET /api/v1/admin/reporting-packs/audit-events",
       "service": "admin-api",
       "method": "GET",
@@ -3266,6 +3349,15 @@
       "sdk": "required",
       "operationId": "getProducerSigningKeys",
       "example": "examples/getProducerSigningKeys.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/protected-domains/export",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/protected-domains/export",
+      "sdk": "required",
+      "operationId": "exportProtectedDomains",
+      "example": "examples/exportProtectedDomains.json"
     },
     {
       "id": "admin-api GET /api/v1/public-status-pages/{key}",
@@ -6178,6 +6270,24 @@
       "example": "examples/mapPrivacyIdentifier.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/protected-domain-exceptions",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/protected-domain-exceptions",
+      "sdk": "required",
+      "operationId": "createProtectedDomainException",
+      "example": "examples/createProtectedDomainException.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/protected-domains",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/protected-domains",
+      "sdk": "required",
+      "operationId": "createProtectedDomain",
+      "example": "examples/createProtectedDomain.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/reporting-packs/drafts",
       "service": "admin-api",
       "method": "POST",
@@ -7381,6 +7491,15 @@
       "sdk": "required",
       "operationId": "rotateProducerSecret",
       "example": "examples/rotateProducerSecret.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/protected-domains",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/protected-domains",
+      "sdk": "required",
+      "operationId": "addProtectedDomain",
+      "example": "examples/addProtectedDomain.json"
     },
     {
       "id": "admin-api POST /api/v1/public-status-pages/{key}/confirm-subscription",

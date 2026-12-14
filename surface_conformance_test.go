@@ -92,6 +92,7 @@ func allSurfaceRows() []surfaceRow {
 	rows = append(rows, operationsSurfaceRows...)
 	rows = append(rows, publicReadSurfaceRows...)
 	rows = append(rows, analyticsReadSurfaceRows...)
+	rows = append(rows, protectedDomainSurfaceRows...)
 	rows = append(rows, ingestSurfaceRows...)
 	return append(rows, argumentSurfaceRows...)
 }

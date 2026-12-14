@@ -1,0 +1,13 @@
+{
+  "maximal": {
+    "names": [
+      {
+        "name": "example",
+        "source": "ranking"
+      }
+    ]
+  },
+  "minimal": {
+    "names": null
+  }
+}
