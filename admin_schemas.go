@@ -19,7 +19,7 @@ type AdminSchema struct {
 }
 
 // AdminSchemaValidateRequest matches the Stage 1 contract: dialect is jsonschema
-// or avro. The action does not persist.
+// only. The action does not persist.
 type AdminSchemaValidateRequest struct {
 	TenantSlug    string `json:"tenantSlug"`
 	EventTypeSlug string `json:"eventTypeSlug"`
@@ -48,7 +48,7 @@ type AdminSchemaEnableRequest struct {
 	EnabledAt     string `json:"enabledAt,omitempty"`
 }
 
-// AdminSchemaDryRunRequest matches Stage 1. dialect is jsonschema or avro.
+// AdminSchemaDryRunRequest matches Stage 1. dialect is jsonschema.
 type AdminSchemaDryRunRequest struct {
 	TenantSlug    string `json:"tenantSlug"`
 	EventTypeSlug string `json:"eventTypeSlug"`

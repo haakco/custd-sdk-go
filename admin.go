@@ -418,7 +418,7 @@ func (c *SchemaAdminClient) Register(
 	return &schema, nil
 }
 
-// Validate runs the stateless dialect validator (jsonschema or avro).
+// Validate runs the stateless JSON Schema validator.
 func (c *SchemaAdminClient) Validate(
 	ctx context.Context,
 	req AdminSchemaValidateRequest,
