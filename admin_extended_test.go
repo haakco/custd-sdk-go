@@ -232,6 +232,7 @@ func TestAuditAdminClientLifecycle(t *testing.T) {
 		Outcome:            AuditOutcomeSuccess,
 		CorrelationID:      "req-1",
 		EnvironmentID:      "01957abc-0000-7000-8000-0000000000e1",
+		ChangesOnly:        true,
 	}, "csv", &exported)
 	if err != nil {
 		t.Fatalf("ExportEvents error: %v", err)
@@ -240,7 +241,7 @@ func TestAuditAdminClientLifecycle(t *testing.T) {
 		export.ByteSize != int64(exported.Len()) {
 		t.Fatalf("export = %+v, wrote %q", export, exported.String())
 	}
-	if doer.requests[2].URL != "http://localhost:8080/api/v1/admin/audit/events/export?action=tenant.create&actorKind=user&actorReference=actor-0123456789ab&affectedTenantSlug=acme&correlationId=req-1&environmentId=01957abc-0000-7000-8000-0000000000e1&format=csv&outcome=success&resourceId=acme&resourceType=tenant&scope=global&since=2026-07-01T00%3A00%3A00Z&until=2026-08-01T00%3A00%3A00Z" {
+	if doer.requests[2].URL != "http://localhost:8080/api/v1/admin/audit/events/export?action=tenant.create&actorKind=user&actorReference=actor-0123456789ab&affectedTenantSlug=acme&changesOnly=true&correlationId=req-1&environmentId=01957abc-0000-7000-8000-0000000000e1&format=csv&outcome=success&resourceId=acme&resourceType=tenant&scope=global&since=2026-07-01T00%3A00%3A00Z&until=2026-08-01T00%3A00%3A00Z" {
 		t.Fatalf("ExportEvents URL = %s", doer.requests[2].URL)
 	}
 

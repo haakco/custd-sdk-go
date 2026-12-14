@@ -855,8 +855,10 @@ type AuditListOptions struct {
 	CorrelationID      string
 	// EnvironmentID narrows the events to one environment's realm.
 	EnvironmentID string
-	Limit         int
-	Cursor        string
+	// ChangesOnly leaves out reads: actions ending in .read, .search or .access_granted.
+	ChangesOnly bool
+	Limit       int
+	Cursor      string
 }
 
 // AuditExportFormat is the file format an audit export is served in.
@@ -1430,6 +1432,9 @@ func auditFilterParams(opts AuditListOptions) url.Values {
 	}
 	if opts.EnvironmentID != "" {
 		params.Set("environmentId", opts.EnvironmentID)
+	}
+	if opts.ChangesOnly {
+		params.Set("changesOnly", "true")
 	}
 	return params
 }
