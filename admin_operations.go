@@ -97,8 +97,10 @@ type AuthDomainImageOverrideStatus struct {
 	State             string     `json:"state"`
 }
 
+// MintAuthDomainRequest names the readable subdomain label for a platform-generated issuer
+// hostname (<label>.auth.custd.com).
 type MintAuthDomainRequest struct {
-	SiteDomainID string `json:"siteDomainId"`
+	Label string `json:"label"`
 }
 
 type AppItemEnvironmentLink struct {
@@ -576,7 +578,7 @@ func (c *AuthProjectAdminClient) ClearDomainImageOverride(ctx context.Context, p
 	return &out, err
 }
 
-// MintDomain reserves a platform-generated issuer hostname for an installed environment.
+// MintDomain reserves a platform-generated issuer hostname (<label>.auth.custd.com) for an installed environment.
 func (c *AuthProjectAdminClient) MintDomain(ctx context.Context, projectID string, environmentID string, req MintAuthDomainRequest, options AuthProjectRequestOptions) (*AuthDomainBinding, error) {
 	var out AuthDomainBinding
 	err := c.admin.requestWithHeaders(ctx, http.MethodPost, "/auth-projects/"+url.PathEscape(projectID)+"/environments/"+url.PathEscape(environmentID)+"/domain/mint", req, &out, authProjectHeaders(options))

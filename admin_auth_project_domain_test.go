@@ -131,3 +131,48 @@ func TestEnvironmentAuthDomainAdmitRefusalsCarryProblemCodes(t *testing.T) {
 		})
 	}
 }
+
+func TestMintEnvironmentAuthDomain(t *testing.T) {
+	ctx := t.Context()
+	doer := newCaptureDoer(http.StatusOK, `{
+		"environmentId":"environment/two",
+		"host":"acme-app.auth.custd.com",
+		"issuer":"https://acme-app.auth.custd.com/",
+		"status":"pending",
+		"lifecycle":"unclaimed",
+		"intentRevision":1,
+		"images":{"expected":{},"running":{},"source":"release-default","convergence":"converged"},
+		"createdAt":"2026-11-19T09:00:00Z"
+	}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+
+	binding, err := client.Admin.AuthProjects.MintDomain(
+		ctx,
+		"project/one",
+		"environment/two",
+		MintAuthDomainRequest{Label: "acme-app"},
+		AuthProjectRequestOptions{},
+	)
+	if err != nil {
+		t.Fatalf("MintDomain: %v", err)
+	}
+	if len(doer.requests) != 1 {
+		t.Fatalf("requests made: %d", len(doer.requests))
+	}
+	sent := doer.requests[0]
+	assertAuthProjectRequest(
+		t,
+		sent,
+		http.MethodPost,
+		"http://localhost:8080/api/v1/admin/auth-projects/project%2Fone/environments/environment%2Ftwo/domain/mint",
+		"",
+		"",
+	)
+	body := decodeAuthProjectBody(t, sent)
+	if len(body) != 1 || body["label"] != "acme-app" {
+		t.Fatalf("mint body = %+v", body)
+	}
+	if binding.Host != "acme-app.auth.custd.com" || binding.SiteDomainID != "" || binding.DNSProof != nil {
+		t.Fatalf("binding = %+v", binding)
+	}
+}

@@ -23,7 +23,7 @@ var operationsSurfaceRows = []surfaceRow{
 		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/domain/mint",
 		path: "/api/v1/admin/auth-projects/a1/environments/a2/domain/mint",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.MintDomain(context.Background(), "a1", "a2", MintAuthDomainRequest{}, AuthProjectRequestOptions{IdempotencyKey: "k1"})
+			_, err := e.client.Admin.AuthProjects.MintDomain(context.Background(), "a1", "a2", MintAuthDomainRequest{Label: "acme"}, AuthProjectRequestOptions{IdempotencyKey: "k1"})
 			return err
 		},
 	},

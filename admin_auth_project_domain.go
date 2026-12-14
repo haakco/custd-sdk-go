@@ -122,8 +122,8 @@ type AuthDomainDNSProof struct {
 // AuthDomainBinding is the current issuer binding and DNS instructions, plus the realm admission it
 // holds. Every domain route answers with it, including MintDomain and the image override routes.
 // SlotRef is the stored claim and IntentRevision the domain intent revision the claim was written
-// at, so a remediation compares the revision instead of the presentation one. DNSProof is nil for a
-// platform-generated hostname, which needs no record published.
+// at, so a remediation compares the revision instead of the presentation one. DNSProof is nil and
+// SiteDomainID is empty for a platform-generated hostname, which needs no record published.
 type AuthDomainBinding struct {
 	EnvironmentID        string                     `json:"environmentId"`
 	SlotRef              string                     `json:"slotRef,omitempty"`
