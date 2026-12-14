@@ -1,6 +1,6 @@
 module github.com/haakco/custd-sdk-go/v3
 
-go 1.27.5
+go 1.27.0
 
 require (
 	github.com/zalando/go-keyring v0.2.8

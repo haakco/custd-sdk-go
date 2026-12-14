@@ -69,10 +69,41 @@ type ApplicationPrincipal struct {
 	EnvironmentID  string
 	OrganisationID string
 	Role           string
+	Roles          []string
+	Permissions    []string
+	ACR            string
+	AuthTime       time.Time
 	// AMR lists the authentication methods, when the token carries them.
 	AMR       []string
 	Groups    []string
 	ExpiresAt time.Time
+}
+
+// HasPermission reports whether the principal holds perm.
+func (p ApplicationPrincipal) HasPermission(perm string) bool {
+	return perm != "" && slices.Contains(p.Permissions, perm)
+}
+
+// HasAnyPermission reports whether the principal holds at least one permission
+// in perms.
+func (p ApplicationPrincipal) HasAnyPermission(perms ...string) bool {
+	for _, perm := range perms {
+		if p.HasPermission(perm) {
+			return true
+		}
+	}
+	return false
+}
+
+// HasAllPermissions reports whether the principal holds every permission in
+// perms.
+func (p ApplicationPrincipal) HasAllPermissions(perms ...string) bool {
+	for _, perm := range perms {
+		if !p.HasPermission(perm) {
+			return false
+		}
+	}
+	return true
 }
 
 // ApplicationTokenVerifier checks Custd application access tokens offline
@@ -159,21 +190,29 @@ type applicationTokenHeader struct {
 // applicationAccessTokenClaims is the signed access token. Custd's token hook
 // claims sit under Hydra's `ext` object; the registered claims are top-level.
 type applicationAccessTokenClaims struct {
-	Issuer    string               `json:"iss"`
-	Subject   string               `json:"sub"`
-	Audience  applicationAudiences `json:"aud"`
-	ExpiresAt int64                `json:"exp"`
-	NotBefore int64                `json:"nbf"`
-	AMR       []string             `json:"amr"`
-	Extension struct {
+	Issuer      string               `json:"iss"`
+	Subject     string               `json:"sub"`
+	Audience    applicationAudiences `json:"aud"`
+	ExpiresAt   int64                `json:"exp"`
+	NotBefore   int64                `json:"nbf"`
+	AuthTime    int64                `json:"auth_time"`
+	ACR         string               `json:"acr"`
+	AMR         []string             `json:"amr"`
+	Roles       []string             `json:"application_roles"`
+	Permissions []string             `json:"permissions"`
+	Extension   struct {
 		EnvironmentID  string   `json:"environment_id"`
 		OrganisationID string   `json:"organisation_id"`
 		PrincipalKind  string   `json:"principal_kind"`
 		PrincipalID    string   `json:"application_principal_id"`
 		Role           string   `json:"application_role"`
+		Roles          []string `json:"application_roles"`
+		Permissions    []string `json:"permissions"`
 		TokenPurpose   string   `json:"token_purpose"`
 		Groups         []string `json:"groups"`
 		AMR            []string `json:"amr"`
+		ACR            string   `json:"acr"`
+		AuthTime       int64    `json:"auth_time"`
 	} `json:"ext"`
 }
 
@@ -265,9 +304,34 @@ func (c *applicationAccessTokenClaims) principal() ApplicationPrincipal {
 	if len(amr) == 0 {
 		amr = c.Extension.AMR
 	}
+	roles := c.Extension.Roles
+	if len(roles) == 0 {
+		roles = c.Roles
+	}
+	if len(roles) == 0 && c.Extension.Role != "" {
+		roles = []string{c.Extension.Role}
+	}
+	permissions := c.Extension.Permissions
+	if len(permissions) == 0 {
+		permissions = c.Permissions
+	}
+	acr := c.ACR
+	if acr == "" {
+		acr = c.Extension.ACR
+	}
+	authTimeUnix := c.AuthTime
+	if authTimeUnix <= 0 {
+		authTimeUnix = c.Extension.AuthTime
+	}
+	var authTime time.Time
+	if authTimeUnix > 0 {
+		authTime = time.Unix(authTimeUnix, 0).UTC()
+	}
 	return ApplicationPrincipal{
 		Subject: c.Subject, EnvironmentID: c.Extension.EnvironmentID,
 		OrganisationID: c.Extension.OrganisationID, Role: c.Extension.Role,
+		Roles: slices.Clone(roles), Permissions: slices.Clone(permissions),
+		ACR: acr, AuthTime: authTime,
 		AMR: slices.Clone(amr), Groups: slices.Clone(c.Extension.Groups),
 		ExpiresAt: time.Unix(c.ExpiresAt, 0).UTC(),
 	}

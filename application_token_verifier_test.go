@@ -142,6 +142,8 @@ func TestApplicationTokenVerifierAcceptsItsEnvironmentAndRefusesOthers(t *testin
 	}
 	if principal.Subject != testPrincipalID || principal.EnvironmentID != testAppEnvironment ||
 		principal.OrganisationID != "0190f1a2-0000-7000-8000-0000000000bb" || principal.Role != "clinician" ||
+		len(principal.Roles) != 1 || principal.Roles[0] != "clinician" ||
+		len(principal.Permissions) != 0 || principal.ACR != "" || !principal.AuthTime.IsZero() ||
 		len(principal.Groups) != 1 || len(principal.AMR) != 0 {
 		t.Fatalf("principal = %+v", principal)
 	}
@@ -268,5 +270,77 @@ func TestApplicationTokenMiddlewareAnswers503WhenKeysCannotBeRead(t *testing.T) 
 	verifier.Middleware(http.NotFoundHandler()).ServeHTTP(recorder, request)
 	if recorder.Code != http.StatusServiceUnavailable {
 		t.Fatalf("status = %d, want 503", recorder.Code)
+	}
+}
+
+func TestApplicationPrincipalExtractsRolesPermissionsACRAndAuthTime(t *testing.T) {
+	issuer := newTestIssuer(t, "key-1")
+	now := time.Now().UTC().Truncate(time.Second)
+	authAt := now.Add(-5 * time.Minute)
+	verifier := newTestVerifier(t, issuer, &now)
+
+	claims := validClaims(issuer.url(), now)
+	claims["acr"] = "aal2"
+	claims["auth_time"] = authAt.Unix()
+	ext := claims["ext"].(map[string]any)
+	ext["application_roles"] = []string{"clinician", "supervisor"}
+	ext["permissions"] = []string{"records:read", "records:write"}
+
+	principal, err := verifier.Verify(context.Background(), signTestToken(t, issuer.key("key-1"), "key-1", claims))
+	if err != nil {
+		t.Fatalf("verify refused valid token: %v", err)
+	}
+	if len(principal.Roles) != 2 || principal.Roles[0] != "clinician" || principal.Roles[1] != "supervisor" {
+		t.Fatalf("Roles = %#v, want [clinician supervisor]", principal.Roles)
+	}
+	if len(principal.Permissions) != 2 || principal.Permissions[0] != "records:read" || principal.Permissions[1] != "records:write" {
+		t.Fatalf("Permissions = %#v, want [records:read records:write]", principal.Permissions)
+	}
+	if principal.ACR != "aal2" {
+		t.Fatalf("ACR = %q, want aal2", principal.ACR)
+	}
+	if !principal.AuthTime.Equal(authAt) {
+		t.Fatalf("AuthTime = %v, want %v", principal.AuthTime, authAt)
+	}
+
+	if !principal.HasPermission("records:read") || principal.HasPermission("records:delete") || principal.HasPermission("") {
+		t.Fatalf("HasPermission mismatch for %#v", principal.Permissions)
+	}
+	if !principal.HasAnyPermission("records:delete", "records:write") || principal.HasAnyPermission("records:delete") || principal.HasAnyPermission() {
+		t.Fatalf("HasAnyPermission mismatch for %#v", principal.Permissions)
+	}
+	if !principal.HasAllPermissions("records:read", "records:write") || principal.HasAllPermissions("records:read", "records:delete") {
+		t.Fatalf("HasAllPermissions mismatch for %#v", principal.Permissions)
+	}
+}
+
+func TestApplicationPrincipalExtractsTopLevelPermissionsAndExtensionACRAuthTime(t *testing.T) {
+	issuer := newTestIssuer(t, "key-1")
+	now := time.Now().UTC().Truncate(time.Second)
+	authAt := now.Add(-2 * time.Minute)
+	verifier := newTestVerifier(t, issuer, &now)
+
+	claims := validClaims(issuer.url(), now)
+	claims["permissions"] = []string{"billing:read"}
+	claims["application_roles"] = []string{"billing_viewer"}
+	ext := claims["ext"].(map[string]any)
+	ext["acr"] = "aal1"
+	ext["auth_time"] = authAt.Unix()
+
+	principal, err := verifier.Verify(context.Background(), signTestToken(t, issuer.key("key-1"), "key-1", claims))
+	if err != nil {
+		t.Fatalf("verify refused valid token: %v", err)
+	}
+	if len(principal.Roles) != 1 || principal.Roles[0] != "billing_viewer" {
+		t.Fatalf("Roles = %#v, want [billing_viewer]", principal.Roles)
+	}
+	if !principal.HasPermission("billing:read") {
+		t.Fatalf("Permissions = %#v, want [billing:read]", principal.Permissions)
+	}
+	if principal.ACR != "aal1" {
+		t.Fatalf("ACR = %q, want aal1", principal.ACR)
+	}
+	if !principal.AuthTime.Equal(authAt) {
+		t.Fatalf("AuthTime = %v, want %v", principal.AuthTime, authAt)
 	}
 }
