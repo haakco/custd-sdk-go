@@ -1,0 +1,80 @@
+{
+  "publishRequest": {
+    "changes": [
+      {
+        "channel": "run.42",
+        "revision": 1
+      }
+    ]
+  },
+  "publishResult": {
+    "accepted": 1
+  },
+  "grantRequest": {
+    "channels": [
+      "run.42"
+    ],
+    "ttlSeconds": 300
+  },
+  "grant": {
+    "token": "v1.eyJjaGFubmVscyI6WyJydW4uNDIiXX0.c2lnbmF0dXJl",
+    "expiresAt": "2026-12-15T18:00:00Z"
+  },
+  "statusLive": {
+    "state": "live",
+    "lastPublishedAt": "2026-12-15T17:55:00Z",
+    "accepted": {
+      "lastHour": 120,
+      "last24Hours": 940
+    },
+    "rateLimited": {
+      "lastHour": 0,
+      "last24Hours": 2
+    },
+    "refused": {
+      "lastHour": 0,
+      "last24Hours": 0
+    },
+    "connections": 14,
+    "subscriptions": 28,
+    "limits": {
+      "changesPerBatch": 100,
+      "publishRatePerApp": 20,
+      "publishBurstPerApp": 40,
+      "publishRatePerTenant": 200,
+      "grantRatePerApp": 50,
+      "channelsPerGrant": 16,
+      "minGrantTtlSeconds": 60,
+      "maxGrantTtlSeconds": 900,
+      "maxChannelSubscriptions": 1000
+    }
+  },
+  "statusIdle": {
+    "state": "idle",
+    "accepted": {
+      "lastHour": 0,
+      "last24Hours": 0
+    },
+    "rateLimited": {
+      "lastHour": 0,
+      "last24Hours": 0
+    },
+    "refused": {
+      "lastHour": 0,
+      "last24Hours": 0
+    },
+    "connections": 0,
+    "subscriptions": 0,
+    "limits": {
+      "changesPerBatch": 100,
+      "publishRatePerApp": 20,
+      "publishBurstPerApp": 40,
+      "publishRatePerTenant": 200,
+      "grantRatePerApp": 50,
+      "channelsPerGrant": 16,
+      "minGrantTtlSeconds": 60,
+      "maxGrantTtlSeconds": 900,
+      "maxChannelSubscriptions": 1000
+    }
+  }
+}
