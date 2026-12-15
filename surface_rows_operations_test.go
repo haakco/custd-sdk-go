@@ -148,22 +148,6 @@ var operationsSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/approval",
-		path: "/api/v1/site-domains/a1/approval",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.Approve(context.Background(), "", "a1")
-			return err
-		},
-	},
-	{
-		id:   "admin-api DELETE /api/v1/site-domains/{domainUuid}/approval",
-		path: "/api/v1/site-domains/a1/approval",
-		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.RevokeApproval(context.Background(), "", "a1")
-			return err
-		},
-	},
-	{
 		id:   "admin-api GET /api/v1/producer-provisioning/{clientId}",
 		path: "/api/v1/producer-provisioning/a1",
 		call: func(e *surfaceEnv) error {

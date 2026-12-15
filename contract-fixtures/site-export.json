@@ -12,8 +12,9 @@
         "verifiedBy": "attested",
         "lastCheckedAt": "2026-11-10T09:00:00Z",
         "instructions": {
-          "dnsRecordName": "_custd-verification.example.com",
-          "dnsRecordValue": "custd-verification=8f1c2d",
+          "dnsRecordName": "_custd-challenge.example.com",
+          "dnsRecordValue": "custd-domain-verification=4b7e9a",
+          "dnsRecordDomain": "example.com",
           "fileUrl": "https://example.com/.well-known/custd-verification.txt",
           "fileContent": "custd-verification=8f1c2d"
         },

@@ -399,15 +399,6 @@
       ]
     },
     {
-      "id": "admin-api DELETE /api/v1/app/messages/sources/{source}",
-      "service": "admin-api",
-      "method": "DELETE",
-      "path": "/api/v1/app/messages/sources/{source}",
-      "sdk": "required",
-      "operationId": "removeAppMessageSource",
-      "example": "examples/removeAppMessageSource.json"
-    },
-    {
       "id": "admin-api DELETE /api/v1/app/profile/photo",
       "service": "admin-api",
       "method": "DELETE",
@@ -542,21 +533,6 @@
           "required": false
         }
       ]
-    },
-    {
-      "id": "admin-api DELETE /api/v1/site-domains/{domainUuid}/approval",
-      "service": "admin-api",
-      "method": "DELETE",
-      "path": "/api/v1/site-domains/{domainUuid}/approval",
-      "sdk": "required",
-      "operationId": "withdrawSiteDomainApproval",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/withdrawSiteDomainApproval.json"
     },
     {
       "id": "admin-api DELETE /api/v1/site-domains/{domainUuid}/attestation",
@@ -3032,128 +3008,6 @@
       "sdk": "required",
       "operationId": "listAppItems",
       "example": "examples/listAppItems.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/chats",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/chats",
-      "sdk": "required",
-      "operationId": "lookupAppMessageChats",
-      "query": [
-        {
-          "name": "query",
-          "required": false
-        },
-        {
-          "name": "limit",
-          "required": false
-        }
-      ],
-      "example": "examples/lookupAppMessageChats.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/connector",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/connector",
-      "sdk": "required",
-      "operationId": "getAppMessageConnector",
-      "example": "examples/getAppMessageConnector.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/connector/session",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/connector/session",
-      "sdk": "required",
-      "operationId": "getAppMessageConnectorSession",
-      "example": "examples/getAppMessageConnectorSession.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/coverage",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/coverage",
-      "sdk": "required",
-      "operationId": "getAppMessageCoverage",
-      "example": "examples/getAppMessageCoverage.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/people",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/people",
-      "sdk": "required",
-      "operationId": "lookupAppMessagePeople",
-      "query": [
-        {
-          "name": "query",
-          "required": false
-        },
-        {
-          "name": "limit",
-          "required": false
-        }
-      ],
-      "example": "examples/lookupAppMessagePeople.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/session",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/session",
-      "sdk": "required",
-      "operationId": "getAppMessageSession",
-      "example": "examples/getAppMessageSession.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/{messageUuid}",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/{messageUuid}",
-      "sdk": "required",
-      "operationId": "getAppMessage",
-      "example": "examples/getAppMessage.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/{messageUuid}/context",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/{messageUuid}/context",
-      "sdk": "required",
-      "operationId": "getAppMessageContext",
-      "query": [
-        {
-          "name": "limit",
-          "required": false
-        },
-        {
-          "name": "before",
-          "required": false
-        },
-        {
-          "name": "after",
-          "required": false
-        }
-      ],
-      "example": "examples/getAppMessageContext.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/{messageUuid}/media/{mediaUuid}",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/{messageUuid}/media/{mediaUuid}",
-      "sdk": "required",
-      "operationId": "getAppMessageMedia"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/messages/{messageUuid}/media/{mediaUuid}/thumbnail",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/messages/{messageUuid}/media/{mediaUuid}/thumbnail",
-      "sdk": "required",
-      "operationId": "getAppMessageMediaThumbnail"
     },
     {
       "id": "admin-api GET /api/v1/app/profile",
@@ -7277,96 +7131,6 @@
       "example": "examples/createAppItem.json"
     },
     {
-      "id": "admin-api POST /api/v1/app/messages/aliases",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/aliases",
-      "sdk": "required",
-      "operationId": "linkAppMessageAliases",
-      "example": "examples/linkAppMessageAliases.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/batch",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/batch",
-      "sdk": "required",
-      "operationId": "importAppMessages",
-      "example": "examples/importAppMessages.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/connector/control",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/connector/control",
-      "sdk": "required",
-      "operationId": "controlAppMessageConnector",
-      "example": "examples/controlAppMessageConnector.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/connector/enroll",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/connector/enroll",
-      "sdk": "required",
-      "operationId": "enrollAppMessageConnector",
-      "example": "examples/enrollAppMessageConnector.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/connector/report",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/connector/report",
-      "sdk": "required",
-      "operationId": "reportAppMessageConnector",
-      "example": "examples/reportAppMessageConnector.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/contacts",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/contacts",
-      "sdk": "required",
-      "operationId": "recordAppMessageContacts",
-      "example": "examples/recordAppMessageContacts.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/mutations",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/mutations",
-      "sdk": "required",
-      "operationId": "mutateAppMessages",
-      "example": "examples/mutateAppMessages.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/observations",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/observations",
-      "sdk": "required",
-      "operationId": "observeAppMessages",
-      "example": "examples/observeAppMessages.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/people/address-book",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/people/address-book",
-      "sdk": "required",
-      "operationId": "importAppMessageAddressBook",
-      "example": "examples/importAppMessageAddressBook.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/messages/search",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/messages/search",
-      "sdk": "required",
-      "operationId": "searchAppMessages",
-      "example": "examples/searchAppMessages.json"
-    },
-    {
       "id": "admin-api POST /api/v1/app/profile",
       "service": "admin-api",
       "method": "POST",
@@ -7646,21 +7410,6 @@
       "sdk": "required",
       "operationId": "checkSiteAIKey",
       "example": "examples/checkSiteAIKey.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/approval",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/site-domains/{domainUuid}/approval",
-      "sdk": "required",
-      "operationId": "approveSiteDomain",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/approveSiteDomain.json"
     },
     {
       "id": "admin-api POST /api/v1/site-domains/{domainUuid}/attestation",
@@ -8711,15 +8460,6 @@
         }
       ],
       "example": "examples/subscribeAppItemAlerts.json"
-    },
-    {
-      "id": "admin-api PUT /api/v1/app/messages/{messageUuid}/media",
-      "service": "admin-api",
-      "method": "PUT",
-      "path": "/api/v1/app/messages/{messageUuid}/media",
-      "sdk": "required",
-      "operationId": "uploadAppMessageMedia",
-      "example": "examples/uploadAppMessageMedia.json"
     },
     {
       "id": "admin-api PUT /api/v1/app/profile/photo",

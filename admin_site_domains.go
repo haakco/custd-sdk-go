@@ -48,12 +48,16 @@ const (
 )
 
 // AdminSiteDomainVerification tells the tenant how to prove control: publish either
-// the DNS TXT record or the well-known file. Either one is enough.
+// the DNS TXT record or the well-known file. Either one is enough. The record proves the
+// company domain DNSRecordDomain and every name under it, once for the whole company; the
+// file proves this host alone. The DNS fields are empty when the company has no domain to
+// prove for the host yet.
 type AdminSiteDomainVerification struct {
-	DNSRecordName  string `json:"dnsRecordName"`
-	DNSRecordValue string `json:"dnsRecordValue"`
-	FileURL        string `json:"fileUrl"`
-	FileContent    string `json:"fileContent"`
+	DNSRecordName   string `json:"dnsRecordName,omitempty"`
+	DNSRecordValue  string `json:"dnsRecordValue,omitempty"`
+	DNSRecordDomain string `json:"dnsRecordDomain,omitempty"`
+	FileURL         string `json:"fileUrl"`
+	FileContent     string `json:"fileContent"`
 }
 
 // AdminSiteDomainAttestation records which credential vouched for a domain, and when.
@@ -82,11 +86,12 @@ type AdminSiteDomainOwnership struct {
 	LastCheckedAt    *time.Time                  `json:"lastCheckedAt,omitempty"`
 	LastCheckFailure string                      `json:"lastCheckFailure,omitempty"`
 	Instructions     AdminSiteDomainVerification `json:"instructions"`
-	// VerifiedViaDomainUUID is the parent domain whose verification covers this one, set only
-	// when VerifiedBy is "parent".
-	VerifiedViaDomainUUID string `json:"verifiedViaDomainUuid,omitempty"`
-	// Attestation is a broker's standing attestation of this domain. It verifies the domain
-	// unless the domain's own DNS or file proof already does.
+	// CompanyDomainUUID and CompanyDomain name the company domain whose proof verifies this
+	// one, set when VerifiedBy is "dns", "operator" or "parent".
+	CompanyDomainUUID string `json:"companyDomainUuid,omitempty"`
+	CompanyDomain     string `json:"companyDomain,omitempty"`
+	// Attestation is a broker's standing attestation of this domain. It verifies this one host
+	// unless its own file proof already does.
 	Attestation *AdminSiteDomainAttestation `json:"attestation,omitempty"`
 }
 

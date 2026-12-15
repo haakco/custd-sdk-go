@@ -708,20 +708,6 @@ func (c *UsageAdminClient) ListStorageUsage(ctx context.Context) (*StorageUsageS
 	return &out, err
 }
 
-// Approve marks a domain verified on a HaakCo system administrator's confirmation.
-func (c *SiteDomainAdminClient) Approve(ctx context.Context, companySlug string, domainUUID string) (*AdminSiteDomain, error) {
-	var out AdminSiteDomain
-	err := c.request(ctx, http.MethodPost, siteQueryPath("/site-domains/"+url.PathEscape(domainUUID)+"/approval", url.Values{companySlugQueryParameter: {companySlug}}), nil, &out)
-	return &out, err
-}
-
-// RevokeApproval withdraws a HaakCo system administrator's approval of a domain.
-func (c *SiteDomainAdminClient) RevokeApproval(ctx context.Context, companySlug string, domainUUID string) (*AdminSiteDomain, error) {
-	var out AdminSiteDomain
-	err := c.request(ctx, http.MethodDelete, siteQueryPath("/site-domains/"+url.PathEscape(domainUUID)+"/approval", url.Values{companySlugQueryParameter: {companySlug}}), nil, &out)
-	return &out, err
-}
-
 // Get gets a producer.
 func (c *ProducerProvisioningClient) Get(ctx context.Context, clientID string) (*ProducerProvisionPublicClient, error) {
 	var out ProducerProvisionPublicClient

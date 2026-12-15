@@ -80,7 +80,10 @@
           "attestedAt": "2026-11-20T06:00:00Z",
           "clientId": "example"
         },
+        "companyDomain": "example",
+        "companyDomainUuid": "example",
         "instructions": {
+          "dnsRecordDomain": "example",
           "dnsRecordName": "example",
           "dnsRecordValue": "example",
           "fileContent": "example",
@@ -90,8 +93,7 @@
         "lastCheckedAt": "2026-11-20T06:00:00Z",
         "verified": true,
         "verifiedAt": "2026-11-20T06:00:00Z",
-        "verifiedBy": "dns",
-        "verifiedViaDomainUuid": "example"
+        "verifiedBy": "dns"
       },
       "siteUuid": "example",
       "watch": "website"
@@ -688,8 +690,6 @@
       "host": "example",
       "ownership": {
         "instructions": {
-          "dnsRecordName": "example",
-          "dnsRecordValue": "example",
           "fileContent": "example",
           "fileUrl": "example"
         },

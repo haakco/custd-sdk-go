@@ -205,10 +205,14 @@ returns a `*RequestError` whose `Problem.Code` is `SiteDomainNotVerifiedCode`.
 A system administrator names the tenant with `ClientConfig.ActingCompanySlug`.
 
 `Ownership.VerifiedBy` says how control was proven: `dns`, `file`, `attested`,
-`parent` (a verified parent domain, named by `VerifiedViaDomainUUID`) or
-`operator`. A site-bound broker credential holding `site_domains.attest` that
-has proven control itself calls `Attest` to verify the domain and its
-subdomains, and `Unattest` to withdraw; `Ownership.Attestation` shows the
+`parent` or `operator`. A host is verified by DNS through a proven company
+domain that covers it (`Admin.Domains`): `Ownership.CompanyDomainUUID` and
+`Ownership.CompanyDomain` name it, and `Ownership.Instructions.DNSRecordDomain`
+is the company domain the TXT record proves. The DNS instruction fields are
+empty when the company has no domain to prove for the host yet. Staff approve
+the company domain, not the Site domain. A site-bound broker credential holding
+`site_domains.attest` that has proven control itself calls `Attest` to verify
+that host, and `Unattest` to withdraw; `Ownership.Attestation` shows the
 standing attestation. A finding's `Rule` is one of the `SiteRule*` constants;
 key client-side fixes on those, never on the title.
 

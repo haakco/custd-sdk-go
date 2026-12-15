@@ -9,8 +9,9 @@ import (
 
 const siteDomainFixture = `{"domainUuid":"d-1","siteUuid":"s-1","host":"www.example.com",
 	"ownership":{"verified":true,"verifiedAt":"2026-11-10T08:00:00Z","verifiedBy":"dns",
-		"instructions":{"dnsRecordName":"_custd-verification.www.example.com",
-			"dnsRecordValue":"custd-verification=tok","fileUrl":"https://www.example.com/.well-known/custd-verification.txt",
+		"companyDomainUuid":"cd-1","companyDomain":"example.com",
+		"instructions":{"dnsRecordName":"_custd-challenge.example.com",
+			"dnsRecordValue":"custd-domain-verification=tok","dnsRecordDomain":"example.com","fileUrl":"https://www.example.com/.well-known/custd-verification.txt",
 			"fileContent":"tok"}},
 	"audit":{"lastAuditedAt":"2026-11-11T08:00:00Z","lastSummary":{"high":1,"medium":2,"low":0,"info":3,
 		"pagesChecked":4,"requests":9,"truncated":false}},
@@ -83,7 +84,12 @@ func TestSiteDomainResponsesDecode(t *testing.T) {
 		t.Fatal(err)
 	}
 	summary := domain.Audit.LastSummary
-	if !domain.Ownership.Verified || domain.Ownership.Instructions.FileContent != "tok" ||
+	ownership := domain.Ownership
+	if ownership.CompanyDomainUUID != "cd-1" || ownership.CompanyDomain != "example.com" ||
+		ownership.Instructions.DNSRecordDomain != "example.com" {
+		t.Fatalf("ownership = %+v", ownership)
+	}
+	if !ownership.Verified || ownership.Instructions.FileContent != "tok" ||
 		summary == nil || summary.High != 1 || summary.PagesChecked != 4 || domain.CreatedAt.IsZero() {
 		t.Fatalf("domain = %+v", domain)
 	}

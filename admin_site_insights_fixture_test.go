@@ -29,7 +29,8 @@ func recordedFixture(t *testing.T, name, key string) string {
 }
 
 // A broker attests and withdraws on the domain's attestation route; the recorded domain
-// decodes its attestation, and a subdomain names the parent that verifies it.
+// decodes its attestation without DNS instructions, and a subdomain names the company domain
+// whose record verifies it.
 func TestSiteDomainAttestationRoutesAndOwnershipDecode(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, siteInsightsFixture(t, "domain"))
 	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
@@ -49,14 +50,19 @@ func TestSiteDomainAttestationRoutesAndOwnershipDecode(t *testing.T) {
 		attestation.ClientID != "awthy-site-broker" || attestation.AttestedAt.IsZero() {
 		t.Fatalf("ownership = %+v", attested.Ownership)
 	}
+	if instructions := attested.Ownership.Instructions; instructions.DNSRecordName != "" || instructions.FileURL == "" {
+		t.Fatalf("instructions = %+v", instructions)
+	}
 
-	doer.body = siteInsightsFixture(t, "parentVerifiedDomain")
+	doer.body = siteInsightsFixture(t, "companyDomainVerifiedDomain")
 	child, err := domains.Get(ctx, "d-3")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if child.Ownership.VerifiedBy != "parent" || child.Ownership.Attestation != nil ||
-		child.Ownership.VerifiedViaDomainUUID != "0198a3b2-0000-7000-8000-000000000001" {
+	if child.Ownership.VerifiedBy != AdminSiteDomainVerifiedByDNS || child.Ownership.Attestation != nil ||
+		child.Ownership.CompanyDomainUUID != "0198a3b2-0000-7000-8000-000000000a01" ||
+		child.Ownership.CompanyDomain != "example.com" ||
+		child.Ownership.Instructions.DNSRecordDomain != "example.com" {
 		t.Fatalf("ownership = %+v", child.Ownership)
 	}
 }
