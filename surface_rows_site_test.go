@@ -1056,6 +1056,14 @@ var siteDomainSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api PUT /api/v1/site-domains/{domainUuid}/settings",
+		path: "/api/v1/site-domains/a1/settings",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.UpdateSettings(context.Background(), "a1", AdminSiteDomainSettings{})
+			return err
+		},
+	},
+	{
 		id:   "admin-api DELETE /api/v1/site-domains/{domainUuid}/status-page",
 		path: "/api/v1/site-domains/a1/status-page",
 		call: func(e *surfaceEnv) error {

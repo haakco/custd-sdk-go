@@ -615,6 +615,7 @@
     "admin-api PUT /api/v1/site-domains/{domainUuid}/rankings/keywords/{keywordUuid}",
     "admin-api PUT /api/v1/site-domains/{domainUuid}/saved-reports/{reportUuid}",
     "admin-api PUT /api/v1/site-domains/{domainUuid}/search/{provider}",
+    "admin-api PUT /api/v1/site-domains/{domainUuid}/settings",
     "admin-api PUT /api/v1/site-domains/{domainUuid}/status-page",
     "analytics-api GET /api/v1/analytics/active-now",
     "analytics-api GET /api/v1/analytics/dashboard-summary",

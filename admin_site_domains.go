@@ -35,6 +35,14 @@ type AdminSiteDomainCreate struct {
 	Host     string `json:"host"`
 	// Watch defaults to AdminSiteDomainWatchWebsite on the server when empty.
 	Watch AdminSiteDomainWatch `json:"watch,omitempty"`
+	// AddressKind defaults to AdminSiteDomainAddressKindCanonical on the server when empty.
+	AddressKind AdminSiteDomainAddressKind `json:"addressKind,omitempty"`
+}
+
+// AdminSiteDomainSettings updates a claimed domain's watch mode and/or addressKind.
+type AdminSiteDomainSettings struct {
+	Watch       *AdminSiteDomainWatch       `json:"watch,omitempty"`
+	AddressKind *AdminSiteDomainAddressKind `json:"addressKind,omitempty"`
 }
 
 // AdminSiteDomainWatch is what Custd checks about a domain.
@@ -43,8 +51,19 @@ type AdminSiteDomainWatch string
 // The values of AdminSiteDomain.Watch.
 const (
 	AdminSiteDomainWatchWebsite AdminSiteDomainWatch = "website"
+	// AdminSiteDomainWatchUptime runs scheduled availability and TLS checks without audits or RUM.
+	AdminSiteDomainWatchUptime AdminSiteDomainWatch = "uptime"
 	// AdminSiteDomainWatchRecords reads DNS only, for a domain with no website.
 	AdminSiteDomainWatchRecords AdminSiteDomainWatch = "records"
+)
+
+// AdminSiteDomainAddressKind classifies whether a domain is canonical or a temporary address.
+type AdminSiteDomainAddressKind string
+
+// The values of AdminSiteDomain.AddressKind.
+const (
+	AdminSiteDomainAddressKindCanonical AdminSiteDomainAddressKind = "canonical"
+	AdminSiteDomainAddressKindTemporary AdminSiteDomainAddressKind = "temporary"
 )
 
 // AdminSiteDomainVerification tells the tenant how to prove control: publish either
@@ -118,14 +137,15 @@ type AdminSiteDomainAudit struct {
 // control, its latest audit and its uptime, certificate and warming checks. Only a
 // verified domain is audited or checked. Watch is empty from a server older than the field.
 type AdminSiteDomain struct {
-	DomainUUID string                   `json:"domainUuid"`
-	SiteUUID   string                   `json:"siteUuid"`
-	Host       string                   `json:"host"`
-	Watch      AdminSiteDomainWatch     `json:"watch"`
-	Ownership  AdminSiteDomainOwnership `json:"ownership"`
-	Audit      AdminSiteDomainAudit     `json:"audit"`
-	Checks     AdminSiteDomainChecks    `json:"checks"`
-	CreatedAt  time.Time                `json:"createdAt"`
+	DomainUUID  string                     `json:"domainUuid"`
+	SiteUUID    string                     `json:"siteUuid"`
+	Host        string                     `json:"host"`
+	Watch       AdminSiteDomainWatch       `json:"watch"`
+	AddressKind AdminSiteDomainAddressKind `json:"addressKind"`
+	Ownership   AdminSiteDomainOwnership   `json:"ownership"`
+	Audit       AdminSiteDomainAudit       `json:"audit"`
+	Checks      AdminSiteDomainChecks      `json:"checks"`
+	CreatedAt   time.Time                  `json:"createdAt"`
 }
 
 // AdminSiteDomainList lists one site's domains.
@@ -220,6 +240,15 @@ func (c *SiteDomainAdminClient) Get(ctx context.Context, domainUUID string) (*Ad
 func (c *SiteDomainAdminClient) Verify(ctx context.Context, domainUUID string) (*AdminSiteDomain, error) {
 	var domain AdminSiteDomain
 	err := c.request(ctx, http.MethodPost, siteDomainPath(domainUUID)+"/verify", nil, &domain)
+	return &domain, err
+}
+
+// UpdateSettings updates how Custd watches a claimed domain and whether it is canonical or temporary.
+func (c *SiteDomainAdminClient) UpdateSettings(
+	ctx context.Context, domainUUID string, req AdminSiteDomainSettings,
+) (*AdminSiteDomain, error) {
+	var domain AdminSiteDomain
+	err := c.request(ctx, http.MethodPut, siteDomainPath(domainUUID)+"/settings", req, &domain)
 	return &domain, err
 }
 

@@ -34,6 +34,12 @@ func TestSiteDomainOperationsSendTheirRoutesWithActingCompany(t *testing.T) {
 		func() error { _, err := domains.List(ctx, "s-1"); return err },
 		func() error { _, err := domains.Get(ctx, "d-1"); return err },
 		func() error { _, err := domains.Verify(ctx, "d-1"); return err },
+		func() error {
+			watch := AdminSiteDomainWatchUptime
+			kind := AdminSiteDomainAddressKindTemporary
+			_, err := domains.UpdateSettings(ctx, "d-1", AdminSiteDomainSettings{Watch: &watch, AddressKind: &kind})
+			return err
+		},
 		func() error { _, err := domains.RequestAudit(ctx, "d-1"); return err },
 		func() error { _, err := domains.ListFindings(ctx, "d-1", AdminSiteFindingStateAll); return err },
 		func() error { return domains.Delete(ctx, "d-1") },
@@ -49,6 +55,7 @@ func TestSiteDomainOperationsSendTheirRoutesWithActingCompany(t *testing.T) {
 		"GET " + base + "?companySlug=acme&siteUuid=s-1",
 		"GET " + base + "/d-1?companySlug=acme",
 		"POST " + base + "/d-1/verify?companySlug=acme",
+		"PUT " + base + "/d-1/settings?companySlug=acme",
 		"POST " + base + "/d-1/audit?companySlug=acme",
 		"GET " + base + "/d-1/findings?companySlug=acme&state=all",
 		"DELETE " + base + "/d-1?companySlug=acme",

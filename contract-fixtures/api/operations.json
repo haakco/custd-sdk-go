@@ -8662,6 +8662,21 @@
       "example": "examples/setSiteCheckMode.json"
     },
     {
+      "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/settings",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/site-domains/{domainUuid}/settings",
+      "sdk": "required",
+      "operationId": "updateSiteDomainSettings",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/updateSiteDomainSettings.json"
+    },
+    {
       "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/dns-expectations",
       "service": "admin-api",
       "method": "PUT",

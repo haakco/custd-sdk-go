@@ -95,7 +95,8 @@
       "verifiedBy": "dns"
     },
     "siteUuid": "example",
-    "watch": "website"
+    "watch": "website",
+    "addressKind": "canonical"
   },
   "minimal": {
     "audit": {},
@@ -119,6 +120,7 @@
       "verified": true
     },
     "siteUuid": "example",
-    "watch": "website"
+    "watch": "website",
+    "addressKind": "canonical"
   }
 }
