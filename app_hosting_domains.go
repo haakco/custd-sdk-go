@@ -12,7 +12,7 @@ type AppHostingDomainState string
 
 // Domain states.
 const (
-	// AppHostingDomainProofNeeded waits for the ownership record.
+	// AppHostingDomainProofNeeded waits for the company domain's ownership record.
 	AppHostingDomainProofNeeded AppHostingDomainState = "proof_needed"
 	// AppHostingDomainDNSPending waits for DNS to point at the app.
 	AppHostingDomainDNSPending AppHostingDomainState = "dns_pending"
@@ -46,13 +46,17 @@ type AppHostingDomainRecord struct {
 }
 
 // AppHostingDomain is one of the app's own domains, with the DNS records to add now.
+// CompanyDomain is the company domain that covers the name, or the one to prove first. In
+// proof_needed, Records carries that company domain's TXT record, which proves every name under
+// it; Records is empty when the record is not known until the next check.
 type AppHostingDomain struct {
-	ID       string                   `json:"id"`
-	Hostname string                   `json:"hostname"`
-	Target   AppHostingDomainTarget   `json:"target"`
-	State    AppHostingDomainState    `json:"state"`
-	Records  []AppHostingDomainRecord `json:"records"`
-	Main     bool                     `json:"main"`
+	ID            string                   `json:"id"`
+	Hostname      string                   `json:"hostname"`
+	Target        AppHostingDomainTarget   `json:"target"`
+	State         AppHostingDomainState    `json:"state"`
+	Records       []AppHostingDomainRecord `json:"records"`
+	Main          bool                     `json:"main"`
+	CompanyDomain string                   `json:"companyDomain,omitempty"`
 }
 
 // AppHostingDomainList is the app's own domains, oldest first.
@@ -65,7 +69,8 @@ func (h *AppHostingClient) Domains(ctx context.Context, env AppHostingEnvironmen
 	return appHostingRequest[AppHostingDomainList](ctx, h, http.MethodGet, env, "/domains", nil)
 }
 
-// AddDomain adds a domain and returns the DNS record that proves its ownership.
+// AddDomain adds a domain. A name a proven company domain covers goes straight on to its routing
+// records; otherwise it returns the company domain's TXT record, which proves every name under it.
 func (h *AppHostingClient) AddDomain(ctx context.Context, env AppHostingEnvironment, request AppHostingDomainRequest) (*AppHostingDomain, error) {
 	return appHostingRequest[AppHostingDomain](ctx, h, http.MethodPost, env, "/domains", request)
 }

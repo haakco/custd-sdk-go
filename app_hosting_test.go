@@ -102,3 +102,24 @@ func TestAppHostingLogHistoryAndDatabaseRestoreAndSchedules(t *testing.T) {
 		t.Fatal("RunScheduleNow accepted an empty key")
 	}
 }
+
+// A domain names the company domain whose record proves it, and a domain without one still decodes.
+func TestAppHostingDomainReadsTheCompanyDomain(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"domains":[`+
+		`{"id":"d1","hostname":"app.example.com","target":"pages","state":"proof_needed","main":true,`+
+		`"companyDomain":"example.com","records":[{"purpose":"ownership","type":"TXT",`+
+		`"name":"_custd-challenge.example.com","value":"custd-domain-verification=tok"}]},`+
+		`{"id":"d2","hostname":"api.example.org","target":"server","state":"proof_needed","main":false,"records":[]}]}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+
+	list, err := client.AppHosting.Domains(context.Background(), appHostingSurfaceEnv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := list.Domains[0]; got.CompanyDomain != "example.com" || got.Records[0].Name != "_custd-challenge.example.com" {
+		t.Fatalf("covered = %+v", got)
+	}
+	if got := list.Domains[1]; got.CompanyDomain != "" || len(got.Records) != 0 {
+		t.Fatalf("unknown = %+v", got)
+	}
+}
