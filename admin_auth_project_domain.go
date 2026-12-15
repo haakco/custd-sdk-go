@@ -98,36 +98,29 @@ const (
 	// AuthProjectDomainBusyCode is the 409 an operation carries while reconciliation is already
 	// running. Read the domain again once it finishes.
 	AuthProjectDomainBusyCode = "auth_domain_busy"
-	// AuthProjectDomainUnverifiedCode is the 422 a bind carries for a Site domain whose control the
-	// tenant has not yet proven.
+	// AuthProjectDomainUnverifiedCode is the 422 a bind carries for a host no proven company domain of
+	// the company covers. The problem names the company domain to prove first.
 	AuthProjectDomainUnverifiedCode = "auth_domain_unverified"
 	// AuthProjectDomainUnavailableCode is the 503 a deployment answers when it cannot provision
 	// authentication domains at all.
 	AuthProjectDomainUnavailableCode = "auth_domain_unavailable"
 )
 
-// AuthProjectDomainBindRequest reserves a hostname using the environment's
-// tenant-owned Site domain as the source of authority.
+// AuthProjectDomainBindRequest reserves a hostname for the environment. The host must be covered by a
+// proven company domain of the same company (the domain itself or a parent of it), proven by its
+// _custd-challenge.<domain> TXT record.
 type AuthProjectDomainBindRequest struct {
-	SiteDomainID string `json:"siteDomainId"`
-	Host         string `json:"host"`
+	Host string `json:"host"`
 }
 
-// AuthDomainDNSProof is the TXT record the domain administrator publishes.
-type AuthDomainDNSProof struct {
-	RecordName  string `json:"recordName"`
-	RecordValue string `json:"recordValue"`
-}
-
-// AuthDomainBinding is the current issuer binding and DNS instructions, plus the realm admission it
+// AuthDomainBinding is the current issuer binding and its CNAME target, plus the realm admission it
 // holds. Every domain route answers with it, including MintDomain and the image override routes.
 // SlotRef is the stored claim and IntentRevision the domain intent revision the claim was written
-// at, so a remediation compares the revision instead of the presentation one. DNSProof is nil and
-// SiteDomainID is empty for a platform-generated hostname, which needs no record published.
+// at, so a remediation compares the revision instead of the presentation one. DNSTarget is the one
+// record a bound host needs; a platform-generated hostname needs none.
 type AuthDomainBinding struct {
 	EnvironmentID        string                     `json:"environmentId"`
 	SlotRef              string                     `json:"slotRef,omitempty"`
-	SiteDomainID         string                     `json:"siteDomainId,omitempty"`
 	Host                 string                     `json:"host"`
 	Issuer               string                     `json:"issuer"`
 	Status               AuthProjectDomainStatus    `json:"status"`
@@ -135,7 +128,6 @@ type AuthDomainBinding struct {
 	IntentRevision       int64                      `json:"intentRevision"`
 	Images               AuthDomainImages           `json:"images"`
 	DNSTarget            string                     `json:"dnsTarget,omitempty"`
-	DNSProof             *AuthDomainDNSProof        `json:"dnsProof,omitempty"`
 	CreatedAt            time.Time                  `json:"createdAt"`
 	ObservedAt           *time.Time                 `json:"observedAt,omitempty"`
 	CertificateExpiresAt *time.Time                 `json:"certificateExpiresAt,omitempty"`
@@ -148,7 +140,8 @@ func (c *AuthProjectAdminClient) GetEnvironmentAuthDomain(
 	return c.authDomainRequest(ctx, http.MethodGet, authProjectEnvironmentPath(projectID, environmentID)+"/domain", nil, options)
 }
 
-// BindEnvironmentAuthDomain reserves a hostname and returns the DNS records needed for activation.
+// BindEnvironmentAuthDomain reserves a hostname a proven company domain covers and returns the CNAME
+// target the host needs for activation.
 func (c *AuthProjectAdminClient) BindEnvironmentAuthDomain(
 	ctx context.Context, projectID, environmentID string, request AuthProjectDomainBindRequest, options AuthProjectRequestOptions,
 ) (*AuthDomainBinding, error) {
