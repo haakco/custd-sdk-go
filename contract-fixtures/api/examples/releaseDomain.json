@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "companySlug": "example",
+    "holdings": [
+      {
+        "companyName": "example",
+        "companySlug": "example",
+        "inUse": "dns_points_here",
+        "inUseDetail": "example",
+        "permanent": "example",
+        "reference": "example",
+        "state": "held",
+        "stops": "example",
+        "surface": "app"
+      }
+    ],
+    "name": "example"
+  },
+  "minimal": {
+    "companySlug": "example",
+    "holdings": null,
+    "name": "example"
+  }
+}

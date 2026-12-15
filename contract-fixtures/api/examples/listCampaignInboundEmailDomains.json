@@ -2,16 +2,20 @@
   "maximal": {
     "domains": [
       {
+        "companyDomain": "example",
         "createdAt": "2026-11-20T06:00:00Z",
         "deliverWebhook": true,
         "domain": "example",
         "emitContactEvent": true,
+        "proofRecord": {
+          "name": "example",
+          "type": "TXT",
+          "value": "example"
+        },
         "retentionDays": 1,
         "revokedAt": "2026-11-20T06:00:00Z",
         "updatedAt": "2026-11-20T06:00:00Z",
         "uuid": "example",
-        "verificationHost": "example",
-        "verificationToken": "example",
         "verifiedAt": "2026-11-20T06:00:00Z"
       }
     ]

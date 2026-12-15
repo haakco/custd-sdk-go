@@ -209,13 +209,16 @@ type AppHostingDatabaseExport struct {
 	RequestedAt   *time.Time `json:"requestedAt,omitempty"`
 	CompletedAt   *time.Time `json:"completedAt,omitempty"`
 	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
+	CapturedAt    *time.Time `json:"capturedAt,omitempty"`
 	SizeBytes     *int64     `json:"sizeBytes,omitempty"`
 	FailureReason string     `json:"failureReason,omitempty"`
+	SourceLabel   string     `json:"sourceLabel,omitempty"`
 	ID            string     `json:"id"`
 	Status        string     `json:"status"`
 	Format        string     `json:"format"`
 	RestoreTool   string     `json:"restoreTool"`
 	Downloadable  bool       `json:"downloadable"`
+	Restorable    bool       `json:"restorable,omitempty"`
 }
 
 // AppHostingDatabaseExportList is the app's exports, newest first.

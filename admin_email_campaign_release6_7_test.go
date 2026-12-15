@@ -21,7 +21,7 @@ func TestCampaignRelease6OperationsEncodePathsBodiesAndQueries(t *testing.T) {
 		t.Fatalf("check email addresses: %+v, %v", checked, err)
 	}
 
-	const domainJSON = `{"uuid":"dom/1","domain":"reply.example.test","verificationHost":"_custd-inbound.reply.example.test","verificationToken":"custd-inbound-verify=tok","emitContactEvent":true,"deliverWebhook":false,"retentionDays":14,"createdAt":"2026-12-11T10:00:00Z","updatedAt":"2026-12-11T10:00:00Z"}`
+	const domainJSON = `{"uuid":"dom/1","domain":"reply.example.test","companyDomain":"example.test","proofRecord":{"type":"TXT","name":"_custd-challenge.example.test","value":"custd-domain-verification=tok"},"emitContactEvent":true,"deliverWebhook":false,"retentionDays":14,"createdAt":"2026-12-11T10:00:00Z","updatedAt":"2026-12-11T10:00:00Z"}`
 	doer.body = `{"domains":[` + domainJSON + `]}`
 	domains, err := client.ListInboundEmailDomains(ctx, company)
 	if err != nil || len(domains.Domains) != 1 || domains.Domains[0].Domain != "reply.example.test" {
@@ -43,7 +43,8 @@ func TestCampaignRelease6OperationsEncodePathsBodiesAndQueries(t *testing.T) {
 
 	doer.status, doer.body = http.StatusOK, domainJSON
 	verified, err := client.VerifyInboundEmailDomain(ctx, company, "dom/1")
-	if err != nil || verified.VerificationHost != "_custd-inbound.reply.example.test" {
+	if err != nil || verified.VerifiedAt != nil || verified.CompanyDomain != "example.test" || verified.ProofRecord == nil ||
+		*verified.ProofRecord != (CompanyDomainRecord{Type: "TXT", Name: "_custd-challenge.example.test", Value: "custd-domain-verification=tok"}) {
 		t.Fatalf("verify inbound domain: %+v, %v", verified, err)
 	}
 

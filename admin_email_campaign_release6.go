@@ -60,19 +60,22 @@ type CampaignEmailAddressCheckResponse struct {
 	Results []CampaignEmailAddressCheckResult `json:"results"`
 }
 
-// CampaignInboundEmailDomain describes one tenant-registered inbound reply domain.
+// CampaignInboundEmailDomain describes one tenant-registered inbound reply domain. A proven company
+// domain verifies it: CompanyDomain names the one that covers it, or the one to prove, and while it
+// is unverified ProofRecord is that company domain's one TXT record, which proves it and every name
+// under it.
 type CampaignInboundEmailDomain struct {
-	UUID              string     `json:"uuid"`
-	Domain            string     `json:"domain"`
-	VerificationHost  string     `json:"verificationHost"`
-	VerificationToken string     `json:"verificationToken"`
-	VerifiedAt        *time.Time `json:"verifiedAt,omitempty"`
-	EmitContactEvent  bool       `json:"emitContactEvent"`
-	DeliverWebhook    bool       `json:"deliverWebhook"`
-	RetentionDays     int        `json:"retentionDays"`
-	RevokedAt         *time.Time `json:"revokedAt,omitempty"`
-	CreatedAt         time.Time  `json:"createdAt"`
-	UpdatedAt         time.Time  `json:"updatedAt"`
+	UUID             string               `json:"uuid"`
+	Domain           string               `json:"domain"`
+	CompanyDomain    string               `json:"companyDomain,omitempty"`
+	ProofRecord      *CompanyDomainRecord `json:"proofRecord,omitempty"`
+	VerifiedAt       *time.Time           `json:"verifiedAt,omitempty"`
+	EmitContactEvent bool                 `json:"emitContactEvent"`
+	DeliverWebhook   bool                 `json:"deliverWebhook"`
+	RetentionDays    int                  `json:"retentionDays"`
+	RevokedAt        *time.Time           `json:"revokedAt,omitempty"`
+	CreatedAt        time.Time            `json:"createdAt"`
+	UpdatedAt        time.Time            `json:"updatedAt"`
 }
 
 // CampaignInboundEmailDomainList lists inbound reply domains registered for a company.
@@ -224,7 +227,9 @@ func (c *CampaignEmailAdminClient) CreateInboundEmailDomain(
 	return &out, err
 }
 
-// VerifyInboundEmailDomain checks DNS TXT verification for one inbound reply domain.
+// VerifyInboundEmailDomain verifies one inbound reply domain once a proven company domain covers it.
+// Until then it returns the domain unverified (VerifiedAt nil) with the company domain's ProofRecord
+// to publish; it is not an error. A verified domain is never checked again.
 func (c *CampaignEmailAdminClient) VerifyInboundEmailDomain(
 	ctx context.Context, companySlug, domainID string,
 ) (*CampaignInboundEmailDomain, error) {

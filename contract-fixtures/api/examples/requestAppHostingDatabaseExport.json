@@ -1,5 +1,6 @@
 {
   "maximal": {
+    "capturedAt": "2026-11-20T06:00:00Z",
     "completedAt": "2026-11-20T06:00:00Z",
     "downloadable": true,
     "expiresAt": "2026-11-20T06:00:00Z",
@@ -7,8 +8,10 @@
     "format": "example",
     "id": "0198a3b2-0000-7000-8000-000000000001",
     "requestedAt": "2026-11-20T06:00:00Z",
+    "restorable": true,
     "restoreTool": "example",
     "sizeBytes": 1,
+    "sourceLabel": "example",
     "status": "example"
   },
   "minimal": {

@@ -1363,6 +1363,21 @@
       "example": "examples/getDataScopeResource.json"
     },
     {
+      "id": "admin-api GET /api/v1/admin/domain-holders",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/domain-holders",
+      "sdk": "required",
+      "operationId": "listDomainHolders",
+      "query": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "example": "examples/listDomainHolders.json"
+    },
+    {
       "id": "admin-api GET /api/v1/admin/email-relay/{tenantSlug}",
       "service": "admin-api",
       "method": "GET",
@@ -5531,6 +5546,15 @@
           "required": false
         }
       ]
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/domain-releases",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/domain-releases",
+      "sdk": "required",
+      "operationId": "releaseDomain",
+      "example": "examples/releaseDomain.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/email-relay/{tenantSlug}/test-send",

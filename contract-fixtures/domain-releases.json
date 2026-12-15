@@ -1,0 +1,59 @@
+{
+  "holders": {
+    "name": "www.avantetravel.co.za",
+    "holders": [
+      {
+        "companySlug": "avante",
+        "companyName": "Avante Travel",
+        "surface": "app",
+        "reference": "019b2200-0000-7000-8000-000000000001",
+        "state": "held",
+        "stops": "The app stops answering on www.avantetravel.co.za.",
+        "permanent": "The app's certificate for the name is deleted."
+      },
+      {
+        "companySlug": "avante",
+        "companyName": "Avante Travel",
+        "surface": "reply_email",
+        "reference": "019b2200-0000-7000-8000-000000000002",
+        "state": "held",
+        "inUse": "mail_routes_here",
+        "inUseDetail": "MX for www.avantetravel.co.za points at mx.custd.com.",
+        "stops": "Replies to www.avantetravel.co.za are no longer received."
+      }
+    ]
+  },
+  "emptyHolders": {
+    "name": "nobody.example.com",
+    "holders": null
+  },
+  "release": {
+    "name": "www.avantetravel.co.za",
+    "companySlug": "avante",
+    "holdings": [
+      {
+        "companySlug": "avante",
+        "companyName": "Avante Travel",
+        "surface": "company_domain",
+        "reference": "019b2200-0000-7000-8000-000000000003",
+        "state": "released",
+        "stops": "The company domain no longer covers names under it."
+      },
+      {
+        "companySlug": "avante",
+        "companyName": "Avante Travel",
+        "surface": "sign_in",
+        "reference": "019b2200-0000-7000-8000-000000000004",
+        "state": "releasing",
+        "stops": "People can no longer sign in at www.avantetravel.co.za."
+      }
+    ]
+  },
+  "inUseProblem": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "domain release: www.avantetravel.co.za still sends mail here; change its DNS first",
+    "code": "domain_in_use"
+  }
+}

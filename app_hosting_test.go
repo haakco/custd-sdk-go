@@ -2,9 +2,11 @@ package custd
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 // A secret value travels only in the request body: a refusal must not carry it into the error a
@@ -121,5 +123,52 @@ func TestAppHostingDomainReadsTheCompanyDomain(t *testing.T) {
 	}
 	if got := list.Domains[1]; got.CompanyDomain != "" || len(got.Records) != 0 {
 		t.Fatalf("unknown = %+v", got)
+	}
+}
+
+func TestAppHostingDatabaseExportRoundTripsOptionalFields(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"exports":[`+
+		`{"id":"exp-1","status":"ready","format":"pg_dump_custom","restoreTool":"pg_restore","downloadable":true,`+
+		`"sourceLabel":"scheduled-backup","capturedAt":"2026-12-15T10:30:00Z","restorable":true},`+
+		`{"id":"exp-2","status":"ready","format":"pg_dump_custom","restoreTool":"pg_restore","downloadable":true}]}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+
+	list, err := client.AppHosting.DatabaseExports(context.Background(), appHostingSurfaceEnv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list.Exports) != 2 {
+		t.Fatalf("len(exports) = %d, want 2", len(list.Exports))
+	}
+
+	full := list.Exports[0]
+	wantCaptured := time.Date(2026, 12, 15, 10, 30, 0, 0, time.UTC)
+	if full.SourceLabel != "scheduled-backup" || full.CapturedAt == nil || !full.CapturedAt.Equal(wantCaptured) || !full.Restorable {
+		t.Fatalf("full export = %+v", full)
+	}
+	encoded, err := json.Marshal(full)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var roundTripped AppHostingDatabaseExport
+	if err := json.Unmarshal(encoded, &roundTripped); err != nil {
+		t.Fatal(err)
+	}
+	if roundTripped.SourceLabel != "scheduled-backup" || roundTripped.CapturedAt == nil || !roundTripped.CapturedAt.Equal(wantCaptured) || !roundTripped.Restorable {
+		t.Fatalf("round-tripped export = %+v", roundTripped)
+	}
+
+	legacy := list.Exports[1]
+	if legacy.SourceLabel != "" || legacy.CapturedAt != nil || legacy.Restorable {
+		t.Fatalf("legacy export = %+v", legacy)
+	}
+	legacyEncoded, err := json.Marshal(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, omitted := range []string{"sourceLabel", "capturedAt", "restorable"} {
+		if strings.Contains(string(legacyEncoded), `"`+omitted+`"`) {
+			t.Fatalf("legacy marshal unexpectedly included %s: %s", omitted, legacyEncoded)
+		}
 	}
 }
