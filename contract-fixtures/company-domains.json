@@ -1,0 +1,68 @@
+{
+  "unproven": {
+    "companyDomainUuid": "019b2100-0000-7000-8000-000000000001",
+    "name": "avantetravel.co.za",
+    "state": "unproven",
+    "lastCheckedAt": "2026-12-15T08:05:00Z",
+    "lastCheckFailure": "No TXT record at _custd-challenge.avantetravel.co.za.",
+    "record": {
+      "type": "TXT",
+      "name": "_custd-challenge.avantetravel.co.za",
+      "value": "custd-domain-verification=Zx81kQ"
+    },
+    "createdAt": "2026-12-15T08:00:00Z"
+  },
+  "proven": {
+    "companyDomainUuid": "019b2100-0000-7000-8000-000000000001",
+    "name": "avantetravel.co.za",
+    "state": "proven",
+    "provenAt": "2026-12-15T08:10:00Z",
+    "provenBy": "operator",
+    "lastCheckedAt": "2026-12-15T08:05:00Z",
+    "record": {
+      "type": "TXT",
+      "name": "_custd-challenge.avantetravel.co.za",
+      "value": "custd-domain-verification=Zx81kQ"
+    },
+    "createdAt": "2026-12-15T08:00:00Z"
+  },
+  "list": {
+    "domains": [
+      {
+        "companyDomainUuid": "019b2100-0000-7000-8000-000000000001",
+        "name": "avantetravel.co.za",
+        "state": "proven",
+        "provenAt": "2026-12-15T08:10:00Z",
+        "provenBy": "dns",
+        "lastCheckedAt": "2026-12-15T08:10:00Z",
+        "record": {
+          "type": "TXT",
+          "name": "_custd-challenge.avantetravel.co.za",
+          "value": "custd-domain-verification=Zx81kQ"
+        },
+        "createdAt": "2026-12-15T08:00:00Z"
+      },
+      {
+        "companyDomainUuid": "019b2100-0000-7000-8000-000000000002",
+        "name": "go.example.com",
+        "state": "unproven",
+        "record": {
+          "type": "TXT",
+          "name": "_custd-challenge.go.example.com",
+          "value": "custd-domain-verification=Pq22mR"
+        },
+        "createdAt": "2026-12-15T09:00:00Z"
+      }
+    ]
+  },
+  "emptyList": {
+    "domains": null
+  },
+  "publicSuffixProblem": {
+    "type": "about:blank",
+    "title": "Unprocessable Entity",
+    "status": 422,
+    "detail": "company domain: nobody owns a shared ending such as co.za or github.io; give your own domain",
+    "code": "company_domain_public_suffix"
+  }
+}

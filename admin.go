@@ -110,6 +110,7 @@ type AdminClient struct {
 	ManagedAudit             *ManagedAuditAdminClient
 	ProtectedDomains         *ProtectedDomainAdminClient
 	ProtectedDomainSync      *ProtectedDomainSyncClient
+	Domains                  *CompanyDomainAdminClient
 	Ingest                   *IngestAdminClient
 
 	// Surfaces added for custdctl parity (M6.2). Each returns
@@ -181,6 +182,7 @@ func newAdminClient(client *CustdClient) *AdminClient {
 	admin.ManagedAudit = &ManagedAuditAdminClient{admin: admin}
 	admin.ProtectedDomains = &ProtectedDomainAdminClient{admin: admin}
 	admin.ProtectedDomainSync = &ProtectedDomainSyncClient{admin: admin}
+	admin.Domains = &CompanyDomainAdminClient{admin: admin}
 	admin.Ingest = &IngestAdminClient{admin: admin}
 	admin.Impersonation = &ImpersonationAdminClient{admin: admin}
 	admin.Webhooks = &NotificationWebhookAdminClient{admin: admin}

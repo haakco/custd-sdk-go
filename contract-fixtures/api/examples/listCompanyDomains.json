@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "domains": [
+      {
+        "companyDomainUuid": "0198a3b2-0000-7000-8000-000000000001",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "lastCheckFailure": "example",
+        "lastCheckedAt": "2026-11-20T06:00:00Z",
+        "name": "example",
+        "provenAt": "2026-11-20T06:00:00Z",
+        "provenBy": "dns",
+        "record": {
+          "name": "example",
+          "type": "TXT",
+          "value": "example"
+        },
+        "state": "proven"
+      }
+    ]
+  },
+  "minimal": {
+    "domains": null
+  }
+}

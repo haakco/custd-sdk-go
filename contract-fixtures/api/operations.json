@@ -445,6 +445,23 @@
       ]
     },
     {
+      "id": "admin-api DELETE /api/v1/domains/{domainUuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/domains/{domainUuid}",
+      "sdk": "required",
+      "operationId": "deleteCompanyDomain"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/domains/{domainUuid}/approval",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/domains/{domainUuid}/approval",
+      "sdk": "required",
+      "operationId": "withdrawCompanyDomainApproval",
+      "example": "examples/withdrawCompanyDomainApproval.json"
+    },
+    {
       "id": "admin-api DELETE /api/v1/producer-provisioning/{clientId}",
       "service": "admin-api",
       "method": "DELETE",
@@ -3236,6 +3253,24 @@
         }
       ],
       "example": "examples/getDataSpaceSigningStatus.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/domains",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/domains",
+      "sdk": "required",
+      "operationId": "listCompanyDomains",
+      "example": "examples/listCompanyDomains.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/domains/{domainUuid}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/domains/{domainUuid}",
+      "sdk": "required",
+      "operationId": "getCompanyDomain",
+      "example": "examples/getCompanyDomain.json"
     },
     {
       "id": "admin-api GET /api/v1/error-issues",
@@ -7450,6 +7485,33 @@
         }
       ],
       "example": "examples/adoptDataSpaceSite.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/domains",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/domains",
+      "sdk": "required",
+      "operationId": "createCompanyDomain",
+      "example": "examples/createCompanyDomain.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/domains/{domainUuid}/approval",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/domains/{domainUuid}/approval",
+      "sdk": "required",
+      "operationId": "approveCompanyDomain",
+      "example": "examples/approveCompanyDomain.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/domains/{domainUuid}/check",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/domains/{domainUuid}/check",
+      "sdk": "required",
+      "operationId": "checkCompanyDomain",
+      "example": "examples/checkCompanyDomain.json"
     },
     {
       "id": "admin-api POST /api/v1/error-issues/{issueUuid}/state",
