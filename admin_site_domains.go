@@ -148,7 +148,7 @@ type AdminSiteDomain struct {
 	CreatedAt   time.Time                  `json:"createdAt"`
 }
 
-// AdminSiteDomainList lists one site's domains.
+// AdminSiteDomainList lists one Site's domains, or every Site's the caller can see.
 type AdminSiteDomainList struct {
 	Domains []AdminSiteDomain `json:"domains"`
 }
@@ -215,8 +215,9 @@ func (c *SiteDomainAdminClient) Create(ctx context.Context, req AdminSiteDomainC
 	return &domain, err
 }
 
-// List returns one site's domains. A site-bound credential (site_domains.manage) may pass an
-// empty siteUUID and gets its own Site's domains; naming another Site is a not-found error.
+// List returns one Site's domains, or with an empty siteUUID every Site's in one request; each
+// domain names its SiteUUID. A site-bound credential (site_domains.manage) always gets only its
+// own Site's domains; naming another Site is a not-found error.
 func (c *SiteDomainAdminClient) List(ctx context.Context, siteUUID string) (*AdminSiteDomainList, error) {
 	var domains AdminSiteDomainList
 	path := siteDomainsPath
