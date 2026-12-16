@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "domain": "example",
+    "holdings": [
+      {
+        "companyName": "example",
+        "name": "example",
+        "permanent": "example",
+        "refusal": "record_published",
+        "refusalDetail": "example",
+        "state": "held",
+        "stops": "example",
+        "surface": "app"
+      }
+    ]
+  },
+  "minimal": {
+    "domain": "example",
+    "holdings": null
+  }
+}

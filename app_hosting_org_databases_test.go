@@ -1,0 +1,69 @@
+package custd
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestAppHostingOrgDatabasesAndStorageFixture(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "contract-fixtures", "app-hosting.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Declaration          AppHostingDeclaration               `json:"declaration"`
+		OrgDatabase          AppHostingOrgDatabase               `json:"orgDatabase"`
+		OrgDatabaseList      AppHostingOrgDatabaseList           `json:"orgDatabaseList"`
+		FleetMigration       AppHostingFleetMigration            `json:"fleetMigration"`
+		ScopedRestoreRequest AppHostingOrgDatabaseRestoreRequest `json:"scopedRestoreRequest"`
+		ScopedRestore        AppHostingScopedDatabaseRestore     `json:"scopedRestore"`
+		RetireRequest        AppHostingOrgDatabaseRetireRequest  `json:"retireRequest"`
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	if fixture.Declaration.Database == nil || !fixture.Declaration.Database.PerOrganisation || len(fixture.Declaration.Storage) != 1 {
+		t.Fatalf("declaration = %+v", fixture.Declaration)
+	}
+	orgID := fixture.OrgDatabase.OrganisationUUID
+	migID := fixture.FleetMigration.MigrationUUID
+	doer := newCaptureDoer(http.StatusOK, `{"orgDatabases":[],"migrationUuid":"`+migID+`","organisationUuid":"`+orgID+`","uuid":"r-1","status":"completed"}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+	ctx := context.Background()
+
+	if _, err := client.AppHosting.EnsureOrgDatabase(ctx, appHostingSurfaceEnv, " "); err == nil {
+		t.Fatal("EnsureOrgDatabase accepted empty org UUID")
+	}
+	if _, err := client.AppHosting.ListOrgDatabases(ctx, appHostingSurfaceEnv); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.AppHosting.EnsureOrgDatabase(ctx, appHostingSurfaceEnv, orgID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.AppHosting.OrgDatabase(ctx, appHostingSurfaceEnv, orgID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.AppHosting.StartOrgDatabaseFleetMigration(ctx, appHostingSurfaceEnv, "5"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.AppHosting.OrgDatabaseFleetMigration(ctx, appHostingSurfaceEnv, migID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.AppHosting.RetryOrgDatabaseFleetMigration(ctx, appHostingSurfaceEnv, migID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.AppHosting.RestoreOrgDatabase(ctx, appHostingSurfaceEnv, orgID, fixture.ScopedRestoreRequest); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.AppHosting.RetireOrgDatabase(ctx, appHostingSurfaceEnv, orgID, fixture.RetireRequest); err != nil {
+		t.Fatal(err)
+	}
+	if len(doer.requests) != 8 || !strings.HasSuffix(doer.requests[7].URL, "/org-databases/"+orgID+"/retire") {
+		t.Fatalf("unexpected requests: %+v", doer.requests)
+	}
+}

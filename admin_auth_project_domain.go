@@ -15,6 +15,9 @@ const (
 	AuthProjectDomainProofWithdrawn AuthProjectDomainStatus = "proof-withdrawn"
 	AuthProjectDomainDisabled       AuthProjectDomainStatus = "disabled"
 	AuthProjectDomainReleasing      AuthProjectDomainStatus = "releasing"
+	// AuthProjectDomainDNSRemoved means the sign-in domain's CNAME was removed, so sign-in on it is
+	// paused; it resumes on its own when the CNAME returns.
+	AuthProjectDomainDNSRemoved AuthProjectDomainStatus = "dns-removed"
 )
 
 // AuthProjectDomainLifecycle is the realm-level state an operator acts on. It is derived from the

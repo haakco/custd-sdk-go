@@ -1,0 +1,62 @@
+{
+  "preview": {
+    "domain": "avantetravel.co.za",
+    "holdings": [
+      {
+        "name": "www.avantetravel.co.za",
+        "companyName": "Old Avante Ltd",
+        "surface": "app",
+        "state": "held",
+        "stops": "The app stops answering on www.avantetravel.co.za.",
+        "permanent": "The app's certificate for the name is deleted."
+      },
+      {
+        "name": "login.avantetravel.co.za",
+        "companyName": "Old Avante Ltd",
+        "surface": "sign_in",
+        "state": "held",
+        "refusal": "record_published",
+        "refusalDetail": "Old Avante Ltd's own record for login.avantetravel.co.za is still published; ask them to remove it, then try again.",
+        "stops": "People can no longer sign in at login.avantetravel.co.za."
+      }
+    ]
+  },
+  "takeOver": {
+    "domain": "avantetravel.co.za",
+    "holdings": [
+      {
+        "name": "www.avantetravel.co.za",
+        "companyName": "Old Avante Ltd",
+        "surface": "app",
+        "state": "released",
+        "stops": "The app stops answering on www.avantetravel.co.za.",
+        "permanent": "The app's certificate for the name is deleted."
+      },
+      {
+        "name": "avantetravel.co.za",
+        "companyName": "Old Avante Ltd",
+        "surface": "company_domain",
+        "state": "releasing",
+        "stops": "The company domain no longer covers names under it."
+      }
+    ]
+  },
+  "emptyPreview": {
+    "domain": "go.example.com",
+    "holdings": null
+  },
+  "refusedProblem": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "domain takeover: another company holds names under avantetravel.co.za and none can be taken now",
+    "code": "domain_takeover_refused"
+  },
+  "proofMissingProblem": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "domain takeover: no TXT record at _custd-challenge.avantetravel.co.za now; publish it, then try again",
+    "code": "domain_proof_missing"
+  }
+}

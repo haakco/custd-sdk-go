@@ -91,12 +91,10 @@ func TestNativeSignInBrowserLoopbackFlow(t *testing.T) {
 	server := nativeSignInTestServer(t)
 	store := &MemoryNativeTokenStore{}
 	session := NewNativeSignIn(nativeRegistration(server.URL), store)
-	var announced string
+	announcedCh := make(chan string, 1)
 	var once sync.Once
 	go func() {
-		for announced == "" {
-			time.Sleep(time.Millisecond)
-		}
+		announced := <-announcedCh
 		parsed, err := url.Parse(announced)
 		if err != nil {
 			t.Errorf("authorization URL: %v", err)
@@ -106,18 +104,18 @@ func TestNativeSignInBrowserLoopbackFlow(t *testing.T) {
 			t.Errorf("authorization URL has no PKCE challenge: %s", announced)
 		}
 		callback := parsed.Query().Get("redirect_uri") + "?code=code-1&state=" + parsed.Query().Get("state")
-		once.Do(func() {
-			response, err := http.Get(callback) //nolint:bodyclose // test callback, drained below
-			if err != nil {
-				t.Errorf("callback get: %v", err)
-				return
-			}
-			_, _ = io.Copy(io.Discard, response.Body)
-			response.Body.Close()
-		})
+		response, err := http.Get(callback) //nolint:bodyclose // test callback, drained below
+		if err != nil {
+			t.Errorf("callback get: %v", err)
+			return
+		}
+		_, _ = io.Copy(io.Discard, response.Body)
+		response.Body.Close()
 	}()
 	access, err := session.SignIn(context.Background(), func(authorizationURL string) {
-		announced = authorizationURL
+		once.Do(func() {
+			announcedCh <- authorizationURL
+		})
 	})
 	if err != nil {
 		t.Fatalf("browser sign in: %v", err)

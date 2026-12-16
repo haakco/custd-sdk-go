@@ -3142,6 +3142,15 @@
       "example": "examples/getCompanyDomain.json"
     },
     {
+      "id": "admin-api GET /api/v1/domains/{domainUuid}/take-over",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/domains/{domainUuid}/take-over",
+      "sdk": "required",
+      "operationId": "previewCompanyDomainTakeover",
+      "example": "examples/previewCompanyDomainTakeover.json"
+    },
+    {
       "id": "admin-api GET /api/v1/error-issues",
       "service": "admin-api",
       "method": "GET",
@@ -7300,6 +7309,15 @@
       "sdk": "required",
       "operationId": "checkCompanyDomain",
       "example": "examples/checkCompanyDomain.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/domains/{domainUuid}/take-over",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/domains/{domainUuid}/take-over",
+      "sdk": "required",
+      "operationId": "takeOverCompanyDomain",
+      "example": "examples/takeOverCompanyDomain.json"
     },
     {
       "id": "admin-api POST /api/v1/error-issues/{issueUuid}/state",

@@ -58,4 +58,20 @@ var companyDomainSurfaceRows = []surfaceRow{
 			return err
 		},
 	},
+	{
+		id:   "admin-api GET /api/v1/domains/{domainUuid}/take-over",
+		path: "/api/v1/domains/u-1/take-over",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Domains.PreviewTakeover(context.Background(), "u-1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/domains/{domainUuid}/take-over",
+		path: "/api/v1/domains/u-1/take-over",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Domains.TakeOver(context.Background(), "u-1")
+			return err
+		},
+	},
 }

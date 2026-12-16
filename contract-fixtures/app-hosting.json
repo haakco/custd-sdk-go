@@ -1,0 +1,99 @@
+{
+  "declaration": {
+    "server": {
+      "repositorySelectionUuid": "sel-1",
+      "sourceRoot": "packages/server",
+      "runCommand": ["./server"],
+      "runtime": "go",
+      "healthPath": "/healthz",
+      "resources": {
+        "cpuRequestMillicores": 200,
+        "memoryRequestMib": 256
+      },
+      "port": 8080
+    },
+    "database": {
+      "engine": "postgres",
+      "extensions": ["pg_trgm"],
+      "migrationCommand": ["./server", "migrate"],
+      "perOrganisation": true
+    },
+    "storage": [
+      {
+        "key": "ocr_scratch",
+        "mountPath": "/data/scratch",
+        "sizeMib": 2048
+      }
+    ]
+  },
+  "orgDatabase": {
+    "companyUuid": "019a5a00-0000-7000-8000-0000000000c1",
+    "projectEnvironmentUuid": "019a5a00-0000-7000-8000-0000000000e1",
+    "organisationUuid": "019a5a00-0000-7000-8000-000000000101",
+    "databaseKey": "org_019a5a00000070008000000000000101",
+    "hostingDatabaseUuid": "hdb-101",
+    "state": "ready",
+    "readyForTraffic": true,
+    "currentRelease": "5",
+    "targetRelease": "5",
+    "lastMigrationRunName": "mig-run-1",
+    "lastMigrationExitCode": 0,
+    "createdAt": "2026-12-15T18:00:00Z",
+    "updatedAt": "2026-12-15T18:01:00Z"
+  },
+  "orgDatabaseList": {
+    "orgDatabases": [
+      {
+        "companyUuid": "019a5a00-0000-7000-8000-0000000000c1",
+        "projectEnvironmentUuid": "019a5a00-0000-7000-8000-0000000000e1",
+        "organisationUuid": "019a5a00-0000-7000-8000-000000000101",
+        "databaseKey": "org_019a5a00000070008000000000000101",
+        "hostingDatabaseUuid": "hdb-101",
+        "state": "ready",
+        "readyForTraffic": true,
+        "currentRelease": "5",
+        "targetRelease": "5",
+        "createdAt": "2026-12-15T18:00:00Z",
+        "updatedAt": "2026-12-15T18:01:00Z"
+      }
+    ]
+  },
+  "fleetMigration": {
+    "migrationUuid": "019a5a00-0000-7000-8000-000000000201",
+    "companyUuid": "019a5a00-0000-7000-8000-0000000000c1",
+    "projectEnvironmentUuid": "019a5a00-0000-7000-8000-0000000000e1",
+    "releaseVersion": "5",
+    "state": "completed",
+    "totalCount": 1,
+    "completedCount": 1,
+    "failedCount": 0,
+    "startedAt": "2026-12-15T18:00:00Z",
+    "completedAt": "2026-12-15T18:01:00Z",
+    "updatedAt": "2026-12-15T18:01:00Z",
+    "targets": [
+      {
+        "migrationUuid": "019a5a00-0000-7000-8000-000000000201",
+        "organisationUuid": "019a5a00-0000-7000-8000-000000000101",
+        "databaseKey": "org_019a5a00000070008000000000000101",
+        "state": "completed",
+        "hostingRunName": "mig-run-1",
+        "exitCode": 0,
+        "updatedAt": "2026-12-15T18:01:00Z"
+      }
+    ]
+  },
+  "scopedRestoreRequest": {
+    "recoveryTargetTime": "2026-12-15T17:55:00Z",
+    "confirm": true
+  },
+  "scopedRestore": {
+    "uuid": "019a5a00-0000-7000-8000-000000000301",
+    "databaseUuid": "hdb-101",
+    "status": "queued",
+    "recoveryTargetTime": "2026-12-15T17:55:00Z"
+  },
+  "retireRequest": {
+    "retainDays": 7,
+    "confirm": true
+  }
+}

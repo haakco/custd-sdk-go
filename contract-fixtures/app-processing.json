@@ -1,0 +1,102 @@
+{
+  "createJobRequest": {
+    "fileId": "file-1",
+    "organisationId": "01950000-0000-7000-8000-000000000001",
+    "mode": "auto",
+    "pipelineVersion": "v1",
+    "promptVersion": "v1",
+    "modelKey": "vision-default"
+  },
+  "jobQueued": {
+    "jobId": "job-1",
+    "appSlug": "meridian",
+    "status": "queued",
+    "companyId": "company-1",
+    "projectId": "project-1",
+    "environmentId": "env-1",
+    "organisationId": "01950000-0000-7000-8000-000000000001",
+    "fileId": "file-1",
+    "versionId": "ver-1",
+    "sha256Hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "detectedContentType": "application/pdf",
+    "mode": "auto",
+    "pipelineVersion": "v1",
+    "promptVersion": "v1",
+    "modelKey": "vision-default",
+    "attemptCount": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costMicrosUsd": 0,
+    "billingStatus": "none",
+    "resultArtifactFileIds": [],
+    "createdAt": "2026-12-15T18:00:00Z",
+    "updatedAt": "2026-12-15T18:00:00Z"
+  },
+  "jobList": {
+    "jobs": [
+      {
+        "jobId": "job-1",
+        "appSlug": "meridian",
+        "status": "completed",
+        "companyId": "company-1",
+        "projectId": "project-1",
+        "environmentId": "env-1",
+        "organisationId": "01950000-0000-7000-8000-000000000001",
+        "fileId": "file-1",
+        "mode": "auto",
+        "pipelineVersion": "v1",
+        "promptVersion": "v1",
+        "tierUsed": "native_text",
+        "attemptCount": 1,
+        "inputTokens": 120,
+        "outputTokens": 45,
+        "costMicrosUsd": 350,
+        "billingStatus": "recorded",
+        "confidence": 0.94,
+        "extractedText": "Patient summary",
+        "resultArtifactFileIds": [
+          "artifact-1"
+        ],
+        "createdAt": "2026-12-15T18:00:00Z",
+        "updatedAt": "2026-12-15T18:00:05Z",
+        "completedAt": "2026-12-15T18:00:05Z"
+      }
+    ]
+  },
+  "status": {
+    "status": "ready",
+    "appSlug": "meridian",
+    "workerCount": 2
+  },
+  "mergeCandidatesRequest": {
+    "organisationId": "01950000-0000-7000-8000-000000000001",
+    "sourceResultUuids": [
+      "r1",
+      "r2"
+    ],
+    "textCandidateId": "r1",
+    "descriptionCandidateId": "r2"
+  },
+  "jobMerged": {
+    "jobId": "merged-1",
+    "appSlug": "meridian",
+    "status": "completed",
+    "companyId": "company-1",
+    "projectId": "project-1",
+    "environmentId": "env-1",
+    "organisationId": "01950000-0000-7000-8000-000000000001",
+    "fileId": "file-1",
+    "mode": "auto",
+    "pipelineVersion": "v1",
+    "promptVersion": "v1",
+    "attemptCount": 1,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costMicrosUsd": 0,
+    "billingStatus": "none",
+    "resultArtifactFileIds": [],
+    "createdAt": "2026-12-15T18:01:00Z",
+    "updatedAt": "2026-12-15T18:01:00Z",
+    "completedAt": "2026-12-15T18:01:00Z"
+  }
+}

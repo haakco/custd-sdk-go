@@ -51,6 +51,12 @@ const (
 	ProblemCodeInvalidScheduleRun = "invalid_schedule_run"
 	// ProblemCodeHostingConflict answers when an active conflicting run prevents queuing a run.
 	ProblemCodeHostingConflict = "hosting_conflict"
+	// ProblemCodeNotPerOrgDatabase refuses org-database calls when database.perOrganisation is false.
+	ProblemCodeNotPerOrgDatabase = "not_per_organisation_database"
+	// ProblemCodeOrgDBNotReady refuses operations before the organisation database is provisioned.
+	ProblemCodeOrgDBNotReady = "org_database_not_ready"
+	// ProblemCodeConfirmRequired refuses destructive org-database requests without confirm: true.
+	ProblemCodeConfirmRequired = "confirm_required"
 )
 
 // AppHostingEnvironment addresses one company's project environment.
@@ -62,9 +68,17 @@ type AppHostingEnvironment struct {
 // AppHostingDeclaration is what the environment's server-side app needs. A nil Database or Bucket
 // is not provisioned.
 type AppHostingDeclaration struct {
-	Database *AppHostingDatabase `json:"database,omitempty"`
-	Bucket   *AppHostingBucket   `json:"bucket,omitempty"`
-	Server   AppHostingServer    `json:"server"`
+	Database *AppHostingDatabase       `json:"database,omitempty"`
+	Bucket   *AppHostingBucket         `json:"bucket,omitempty"`
+	Storage  []AppHostingStorageVolume `json:"storage,omitempty"`
+	Server   AppHostingServer          `json:"server"`
+}
+
+// AppHostingStorageVolume declares one managed NVMe volume mounted under /data/*.
+type AppHostingStorageVolume struct {
+	Key       string `json:"key"`
+	MountPath string `json:"mountPath"`
+	SizeMib   int    `json:"sizeMib"`
 }
 
 // AppHostingServer is the app server. RepositorySelectionUUID comes from SelectRepository. Runtime
@@ -132,6 +146,7 @@ type AppHostingDatabase struct {
 	Engine           string   `json:"engine"`
 	Extensions       []string `json:"extensions,omitempty"`
 	MigrationCommand []string `json:"migrationCommand,omitempty"`
+	PerOrganisation  bool     `json:"perOrganisation,omitempty"`
 }
 
 // AppHostingBucket is the environment's private bucket, sized in GiB.

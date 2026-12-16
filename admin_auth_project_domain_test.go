@@ -26,6 +26,9 @@ func TestEnvironmentAuthDomainLifecycle(t *testing.T) {
 		{http.MethodGet, "", AuthProjectDomainActive, func(c *AuthProjectAdminClient) (*AuthDomainBinding, error) {
 			return c.GetEnvironmentAuthDomain(ctx, projectID, environmentID, options)
 		}},
+		{http.MethodGet, "", AuthProjectDomainDNSRemoved, func(c *AuthProjectAdminClient) (*AuthDomainBinding, error) {
+			return c.GetEnvironmentAuthDomain(ctx, projectID, environmentID, options)
+		}},
 		{http.MethodPut, "", AuthProjectDomainPending, func(c *AuthProjectAdminClient) (*AuthDomainBinding, error) {
 			return c.BindEnvironmentAuthDomain(ctx, projectID, environmentID, request, options)
 		}},
