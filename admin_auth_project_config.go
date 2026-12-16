@@ -104,6 +104,7 @@ type AuthProjectEnvironmentOrganisation struct {
 	Slug           string `json:"slug"`
 	Name           string `json:"name"`
 	IdentityPoolID string `json:"identityPoolId"`
+	MFARequired    bool   `json:"mfaRequired"`
 }
 
 // AuthProjectEnvironmentOrganisationList is the named list an environment's

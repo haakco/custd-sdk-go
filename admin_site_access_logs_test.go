@@ -28,7 +28,9 @@ func TestSiteTrafficDecodesCoverageAndAbsentDays(t *testing.T) {
 		t.Fatalf("days = %+v", traffic.Days)
 	}
 	if traffic.NotFoundPaths[1].Key != AdminSiteTrafficOtherKey || traffic.SlowPaths[0].MaxMs != 4100 ||
-		traffic.ReferrerClasses[1].Class != AdminSiteReferrerClassAI || traffic.Crawlers[1].Identity != AdminSiteCrawlerClaimsToBe {
+		traffic.SlowPaths[0].Method != "GET" || traffic.SlowPaths[0].PeakAt != "2026-11-16T14:00:00Z" ||
+		len(traffic.SlowPaths[0].Days) != 1 || traffic.ReferrerClasses[1].Class != AdminSiteReferrerClassAI ||
+		traffic.Crawlers[1].Identity != AdminSiteCrawlerClaimsToBe {
 		t.Fatalf("traffic lists = %+v", traffic)
 	}
 	doer.body = siteAccessLogsFixture(t, "trafficEmpty")

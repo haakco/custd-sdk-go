@@ -1,0 +1,23 @@
+{
+  "maximal": {
+    "companyId": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "enabled": true,
+    "endpointUrl": "example",
+    "environmentId": "example",
+    "eventTypes": [
+      "example"
+    ],
+    "id": "example",
+    "subscriptionId": "example"
+  },
+  "minimal": {
+    "companyId": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "enabled": true,
+    "endpointUrl": "example",
+    "environmentId": "example",
+    "eventTypes": null,
+    "id": "example"
+  }
+}

@@ -65,12 +65,14 @@ type AdminSiteTrafficCoverage struct {
 	Complete      bool `json:"complete"`
 }
 
-// AdminSiteTrafficTotals are a range's totals; P95Ms is nil when no request was timed.
+// AdminSiteTrafficTotals are a range's totals; P50Ms, P95Ms, and P99Ms are nil when no request was timed.
 type AdminSiteTrafficTotals struct {
 	Requests int64  `json:"requests"`
 	Bytes    int64  `json:"bytes"`
 	NotFound int64  `json:"notFound"`
+	P50Ms    *int64 `json:"p50Ms,omitempty"`
 	P95Ms    *int64 `json:"p95Ms,omitempty"`
+	P99Ms    *int64 `json:"p99Ms,omitempty"`
 }
 
 // AdminSiteTrafficDay is one UTC day (YYYY-MM-DD). Requests, Bytes and NotFound are nil when no
@@ -93,12 +95,28 @@ type AdminSiteTrafficCount struct {
 	Requests int64  `json:"requests"`
 }
 
+// AdminSiteTrafficSlowPathDay is one UTC day of response times for one slow path.
+type AdminSiteTrafficSlowPathDay struct {
+	Date     string `json:"date"`
+	Requests int64  `json:"requests"`
+	P50Ms    int64  `json:"p50Ms"`
+	P95Ms    int64  `json:"p95Ms"`
+	P99Ms    int64  `json:"p99Ms"`
+	MaxMs    int64  `json:"maxMs"`
+}
+
 // AdminSiteTrafficSlowPath is one slow path's request count and timings.
 type AdminSiteTrafficSlowPath struct {
-	Path     string `json:"path"`
-	Requests int64  `json:"requests"`
-	P95Ms    int64  `json:"p95Ms"`
-	MaxMs    int64  `json:"maxMs"`
+	Method    string                        `json:"method,omitempty"`
+	Path      string                        `json:"path"`
+	Requests  int64                         `json:"requests"`
+	P50Ms     *int64                        `json:"p50Ms,omitempty"`
+	P95Ms     int64                         `json:"p95Ms"`
+	P99Ms     *int64                        `json:"p99Ms,omitempty"`
+	MaxMs     int64                         `json:"maxMs"`
+	PeakAt    string                        `json:"peakAt,omitempty"`
+	PeakP95Ms *int64                        `json:"peakP95Ms,omitempty"`
+	Days      []AdminSiteTrafficSlowPathDay `json:"days,omitempty"`
 }
 
 // AdminSiteTrafficReferrerClass is one referrer class's request count.

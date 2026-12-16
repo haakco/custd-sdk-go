@@ -1,0 +1,28 @@
+{
+  "maximal": {
+    "created": 1,
+    "environmentId": "example",
+    "linked": 1,
+    "projectId": "example",
+    "refused": 1,
+    "results": [
+      {
+        "email": "example",
+        "principalId": "example",
+        "reason": "example",
+        "row": 1,
+        "status": "created"
+      }
+    ],
+    "total": 1
+  },
+  "minimal": {
+    "created": 1,
+    "environmentId": "example",
+    "linked": 1,
+    "projectId": "example",
+    "refused": 1,
+    "results": null,
+    "total": 1
+  }
+}

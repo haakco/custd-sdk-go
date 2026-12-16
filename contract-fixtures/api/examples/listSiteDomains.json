@@ -2,6 +2,7 @@
   "maximal": {
     "domains": [
       {
+        "addressKind": "canonical",
         "audit": {
           "lastAuditedAt": "2026-11-20T06:00:00Z",
           "lastFailure": "example",
@@ -97,8 +98,7 @@
           "verifiedBy": "dns"
         },
         "siteUuid": "example",
-        "watch": "website",
-        "addressKind": "canonical"
+        "watch": "website"
       }
     ]
   },

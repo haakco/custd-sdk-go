@@ -1,10 +1,10 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-13",
+    "apiReviewedAt": "2026-12-15",
     "sha256": {
-      "admin-api.openapi.yaml": "284d446d4ba5b373169cebaedd0f6f562db032c64a5c4891d3ea6aa8a29f36f9",
+      "admin-api.openapi.yaml": "190f310ed462a5fffd9fb906e159fe245eabc7777bb61c08c382c85e0b8261e3",
       "analytics-api.openapi.yaml": "d3ef87a69a0ce37c1972913a8c4861ce2f489337bcfc364d2cbf7d5890fda95d",
-      "api-operations.json": "b7693a01ee5da986589597f335dbfb9d00295ec613d7b87f0b31538e8a2c3ad4"
+      "api-operations.json": "3b8c4e230ee572cd32bb993e9f3931e11ea60e4ce844cc67eee7066cf79bdea9"
     }
   },
   "operations": [
@@ -144,6 +144,22 @@
       "sdk": "required",
       "operationId": "clearAuthProjectDomainImageOverride",
       "example": "examples/clearAuthProjectDomainImageOverride.json"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions/{permissionSlug}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions/{permissionSlug}",
+      "sdk": "required",
+      "operationId": "deleteAuthProjectPermission"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles/{roleId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles/{roleId}",
+      "sdk": "required",
+      "operationId": "deleteAuthProjectRole"
     },
     {
       "id": "admin-api DELETE /api/v1/admin/company-roles/{roleSlug}",
@@ -837,6 +853,10 @@
           "required": false
         },
         {
+          "name": "changesOnly",
+          "required": false
+        },
+        {
           "name": "limit",
           "required": false
         },
@@ -908,6 +928,10 @@
           "required": false
         },
         {
+          "name": "changesOnly",
+          "required": false
+        },
+        {
           "name": "format",
           "required": false
         }
@@ -947,6 +971,15 @@
         }
       ],
       "example": "examples/listAuthProjects.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/account-webhooks",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/account-webhooks",
+      "sdk": "required",
+      "operationId": "getAuthProjectAccountWebhook",
+      "example": "examples/getAuthProjectAccountWebhook.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/app-links",
@@ -1054,6 +1087,15 @@
       "example": "examples/listAuthEnvironmentOrganisations.json"
     },
     {
+      "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions",
+      "sdk": "required",
+      "operationId": "listAuthProjectPermissions",
+      "example": "examples/listAuthProjectPermissions.json"
+    },
+    {
       "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/principals",
       "service": "admin-api",
       "method": "GET",
@@ -1101,6 +1143,21 @@
         }
       ],
       "example": "examples/listAuthProjectAppReleases.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles",
+      "sdk": "required",
+      "operationId": "listAuthProjectRoles",
+      "query": [
+        {
+          "name": "organisationId",
+          "required": false
+        }
+      ],
+      "example": "examples/listAuthProjectRoles.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/status",
@@ -4562,6 +4619,15 @@
       "reason": "browser CORS preflight"
     },
     {
+      "id": "admin-api PATCH /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/organisations/{organisationId}",
+      "service": "admin-api",
+      "method": "PATCH",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/organisations/{organisationId}",
+      "sdk": "required",
+      "operationId": "updateAuthProjectOrganisation",
+      "example": "examples/updateAuthProjectOrganisation.json"
+    },
+    {
       "id": "admin-api PATCH /api/v1/admin/data-label-values/{valueUuid}",
       "service": "admin-api",
       "method": "PATCH",
@@ -5214,6 +5280,15 @@
       "example": "examples/previewAuthProject.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/principals/import",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/principals/import",
+      "sdk": "required",
+      "operationId": "importApplicationPrincipals",
+      "example": "examples/importApplicationPrincipals.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/principals/{providerSubject}/audiences/grant",
       "service": "admin-api",
       "method": "POST",
@@ -5272,6 +5347,15 @@
       "sdk": "required",
       "operationId": "verifyAuthProjectAppRelease",
       "example": "examples/verifyAuthProjectAppRelease.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles",
+      "sdk": "required",
+      "operationId": "createAuthProjectRole",
+      "example": "examples/createAuthProjectRole.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/bootstrap",
@@ -7988,6 +8072,14 @@
       "reason": "private mutual-TLS auth-domain actuator transport"
     },
     {
+      "id": "admin-api POST /auth-slots/rebind-directory",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/auth-slots/rebind-directory",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
       "id": "admin-api POST /auth-slots/stop",
       "service": "admin-api",
       "method": "POST",
@@ -8084,6 +8176,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api POST /internal/apps/server-credential-binding",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/apps/server-credential-binding",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api POST /internal/auth-domains/activation",
       "service": "admin-api",
       "method": "POST",
@@ -8128,6 +8228,22 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/internal/bootstrap/human-admin/rebind",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/company-domains/cover",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/company-domains/cover",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/files/authorize",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/files/authorize",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -8284,6 +8400,15 @@
       "reason": "OAuth 2.0 dynamic client registration protocol endpoint"
     },
     {
+      "id": "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/account-webhooks",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/account-webhooks",
+      "sdk": "required",
+      "operationId": "upsertAuthProjectAccountWebhook",
+      "example": "examples/upsertAuthProjectAccountWebhook.json"
+    },
+    {
       "id": "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/domain",
       "service": "admin-api",
       "method": "PUT",
@@ -8300,6 +8425,33 @@
       "sdk": "required",
       "operationId": "setAuthProjectDomainImageOverride",
       "example": "examples/setAuthProjectDomainImageOverride.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/memberships/{membershipId}/roles",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/memberships/{membershipId}/roles",
+      "sdk": "required",
+      "operationId": "setAuthProjectMembershipRoles",
+      "example": "examples/setAuthProjectMembershipRoles.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions/{permissionSlug}",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions/{permissionSlug}",
+      "sdk": "required",
+      "operationId": "upsertAuthProjectPermission",
+      "example": "examples/upsertAuthProjectPermission.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles/{roleId}",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles/{roleId}",
+      "sdk": "required",
+      "operationId": "updateAuthProjectRole",
+      "example": "examples/updateAuthProjectRole.json"
     },
     {
       "id": "admin-api PUT /api/v1/admin/company-roles/{roleSlug}",
@@ -8680,21 +8832,6 @@
       "example": "examples/setSiteCheckMode.json"
     },
     {
-      "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/settings",
-      "service": "admin-api",
-      "method": "PUT",
-      "path": "/api/v1/site-domains/{domainUuid}/settings",
-      "sdk": "required",
-      "operationId": "updateSiteDomainSettings",
-      "query": [
-        {
-          "name": "companySlug",
-          "required": false
-        }
-      ],
-      "example": "examples/updateSiteDomainSettings.json"
-    },
-    {
       "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/dns-expectations",
       "service": "admin-api",
       "method": "PUT",
@@ -8828,6 +8965,21 @@
         }
       ],
       "example": "examples/connectSiteSearch.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/settings",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/site-domains/{domainUuid}/settings",
+      "sdk": "required",
+      "operationId": "updateSiteDomainSettings",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/updateSiteDomainSettings.json"
     },
     {
       "id": "admin-api PUT /api/v1/site-domains/{domainUuid}/status-page",
@@ -9461,6 +9613,15 @@
       "example": "examples/listAppHostingEnvironments.json"
     },
     {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-backup-sources",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-backup-sources",
+      "sdk": "required",
+      "operationId": "listAppHostingDatabaseBackupSources",
+      "example": "examples/listAppHostingDatabaseBackupSources.json"
+    },
+    {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports",
       "service": "app-delivery",
       "method": "GET",
@@ -9547,6 +9708,27 @@
       "example": "examples/getAppHostingLogs.json"
     },
     {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases",
+      "sdk": "required"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrations/{migrationUuid}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrations/{migrationUuid}",
+      "sdk": "required"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}",
+      "sdk": "required"
+    },
+    {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/resources",
       "service": "app-delivery",
       "method": "GET",
@@ -9605,6 +9787,15 @@
       "path": "/metrics",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-backup-sources/refresh",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-backup-sources/refresh",
+      "sdk": "required",
+      "operationId": "refreshAppHostingDatabaseBackupSources",
+      "example": "examples/refreshAppHostingDatabaseBackupSources.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports",
@@ -9697,6 +9888,41 @@
       "example": "examples/selectAppHostingRepository.json"
     },
     {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases",
+      "sdk": "required"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrate",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrate",
+      "sdk": "required"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrations/{migrationUuid}/retry",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrations/{migrationUuid}/retry",
+      "sdk": "required"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}/restore",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}/restore",
+      "sdk": "required"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}/retire",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}/retire",
+      "sdk": "required"
+    },
+    {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/pause",
       "service": "app-delivery",
       "method": "POST",
@@ -9736,6 +9962,22 @@
       "path": "/api/v1/github/webhooks",
       "sdk": "excluded",
       "reason": "signed GitHub App webhook delivery; GitHub is its only caller"
+    },
+    {
+      "id": "app-delivery POST /internal/app-hosting/domain-holders",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/internal/app-hosting/domain-holders",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery POST /internal/app-hosting/domain-releases",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/internal/app-hosting/domain-releases",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
     },
     {
       "id": "app-delivery POST /internal/app-hosting/removals",

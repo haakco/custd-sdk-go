@@ -1,0 +1,16 @@
+{
+  "maximal": {
+    "identityPoolId": "example",
+    "mfaRequired": true,
+    "name": "example",
+    "organisationId": "example",
+    "slug": "example"
+  },
+  "minimal": {
+    "identityPoolId": "example",
+    "mfaRequired": true,
+    "name": "example",
+    "organisationId": "example",
+    "slug": "example"
+  }
+}

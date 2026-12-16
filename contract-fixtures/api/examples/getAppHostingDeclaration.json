@@ -33,6 +33,9 @@
           "memoryLimitMib": 1,
           "memoryRequestMib": 1
         },
+        "routes": [
+          "example"
+        ],
         "runCommand": [
           "example"
         ],

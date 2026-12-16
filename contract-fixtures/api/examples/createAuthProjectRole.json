@@ -1,0 +1,23 @@
+{
+  "maximal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "environmentId": "example",
+    "id": "example",
+    "isSystem": true,
+    "name": "example",
+    "organisationId": "example",
+    "permissions": [
+      "example"
+    ],
+    "slug": "example"
+  },
+  "minimal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "environmentId": "example",
+    "id": "example",
+    "isSystem": true,
+    "name": "example",
+    "permissions": null,
+    "slug": "example"
+  }
+}

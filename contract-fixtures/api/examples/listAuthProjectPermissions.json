@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "permissions": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "description": "example",
+        "environmentId": "example",
+        "id": "example",
+        "name": "example",
+        "permissionGroup": "example",
+        "slug": "example"
+      }
+    ],
+    "projectId": "example"
+  },
+  "minimal": {
+    "environmentId": "example",
+    "permissions": null,
+    "projectId": "example"
+  }
+}

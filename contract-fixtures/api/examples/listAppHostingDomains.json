@@ -2,16 +2,16 @@
   "maximal": {
     "domains": [
       {
-        "companyDomain": "example.com",
-        "hostname": "app.example.com",
+        "companyDomain": "example",
+        "hostname": "example",
         "id": "0198a3b2-0000-7000-8000-000000000001",
         "main": true,
         "records": [
           {
-            "name": "_custd-challenge.example.com",
+            "name": "example",
             "purpose": "ownership",
-            "type": "TXT",
-            "value": "custd-domain-verification=example"
+            "type": "example",
+            "value": "example"
           }
         ],
         "state": "proof_needed",

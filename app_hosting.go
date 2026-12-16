@@ -88,7 +88,9 @@ type AppHostingStorageVolume struct {
 // SystemPackages are up to 16 unique operating system package names the build installs. Secrets
 // name environment values whose values are written with SetSecret; the server starts once every one
 // has a value. DATABASE_URL, the S3_* names and CUSTD_* names are reserved and may not appear in
-// Env or Secrets.
+// Env or Secrets. Routes are up to 16 path prefixes on the app's own domain proxied to the server,
+// such as "/api/" for SPA + API or "/" for full SSR; empty means "/api/" with a static release and
+// "/" without one. Custd-owned paths (/.well-known/custd.json, /downloads/, /cards/) stay Custd's.
 type AppHostingServer struct {
 	RepositorySelectionUUID string                    `json:"repositorySelectionUuid"`
 	SourceRoot              string                    `json:"sourceRoot,omitempty"`
@@ -105,6 +107,7 @@ type AppHostingServer struct {
 	Schedules               []AppHostingSchedule      `json:"schedules,omitempty"`
 	Resources               AppHostingServerResources `json:"resources"`
 	Port                    int                       `json:"port"`
+	Routes                  []string                  `json:"routes,omitempty"`
 }
 
 // AppHostingSchedule is a named recurring job run from the app's release bundle.
@@ -233,7 +236,7 @@ type AppHostingDatabaseExport struct {
 	Format        string     `json:"format"`
 	RestoreTool   string     `json:"restoreTool"`
 	Downloadable  bool       `json:"downloadable"`
-	Restorable    bool       `json:"restorable,omitempty"`
+	Restorable    bool       `json:"restorable"`
 }
 
 // AppHostingDatabaseExportList is the app's exports, newest first.

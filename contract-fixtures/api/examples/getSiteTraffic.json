@@ -60,9 +60,24 @@
     ],
     "slowPaths": [
       {
+        "days": [
+          {
+            "date": "example",
+            "maxMs": 1,
+            "p50Ms": 1,
+            "p95Ms": 1,
+            "p99Ms": 1,
+            "requests": 1
+          }
+        ],
         "maxMs": 1,
+        "method": "example",
+        "p50Ms": 1,
         "p95Ms": 1,
+        "p99Ms": 1,
         "path": "example",
+        "peakAt": "example",
+        "peakP95Ms": 1,
         "requests": 1
       }
     ],
@@ -76,7 +91,9 @@
     "totals": {
       "bytes": 1,
       "notFound": 1,
+      "p50Ms": 1,
       "p95Ms": 1,
+      "p99Ms": 1,
       "requests": 1
     }
   },

@@ -86,7 +86,9 @@
       "requests": 5400,
       "bytes": 81000000,
       "notFound": 37,
-      "p95Ms": 750
+      "p50Ms": 180,
+      "p95Ms": 750,
+      "p99Ms": 1200
     },
     "days": [
       {
@@ -131,10 +133,25 @@
     ],
     "slowPaths": [
       {
+        "method": "GET",
         "path": "/search",
         "requests": 400,
+        "p50Ms": 420,
         "p95Ms": 1500,
-        "maxMs": 4100
+        "p99Ms": 3200,
+        "maxMs": 4100,
+        "peakAt": "2026-11-16T14:00:00Z",
+        "peakP95Ms": 2100,
+        "days": [
+          {
+            "date": "2026-11-16",
+            "requests": 400,
+            "p50Ms": 420,
+            "p95Ms": 1500,
+            "p99Ms": 3200,
+            "maxMs": 4100
+          }
+        ]
       }
     ],
     "countries": [

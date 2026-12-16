@@ -4,6 +4,7 @@
     "organisations": [
       {
         "identityPoolId": "example",
+        "mfaRequired": true,
         "name": "example",
         "organisationId": "example",
         "slug": "example"

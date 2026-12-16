@@ -18,6 +18,7 @@
     "downloadable": true,
     "format": "example",
     "id": "0198a3b2-0000-7000-8000-000000000001",
+    "restorable": true,
     "restoreTool": "example",
     "status": "example"
   }

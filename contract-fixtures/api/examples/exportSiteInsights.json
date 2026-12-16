@@ -1,6 +1,7 @@
 {
   "maximal": {
     "domain": {
+      "addressKind": "canonical",
       "audit": {
         "lastAuditedAt": "2026-11-20T06:00:00Z",
         "lastFailure": "example",
@@ -96,8 +97,7 @@
         "verifiedBy": "dns"
       },
       "siteUuid": "example",
-      "watch": "website",
-      "addressKind": "canonical"
+      "watch": "website"
     },
     "exportedAt": "2026-11-20T06:00:00Z",
     "monitoring": {
@@ -676,6 +676,7 @@
   },
   "minimal": {
     "domain": {
+      "addressKind": "canonical",
       "audit": {},
       "checks": {
         "mode": "paused",
@@ -697,8 +698,7 @@
         "verified": true
       },
       "siteUuid": "example",
-      "watch": "website",
-      "addressKind": "canonical"
+      "watch": "website"
     },
     "exportedAt": "2026-11-20T06:00:00Z",
     "monitoring": {

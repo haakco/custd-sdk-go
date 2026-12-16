@@ -166,7 +166,7 @@ func TestAppHostingDatabaseExportRoundTripsOptionalFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, omitted := range []string{"sourceLabel", "capturedAt", "restorable"} {
+	for _, omitted := range []string{"sourceLabel", "capturedAt"} {
 		if strings.Contains(string(legacyEncoded), `"`+omitted+`"`) {
 			t.Fatalf("legacy marshal unexpectedly included %s: %s", omitted, legacyEncoded)
 		}

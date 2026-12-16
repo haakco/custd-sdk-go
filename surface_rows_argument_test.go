@@ -309,7 +309,7 @@ var (
 	surfaceAuditOptions = AuditListOptions{
 		Scope: AuditScopeGlobal, AffectedTenantSlug: "a1", Since: "2026-11-01T00:00:00Z", Until: "2026-11-02T00:00:00Z",
 		ActorKind: "a2", ActorReference: "a3", Action: "a4", ResourceType: "a5", ResourceID: "a6",
-		Outcome: AuditOutcomeSuccess, CorrelationID: "a7", EnvironmentID: surfaceUUID, Limit: 5, Cursor: "a8",
+		Outcome: AuditOutcomeSuccess, CorrelationID: "a7", EnvironmentID: surfaceUUID, Limit: 5, Cursor: "a8", ChangesOnly: true,
 	}
 	surfaceReservationScope = ProducerReservationScope{ParentCompanySlug: "p1"}
 	surfaceUsageQuery       = UsageQuery{
