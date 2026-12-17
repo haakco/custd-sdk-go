@@ -7,7 +7,16 @@
         "status": "example",
         "statusMessage": "example",
         "usageStale": true,
-        "usedBytes": 1
+        "usedBytes": 1,
+        "versioning": {
+          "appliedAt": "2026-11-20T06:00:00Z",
+          "appliedMode": "enabled",
+          "appliedRetentionDays": 1,
+          "error": "example",
+          "mode": "enabled",
+          "noncurrentRetentionDays": 1,
+          "state": "applied"
+        }
       }
     ],
     "databases": [

@@ -9613,6 +9613,33 @@
       "example": "examples/listAppHostingEnvironments.json"
     },
     {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/bucket/versions",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/bucket/versions",
+      "sdk": "required",
+      "operationId": "listAppHostingBucketVersions",
+      "query": [
+        {
+          "name": "prefix",
+          "required": false
+        },
+        {
+          "name": "keyMarker",
+          "required": false
+        },
+        {
+          "name": "versionIdMarker",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listAppHostingBucketVersions.json"
+    },
+    {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-backup-sources",
       "service": "app-delivery",
       "method": "GET",
@@ -9787,6 +9814,15 @@
       "path": "/metrics",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/bucket/restore",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/bucket/restore",
+      "sdk": "required",
+      "operationId": "restoreAppHostingBucketObject",
+      "example": "examples/restoreAppHostingBucketObject.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-backup-sources/refresh",

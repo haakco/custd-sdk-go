@@ -172,3 +172,55 @@ func TestAppHostingDatabaseExportRoundTripsOptionalFields(t *testing.T) {
 		}
 	}
 }
+
+func TestAppHostingBucketVersioningAndObjectRecovery(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"versions":[{"key":"uploads/a.pdf","versionId":"v1","isLatest":true,"isDeleteMarker":false,"size":42,"lastModified":"2026-12-17T06:00:00Z","etag":"\"abc\""}],"nextKeyMarker":"uploads/a.pdf","nextVersionIdMarker":"v1","truncated":true}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+
+	if _, err := client.AppHosting.BucketVersions(context.Background(), appHostingSurfaceEnv, AppHostingBucketVersionQuery{Limit: -1}); err == nil {
+		t.Fatal("BucketVersions accepted negative limit")
+	}
+	page, err := client.AppHosting.BucketVersions(context.Background(), appHostingSurfaceEnv, AppHostingBucketVersionQuery{
+		Prefix: "uploads/", KeyMarker: "uploads/a", VersionIDMarker: "v0", Limit: 25,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(doer.requests[0].URL, appHostingSurfacePath+"/bucket/versions?keyMarker=uploads%2Fa&limit=25&prefix=uploads%2F&versionIdMarker=v0") {
+		t.Fatalf("bucket versions url = %s", doer.requests[0].URL)
+	}
+	if !page.Truncated || page.NextKeyMarker != "uploads/a.pdf" || len(page.Versions) != 1 || page.Versions[0].VersionID != "v1" {
+		t.Fatalf("page = %+v", page)
+	}
+
+	restoreDoer := newCaptureDoer(http.StatusOK, `{"key":"uploads/a.pdf","sourceVersionId":"v1","restoredVersionId":"v2","etag":"\"abc\"","restoredAt":"2026-12-17T06:05:00Z"}`)
+	restoreClient := newAdminTestClient(t, restoreDoer, "http://localhost:8080")
+	if _, err := restoreClient.AppHosting.RestoreBucketObject(context.Background(), appHostingSurfaceEnv, AppHostingBucketObjectRestoreRequest{Key: " ", VersionID: "v1", Confirm: true}); err == nil {
+		t.Fatal("RestoreBucketObject accepted empty key")
+	}
+	if _, err := restoreClient.AppHosting.RestoreBucketObject(context.Background(), appHostingSurfaceEnv, AppHostingBucketObjectRestoreRequest{Key: "uploads/a.pdf", VersionID: " ", Confirm: true}); err == nil {
+		t.Fatal("RestoreBucketObject accepted empty version id")
+	}
+	res, err := restoreClient.AppHosting.RestoreBucketObject(context.Background(), appHostingSurfaceEnv, AppHostingBucketObjectRestoreRequest{
+		Key: "uploads/a.pdf", VersionID: "v1", Confirm: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body := string(restoreDoer.requests[0].Body); body != `{"key":"uploads/a.pdf","versionId":"v1","confirm":true}` {
+		t.Fatalf("restore body = %s", body)
+	}
+	if res.RestoredVersionID != "v2" || res.SourceVersionID != "v1" {
+		t.Fatalf("restore = %+v", res)
+	}
+
+	resourcesDoer := newCaptureDoer(http.StatusOK, `{"databases":[],"buckets":[{"name":"b1","status":"ready","capacityBytes":1073741824,"usageStale":false,"versioning":{"mode":"enabled","noncurrentRetentionDays":30,"state":"applied","appliedMode":"enabled","appliedRetentionDays":30,"appliedAt":"2026-12-17T06:00:00Z"}}]}`)
+	resourcesClient := newAdminTestClient(t, resourcesDoer, "http://localhost:8080")
+	resources, err := resourcesClient.AppHosting.Resources(context.Background(), appHostingSurfaceEnv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resources.Buckets) != 1 || resources.Buckets[0].Versioning == nil || resources.Buckets[0].Versioning.State != AppHostingBucketVersioningStateApplied {
+		t.Fatalf("resources = %+v", resources.Buckets)
+	}
+}

@@ -57,6 +57,18 @@ const (
 	ProblemCodeOrgDBNotReady = "org_database_not_ready"
 	// ProblemCodeConfirmRequired refuses destructive org-database requests without confirm: true.
 	ProblemCodeConfirmRequired = "confirm_required"
+	// ProblemCodeBucketNotDeclared refuses bucket operations when the environment has no bucket.
+	ProblemCodeBucketNotDeclared = "bucket_not_declared"
+	// ProblemCodeBucketRestoreNotConfirmed refuses a bucket object restore without confirm: true.
+	ProblemCodeBucketRestoreNotConfirmed = "bucket_restore_not_confirmed"
+	// ProblemCodeInvalidBucketRestoreRequest refuses a bucket object restore missing key or versionId.
+	ProblemCodeInvalidBucketRestoreRequest = "invalid_bucket_restore_request"
+	// ProblemCodeBucketObjectNotFound answers when the named object or version does not exist.
+	ProblemCodeBucketObjectNotFound = "bucket_object_not_found"
+	// ProblemCodeInvalidBucketVersionQuery refuses malformed bucket version listing parameters.
+	ProblemCodeInvalidBucketVersionQuery = "invalid_bucket_version_query"
+	// ProblemCodeBucketOperationRefused is Hosting's refusal of a bucket object operation.
+	ProblemCodeBucketOperationRefused = "bucket_operation_refused"
 )
 
 // AppHostingEnvironment addresses one company's project environment.
@@ -152,9 +164,25 @@ type AppHostingDatabase struct {
 	PerOrganisation  bool     `json:"perOrganisation,omitempty"`
 }
 
-// AppHostingBucket is the environment's private bucket, sized in GiB.
+// AppHostingBucket versioning modes and status states.
+const (
+	AppHostingBucketVersioningOff       = "off"
+	AppHostingBucketVersioningEnabled   = "enabled"
+	AppHostingBucketVersioningSuspended = "suspended"
+
+	AppHostingBucketVersioningStateNotConfigured = "not_configured"
+	AppHostingBucketVersioningStatePending       = "pending"
+	AppHostingBucketVersioningStateApplied       = "applied"
+	AppHostingBucketVersioningStateDegraded      = "degraded"
+	AppHostingBucketVersioningStateRefused       = "refused"
+)
+
+// AppHostingBucket is the environment's private bucket, sized in GiB, with optional object
+// versioning and noncurrent version retention (1..365 days).
 type AppHostingBucket struct {
-	PackageGib int `json:"packageGib"`
+	Versioning              string `json:"versioning,omitempty"`
+	PackageGib              int    `json:"packageGib"`
+	NoncurrentRetentionDays int    `json:"noncurrentRetentionDays,omitempty"`
 }
 
 // AppHostingDeclarationResponse is the recorded declaration revision.
@@ -290,14 +318,26 @@ type AppHostingDatabaseStatus struct {
 	Extensions        []string                  `json:"extensions"`
 }
 
+// AppHostingBucketVersioningStatus is one bucket's declared and applied object versioning state.
+type AppHostingBucketVersioningStatus struct {
+	AppliedAt               *time.Time `json:"appliedAt,omitempty"`
+	NoncurrentRetentionDays *int       `json:"noncurrentRetentionDays,omitempty"`
+	AppliedRetentionDays    *int       `json:"appliedRetentionDays,omitempty"`
+	AppliedMode             string     `json:"appliedMode,omitempty"`
+	Error                   string     `json:"error,omitempty"`
+	Mode                    string     `json:"mode"`
+	State                   string     `json:"state"`
+}
+
 // AppHostingBucketStatus is one bucket's state and usage.
 type AppHostingBucketStatus struct {
-	UsedBytes     *int64 `json:"usedBytes,omitempty"`
-	Name          string `json:"name"`
-	Status        string `json:"status"`
-	StatusMessage string `json:"statusMessage,omitempty"`
-	CapacityBytes int64  `json:"capacityBytes"`
-	UsageStale    bool   `json:"usageStale"`
+	UsedBytes     *int64                            `json:"usedBytes,omitempty"`
+	Versioning    *AppHostingBucketVersioningStatus `json:"versioning,omitempty"`
+	Name          string                            `json:"name"`
+	Status        string                            `json:"status"`
+	StatusMessage string                            `json:"statusMessage,omitempty"`
+	CapacityBytes int64                             `json:"capacityBytes"`
+	UsageStale    bool                              `json:"usageStale"`
 }
 
 // AppHostingGitHubConnect is the Custd GitHub App install URL to open in a browser, and its expiry.

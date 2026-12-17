@@ -134,4 +134,16 @@ var appHostingSurfaceRows = []surfaceRow{
 		_, err := e.client.AppHosting.RunScheduleNow(context.Background(), appHostingSurfaceEnv, "cleanup")
 		return err
 	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/bucket/versions", path: appHostingSurfacePath + "/bucket/versions", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.BucketVersions(context.Background(), appHostingSurfaceEnv, AppHostingBucketVersionQuery{
+			Prefix: "uploads/", KeyMarker: "uploads/a", VersionIDMarker: "v0", Limit: 25,
+		})
+		return err
+	}},
+	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/bucket/restore", path: appHostingSurfacePath + "/bucket/restore", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.RestoreBucketObject(context.Background(), appHostingSurfaceEnv, AppHostingBucketObjectRestoreRequest{
+			Key: "uploads/a", VersionID: "v1", Confirm: true,
+		})
+		return err
+	}},
 }

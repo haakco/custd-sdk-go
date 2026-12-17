@@ -1,0 +1,13 @@
+{
+  "maximal": {
+    "etag": "example",
+    "key": "example",
+    "restoredAt": "2026-11-20T06:00:00Z",
+    "restoredVersionId": "example",
+    "sourceVersionId": "example"
+  },
+  "minimal": {
+    "key": "example",
+    "sourceVersionId": "example"
+  }
+}

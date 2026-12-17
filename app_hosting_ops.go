@@ -104,6 +104,51 @@ type AppHostingScheduleRunAccepted struct {
 	Message     string `json:"message"`
 }
 
+// AppHostingBucketVersionQuery filters and paginates object versions in the environment's bucket.
+type AppHostingBucketVersionQuery struct {
+	Prefix          string
+	KeyMarker       string
+	VersionIDMarker string
+	Limit           int
+}
+
+// AppHostingBucketObjectVersion is one version (or delete marker) of an object in the bucket.
+type AppHostingBucketObjectVersion struct {
+	LastModified   *time.Time `json:"lastModified,omitempty"`
+	ETag           string     `json:"etag,omitempty"`
+	Key            string     `json:"key"`
+	VersionID      string     `json:"versionId"`
+	Size           int64      `json:"size"`
+	IsLatest       bool       `json:"isLatest"`
+	IsDeleteMarker bool       `json:"isDeleteMarker"`
+}
+
+// AppHostingBucketObjectVersionPage is a page of object versions in the environment's bucket.
+type AppHostingBucketObjectVersionPage struct {
+	NextKeyMarker       string                          `json:"nextKeyMarker,omitempty"`
+	NextVersionIDMarker string                          `json:"nextVersionIdMarker,omitempty"`
+	Versions            []AppHostingBucketObjectVersion `json:"versions"`
+	Truncated           bool                            `json:"truncated"`
+}
+
+// AppHostingBucketObjectRestoreRequest restores a prior version of a bucket object. Confirm must
+// be true.
+type AppHostingBucketObjectRestoreRequest struct {
+	Key       string `json:"key"`
+	VersionID string `json:"versionId"`
+	Confirm   bool   `json:"confirm"`
+}
+
+// AppHostingBucketObjectRestore is the result of restoring a prior object version as the current
+// object.
+type AppHostingBucketObjectRestore struct {
+	RestoredAt        *time.Time `json:"restoredAt,omitempty"`
+	ETag              string     `json:"etag,omitempty"`
+	Key               string     `json:"key"`
+	SourceVersionID   string     `json:"sourceVersionId"`
+	RestoredVersionID string     `json:"restoredVersionId,omitempty"`
+}
+
 // LogHistory reads retained container log lines for one window.
 func (h *AppHostingClient) LogHistory(
 	ctx context.Context, env AppHostingEnvironment, options AppHostingLogHistoryOptions,
@@ -187,6 +232,40 @@ func (h *AppHostingClient) RunScheduleNow(
 	)
 }
 
+// BucketVersions lists object versions in the project environment's private bucket.
+func (h *AppHostingClient) BucketVersions(
+	ctx context.Context, env AppHostingEnvironment, query AppHostingBucketVersionQuery,
+) (*AppHostingBucketObjectVersionPage, error) {
+	if query.Limit < 0 {
+		return nil, validationErrorf("custd: app hosting bucket version limit must be positive")
+	}
+	suffix := "/bucket/versions"
+	if encoded := encodeAppHostingBucketVersionQuery(query); encoded != "" {
+		suffix += "?" + encoded
+	}
+	return appHostingRequest[AppHostingBucketObjectVersionPage](ctx, h, http.MethodGet, env, suffix, nil)
+}
+
+// RestoreBucketObject restores a prior version of a bucket object as the current object.
+func (h *AppHostingClient) RestoreBucketObject(
+	ctx context.Context, env AppHostingEnvironment, request AppHostingBucketObjectRestoreRequest,
+) (*AppHostingBucketObjectRestore, error) {
+	key := strings.TrimSpace(request.Key)
+	if key == "" {
+		return nil, validationErrorf("custd: app hosting bucket object restore needs a key")
+	}
+	versionID := strings.TrimSpace(request.VersionID)
+	if versionID == "" {
+		return nil, validationErrorf("custd: app hosting bucket object restore needs a version id")
+	}
+	payload := AppHostingBucketObjectRestoreRequest{
+		Key:       key,
+		VersionID: versionID,
+		Confirm:   request.Confirm,
+	}
+	return appHostingRequest[AppHostingBucketObjectRestore](ctx, h, http.MethodPost, env, "/bucket/restore", payload)
+}
+
 func (h *AppHostingClient) appHostingScheduleAction(
 	ctx context.Context, env AppHostingEnvironment, key, action string,
 ) error {
@@ -220,6 +299,23 @@ func encodeAppHostingLogHistoryQuery(options AppHostingLogHistoryOptions) string
 	}
 	if options.Limit > 0 {
 		values.Set("limit", strconv.Itoa(options.Limit))
+	}
+	return values.Encode()
+}
+
+func encodeAppHostingBucketVersionQuery(query AppHostingBucketVersionQuery) string {
+	values := url.Values{}
+	if query.Prefix != "" {
+		values.Set("prefix", query.Prefix)
+	}
+	if query.KeyMarker != "" {
+		values.Set("keyMarker", query.KeyMarker)
+	}
+	if query.VersionIDMarker != "" {
+		values.Set("versionIdMarker", query.VersionIDMarker)
+	}
+	if query.Limit > 0 {
+		values.Set("limit", strconv.Itoa(query.Limit))
 	}
 	return values.Encode()
 }
