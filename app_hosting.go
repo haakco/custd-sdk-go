@@ -156,12 +156,14 @@ type AppHostingEnvVar struct {
 }
 
 // AppHostingDatabase is the app's PostgreSQL database. MigrationCommand runs once per release
-// before it serves; a failed run keeps the previous release serving.
+// before it serves; a failed run keeps the previous release serving. StorageGib is the database
+// server's data disk in whole GiB (1-1024); nil omits it and the server uses its default of 2.
 type AppHostingDatabase struct {
 	Engine           string   `json:"engine"`
 	Extensions       []string `json:"extensions,omitempty"`
 	MigrationCommand []string `json:"migrationCommand,omitempty"`
 	PerOrganisation  bool     `json:"perOrganisation,omitempty"`
+	StorageGib       *int     `json:"storageGib,omitempty"`
 }
 
 // AppHostingBucket versioning modes and status states.

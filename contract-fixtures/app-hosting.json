@@ -16,7 +16,8 @@
       "engine": "postgres",
       "extensions": ["pg_trgm"],
       "migrationCommand": ["./server", "migrate"],
-      "perOrganisation": true
+      "perOrganisation": true,
+      "storageGib": 8
     },
     "storage": [
       {

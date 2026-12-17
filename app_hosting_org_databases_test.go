@@ -30,6 +30,7 @@ func TestAppHostingOrgDatabasesAndStorageFixture(t *testing.T) {
 	if fixture.Declaration.Database == nil || !fixture.Declaration.Database.PerOrganisation || len(fixture.Declaration.Storage) != 1 {
 		t.Fatalf("declaration = %+v", fixture.Declaration)
 	}
+	assertDatabaseStorageGib(t, fixture.Declaration.Database)
 	orgID := fixture.OrgDatabase.OrganisationUUID
 	migID := fixture.FleetMigration.MigrationUUID
 	doer := newCaptureDoer(http.StatusOK, `{"orgDatabases":[],"migrationUuid":"`+migID+`","organisationUuid":"`+orgID+`","uuid":"r-1","status":"completed"}`)
@@ -65,5 +66,27 @@ func TestAppHostingOrgDatabasesAndStorageFixture(t *testing.T) {
 	}
 	if len(doer.requests) != 8 || !strings.HasSuffix(doer.requests[7].URL, "/org-databases/"+orgID+"/retire") {
 		t.Fatalf("unexpected requests: %+v", doer.requests)
+	}
+}
+
+// assertDatabaseStorageGib proves storageGib round-trips and stays omitted when unset (server default 2 GiB).
+func assertDatabaseStorageGib(t *testing.T, database *AppHostingDatabase) {
+	t.Helper()
+	if database.StorageGib == nil || *database.StorageGib != 8 {
+		t.Fatalf("database storageGib = %v, want 8", database.StorageGib)
+	}
+	encoded, err := json.Marshal(database)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(encoded), `"storageGib":8`) {
+		t.Fatalf("encoded database = %s, want storageGib 8", encoded)
+	}
+	unsized, err := json.Marshal(AppHostingDatabase{Engine: "postgres"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(unsized), "storageGib") {
+		t.Fatalf("unsized database = %s, want storageGib omitted", unsized)
 	}
 }
