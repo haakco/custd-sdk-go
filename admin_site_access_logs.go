@@ -97,26 +97,28 @@ type AdminSiteTrafficCount struct {
 
 // AdminSiteTrafficSlowPathDay is one UTC day of response times for one slow path.
 type AdminSiteTrafficSlowPathDay struct {
-	Date     string `json:"date"`
-	Requests int64  `json:"requests"`
-	P50Ms    int64  `json:"p50Ms"`
-	P95Ms    int64  `json:"p95Ms"`
-	P99Ms    int64  `json:"p99Ms"`
-	MaxMs    int64  `json:"maxMs"`
+	Date       string `json:"date"`
+	Requests   int64  `json:"requests"`
+	ErrorCount int64  `json:"errorCount"`
+	P50Ms      int64  `json:"p50Ms"`
+	P95Ms      int64  `json:"p95Ms"`
+	P99Ms      int64  `json:"p99Ms"`
+	MaxMs      int64  `json:"maxMs"`
 }
 
 // AdminSiteTrafficSlowPath is one slow path's request count and timings.
 type AdminSiteTrafficSlowPath struct {
-	Method    string                        `json:"method,omitempty"`
-	Path      string                        `json:"path"`
-	Requests  int64                         `json:"requests"`
-	P50Ms     *int64                        `json:"p50Ms,omitempty"`
-	P95Ms     int64                         `json:"p95Ms"`
-	P99Ms     *int64                        `json:"p99Ms,omitempty"`
-	MaxMs     int64                         `json:"maxMs"`
-	PeakAt    string                        `json:"peakAt,omitempty"`
-	PeakP95Ms *int64                        `json:"peakP95Ms,omitempty"`
-	Days      []AdminSiteTrafficSlowPathDay `json:"days,omitempty"`
+	Method     string                        `json:"method,omitempty"`
+	Path       string                        `json:"path"`
+	Requests   int64                         `json:"requests"`
+	ErrorCount int64                         `json:"errorCount"`
+	P50Ms      *int64                        `json:"p50Ms,omitempty"`
+	P95Ms      int64                         `json:"p95Ms"`
+	P99Ms      *int64                        `json:"p99Ms,omitempty"`
+	MaxMs      int64                         `json:"maxMs"`
+	PeakAt     string                        `json:"peakAt,omitempty"`
+	PeakP95Ms  *int64                        `json:"peakP95Ms,omitempty"`
+	Days       []AdminSiteTrafficSlowPathDay `json:"days,omitempty"`
 }
 
 // AdminSiteTrafficReferrerClass is one referrer class's request count.

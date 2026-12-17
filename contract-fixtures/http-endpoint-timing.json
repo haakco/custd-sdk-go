@@ -1,0 +1,150 @@
+{
+  "eventTypeSlug": "http-endpoint-timing",
+  "schemaVersion": "1.0.0",
+  "valid": {
+    "input": {
+      "companySlug": "acme",
+      "environment": "production",
+      "service": "billing-api",
+      "method": "post",
+      "route": "/api/v1/invoices/{id}?token=secret#fragment",
+      "statusCode": 503,
+      "durationMs": 428,
+      "dbQueries": 7,
+      "dbDurationMs": 312,
+      "slowestQueryMs": 190,
+      "occurredAt": "2026-12-17T07:00:00Z"
+    },
+    "expectedPayload": {
+      "service": "billing-api",
+      "method": "POST",
+      "route": "/api/v1/invoices/{id}",
+      "statusClass": "5xx",
+      "durationMs": 428,
+      "dbQueries": 7,
+      "dbDurationMs": 312,
+      "slowestQueryMs": 190,
+      "occurredAt": "2026-12-17T07:00:00Z"
+    }
+  },
+  "minimal": {
+    "input": {
+      "companySlug": "acme",
+      "service": "web",
+      "method": "GET",
+      "route": "/health",
+      "statusCode": 999,
+      "durationMs": 0
+    },
+    "expectedPayload": {
+      "service": "web",
+      "method": "GET",
+      "route": "/health",
+      "statusClass": "other",
+      "durationMs": 0
+    }
+  },
+  "routeNormalization": [
+    {
+      "raw": "  /api/v1/orders/{id}?secret=abc&page=2#top  ",
+      "expected": "/api/v1/orders/{id}"
+    },
+    {
+      "raw": "/reports/summary#section",
+      "expected": "/reports/summary"
+    },
+    {
+      "raw": "/users/{userUuid}/items",
+      "expected": "/users/{userUuid}/items"
+    }
+  ],
+  "statusClasses": [
+    { "statusCode": 101, "expected": "1xx" },
+    { "statusCode": 204, "expected": "2xx" },
+    { "statusCode": 302, "expected": "3xx" },
+    { "statusCode": 404, "expected": "4xx" },
+    { "statusCode": 502, "expected": "5xx" },
+    { "statusCode": 0, "expected": "other" },
+    { "statusCode": 700, "expected": "other" }
+  ],
+  "rejected": [
+    {
+      "name": "missing service",
+      "input": {
+        "companySlug": "acme",
+        "service": "   ",
+        "method": "GET",
+        "route": "/health",
+        "statusCode": 200,
+        "durationMs": 10
+      }
+    },
+    {
+      "name": "unsupported method",
+      "input": {
+        "companySlug": "acme",
+        "service": "web",
+        "method": "TRACE",
+        "route": "/health",
+        "statusCode": 200,
+        "durationMs": 10
+      }
+    },
+    {
+      "name": "full URL with scheme",
+      "input": {
+        "companySlug": "acme",
+        "service": "web",
+        "method": "GET",
+        "route": "https://api.example.com/users?token=secret",
+        "statusCode": 200,
+        "durationMs": 10
+      }
+    },
+    {
+      "name": "query-only route",
+      "input": {
+        "companySlug": "acme",
+        "service": "web",
+        "method": "GET",
+        "route": "?token=secret",
+        "statusCode": 200,
+        "durationMs": 10
+      }
+    },
+    {
+      "name": "negative duration",
+      "input": {
+        "companySlug": "acme",
+        "service": "web",
+        "method": "GET",
+        "route": "/health",
+        "statusCode": 200,
+        "durationMs": -1
+      }
+    },
+    {
+      "name": "negative dbQueries",
+      "input": {
+        "companySlug": "acme",
+        "service": "web",
+        "method": "GET",
+        "route": "/health",
+        "statusCode": 200,
+        "durationMs": 10,
+        "dbQueries": -1
+      }
+    },
+    {
+      "name": "invalid statusClass",
+      "input": {
+        "companySlug": "acme",
+        "service": "web",
+        "method": "GET",
+        "route": "/health",
+        "statusClass": "9xx",
+        "durationMs": 10
+      }
+    }
+  ]
+}

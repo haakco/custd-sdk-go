@@ -63,6 +63,7 @@
         "days": [
           {
             "date": "example",
+            "errorCount": 1,
             "maxMs": 1,
             "p50Ms": 1,
             "p95Ms": 1,
@@ -70,6 +71,7 @@
             "requests": 1
           }
         ],
+        "errorCount": 1,
         "maxMs": 1,
         "method": "example",
         "p50Ms": 1,
