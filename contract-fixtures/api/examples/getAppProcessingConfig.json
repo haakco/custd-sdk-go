@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "appSlug": "example",
+    "categories": [
+      {
+        "description": "example",
+        "label": "example",
+        "slug": "example"
+      }
+    ],
+    "currentMonthSpendMicrosUsd": 1,
+    "monthlyCapMicrosUsd": 1,
+    "platformMaxCapMicrosUsd": 1,
+    "preferredModel": "example",
+    "preferredProvider": "example",
+    "visionOptedIn": true
+  },
+  "minimal": {
+    "appSlug": "example",
+    "categories": null,
+    "currentMonthSpendMicrosUsd": 1,
+    "monthlyCapMicrosUsd": 1,
+    "platformMaxCapMicrosUsd": 1,
+    "visionOptedIn": true
+  }
+}

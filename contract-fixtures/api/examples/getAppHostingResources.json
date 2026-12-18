@@ -10,12 +10,12 @@
         "usedBytes": 1,
         "versioning": {
           "appliedAt": "2026-11-20T06:00:00Z",
-          "appliedMode": "enabled",
+          "appliedMode": "example",
           "appliedRetentionDays": 1,
           "error": "example",
-          "mode": "enabled",
+          "mode": "example",
           "noncurrentRetentionDays": 1,
-          "state": "applied"
+          "state": "example"
         }
       }
     ],

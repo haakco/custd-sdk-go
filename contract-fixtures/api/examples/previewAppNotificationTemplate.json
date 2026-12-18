@@ -1,0 +1,12 @@
+{
+  "maximal": {
+    "channel": "example",
+    "html": "example",
+    "subject": "example",
+    "text": "example"
+  },
+  "minimal": {
+    "channel": "example",
+    "text": "example"
+  }
+}

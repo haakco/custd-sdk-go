@@ -1,0 +1,96 @@
+{
+  "createTemplateRequest": {
+    "templateKey": "appointment_reminder",
+    "channel": "email",
+    "subjectTemplate": "Reminder: {{title}}",
+    "bodyTemplate": "Your appointment is at {{when}}.",
+    "declaredVariables": ["title", "when"]
+  },
+  "template": {
+    "id": "01950000-0000-7000-8000-000000000501",
+    "appSlug": "meridian",
+    "projectId": "01950000-0000-7000-8000-000000000020",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
+    "templateKey": "appointment_reminder",
+    "version": 1,
+    "channel": "email",
+    "subjectTemplate": "Reminder: {{title}}",
+    "bodyTemplate": "Your appointment is at {{when}}.",
+    "declaredVariables": ["title", "when"],
+    "digestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "createdAt": "2026-12-18T12:00:00Z"
+  },
+  "listTemplatesResponse": {
+    "templates": []
+  },
+  "previewRequest": {
+    "templateKey": "appointment_reminder",
+    "variables": {"title": "Checkup", "when": "09:00"}
+  },
+  "previewResponse": {
+    "channel": "email",
+    "subject": "Reminder: Checkup",
+    "text": "Your appointment is at 09:00."
+  },
+  "upsertSMSProviderRequest": {
+    "providerSlug": "bulksms",
+    "secretId": "01950000-0000-7000-8000-000000000601",
+    "senderId": "Meridian",
+    "rateLimitPerMinute": 60,
+    "dailyCap": 1000,
+    "enabled": true
+  },
+  "smsProviderView": {
+    "id": "01950000-0000-7000-8000-000000000602",
+    "appSlug": "meridian",
+    "projectId": "01950000-0000-7000-8000-000000000020",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
+    "providerSlug": "bulksms",
+    "secretId": "01950000-0000-7000-8000-000000000601",
+    "apiBaseUrl": "https://api.bulksms.com",
+    "senderId": "Meridian",
+    "rateLimitPerMinute": 60,
+    "dailyCap": 1000,
+    "enabled": true,
+    "createdAt": "2026-12-18T12:00:00Z",
+    "updatedAt": "2026-12-18T12:00:00Z"
+  },
+  "sendRequest": {
+    "templateKey": "appointment_reminder",
+    "recipientEmail": "patient@example.com",
+    "variables": {"title": "Checkup", "when": "09:00"},
+    "sourceKey": "appt-123-24h",
+    "scheduledAt": "2026-12-20T09:00:00Z"
+  },
+  "sendResult": {
+    "messageUuid": "01950000-0000-7000-8000-000000000701",
+    "deliveryUuid": "01950000-0000-7000-8000-000000000702",
+    "sourceKey": "appt-123-24h",
+    "channel": "email",
+    "templateKey": "appointment_reminder",
+    "templateVersion": 1,
+    "state": "scheduled",
+    "scheduledAt": "2026-12-20T09:00:00Z"
+  },
+  "cancelRequest": {
+    "sourceKey": "appt-123-24h"
+  },
+  "cancelResult": {
+    "messageUuid": "01950000-0000-7000-8000-000000000701",
+    "deliveryUuid": "01950000-0000-7000-8000-000000000702",
+    "sourceKey": "appt-123-24h",
+    "state": "cancelled",
+    "cancelledAt": "2026-12-18T12:05:00Z"
+  },
+  "deliveryStatus": {
+    "messageUuid": "01950000-0000-7000-8000-000000000701",
+    "deliveryUuid": "01950000-0000-7000-8000-000000000702",
+    "sourceKey": "appt-123-24h",
+    "appSlug": "meridian",
+    "channel": "email",
+    "state": "scheduled",
+    "attemptCount": 0,
+    "createdAt": "2026-12-18T12:00:00Z",
+    "updatedAt": "2026-12-18T12:00:00Z"
+  }
+}

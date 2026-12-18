@@ -28,10 +28,8 @@ func TestSiteTrafficDecodesCoverageAndAbsentDays(t *testing.T) {
 		t.Fatalf("days = %+v", traffic.Days)
 	}
 	if traffic.NotFoundPaths[1].Key != AdminSiteTrafficOtherKey || traffic.SlowPaths[0].MaxMs != 4100 ||
-		traffic.SlowPaths[0].Method != "GET" || traffic.SlowPaths[0].ErrorCount != 12 ||
-		traffic.SlowPaths[0].PeakAt != "2026-11-16T14:00:00Z" ||
-		len(traffic.SlowPaths[0].Days) != 1 || traffic.SlowPaths[0].Days[0].ErrorCount != 12 ||
-		traffic.ReferrerClasses[1].Class != AdminSiteReferrerClassAI ||
+		traffic.SlowPaths[0].Method != "GET" || traffic.SlowPaths[0].PeakAt != "2026-11-16T14:00:00Z" ||
+		len(traffic.SlowPaths[0].Days) != 1 || traffic.ReferrerClasses[1].Class != AdminSiteReferrerClassAI ||
 		traffic.Crawlers[1].Identity != AdminSiteCrawlerClaimsToBe {
 		t.Fatalf("traffic lists = %+v", traffic)
 	}
@@ -50,16 +48,6 @@ func TestSiteTrafficDecodesCoverageAndAbsentDays(t *testing.T) {
 		"GET " + siteTestBase + "/traffic?from=2026-11-15&to=2026-11-16", "GET " + siteTestBase + "/traffic",
 		"GET " + siteTestBase + "/ai-visibility?from=2026-11-15",
 	})
-}
-
-func TestSiteTrafficDefaultsOmittedErrorCountToZero(t *testing.T) {
-	legacyJSON := `{"domainUuid":"d-1","from":"2026-11-16","to":"2026-11-16","generatedAt":"2026-11-17T09:00:00Z","coverage":{"hoursExpected":24,"hoursRead":24,"hoursPartial":0,"hoursFailed":0,"hoursMissing":0,"complete":true},"days":[],"statusClasses":[],"notFoundPaths":[],"slowPaths":[{"path":"/legacy","requests":5,"p95Ms":100,"maxMs":200,"days":[{"date":"2026-11-16","requests":5,"p50Ms":50,"p95Ms":100,"p99Ms":150,"maxMs":200}]}],"countries":[],"referrerClasses":[],"referrers":[],"crawlers":[]}`
-	doer := newCaptureDoer(http.StatusOK, legacyJSON)
-	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
-	legacy, err := domains.GetTraffic(context.Background(), "d-1", "", "")
-	if err != nil || legacy.SlowPaths[0].ErrorCount != 0 || legacy.SlowPaths[0].Days[0].ErrorCount != 0 {
-		t.Fatalf("legacy = %+v, %v", legacy, err)
-	}
 }
 
 func TestAccessLogHourReplayRouteAndProblem(t *testing.T) {

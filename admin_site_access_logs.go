@@ -99,7 +99,7 @@ type AdminSiteTrafficCount struct {
 type AdminSiteTrafficSlowPathDay struct {
 	Date       string `json:"date"`
 	Requests   int64  `json:"requests"`
-	ErrorCount int64  `json:"errorCount"`
+	ErrorCount int64  `json:"errorCount,omitempty"`
 	P50Ms      int64  `json:"p50Ms"`
 	P95Ms      int64  `json:"p95Ms"`
 	P99Ms      int64  `json:"p99Ms"`
@@ -111,7 +111,7 @@ type AdminSiteTrafficSlowPath struct {
 	Method     string                        `json:"method,omitempty"`
 	Path       string                        `json:"path"`
 	Requests   int64                         `json:"requests"`
-	ErrorCount int64                         `json:"errorCount"`
+	ErrorCount int64                         `json:"errorCount,omitempty"`
 	P50Ms      *int64                        `json:"p50Ms,omitempty"`
 	P95Ms      int64                         `json:"p95Ms"`
 	P99Ms      *int64                        `json:"p99Ms,omitempty"`

@@ -1,0 +1,161 @@
+{
+  "fileRecord": {
+    "fileId": "01950000-0000-7000-8000-000000000101",
+    "companyId": "01950000-0000-7000-8000-000000000010",
+    "projectId": "01950000-0000-7000-8000-000000000020",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
+    "organisationId": "01950000-0000-7000-8000-000000000001",
+    "profile": "document",
+    "originalFilename": "intake.pdf",
+    "declaredContentType": "application/pdf",
+    "detectedContentType": "application/pdf",
+    "byteSize": 1024,
+    "sha256Hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "currentVersionId": "01950000-0000-7000-8000-000000000201",
+    "createdBySubject": "client:app-server-1",
+    "createdAt": "2026-12-18T12:00:00Z",
+    "updatedAt": "2026-12-18T12:00:00Z"
+  },
+  "listFilesResponse": {
+    "files": [
+      {
+        "fileId": "01950000-0000-7000-8000-000000000101",
+        "companyId": "01950000-0000-7000-8000-000000000010",
+        "projectId": "01950000-0000-7000-8000-000000000020",
+        "environmentId": "01950000-0000-7000-8000-000000000030",
+        "organisationId": "01950000-0000-7000-8000-000000000001",
+        "profile": "document",
+        "originalFilename": "intake.pdf",
+        "declaredContentType": "application/pdf",
+        "detectedContentType": "application/pdf",
+        "byteSize": 1024,
+        "sha256Hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "currentVersionId": "01950000-0000-7000-8000-000000000201",
+        "createdBySubject": "client:app-server-1",
+        "createdAt": "2026-12-18T12:00:00Z",
+        "updatedAt": "2026-12-18T12:00:00Z"
+      }
+    ],
+    "total": 1
+  },
+  "createGrantRequest": {
+    "disposition": "attachment",
+    "ttlSeconds": 300
+  },
+  "grantResponse": {
+    "grantToken": "grant-tok-example",
+    "downloadUrl": "/api/v1/files/downloads/grant-tok-example",
+    "disposition": "attachment",
+    "expiresAt": "2026-12-18T12:05:00Z"
+  },
+  "usageRecord": {
+    "companyId": "01950000-0000-7000-8000-000000000010",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
+    "organisationId": "01950000-0000-7000-8000-000000000001",
+    "usedBytes": 1024,
+    "fileCount": 1,
+    "maxBytes": 1073741824,
+    "maxFiles": 10000,
+    "packageMaxBytes": 42949672960,
+    "packageMaxFiles": 100000
+  },
+  "setQuotaRequest": {
+    "maxBytes": 10737418240,
+    "maxFiles": 50000
+  },
+  "lookupIdempotencyKeysRequest": {
+    "keys": ["wm6:doc:1", "wm6:doc:2"]
+  },
+  "lookupIdempotencyKeysResponse": {
+    "matches": [
+      {
+        "idempotencyKey": "wm6:doc:1",
+        "file": {
+          "fileId": "01950000-0000-7000-8000-000000000101",
+          "companyId": "01950000-0000-7000-8000-000000000010",
+          "projectId": "01950000-0000-7000-8000-000000000020",
+          "environmentId": "01950000-0000-7000-8000-000000000030",
+          "organisationId": "01950000-0000-7000-8000-000000000001",
+          "profile": "document",
+          "originalFilename": "intake.pdf",
+          "declaredContentType": "application/pdf",
+          "detectedContentType": "application/pdf",
+          "byteSize": 1024,
+          "sha256Hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "currentVersionId": "01950000-0000-7000-8000-000000000201",
+          "createdBySubject": "client:app-server-1",
+          "createdAt": "2026-12-18T12:00:00Z",
+          "updatedAt": "2026-12-18T12:00:00Z"
+        }
+      }
+    ]
+  },
+  "createBucketRequest": {
+    "name": "client-exports",
+    "maximumBytes": 10737418240,
+    "versioning": {
+      "mode": "enabled",
+      "noncurrentRetentionDays": 14
+    }
+  },
+  "bucketResponse": {
+    "bucketId": "01950000-0000-7000-8000-000000000301",
+    "companyId": "01950000-0000-7000-8000-000000000010",
+    "projectId": "01950000-0000-7000-8000-000000000020",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
+    "name": "client-exports",
+    "bucketName": "env-client-exports",
+    "status": "ready",
+    "connection": {
+      "endpoint": "https://fsn1.your-objectstorage.com",
+      "region": "fsn1",
+      "bucket": "env-client-exports",
+      "pathStyle": true
+    },
+    "versioning": {
+      "mode": "enabled",
+      "noncurrentRetentionDays": 14,
+      "state": "applied"
+    },
+    "createdAt": "2026-12-18T12:00:00Z",
+    "updatedAt": "2026-12-18T12:00:00Z"
+  },
+  "listBucketsResponse": {
+    "buckets": []
+  },
+  "issuedCredentialResponse": {
+    "credentialId": "01950000-0000-7000-8000-000000000401",
+    "accessKeyId": "AKIAEXAMPLE",
+    "secretAccessKey": "secret-once",
+    "state": "active",
+    "connection": {
+      "endpoint": "https://fsn1.your-objectstorage.com",
+      "region": "fsn1",
+      "bucket": "env-client-exports",
+      "pathStyle": true
+    },
+    "createdAt": "2026-12-18T12:00:00Z"
+  },
+  "listCredentialsResponse": {
+    "credentials": [
+      {
+        "uuid": "01950000-0000-7000-8000-000000000401",
+        "accessKeyHint": "AKIA",
+        "state": "active",
+        "activatedAt": "2026-12-18T12:00:00Z",
+        "createdAt": "2026-12-18T12:00:00Z"
+      }
+    ]
+  },
+  "updateBucketVersioningRequest": {
+    "versioning": {
+      "mode": "enabled",
+      "noncurrentRetentionDays": 30
+    }
+  },
+  "restoreBucketObjectRequest": {
+    "key": "path/to/object.bin",
+    "versionId": "ver-1",
+    "confirm": true
+  }
+}

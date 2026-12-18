@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "nextKeyMarker": "example",
+    "nextVersionIdMarker": "example",
+    "truncated": true,
+    "versions": [
+      {
+        "etag": "example",
+        "isDeleteMarker": true,
+        "isLatest": true,
+        "key": "example",
+        "lastModified": "example",
+        "size": 1,
+        "versionId": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "truncated": true,
+    "versions": null
+  }
+}

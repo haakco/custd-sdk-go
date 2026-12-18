@@ -1,0 +1,32 @@
+{
+  "maximal": {
+    "appSlug": "example",
+    "bodyTemplate": "example",
+    "channel": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "declaredVariables": [
+      "example"
+    ],
+    "digestSha256": "example",
+    "environmentId": "example",
+    "htmlTemplate": "example",
+    "id": "example",
+    "projectId": "example",
+    "subjectTemplate": "example",
+    "templateKey": "example",
+    "version": 1
+  },
+  "minimal": {
+    "appSlug": "example",
+    "bodyTemplate": "example",
+    "channel": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "declaredVariables": null,
+    "digestSha256": "example",
+    "environmentId": "example",
+    "id": "example",
+    "projectId": "example",
+    "templateKey": "example",
+    "version": 1
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "maximal": {
+    "jobs": [
+      {
+        "appSlug": "example",
+        "attemptCount": 1,
+        "billingStatus": "example",
+        "classificationCategory": "example",
+        "classificationConfidence": 1.5,
+        "classificationReason": "example",
+        "classificationStatus": "example",
+        "companyId": "example",
+        "completedAt": "2026-11-20T06:00:00Z",
+        "confidence": 1.5,
+        "configSummary": {},
+        "costMicrosUsd": 1,
+        "createdAt": "2026-11-20T06:00:00Z",
+        "detectedContentType": "example",
+        "engineUsed": "example",
+        "environmentId": "example",
+        "errorCode": "example",
+        "errorMessage": "example",
+        "extractedMetadata": {},
+        "extractedText": "example",
+        "fallbackReason": "example",
+        "fileId": "example",
+        "inputTokens": 1,
+        "jobId": "example",
+        "mode": "example",
+        "modelKey": "example",
+        "modelUsed": "example",
+        "organisationId": "example",
+        "outputTokens": 1,
+        "pipelineVersion": "example",
+        "projectId": "example",
+        "promptVersion": "example",
+        "resultArtifactFileIds": [
+          "example"
+        ],
+        "sha256Hex": "example",
+        "status": "example",
+        "tierUsed": "example",
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "versionId": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "jobs": null
+  }
+}

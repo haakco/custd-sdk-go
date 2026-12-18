@@ -1,10 +1,14 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-15",
+    "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "190f310ed462a5fffd9fb906e159fe245eabc7777bb61c08c382c85e0b8261e3",
+      "admin-api.openapi.yaml": "c6f5dbaf76f044f8cac336ffce80dab96ce4652e6e7ea7f6b589eb6f2be11f43",
       "analytics-api.openapi.yaml": "d3ef87a69a0ce37c1972913a8c4861ce2f489337bcfc364d2cbf7d5890fda95d",
-      "api-operations.json": "3b8c4e230ee572cd32bb993e9f3931e11ea60e4ce844cc67eee7066cf79bdea9"
+      "api-operations.json": "5f08ca01db64a65b0a7c2522e8b97563fd87f7375f36c810bc51295aff0ee6ca",
+      "files-api.openapi.yaml": "8c1a0371c365dbfa987395cde1e15bba0df04067f962db4b5be4a72c392ea28b",
+      "notification-api.openapi.yaml": "acbda57394d39b99554fabc71edb2233df55bd57ed3dc9e5b9ebba8cf693d6bd",
+      "processing-api.openapi.yaml": "819f65a6ab1cfd6555a2119fb88d948960427c983d893ed5c9e924eb505e717b",
+      "project-secrets.openapi.yaml": "8892ef495ceb2d9a0df3bb3d4fbf4809192deb8e08216516e23acbcc2094042f"
     }
   },
   "operations": [
@@ -4535,6 +4539,14 @@
       "service": "admin-api",
       "method": "GET",
       "path": "/internal/bootstrap/identity-diagnostics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api GET /internal/companies/{slug}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/internal/companies/{slug}",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -9808,6 +9820,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "app-delivery GET /internal/app-hosting/environments/{environmentId}/storage-budget",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/internal/app-hosting/environments/{environmentId}/storage-budget",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "app-delivery GET /metrics",
       "service": "app-delivery",
       "method": "GET",
@@ -10283,6 +10303,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "billing GET /metrics",
+      "service": "billing",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "billing POST /api/v1/billing/merchant/test",
       "service": "billing",
       "method": "POST",
@@ -10505,6 +10533,322 @@
       "method": "PUT",
       "path": "/api/v1/storefronts/{storefront}/carts/{cart}/lines/{offer}",
       "sdk": "required"
+    },
+    {
+      "id": "files-api DELETE /api/v1/files/environments/{envId}/buckets/{bucketId}",
+      "service": "files-api",
+      "method": "DELETE",
+      "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}",
+      "sdk": "required",
+      "operationId": "deleteEnvironmentBucket"
+    },
+    {
+      "id": "files-api DELETE /api/v1/files/environments/{envId}/buckets/{bucketId}/credentials/{credentialId}",
+      "service": "files-api",
+      "method": "DELETE",
+      "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}/credentials/{credentialId}",
+      "sdk": "required",
+      "operationId": "revokeEnvironmentBucketCredential"
+    },
+    {
+      "id": "files-api DELETE /api/v1/files/organisations/{orgId}/files/{fileId}",
+      "service": "files-api",
+      "method": "DELETE",
+      "path": "/api/v1/files/organisations/{orgId}/files/{fileId}",
+      "sdk": "required",
+      "operationId": "deleteOrganisationFile"
+    },
+    {
+      "id": "files-api GET /api/v1/files/downloads/{grantToken}",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/downloads/{grantToken}",
+      "sdk": "required",
+      "operationId": "downloadFileByGrant",
+      "query": [
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "environmentId",
+          "required": false
+        }
+      ],
+      "example": "examples/downloadFileByGrant.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/environments/{envId}/buckets",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/environments/{envId}/buckets",
+      "sdk": "required",
+      "operationId": "listEnvironmentBuckets",
+      "example": "examples/listEnvironmentBuckets.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/environments/{envId}/buckets/{bucketId}",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}",
+      "sdk": "required",
+      "operationId": "getEnvironmentBucket",
+      "example": "examples/getEnvironmentBucket.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/environments/{envId}/buckets/{bucketId}/credentials",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}/credentials",
+      "sdk": "required",
+      "operationId": "listEnvironmentBucketCredentials",
+      "example": "examples/listEnvironmentBucketCredentials.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/environments/{envId}/buckets/{bucketId}/versions",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}/versions",
+      "sdk": "required",
+      "operationId": "listEnvironmentBucketVersions",
+      "query": [
+        {
+          "name": "prefix",
+          "required": false
+        },
+        {
+          "name": "keyMarker",
+          "required": false
+        },
+        {
+          "name": "versionIdMarker",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listEnvironmentBucketVersions.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/organisations/{orgId}/export",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/organisations/{orgId}/export",
+      "sdk": "required",
+      "operationId": "exportOrganisationFiles",
+      "example": "examples/exportOrganisationFiles.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/organisations/{orgId}/files",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/organisations/{orgId}/files",
+      "sdk": "required",
+      "operationId": "listOrganisationFiles",
+      "query": [
+        {
+          "name": "profile",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        }
+      ],
+      "example": "examples/listOrganisationFiles.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/organisations/{orgId}/files/{fileId}",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/organisations/{orgId}/files/{fileId}",
+      "sdk": "required",
+      "operationId": "getOrganisationFile",
+      "example": "examples/getOrganisationFile.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/organisations/{orgId}/usage",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/organisations/{orgId}/usage",
+      "sdk": "required",
+      "operationId": "getOrganisationFileUsage",
+      "example": "examples/getOrganisationFileUsage.json"
+    },
+    {
+      "id": "files-api GET /health/live",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api GET /health/ready",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api GET /healthz",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/healthz",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api GET /internal/files/{fileId}/content",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/internal/files/{fileId}/content",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api GET /metrics",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api HEAD /internal/files/{fileId}/content",
+      "service": "files-api",
+      "method": "HEAD",
+      "path": "/internal/files/{fileId}/content",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api POST /api/v1/files/environments/{envId}/buckets",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/environments/{envId}/buckets",
+      "sdk": "required",
+      "operationId": "createEnvironmentBucket",
+      "example": "examples/createEnvironmentBucket.json"
+    },
+    {
+      "id": "files-api POST /api/v1/files/environments/{envId}/buckets/{bucketId}/credentials",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}/credentials",
+      "sdk": "required",
+      "operationId": "issueEnvironmentBucketCredential",
+      "example": "examples/issueEnvironmentBucketCredential.json"
+    },
+    {
+      "id": "files-api POST /api/v1/files/environments/{envId}/buckets/{bucketId}/restore",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}/restore",
+      "sdk": "required",
+      "operationId": "restoreEnvironmentBucketObject",
+      "example": "examples/restoreEnvironmentBucketObject.json"
+    },
+    {
+      "id": "files-api POST /api/v1/files/organisations/{orgId}/files",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/organisations/{orgId}/files",
+      "sdk": "required",
+      "operationId": "uploadOrganisationFile",
+      "query": [
+        {
+          "name": "profile",
+          "required": false
+        },
+        {
+          "name": "filename",
+          "required": false
+        },
+        {
+          "name": "declaredContentType",
+          "required": false
+        }
+      ],
+      "example": "examples/uploadOrganisationFile.json"
+    },
+    {
+      "id": "files-api POST /api/v1/files/organisations/{orgId}/files/lookup-idempotency",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/organisations/{orgId}/files/lookup-idempotency",
+      "sdk": "required",
+      "operationId": "lookupOrganisationFileIdempotencyKeys",
+      "example": "examples/lookupOrganisationFileIdempotencyKeys.json"
+    },
+    {
+      "id": "files-api POST /api/v1/files/organisations/{orgId}/files/{fileId}/grants",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/organisations/{orgId}/files/{fileId}/grants",
+      "sdk": "required",
+      "operationId": "createFileDownloadGrant",
+      "example": "examples/createFileDownloadGrant.json"
+    },
+    {
+      "id": "files-api POST /internal/files/artifacts",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/internal/files/artifacts",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api POST /internal/files/removals",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/internal/files/removals",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api PUT /api/v1/files/environments/{envId}/buckets/{bucketId}/versioning",
+      "service": "files-api",
+      "method": "PUT",
+      "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}/versioning",
+      "sdk": "required",
+      "operationId": "updateEnvironmentBucketVersioning",
+      "example": "examples/updateEnvironmentBucketVersioning.json"
+    },
+    {
+      "id": "files-api PUT /api/v1/files/organisations/{orgId}/files/{fileId}/content",
+      "service": "files-api",
+      "method": "PUT",
+      "path": "/api/v1/files/organisations/{orgId}/files/{fileId}/content",
+      "sdk": "required",
+      "operationId": "replaceOrganisationFileContent",
+      "query": [
+        {
+          "name": "filename",
+          "required": false
+        },
+        {
+          "name": "declaredContentType",
+          "required": false
+        }
+      ],
+      "example": "examples/replaceOrganisationFileContent.json"
+    },
+    {
+      "id": "files-api PUT /api/v1/files/organisations/{orgId}/quota",
+      "service": "files-api",
+      "method": "PUT",
+      "path": "/api/v1/files/organisations/{orgId}/quota",
+      "sdk": "required",
+      "operationId": "setOrganisationFileQuota",
+      "example": "examples/setOrganisationFileQuota.json"
     },
     {
       "id": "ingest-api ANY /api/v1/errors/api/{project}/envelope/",
@@ -11031,6 +11375,57 @@
       "example": "examples/getCampaignTrackingSettings.json"
     },
     {
+      "id": "notification-api GET /v1/app-notifications/{slug}/deliveries/{sourceKey}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/app-notifications/{slug}/deliveries/{sourceKey}",
+      "sdk": "required",
+      "operationId": "getAppNotificationDeliveryStatus",
+      "example": "examples/getAppNotificationDeliveryStatus.json"
+    },
+    {
+      "id": "notification-api GET /v1/app-notifications/{slug}/sms-provider",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/app-notifications/{slug}/sms-provider",
+      "sdk": "required",
+      "operationId": "getAppSMSProvider",
+      "example": "examples/getAppSMSProvider.json"
+    },
+    {
+      "id": "notification-api GET /v1/app-notifications/{slug}/templates",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/app-notifications/{slug}/templates",
+      "sdk": "required",
+      "operationId": "listAppNotificationTemplates",
+      "example": "examples/listAppNotificationTemplates.json"
+    },
+    {
+      "id": "notification-api GET /v1/app-notifications/{slug}/templates/{templateKey}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/app-notifications/{slug}/templates/{templateKey}",
+      "sdk": "required",
+      "operationId": "getAppNotificationTemplate",
+      "query": [
+        {
+          "name": "version",
+          "required": false
+        }
+      ],
+      "example": "examples/getAppNotificationTemplate.json"
+    },
+    {
+      "id": "notification-api GET /v1/app-notifications/{slug}/templates/{templateKey}/versions/{version}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/app-notifications/{slug}/templates/{templateKey}/versions/{version}",
+      "sdk": "required",
+      "operationId": "getAppNotificationTemplateVersion",
+      "example": "examples/getAppNotificationTemplateVersion.json"
+    },
+    {
       "id": "notification-api POST /api/v1/campaign-email/address-checks/{companySlug}",
       "service": "notification-api",
       "method": "POST",
@@ -11183,6 +11578,60 @@
       "example": "examples/cancelCampaignNewsletter.json"
     },
     {
+      "id": "notification-api POST /v1/app-notifications/{slug}/cancel",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/app-notifications/{slug}/cancel",
+      "sdk": "required",
+      "operationId": "cancelAppNotification",
+      "example": "examples/cancelAppNotification.json"
+    },
+    {
+      "id": "notification-api POST /v1/app-notifications/{slug}/preview",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/app-notifications/{slug}/preview",
+      "sdk": "required",
+      "operationId": "previewAppNotificationTemplate",
+      "example": "examples/previewAppNotificationTemplate.json"
+    },
+    {
+      "id": "notification-api POST /v1/app-notifications/{slug}/send",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/app-notifications/{slug}/send",
+      "sdk": "required",
+      "operationId": "sendAppNotification",
+      "example": "examples/sendAppNotification.json"
+    },
+    {
+      "id": "notification-api POST /v1/app-notifications/{slug}/templates",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/app-notifications/{slug}/templates",
+      "sdk": "required",
+      "operationId": "createAppNotificationTemplate",
+      "example": "examples/createAppNotificationTemplate.json"
+    },
+    {
+      "id": "notification-api POST /v1/app-notifications/{slug}/templates/{templateKey}/preview",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/app-notifications/{slug}/templates/{templateKey}/preview",
+      "sdk": "required",
+      "operationId": "previewAppNotificationTemplateByKey",
+      "example": "examples/previewAppNotificationTemplateByKey.json"
+    },
+    {
+      "id": "notification-api POST /v1/webhooks/sms/bulksms/{callbackToken}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/webhooks/sms/bulksms/{callbackToken}",
+      "sdk": "excluded",
+      "reason": "inbound BulkSMS delivery/reply webhook callback",
+      "operationId": "receiveBulkSMSCallback"
+    },
+    {
       "id": "notification-api PUT /api/v1/campaign-email/contacts/{companySlug}",
       "service": "notification-api",
       "method": "PUT",
@@ -11252,6 +11701,296 @@
       "sdk": "required",
       "operationId": "updateCampaignTrackingSettings",
       "example": "examples/updateCampaignTrackingSettings.json"
+    },
+    {
+      "id": "notification-api PUT /v1/app-notifications/{slug}/sms-provider",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/v1/app-notifications/{slug}/sms-provider",
+      "sdk": "required",
+      "operationId": "upsertAppSMSProvider",
+      "example": "examples/upsertAppSMSProvider.json"
+    },
+    {
+      "id": "processing-api ANY /internal/processing/",
+      "service": "processing-api",
+      "method": "ANY",
+      "path": "/internal/processing/",
+      "sdk": "excluded",
+      "reason": "router mount prefix with no operation at this exact path"
+    },
+    {
+      "id": "processing-api GET /api/v1/app-processing/{slug}/config",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/api/v1/app-processing/{slug}/config",
+      "sdk": "required",
+      "operationId": "getAppProcessingConfig",
+      "example": "examples/getAppProcessingConfig.json"
+    },
+    {
+      "id": "processing-api GET /api/v1/app-processing/{slug}/jobs",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/api/v1/app-processing/{slug}/jobs",
+      "sdk": "required",
+      "operationId": "listAppProcessingJobs",
+      "query": [
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        }
+      ],
+      "example": "examples/listAppProcessingJobs.json"
+    },
+    {
+      "id": "processing-api GET /api/v1/app-processing/{slug}/jobs/{jobId}",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/api/v1/app-processing/{slug}/jobs/{jobId}",
+      "sdk": "required",
+      "operationId": "getAppProcessingJob",
+      "query": [
+        {
+          "name": "organisationId",
+          "required": false
+        }
+      ],
+      "example": "examples/getAppProcessingJob.json"
+    },
+    {
+      "id": "processing-api GET /api/v1/app-processing/{slug}/status",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/api/v1/app-processing/{slug}/status",
+      "sdk": "required",
+      "operationId": "getAppProcessingStatus",
+      "example": "examples/getAppProcessingStatus.json"
+    },
+    {
+      "id": "processing-api GET /api/v1/app-processing/{slug}/usage",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/api/v1/app-processing/{slug}/usage",
+      "sdk": "required",
+      "operationId": "getAppProcessingUsage",
+      "query": [
+        {
+          "name": "month",
+          "required": false
+        },
+        {
+          "name": "organisationId",
+          "required": false
+        }
+      ],
+      "example": "examples/getAppProcessingUsage.json"
+    },
+    {
+      "id": "processing-api GET /health/live",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "processing-api GET /health/ready",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "processing-api GET /healthz",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/healthz",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "processing-api GET /metrics",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "processing-api POST /api/v1/app-processing/{slug}/candidates/merge",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/app-processing/{slug}/candidates/merge",
+      "sdk": "required",
+      "operationId": "mergeAppProcessingCandidates",
+      "example": "examples/mergeAppProcessingCandidates.json"
+    },
+    {
+      "id": "processing-api POST /api/v1/app-processing/{slug}/jobs",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/app-processing/{slug}/jobs",
+      "sdk": "required",
+      "operationId": "createAppProcessingJob",
+      "example": "examples/createAppProcessingJob.json"
+    },
+    {
+      "id": "processing-api POST /internal/processing/fence",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/internal/processing/fence",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "processing-api POST /internal/processing/offboard",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/internal/processing/offboard",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "processing-api PUT /api/v1/app-processing/{slug}/config",
+      "service": "processing-api",
+      "method": "PUT",
+      "path": "/api/v1/app-processing/{slug}/config",
+      "sdk": "required",
+      "operationId": "updateAppProcessingConfig",
+      "example": "examples/updateAppProcessingConfig.json"
+    },
+    {
+      "id": "project-secrets DELETE /api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{secretId}",
+      "service": "project-secrets",
+      "method": "DELETE",
+      "path": "/api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{secretId}",
+      "sdk": "required",
+      "operationId": "deleteProjectSecret",
+      "query": [
+        {
+          "name": "companyId",
+          "required": false
+        }
+      ],
+      "example": "examples/deleteProjectSecret.json"
+    },
+    {
+      "id": "project-secrets DELETE /api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{secretId}/bindings/{bindingId}",
+      "service": "project-secrets",
+      "method": "DELETE",
+      "path": "/api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{secretId}/bindings/{bindingId}",
+      "sdk": "required",
+      "operationId": "revokeProjectSecretBinding",
+      "query": [
+        {
+          "name": "companyId",
+          "required": false
+        }
+      ],
+      "example": "examples/revokeProjectSecretBinding.json"
+    },
+    {
+      "id": "project-secrets GET /api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets",
+      "service": "project-secrets",
+      "method": "GET",
+      "path": "/api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets",
+      "sdk": "required",
+      "operationId": "listProjectSecrets",
+      "query": [
+        {
+          "name": "companyId",
+          "required": false
+        }
+      ],
+      "example": "examples/listProjectSecrets.json"
+    },
+    {
+      "id": "project-secrets GET /health/live",
+      "service": "project-secrets",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "project-secrets GET /health/ready",
+      "service": "project-secrets",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "project-secrets GET /healthz",
+      "service": "project-secrets",
+      "method": "GET",
+      "path": "/healthz",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "project-secrets GET /metrics",
+      "service": "project-secrets",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "project-secrets POST /api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{secretId}/bindings",
+      "service": "project-secrets",
+      "method": "POST",
+      "path": "/api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{secretId}/bindings",
+      "sdk": "required",
+      "operationId": "createProjectSecretBinding",
+      "query": [
+        {
+          "name": "companyId",
+          "required": false
+        }
+      ],
+      "example": "examples/createProjectSecretBinding.json"
+    },
+    {
+      "id": "project-secrets POST /internal/project-secrets/removals",
+      "service": "project-secrets",
+      "method": "POST",
+      "path": "/internal/project-secrets/removals",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "project-secrets POST /internal/project-secrets/resolve",
+      "service": "project-secrets",
+      "method": "POST",
+      "path": "/internal/project-secrets/resolve",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "project-secrets PUT /api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{name}",
+      "service": "project-secrets",
+      "method": "PUT",
+      "path": "/api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{name}",
+      "sdk": "required",
+      "operationId": "putProjectSecret",
+      "query": [
+        {
+          "name": "companyId",
+          "required": false
+        }
+      ],
+      "example": "examples/putProjectSecret.json"
     },
     {
       "id": "schema-registry ANY /debug/pprof/",

@@ -1,0 +1,32 @@
+{
+  "maximal": {
+    "appSlug": "example",
+    "attemptCount": 1,
+    "cancelledAt": "2026-11-20T06:00:00Z",
+    "channel": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "deliveryUuid": "example",
+    "failureReason": "example",
+    "lastErrorClass": "example",
+    "messageUuid": "example",
+    "providerMessageId": "example",
+    "providerReceiptAt": "2026-11-20T06:00:00Z",
+    "scheduledAt": "2026-11-20T06:00:00Z",
+    "sentAt": "2026-11-20T06:00:00Z",
+    "sourceKey": "example",
+    "state": "example",
+    "terminalAt": "2026-11-20T06:00:00Z",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "appSlug": "example",
+    "attemptCount": 1,
+    "channel": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "deliveryUuid": "example",
+    "messageUuid": "example",
+    "sourceKey": "example",
+    "state": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  }
+}

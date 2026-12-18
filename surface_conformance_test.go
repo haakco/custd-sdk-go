@@ -95,6 +95,7 @@ func allSurfaceRows() []surfaceRow {
 	rows = append(rows, companyDomainSurfaceRows...)
 	rows = append(rows, domainReleaseSurfaceRows...)
 	rows = append(rows, ingestSurfaceRows...)
+	rows = append(rows, wave2SurfaceRows...)
 	return append(rows, argumentSurfaceRows...)
 }
 

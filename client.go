@@ -30,28 +30,31 @@ const defaultHTTPTimeout = 10 * time.Second
 // custd-structure: allow-methods public SDK facade; ingestion, flush, and admin helpers share client config/lifecycle
 // custd-structure: allow-fields public SDK facade; fields keep queue, retry, HTTP, and lifecycle state together
 type CustdClient struct {
-	Admin        *AdminClient
-	Analytics    *AnalyticsEventClient
-	AppHosting   *AppHostingClient
-	Measurement  *MeasurementClient
-	Parsers      *ParserClient
-	Provisioning *ProvisioningClient
-	Reporting    *ReportingClient
-	Schemas      *SchemaRegistryClient
-	Storefronts  *StorefrontClient
-	config       ClientConfig
-	q            *queue
-	retrySet     map[int]bool
-	mu           sync.Mutex
-	ticker       *time.Ticker
-	done         chan struct{}
-	wg           sync.WaitGroup
-	closeOnce    sync.Once
-	httpClient   HTTPDoer
-	streamClient HTTPDoer
-	streamStall  time.Duration
-	rng          *mrand.Rand
-	rngMu        sync.Mutex
+	Admin            *AdminClient
+	Analytics        *AnalyticsEventClient
+	AppHosting       *AppHostingClient
+	AppNotifications *AppNotificationsClient
+	Files            *FilesClient
+	Measurement      *MeasurementClient
+	Parsers          *ParserClient
+	ProjectSecrets   *ProjectSecretsClient
+	Provisioning     *ProvisioningClient
+	Reporting        *ReportingClient
+	Schemas          *SchemaRegistryClient
+	Storefronts      *StorefrontClient
+	config           ClientConfig
+	q                *queue
+	retrySet         map[int]bool
+	mu               sync.Mutex
+	ticker           *time.Ticker
+	done             chan struct{}
+	wg               sync.WaitGroup
+	closeOnce        sync.Once
+	httpClient       HTTPDoer
+	streamClient     HTTPDoer
+	streamStall      time.Duration
+	rng              *mrand.Rand
+	rngMu            sync.Mutex
 }
 
 // NewClient creates a new CustdClient with the given configuration.
@@ -71,8 +74,11 @@ func NewClient(config *ClientConfig) *CustdClient {
 	c.Admin = newAdminClient(c)
 	c.Analytics = newAnalyticsEventClient(c)
 	c.AppHosting = &AppHostingClient{client: c}
+	c.AppNotifications = &AppNotificationsClient{client: c}
+	c.Files = &FilesClient{client: c}
 	c.Measurement = newMeasurementClient(c)
 	c.Parsers = newParserClient(c)
+	c.ProjectSecrets = &ProjectSecretsClient{client: c}
 	c.Provisioning = newProvisioningClient(c)
 	c.Reporting = newReportingClient(c)
 	c.Schemas = newSchemaRegistryClient(c)

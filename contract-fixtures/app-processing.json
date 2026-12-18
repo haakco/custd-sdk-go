@@ -97,6 +97,47 @@
     "resultArtifactFileIds": [],
     "createdAt": "2026-12-15T18:01:00Z",
     "updatedAt": "2026-12-15T18:01:00Z",
-    "completedAt": "2026-12-15T18:01:00Z"
+    "completedAt": "2026-12-15T18:01:00Z",
+    "engineUsed": "tesseract",
+    "modelUsed": "",
+    "fallbackReason": "vision_not_opted_in",
+    "classificationStatus": "not_opted_in"
+  },
+  "config": {
+    "appSlug": "meridian",
+    "visionOptedIn": true,
+    "preferredProvider": "openai",
+    "preferredModel": "gpt-4o-mini",
+    "monthlyCapMicrosUsd": 25000000,
+    "platformMaxCapMicrosUsd": 500000000,
+    "categories": [
+      {
+        "slug": "invoice",
+        "label": "Invoice",
+        "description": "Billing invoices and statements"
+      }
+    ],
+    "currentMonthSpendMicrosUsd": 350
+  },
+  "updateConfigRequest": {
+    "visionOptedIn": true,
+    "preferredProvider": "openai",
+    "preferredModel": "gpt-4o-mini",
+    "monthlyCapMicrosUsd": 25000000,
+    "categories": [
+      {
+        "slug": "invoice",
+        "label": "Invoice",
+        "description": "Billing invoices and statements"
+      }
+    ]
+  },
+  "usage": {
+    "monthKey": "2026-12",
+    "spendMicrosUsd": 350,
+    "capMicrosUsd": 25000000,
+    "platformMaxCapMicrosUsd": 500000000,
+    "fallbackJobsCount": 1,
+    "visionJobsCount": 3
   }
 }

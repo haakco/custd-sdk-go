@@ -1,0 +1,14 @@
+{
+  "maximal": {
+    "disposition": "example",
+    "downloadUrl": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "grantToken": "example"
+  },
+  "minimal": {
+    "disposition": "example",
+    "downloadUrl": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "grantToken": "example"
+  }
+}

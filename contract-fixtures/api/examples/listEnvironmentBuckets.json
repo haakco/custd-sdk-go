@@ -1,0 +1,46 @@
+{
+  "maximal": {
+    "buckets": [
+      {
+        "accessKeyHint": "example",
+        "bucketId": "example",
+        "bucketName": "example",
+        "companyId": "example",
+        "connection": {
+          "bucket": "example",
+          "endpoint": "example",
+          "pathStyle": true,
+          "region": "example"
+        },
+        "createdAt": "2026-11-20T06:00:00Z",
+        "createdBySubject": "example",
+        "encryption": "example",
+        "environmentId": "example",
+        "maximumBytes": 1,
+        "name": "example",
+        "projectId": "example",
+        "status": "example",
+        "statusMessage": "example",
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "usage": {
+          "observedAt": "example",
+          "observedBytes": 1,
+          "observedObjectCount": 1,
+          "stale": true
+        },
+        "versioning": {
+          "appliedAt": "example",
+          "appliedMode": "example",
+          "appliedRetentionDays": 1,
+          "error": "example",
+          "mode": "example",
+          "noncurrentRetentionDays": 1,
+          "state": "example"
+        }
+      }
+    ]
+  },
+  "minimal": {
+    "buckets": null
+  }
+}

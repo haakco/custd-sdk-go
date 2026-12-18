@@ -112,6 +112,7 @@ type AppHostingServer struct {
 	Runtime                 string                    `json:"runtime"`
 	RuntimeVersion          string                    `json:"runtimeVersion,omitempty"`
 	PackageSize             string                    `json:"packageSize,omitempty"`
+	ExtraStorageGib         int                       `json:"extraStorageGib,omitempty"`
 	SystemPackages          []string                  `json:"systemPackages,omitempty"`
 	HealthPath              string                    `json:"healthPath"`
 	Env                     []AppHostingEnvVar        `json:"env,omitempty"`
@@ -226,13 +227,31 @@ type AppHostingEnvironmentLimitRequest struct {
 	Limit int `json:"limit"`
 }
 
+// AppHostingExtraStorage describes optional extra storage step and max limits.
+type AppHostingExtraStorage struct {
+	BlockGB int `json:"blockGb"`
+	MaxGib  int `json:"maxGib"`
+	StepGib int `json:"stepGib"`
+}
+
+// AppHostingPackage describes one selectable hosting package size.
+type AppHostingPackage struct {
+	AppFilesFloorGib int    `json:"appFilesFloorGib"`
+	CPUMillicores    int    `json:"cpuMillicores"`
+	MemoryMib        int    `json:"memoryMib"`
+	Size             string `json:"size"`
+	StorageGib       int    `json:"storageGib"`
+}
+
 // AppHostingEnvironmentLimit is how many server-side app environments the company may hold and
 // holds. Only a platform operator sees HostingPool, or HostingPoolDetail when it could not be read.
 type AppHostingEnvironmentLimit struct {
-	HostingPool       *AppHostingPool `json:"hostingPool,omitempty"`
-	HostingPoolDetail string          `json:"hostingPoolDetail,omitempty"`
-	Limit             int             `json:"limit"`
-	Used              int             `json:"used"`
+	ExtraStorage      *AppHostingExtraStorage `json:"extraStorage,omitempty"`
+	HostingPool       *AppHostingPool         `json:"hostingPool,omitempty"`
+	HostingPoolDetail string                  `json:"hostingPoolDetail,omitempty"`
+	Limit             int                     `json:"limit"`
+	Packages          []AppHostingPackage     `json:"packages,omitempty"`
+	Used              int                     `json:"used"`
 }
 
 // AppHostingPool is Custd's Hosting capacity in units and what is left after every live

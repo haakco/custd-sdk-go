@@ -1,0 +1,28 @@
+{
+  "maximal": {
+    "files": [
+      {
+        "byteSize": 1,
+        "companyId": "example",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "createdBySubject": "example",
+        "currentVersionId": "example",
+        "declaredContentType": "example",
+        "detectedContentType": "example",
+        "environmentId": "example",
+        "fileId": "example",
+        "organisationId": "example",
+        "originalFilename": "example",
+        "profile": "example",
+        "projectId": "example",
+        "sha256Hex": "example",
+        "updatedAt": "2026-11-20T06:00:00Z"
+      }
+    ],
+    "total": 1
+  },
+  "minimal": {
+    "files": null,
+    "total": 1
+  }
+}

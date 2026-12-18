@@ -4,7 +4,7 @@
       "bucket": {
         "noncurrentRetentionDays": 1,
         "packageGib": 1,
-        "versioning": "enabled"
+        "versioning": "off"
       },
       "database": {
         "engine": "postgres",
@@ -13,7 +13,9 @@
         ],
         "migrationCommand": [
           "example"
-        ]
+        ],
+        "perOrganisation": true,
+        "storageGib": 1
       },
       "server": {
         "buildCommand": [
@@ -25,6 +27,7 @@
             "value": "example"
           }
         ],
+        "extraStorageGib": 1,
         "healthPath": "example",
         "packageSize": "1x",
         "port": 1,

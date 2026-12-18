@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "capMicrosUsd": 1,
+    "fallbackJobsCount": 1,
+    "monthKey": "example",
+    "platformMaxCapMicrosUsd": 1,
+    "spendMicrosUsd": 1,
+    "visionJobsCount": 1
+  },
+  "minimal": {
+    "capMicrosUsd": 1,
+    "fallbackJobsCount": 1,
+    "monthKey": "example",
+    "platformMaxCapMicrosUsd": 1,
+    "spendMicrosUsd": 1,
+    "visionJobsCount": 1
+  }
+}

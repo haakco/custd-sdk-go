@@ -1,0 +1,12 @@
+{
+  "maximal": {
+    "appSlug": "example",
+    "status": "example",
+    "workerCount": 1
+  },
+  "minimal": {
+    "appSlug": "example",
+    "status": "example",
+    "workerCount": 1
+  }
+}

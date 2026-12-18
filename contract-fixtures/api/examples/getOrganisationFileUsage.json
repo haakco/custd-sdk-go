@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "companyId": "example",
+    "environmentId": "example",
+    "fileCount": 1,
+    "maxBytes": 1,
+    "maxFiles": 1,
+    "organisationId": "example",
+    "packageMaxBytes": 1,
+    "packageMaxFiles": 1,
+    "usedBytes": 1
+  },
+  "minimal": {
+    "companyId": "example",
+    "environmentId": "example",
+    "fileCount": 1,
+    "maxBytes": 1,
+    "maxFiles": 1,
+    "organisationId": "example",
+    "packageMaxBytes": 1,
+    "packageMaxFiles": 1,
+    "usedBytes": 1
+  }
+}

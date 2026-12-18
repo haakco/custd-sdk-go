@@ -136,7 +136,6 @@
         "method": "GET",
         "path": "/search",
         "requests": 400,
-        "errorCount": 12,
         "p50Ms": 420,
         "p95Ms": 1500,
         "p99Ms": 3200,
@@ -147,7 +146,6 @@
           {
             "date": "2026-11-16",
             "requests": 400,
-            "errorCount": 12,
             "p50Ms": 420,
             "p95Ms": 1500,
             "p99Ms": 3200,

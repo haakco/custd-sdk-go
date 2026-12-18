@@ -1,0 +1,58 @@
+{
+  "importRequest": {
+    "rows": [
+      {
+        "email": "alice@example.com",
+        "firstName": "Alice",
+        "lastName": "Clinician",
+        "passwordHash": "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+        "role": "member",
+        "organisationId": "01950000-0000-7000-8000-000000000001"
+      }
+    ]
+  },
+  "importResponse": {
+    "projectId": "01950000-0000-7000-8000-000000000020",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
+    "total": 1,
+    "created": 1,
+    "linked": 0,
+    "refused": 0,
+    "results": [
+      {
+        "row": 1,
+        "email": "alice@example.com",
+        "status": "created",
+        "principalId": "01950000-0000-7000-8000-000000000901"
+      }
+    ]
+  },
+  "updateOrganisationRequest": {
+    "mfaRequired": true
+  },
+  "accountWebhookUpsertRequest": {
+    "endpointUrl": "https://app.example.com/webhooks/custd-account",
+    "enabled": true,
+    "eventTypes": [
+      "principal.suspended",
+      "principal.restored",
+      "principal.erased",
+      "email.primary_changed"
+    ]
+  },
+  "accountWebhook": {
+    "id": "01950000-0000-7000-8000-000000000902",
+    "companyId": "01950000-0000-7000-8000-000000000010",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
+    "subscriptionId": "01950000-0000-7000-8000-000000000903",
+    "endpointUrl": "https://app.example.com/webhooks/custd-account",
+    "enabled": true,
+    "eventTypes": [
+      "principal.suspended",
+      "principal.restored",
+      "principal.erased",
+      "email.primary_changed"
+    ],
+    "createdAt": "2026-12-18T12:00:00Z"
+  }
+}
