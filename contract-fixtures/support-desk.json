@@ -1,0 +1,854 @@
+{
+  "ids": {
+    "environmentUuid": "01950000-0000-7000-8000-000000000030",
+    "otherEnvironmentUuid": "01950000-0000-7000-8000-000000000099",
+    "deskUuid": "01950000-0000-7000-8000-000000000101",
+    "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+    "ticketUuid": "01950000-0000-7000-8000-000000000301",
+    "messageUuid": "01950000-0000-7000-8000-000000000401",
+    "attachmentUuid": "01950000-0000-7000-8000-000000000701",
+    "deliveryUuid": "01950000-0000-7000-8000-000000000801",
+    "exportUuid": "01950000-0000-7000-8000-000000000901",
+    "staffUserUuid": "01950000-0000-7000-8000-000000000981",
+    "accountId": "acme-42",
+    "requesterId": "u-981",
+    "clientId": "app-server-1"
+  },
+  "openTicketRequest": {
+    "account": {
+      "id": "acme-42",
+      "name": "Acme Ltd"
+    },
+    "user": {
+      "id": "u-981",
+      "name": "Sam Lee",
+      "email": "sam@example.com",
+      "emailVerified": true
+    },
+    "subject": "Backups stopped",
+    "text": "The last backup was on Monday.",
+    "links": [
+      {
+        "kind": "environment",
+        "id": "env-7",
+        "label": "acme-prod",
+        "url": "https://example.com/env-7"
+      }
+    ],
+    "attachmentUuids": [
+      "01950000-0000-7000-8000-000000000701"
+    ]
+  },
+  "openTicketResponse": {
+    "ticketUuid": "01950000-0000-7000-8000-000000000301",
+    "number": 1042,
+    "statusSlug": "waiting_on_support",
+    "subject": "Backups stopped",
+    "openedAt": "2026-12-19T14:52:00Z",
+    "lastSequence": 1,
+    "messageUuid": "01950000-0000-7000-8000-000000000401"
+  },
+  "listTicketsResponse": {
+    "items": [
+      {
+        "ticketUuid": "01950000-0000-7000-8000-000000000301",
+        "number": 1042,
+        "statusSlug": "waiting_on_support",
+        "subject": "Backups stopped",
+        "accountId": "acme-42",
+        "openedAt": "2026-12-19T14:52:00Z",
+        "lastMessageAt": "2026-12-19T14:52:00Z",
+        "lastSequence": 1,
+        "unreadCount": 0
+      }
+    ],
+    "totalCount": 1,
+    "nextCursor": "eyJvIjoxfQ"
+  },
+  "ticketDetailResponse": {
+    "ticket": {
+      "ticketUuid": "01950000-0000-7000-8000-000000000301",
+      "number": 1042,
+      "statusSlug": "waiting_on_support",
+      "subject": "Backups stopped",
+      "accountId": "acme-42",
+      "openedAt": "2026-12-19T14:52:00Z",
+      "lastMessageAt": "2026-12-19T14:52:00Z",
+      "lastSequence": 1,
+      "unreadCount": 0
+    },
+    "participants": [
+      {
+        "requesterUuid": "01950000-0000-7000-8000-000000000501",
+        "userId": "u-981",
+        "name": "Sam Lee",
+        "email": "sam@example.com",
+        "emailVerified": true,
+        "createdAt": "2026-12-19T14:52:00Z"
+      }
+    ],
+    "links": [
+      {
+        "linkUuid": "01950000-0000-7000-8000-000000000971",
+        "kind": "environment",
+        "id": "env-7",
+        "label": "acme-prod",
+        "url": "https://example.com/env-7",
+        "createdAt": "2026-12-19T14:52:00Z"
+      }
+    ]
+  },
+  "listMessagesResponse": {
+    "items": [
+      {
+        "messageUuid": "01950000-0000-7000-8000-000000000401",
+        "ticketUuid": "01950000-0000-7000-8000-000000000301",
+        "sequence": 1,
+        "authorKind": "requester",
+        "authorExternalId": "u-981",
+        "authorName": "Sam Lee",
+        "sourceSlug": "product",
+        "text": "The last backup was on Monday.",
+        "createdAt": "2026-12-19T14:52:00Z"
+      }
+    ]
+  },
+  "addMessageRequest": {
+    "accountId": "acme-42",
+    "user": {
+      "id": "u-981",
+      "name": "Sam Lee",
+      "email": "sam@example.com",
+      "emailVerified": true
+    },
+    "text": "Any update on the backup job?"
+  },
+  "addMessageResponse": {
+    "messageUuid": "01950000-0000-7000-8000-000000000402",
+    "ticketUuid": "01950000-0000-7000-8000-000000000301",
+    "sequence": 2,
+    "authorKind": "requester",
+    "authorExternalId": "u-981",
+    "authorName": "Sam Lee",
+    "sourceSlug": "product",
+    "text": "Any update on the backup job?",
+    "createdAt": "2026-12-19T15:00:00Z"
+  },
+  "resolveTicketRequest": {
+    "accountId": "acme-42",
+    "user": {
+      "id": "u-981",
+      "name": "Sam Lee",
+      "email": "sam@example.com",
+      "emailVerified": true
+    }
+  },
+  "resolveTicketResponse": {
+    "ticketUuid": "01950000-0000-7000-8000-000000000301",
+    "number": 1042,
+    "statusSlug": "resolved",
+    "subject": "Backups stopped",
+    "accountId": "acme-42",
+    "openedAt": "2026-12-19T14:52:00Z",
+    "lastMessageAt": "2026-12-19T14:52:00Z",
+    "lastSequence": 1,
+    "unreadCount": 0,
+    "resolvedAt": "2026-12-19T16:00:00Z"
+  },
+  "markReadRequest": {
+    "accountId": "acme-42",
+    "userId": "u-981",
+    "lastReadSequence": 2
+  },
+  "uploadAttachmentResponse": {
+    "attachmentUuid": "01950000-0000-7000-8000-000000000701",
+    "ticketUuid": "01950000-0000-7000-8000-000000000301",
+    "messageUuid": "01950000-0000-7000-8000-000000000401",
+    "filename": "screenshot.png",
+    "contentType": "image/png",
+    "sizeBytes": 128,
+    "createdAt": "2026-12-19T14:51:00Z"
+  },
+  "createAttachmentLinkRequest": {
+    "accountId": "acme-42",
+    "disposition": "attachment",
+    "ttlSeconds": 300
+  },
+  "downloadLinkResponse": {
+    "url": "https://api.custd.test/api/v1/support/downloads/tok-123",
+    "expiresAt": "2026-12-19T15:05:00Z",
+    "attachmentUuid": "01950000-0000-7000-8000-000000000701",
+    "filename": "screenshot.png",
+    "contentType": "image/png",
+    "sizeBytes": 128,
+    "disposition": "attachment"
+  },
+  "eraseAccountResponse": {
+    "deskUuid": "01950000-0000-7000-8000-000000000101",
+    "environmentUuid": "01950000-0000-7000-8000-000000000030",
+    "accountUuid": "01950000-0000-7000-8000-000000000601",
+    "erasedTickets": 1,
+    "deletedFiles": 1,
+    "deletedInboundMessages": 0,
+    "invalidatedExports": 0
+  },
+  "anonymiseRequesterResponse": {
+    "requesterUuid": "01950000-0000-7000-8000-000000000501",
+    "userId": "u-981",
+    "name": "Deleted user",
+    "email": "",
+    "emailVerified": false,
+    "createdAt": "2026-12-19T14:52:00Z"
+  },
+  "staff": {
+    "listDesksResponse": {
+      "items": [
+        {
+          "deskUuid": "01950000-0000-7000-8000-000000000101",
+          "name": "Support",
+          "enabled": true,
+          "retentionDays": 1095,
+          "autoResolveDays": 14,
+          "autoCloseDays": 7,
+          "reminderHours": 24,
+          "createdAt": "2026-12-19T10:00:00Z",
+          "updatedAt": "2026-12-19T10:00:00Z"
+        }
+      ]
+    },
+    "createDeskRequest": {
+      "name": "Support",
+      "enabled": true,
+      "retentionDays": 1095,
+      "autoResolveDays": 14,
+      "autoCloseDays": 7,
+      "reminderHours": 24,
+      "defaultMailboxName": "General",
+      "defaultSenderName": "Acme Support"
+    },
+    "createDeskResponse": {
+      "desk": {
+        "deskUuid": "01950000-0000-7000-8000-000000000101",
+        "name": "Support",
+        "enabled": true,
+        "retentionDays": 1095,
+        "autoResolveDays": 14,
+        "autoCloseDays": 7,
+        "reminderHours": 24,
+        "createdAt": "2026-12-19T10:00:00Z",
+        "updatedAt": "2026-12-19T10:00:00Z"
+      },
+      "defaultMailbox": {
+        "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+        "deskUuid": "01950000-0000-7000-8000-000000000101",
+        "name": "General",
+        "senderName": "Acme Support",
+        "replyDomain": "support.example.com",
+        "staffNoticeMode": "all_repliers",
+        "isDefault": true,
+        "sources": [
+          {
+            "sourceUuid": "01950000-0000-7000-8000-000000000251",
+            "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+            "sourceSlug": "email",
+            "state": "active",
+            "intakeAddress": "in-abc123@reply.custd.com",
+            "testVerified": true,
+            "createdAt": "2026-12-19T10:00:00Z",
+            "updatedAt": "2026-12-19T10:05:00Z"
+          }
+        ],
+        "createdAt": "2026-12-19T10:00:00Z",
+        "updatedAt": "2026-12-19T10:00:00Z"
+      }
+    },
+    "listQueueResponse": {
+      "items": [
+        {
+          "ticket": {
+            "ticketUuid": "01950000-0000-7000-8000-000000000301",
+            "deskUuid": "01950000-0000-7000-8000-000000000101",
+            "number": 1042,
+            "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+            "sourceSlug": "product",
+            "environmentUuid": "01950000-0000-7000-8000-000000000030",
+            "appName": "Acme App",
+            "statusSlug": "waiting_on_support",
+            "isInternal": false,
+            "senderUnverified": false,
+            "accountUuid": "01950000-0000-7000-8000-000000000601",
+            "accountId": "acme-42",
+            "accountName": "Acme Ltd",
+            "requesterUuid": "01950000-0000-7000-8000-000000000501",
+            "requesterName": "Sam Lee",
+            "requesterEmail": "sam@example.com",
+            "assigneeUserUuid": "01950000-0000-7000-8000-000000000981",
+            "assigneeName": "Priya Patel",
+            "openedAt": "2026-12-19T14:52:00Z",
+            "lastMessageAt": "2026-12-19T14:52:00Z",
+            "waitingSince": "2026-12-19T14:52:00Z",
+            "lastSequence": 2,
+            "subject": "Backups stopped"
+          },
+          "deskName": "Support",
+          "mailboxName": "General",
+          "unreadCount": 1
+        }
+      ],
+      "totalCount": 1
+    },
+    "deskSettingsResponse": {
+      "desk": {
+        "deskUuid": "01950000-0000-7000-8000-000000000101",
+        "name": "Support",
+        "enabled": true,
+        "retentionDays": 1095,
+        "autoResolveDays": 14,
+        "autoCloseDays": 7,
+        "reminderHours": 24,
+        "createdAt": "2026-12-19T10:00:00Z",
+        "updatedAt": "2026-12-19T10:00:00Z"
+      },
+      "environmentNoticeStaff": [
+        {
+          "environmentUuid": "01950000-0000-7000-8000-000000000030",
+          "staffUserUuids": [
+            "01950000-0000-7000-8000-000000000981"
+          ]
+        }
+      ]
+    },
+    "updateDeskSettingsRequest": {
+      "enabled": true,
+      "reminderHours": 12,
+      "environmentNoticeStaff": [
+        {
+          "environmentUuid": "01950000-0000-7000-8000-000000000030",
+          "staffUserUuids": [
+            "01950000-0000-7000-8000-000000000981"
+          ]
+        }
+      ]
+    },
+    "deskStatusResponse": {
+      "oldestWaitingEmailAt": "2026-12-19T14:55:00Z",
+      "failedDeliveryCount": 1,
+      "lastInboundReplyAt": "2026-12-19T14:59:00Z"
+    },
+    "listMailboxesResponse": {
+      "items": [
+        {
+          "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+          "deskUuid": "01950000-0000-7000-8000-000000000101",
+          "name": "General",
+          "senderName": "Acme Support",
+          "replyDomain": "support.example.com",
+          "staffNoticeMode": "all_repliers",
+          "isDefault": true,
+          "sources": [
+            {
+              "sourceUuid": "01950000-0000-7000-8000-000000000251",
+              "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+              "sourceSlug": "email",
+              "state": "active",
+              "intakeAddress": "in-abc123@reply.custd.com",
+              "testVerified": true,
+              "createdAt": "2026-12-19T10:00:00Z",
+              "updatedAt": "2026-12-19T10:05:00Z"
+            }
+          ],
+          "createdAt": "2026-12-19T10:00:00Z",
+          "updatedAt": "2026-12-19T10:00:00Z"
+        }
+      ]
+    },
+    "createMailboxRequest": {
+      "name": "Billing",
+      "senderName": "Acme Billing",
+      "replyDomain": "billing.example.com",
+      "staffNoticeMode": "all_repliers"
+    },
+    "updateMailboxRequest": {
+      "name": "General Support",
+      "senderName": "Acme Support Team"
+    },
+    "mailbox": {
+      "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+      "deskUuid": "01950000-0000-7000-8000-000000000101",
+      "name": "General",
+      "senderName": "Acme Support",
+      "replyDomain": "support.example.com",
+      "staffNoticeMode": "all_repliers",
+      "isDefault": true,
+      "sources": [
+        {
+          "sourceUuid": "01950000-0000-7000-8000-000000000251",
+          "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+          "sourceSlug": "email",
+          "state": "active",
+          "intakeAddress": "in-abc123@reply.custd.com",
+          "testVerified": true,
+          "createdAt": "2026-12-19T10:00:00Z",
+          "updatedAt": "2026-12-19T10:05:00Z"
+        }
+      ],
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:00:00Z"
+    },
+    "openStaffTicketRequest": {
+      "isInternal": false,
+      "environmentUuid": "01950000-0000-7000-8000-000000000030",
+      "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+      "account": {
+        "id": "acme-42",
+        "name": "Acme Ltd"
+      },
+      "user": {
+        "id": "u-981",
+        "name": "Sam Lee",
+        "email": "sam@example.com",
+        "emailVerified": true
+      },
+      "subject": "Backups stopped",
+      "text": "Opened on behalf of customer."
+    },
+    "staffTicketDetailResponse": {
+      "ticket": {
+        "ticketUuid": "01950000-0000-7000-8000-000000000301",
+        "deskUuid": "01950000-0000-7000-8000-000000000101",
+        "number": 1042,
+        "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+        "sourceSlug": "product",
+        "environmentUuid": "01950000-0000-7000-8000-000000000030",
+        "appName": "Acme App",
+        "statusSlug": "waiting_on_support",
+        "isInternal": false,
+        "senderUnverified": false,
+        "accountUuid": "01950000-0000-7000-8000-000000000601",
+        "accountId": "acme-42",
+        "accountName": "Acme Ltd",
+        "requesterUuid": "01950000-0000-7000-8000-000000000501",
+        "requesterName": "Sam Lee",
+        "requesterEmail": "sam@example.com",
+        "assigneeUserUuid": "01950000-0000-7000-8000-000000000981",
+        "assigneeName": "Priya Patel",
+        "openedAt": "2026-12-19T14:52:00Z",
+        "lastMessageAt": "2026-12-19T14:52:00Z",
+        "waitingSince": "2026-12-19T14:52:00Z",
+        "lastSequence": 2,
+        "subject": "Backups stopped"
+      },
+      "participants": [
+        {
+          "requesterUuid": "01950000-0000-7000-8000-000000000501",
+          "userId": "u-981",
+          "name": "Sam Lee",
+          "email": "sam@example.com",
+          "emailVerified": true,
+          "createdAt": "2026-12-19T14:52:00Z"
+        }
+      ],
+      "messages": [
+        {
+          "messageUuid": "01950000-0000-7000-8000-000000000402",
+          "ticketUuid": "01950000-0000-7000-8000-000000000301",
+          "sequence": 2,
+          "kindSlug": "public",
+          "authorKind": "staff",
+          "authorName": "Priya Patel",
+          "sourceSlug": "staff",
+          "text": "Checking your backup schedule now.",
+          "assistantDrafted": false,
+          "createdAt": "2026-12-19T15:00:00Z"
+        },
+        {
+          "messageUuid": "01950000-0000-7000-8000-000000000403",
+          "ticketUuid": "01950000-0000-7000-8000-000000000301",
+          "sequence": 3,
+          "kindSlug": "note",
+          "authorKind": "staff",
+          "authorName": "Priya Patel",
+          "sourceSlug": "staff",
+          "text": "Only your team can see this internal note.",
+          "assistantDrafted": false,
+          "createdAt": "2026-12-19T15:05:00Z"
+        }
+      ],
+      "events": [
+        {
+          "eventUuid": "01950000-0000-7000-8000-000000000961",
+          "eventType": "ticket.opened",
+          "actorKind": "requester",
+          "actorId": "u-981",
+          "actorName": "Sam Lee",
+          "details": {
+            "source": "product"
+          },
+          "createdAt": "2026-12-19T14:52:00Z"
+        }
+      ],
+      "links": [
+        {
+          "linkUuid": "01950000-0000-7000-8000-000000000971",
+          "kind": "environment",
+          "id": "env-7",
+          "label": "acme-prod",
+          "url": "https://example.com/env-7",
+          "createdAt": "2026-12-19T14:52:00Z"
+        }
+      ],
+      "drafts": [
+        {
+          "draftUuid": "01950000-0000-7000-8000-000000000951",
+          "kindSlug": "public",
+          "text": "Draft reply text.",
+          "writtenBy": "staff",
+          "updatedAt": "2026-12-19T15:06:00Z"
+        }
+      ],
+      "activeWriters": [
+        {
+          "staffUserUuid": "01950000-0000-7000-8000-000000000981",
+          "kindSlug": "public",
+          "updatedAt": "2026-12-19T15:06:00Z"
+        }
+      ],
+      "deliveries": [
+        {
+          "deliveryUuid": "01950000-0000-7000-8000-000000000801",
+          "ticketUuid": "01950000-0000-7000-8000-000000000301",
+          "messageUuid": "01950000-0000-7000-8000-000000000402",
+          "recipientEmail": "sam@example.com",
+          "stateSlug": "waiting",
+          "createdAt": "2026-12-19T15:00:01Z"
+        }
+      ],
+      "attachments": [
+        {
+          "attachmentUuid": "01950000-0000-7000-8000-000000000701",
+          "ticketUuid": "01950000-0000-7000-8000-000000000301",
+          "messageUuid": "01950000-0000-7000-8000-000000000401",
+          "filename": "screenshot.png",
+          "contentType": "image/png",
+          "sizeBytes": 128,
+          "createdAt": "2026-12-19T14:51:00Z"
+        }
+      ],
+      "unreadCount": 1
+    },
+    "replyStaffTicketRequest": {
+      "text": "Checking your backup schedule now.",
+      "assistantDrafted": false,
+      "expectedLastSequence": 1
+    },
+    "addStaffNoteRequest": {
+      "text": "Only your team can see this internal note."
+    },
+    "staffReplyMessage": {
+      "messageUuid": "01950000-0000-7000-8000-000000000402",
+      "ticketUuid": "01950000-0000-7000-8000-000000000301",
+      "sequence": 2,
+      "kindSlug": "public",
+      "authorKind": "staff",
+      "authorName": "Priya Patel",
+      "sourceSlug": "staff",
+      "text": "Checking your backup schedule now.",
+      "assistantDrafted": false,
+      "createdAt": "2026-12-19T15:00:00Z"
+    },
+    "staffNoteMessage": {
+      "messageUuid": "01950000-0000-7000-8000-000000000403",
+      "ticketUuid": "01950000-0000-7000-8000-000000000301",
+      "sequence": 3,
+      "kindSlug": "note",
+      "authorKind": "staff",
+      "authorName": "Priya Patel",
+      "sourceSlug": "staff",
+      "text": "Only your team can see this internal note.",
+      "assistantDrafted": false,
+      "createdAt": "2026-12-19T15:05:00Z"
+    },
+    "assignTicketRequest": {
+      "assigneeUserUuid": "01950000-0000-7000-8000-000000000981",
+      "assigneeName": "Priya Patel"
+    },
+    "staffTicket": {
+      "ticketUuid": "01950000-0000-7000-8000-000000000301",
+      "deskUuid": "01950000-0000-7000-8000-000000000101",
+      "number": 1042,
+      "mailboxUuid": "01950000-0000-7000-8000-000000000201",
+      "sourceSlug": "product",
+      "environmentUuid": "01950000-0000-7000-8000-000000000030",
+      "appName": "Acme App",
+      "statusSlug": "waiting_on_support",
+      "isInternal": false,
+      "senderUnverified": false,
+      "accountUuid": "01950000-0000-7000-8000-000000000601",
+      "accountId": "acme-42",
+      "accountName": "Acme Ltd",
+      "requesterUuid": "01950000-0000-7000-8000-000000000501",
+      "requesterName": "Sam Lee",
+      "requesterEmail": "sam@example.com",
+      "assigneeUserUuid": "01950000-0000-7000-8000-000000000981",
+      "assigneeName": "Priya Patel",
+      "openedAt": "2026-12-19T14:52:00Z",
+      "lastMessageAt": "2026-12-19T14:52:00Z",
+      "waitingSince": "2026-12-19T14:52:00Z",
+      "lastSequence": 2,
+      "subject": "Backups stopped"
+    },
+    "saveDraftRequest": {
+      "kindSlug": "public",
+      "text": "Draft reply text.",
+      "writtenBy": "staff"
+    },
+    "staffDraft": {
+      "draftUuid": "01950000-0000-7000-8000-000000000951",
+      "kindSlug": "public",
+      "text": "Draft reply text.",
+      "writtenBy": "staff",
+      "updatedAt": "2026-12-19T15:06:00Z"
+    },
+    "retryDeliveryResponse": {
+      "deliveryUuid": "01950000-0000-7000-8000-000000000801",
+      "ticketUuid": "01950000-0000-7000-8000-000000000301",
+      "messageUuid": "01950000-0000-7000-8000-000000000402",
+      "recipientEmail": "sam@example.com",
+      "stateSlug": "waiting",
+      "createdAt": "2026-12-19T15:00:01Z"
+    },
+    "exportResponse": {
+      "exportUuid": "01950000-0000-7000-8000-000000000901",
+      "deskUuid": "01950000-0000-7000-8000-000000000101",
+      "status": "ready",
+      "manifest": {
+        "formatVersion": "1",
+        "exportedAt": "2026-12-19T16:00:00Z",
+        "scope": "desk",
+        "deskUuid": "01950000-0000-7000-8000-000000000101",
+        "counts": {
+          "tickets": 1,
+          "messages": 2,
+          "events": 1,
+          "requesters": 1,
+          "accounts": 1,
+          "files": 1
+        },
+        "checksums": {
+          "tickets.ndjson": "sha256:abc"
+        }
+      },
+      "createdAt": "2026-12-19T15:59:00Z",
+      "expiresAt": "2026-12-26T15:59:00Z"
+    }
+  },
+  "environmentServerCredentials": {
+    "listResponse": {
+      "credentials": [
+        {
+          "clientId": "app-server-1",
+          "createdAt": "2026-12-19T12:00:00Z",
+          "environmentId": "01950000-0000-7000-8000-000000000030",
+          "scopes": [
+            "support.tickets.use",
+            "support.erase"
+          ],
+          "services": [
+            "support"
+          ]
+        }
+      ]
+    },
+    "createRequest": {
+      "services": [
+        "support"
+      ],
+      "allowSupportErase": true
+    },
+    "createResponse": {
+      "clientId": "app-server-1",
+      "clientSecret": "sec-once-only",
+      "environmentId": "01950000-0000-7000-8000-000000000030",
+      "scope": "support.tickets.use support.erase",
+      "scopes": [
+        "support.tickets.use",
+        "support.erase"
+      ],
+      "services": [
+        "support"
+      ]
+    },
+    "updateRequest": {
+      "services": [
+        "support",
+        "files"
+      ],
+      "allowSupportErase": false
+    },
+    "updateResponse": {
+      "clientId": "app-server-1",
+      "createdAt": "2026-12-19T12:00:00Z",
+      "environmentId": "01950000-0000-7000-8000-000000000030",
+      "scopes": [
+        "support.tickets.use",
+        "apps.files.read",
+        "apps.files.write"
+      ],
+      "services": [
+        "support",
+        "files"
+      ]
+    }
+  },
+  "errors": {
+    "supportNotEnabled": {
+      "status": 409,
+      "body": {
+        "type": "conflict",
+        "title": "Conflict",
+        "status": 409,
+        "detail": "Support is not enabled for this company.",
+        "code": "support_not_enabled",
+        "traceId": "tr-support-1"
+      },
+      "expectedCode": "support_not_enabled",
+      "expectedUnavailable": false
+    },
+    "notFound": {
+      "status": 404,
+      "body": {
+        "type": "not_found",
+        "title": "Not Found",
+        "status": 404,
+        "detail": "Ticket not found.",
+        "code": "not_found",
+        "traceId": "tr-support-2"
+      },
+      "expectedCode": "not_found",
+      "expectedUnavailable": false
+    },
+    "ticketClosed": {
+      "status": 409,
+      "body": {
+        "type": "conflict",
+        "title": "Conflict",
+        "status": 409,
+        "detail": "This ticket is closed. Open a new ticket.",
+        "code": "ticket_closed",
+        "traceId": "tr-support-3"
+      },
+      "expectedCode": "ticket_closed",
+      "expectedUnavailable": false
+    },
+    "ticketChanged": {
+      "status": 409,
+      "body": {
+        "type": "conflict",
+        "title": "Conflict",
+        "status": 409,
+        "detail": "A new message came in while you were writing.",
+        "code": "ticket_changed",
+        "traceId": "tr-support-4",
+        "currentLastSequence": 3,
+        "newerMessages": [
+          {
+            "messageUuid": "01950000-0000-7000-8000-000000000402",
+            "ticketUuid": "01950000-0000-7000-8000-000000000301",
+            "sequence": 2,
+            "kindSlug": "public",
+            "authorKind": "staff",
+            "authorName": "Priya Patel",
+            "sourceSlug": "staff",
+            "text": "Checking your backup schedule now.",
+            "assistantDrafted": false,
+            "createdAt": "2026-12-19T15:00:00Z"
+          }
+        ]
+      },
+      "expectedCode": "ticket_changed",
+      "expectedUnavailable": false
+    },
+    "tooManyOpenTickets": {
+      "status": 429,
+      "body": {
+        "type": "too_many_requests",
+        "title": "Too Many Requests",
+        "status": 429,
+        "detail": "Account open ticket limit reached.",
+        "code": "too_many_open_tickets",
+        "traceId": "tr-support-5"
+      },
+      "expectedCode": "too_many_open_tickets",
+      "expectedUnavailable": false
+    },
+    "tooManyMessages": {
+      "status": 429,
+      "retryAfterSeconds": 45,
+      "body": {
+        "type": "too_many_requests",
+        "title": "Too Many Requests",
+        "status": 429,
+        "detail": "User message limit reached.",
+        "code": "too_many_messages",
+        "traceId": "tr-support-6"
+      },
+      "expectedCode": "too_many_messages",
+      "expectedUnavailable": false
+    },
+    "unavailable": {
+      "status": 503,
+      "body": {
+        "type": "unavailable",
+        "title": "Service Unavailable",
+        "status": 503,
+        "detail": "Support service is temporarily unavailable.",
+        "code": "unavailable",
+        "traceId": "tr-support-7"
+      },
+      "expectedCode": "unavailable",
+      "expectedUnavailable": true
+    }
+  },
+  "signInTokens": {
+    "validMatching": {
+      "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbnZfaWQiOiIwMTk1MDAwMC0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDAwMzAiLCJvcmdfaWQiOiJhY21lLTQyIiwib3JnX25hbWUiOiJBY21lIEx0ZCIsInN1YiI6InUtOTgxIiwibmFtZSI6IlNhbSBMZWUiLCJlbWFpbCI6InNhbUBleGFtcGxlLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlfQ.fake-signature",
+      "expectedEnvironmentUuid": "01950000-0000-7000-8000-000000000030",
+      "expectedAccount": {
+        "id": "acme-42",
+        "name": "Acme Ltd"
+      },
+      "expectedUser": {
+        "id": "u-981",
+        "name": "Sam Lee",
+        "email": "sam@example.com",
+        "emailVerified": true
+      }
+    },
+    "validAlternateClaims": {
+      "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbnZpcm9ubWVudF9pZCI6IjAxOTUwMDAwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDAzMCIsIm9yZ2FuaXNhdGlvbl9pZCI6ImFjbWUtNDIiLCJvcmdhbmlzYXRpb25fbmFtZSI6IkFjbWUgTHRkIiwidXNlcl9pZCI6InUtOTgyIiwibmFtZSI6IlByaXlhIFBhdGVsIiwiZW1haWwiOiJwcml5YUBleGFtcGxlLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZX0.fake-signature",
+      "expectedEnvironmentUuid": "01950000-0000-7000-8000-000000000030",
+      "expectedAccount": {
+        "id": "acme-42",
+        "name": "Acme Ltd"
+      },
+      "expectedUser": {
+        "id": "u-982",
+        "name": "Priya Patel",
+        "email": "priya@example.com",
+        "emailVerified": false
+      }
+    },
+    "mismatchedEnvironment": {
+      "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbnZfaWQiOiIwMTk1MDAwMC0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDAwOTkiLCJvcmdfaWQiOiJhY21lLTQyIiwib3JnX25hbWUiOiJBY21lIEx0ZCIsInN1YiI6InUtOTgxIiwibmFtZSI6IlNhbSBMZWUiLCJlbWFpbCI6InNhbUBleGFtcGxlLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlfQ.fake-signature",
+      "expectedEnvironmentUuid": "01950000-0000-7000-8000-000000000030"
+    },
+    "missingEnvironment": {
+      "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJvcmdfaWQiOiJhY21lLTQyIiwib3JnX25hbWUiOiJBY21lIEx0ZCIsInN1YiI6InUtOTgxIiwibmFtZSI6IlNhbSBMZWUiLCJlbWFpbCI6InNhbUBleGFtcGxlLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlfQ.fake-signature",
+      "expectedEnvironmentUuid": "01950000-0000-7000-8000-000000000030"
+    },
+    "missingAccount": {
+      "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbnZfaWQiOiIwMTk1MDAwMC0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDAwMzAiLCJzdWIiOiJ1LTk4MSIsIm5hbWUiOiJTYW0gTGVlIn0.fake-signature",
+      "expectedEnvironmentUuid": "01950000-0000-7000-8000-000000000030"
+    }
+  }
+}

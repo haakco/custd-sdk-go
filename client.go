@@ -42,6 +42,7 @@ type CustdClient struct {
 	Reporting        *ReportingClient
 	Schemas          *SchemaRegistryClient
 	Storefronts      *StorefrontClient
+	Support          *SupportClient
 	config           ClientConfig
 	q                *queue
 	retrySet         map[int]bool
@@ -83,6 +84,7 @@ func NewClient(config *ClientConfig) *CustdClient {
 	c.Reporting = newReportingClient(c)
 	c.Schemas = newSchemaRegistryClient(c)
 	c.Storefronts = &StorefrontClient{client: c}
+	c.Support = &SupportClient{client: c}
 	c.startFlusher()
 	return c
 }
