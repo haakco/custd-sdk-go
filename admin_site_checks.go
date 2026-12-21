@@ -96,10 +96,14 @@ type AdminSiteDomainChecks struct {
 // AdminSiteRegistration records the registry lookup. A missing ExpiresAt means
 // the registry did not provide an expiry date.
 type AdminSiteRegistration struct {
-	Domain    string     `json:"domain"`
-	Source    string     `json:"source,omitempty"`
-	ReadAt    time.Time  `json:"readAt"`
-	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+	Domain      string     `json:"domain"`
+	Source      string     `json:"source,omitempty"`
+	ReadAt      time.Time  `json:"readAt"`
+	ExpiresAt   *time.Time `json:"expiresAt,omitempty"`
+	Registrar   string     `json:"registrar,omitempty"`
+	CreatedAt   *time.Time `json:"createdAt,omitempty"`
+	Statuses    []string   `json:"statuses,omitempty"`
+	Nameservers []string   `json:"nameservers,omitempty"`
 }
 
 // AdminSiteChromeUX is the last successful Chrome UX Report lookup. A nil observation

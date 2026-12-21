@@ -1,0 +1,188 @@
+{
+  "maximal": {
+    "afterSnapshot": {
+      "checkedAt": "2026-11-20T06:00:00Z",
+      "health": {
+        "authoritativeAll": true,
+        "caaIssuers": [
+          "example"
+        ],
+        "danglingCnames": [
+          "example"
+        ],
+        "distinctNetworks": 1,
+        "dnssecAlgorithms": "DQ==",
+        "dnssecSigned": true,
+        "dsMatchesDnskey": true,
+        "glueMatched": true,
+        "openAxfr": [
+          "example"
+        ],
+        "openRecursion": [
+          "example"
+        ],
+        "parentNameservers": [
+          "example"
+        ],
+        "rrsigEarliestExpiry": "2026-11-20T06:00:00Z",
+        "soaAgreed": true,
+        "zoneNameservers": [
+          "example"
+        ]
+      },
+      "lookups": [
+        {
+          "agreed": true,
+          "answers": [
+            {
+              "authoritative": true,
+              "records": [
+                {
+                  "content": "example",
+                  "recordType": "A",
+                  "ttlSeconds": 1
+                }
+              ],
+              "source": "example",
+              "status": "answer"
+            }
+          ],
+          "host": "example",
+          "outcome": "found",
+          "purpose": "delegation",
+          "recordType": "A",
+          "records": [
+            {
+              "content": "example",
+              "recordType": "A",
+              "ttlSeconds": 1
+            }
+          ]
+        }
+      ]
+    },
+    "beforeSnapshot": {
+      "checkedAt": "2026-11-20T06:00:00Z",
+      "health": {
+        "authoritativeAll": true,
+        "caaIssuers": [
+          "example"
+        ],
+        "danglingCnames": [
+          "example"
+        ],
+        "distinctNetworks": 1,
+        "dnssecAlgorithms": "DQ==",
+        "dnssecSigned": true,
+        "dsMatchesDnskey": true,
+        "glueMatched": true,
+        "openAxfr": [
+          "example"
+        ],
+        "openRecursion": [
+          "example"
+        ],
+        "parentNameservers": [
+          "example"
+        ],
+        "rrsigEarliestExpiry": "2026-11-20T06:00:00Z",
+        "soaAgreed": true,
+        "zoneNameservers": [
+          "example"
+        ]
+      },
+      "lookups": [
+        {
+          "agreed": true,
+          "answers": [
+            {
+              "authoritative": true,
+              "records": [
+                {
+                  "content": "example",
+                  "recordType": "A",
+                  "ttlSeconds": 1
+                }
+              ],
+              "source": "example",
+              "status": "answer"
+            }
+          ],
+          "host": "example",
+          "outcome": "found",
+          "purpose": "delegation",
+          "recordType": "A",
+          "records": [
+            {
+              "content": "example",
+              "recordType": "A",
+              "ttlSeconds": 1
+            }
+          ]
+        }
+      ]
+    },
+    "completedAt": "2026-11-20T06:00:00Z",
+    "consecutiveMatches": 1,
+    "diff": [
+      {
+        "after": [
+          "example"
+        ],
+        "before": [
+          "example"
+        ],
+        "host": "example",
+        "recordType": "example"
+      }
+    ],
+    "direction": "move_in",
+    "domainUuid": "example",
+    "expectedRecords": [
+      {
+        "host": "example",
+        "match": "exact",
+        "recordType": "A",
+        "values": [
+          "example"
+        ]
+      }
+    ],
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "lastCheckedAt": "2026-11-20T06:00:00Z",
+    "requiredMatches": 1,
+    "startedAt": "2026-11-20T06:00:00Z",
+    "state": "active",
+    "steps": [
+      {
+        "completedAt": "2026-11-20T06:00:00Z",
+        "detail": "example",
+        "done": true,
+        "key": "example",
+        "label": "example",
+        "ttlRemainingSeconds": 1
+      }
+    ],
+    "uuid": "example",
+    "warnings": [
+      {
+        "code": "high_ttl",
+        "detectedAt": "2026-11-20T06:00:00Z",
+        "message": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "consecutiveMatches": 1,
+    "direction": "move_in",
+    "domainUuid": "example",
+    "expectedRecords": null,
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "requiredMatches": 1,
+    "startedAt": "2026-11-20T06:00:00Z",
+    "state": "active",
+    "steps": null,
+    "uuid": "example",
+    "warnings": null
+  }
+}

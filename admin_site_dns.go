@@ -28,6 +28,7 @@ const (
 	AdminDNSPurposeSPF        AdminDNSPurpose = "spf"
 	AdminDNSPurposeDMARC      AdminDNSPurpose = "dmarc"
 	AdminDNSPurposeDKIM       AdminDNSPurpose = "dkim"
+	AdminDNSPurposeSafety     AdminDNSPurpose = "safety"
 )
 
 // AdminDNSRecordType is a DNS record type.
@@ -36,13 +37,17 @@ type AdminDNSRecordType string
 // The record types a DNS check asks for or returns. CNAME is asked for only when declared as
 // expected; SOA cannot be declared.
 const (
-	AdminDNSRecordTypeA     AdminDNSRecordType = "A"
-	AdminDNSRecordTypeAAAA  AdminDNSRecordType = "AAAA"
-	AdminDNSRecordTypeCNAME AdminDNSRecordType = "CNAME"
-	AdminDNSRecordTypeMX    AdminDNSRecordType = "MX"
-	AdminDNSRecordTypeNS    AdminDNSRecordType = "NS"
-	AdminDNSRecordTypeSOA   AdminDNSRecordType = "SOA"
-	AdminDNSRecordTypeTXT   AdminDNSRecordType = "TXT"
+	AdminDNSRecordTypeA      AdminDNSRecordType = "A"
+	AdminDNSRecordTypeAAAA   AdminDNSRecordType = "AAAA"
+	AdminDNSRecordTypeCNAME  AdminDNSRecordType = "CNAME"
+	AdminDNSRecordTypeMX     AdminDNSRecordType = "MX"
+	AdminDNSRecordTypeNS     AdminDNSRecordType = "NS"
+	AdminDNSRecordTypeSOA    AdminDNSRecordType = "SOA"
+	AdminDNSRecordTypeTXT    AdminDNSRecordType = "TXT"
+	AdminDNSRecordTypeCAA    AdminDNSRecordType = "CAA"
+	AdminDNSRecordTypeDS     AdminDNSRecordType = "DS"
+	AdminDNSRecordTypeDNSKEY AdminDNSRecordType = "DNSKEY"
+	AdminDNSRecordTypeRRSIG  AdminDNSRecordType = "RRSIG"
 )
 
 // AdminDNSOutcome is what a lookup established.
@@ -100,14 +105,17 @@ type AdminDNSRecordKind string
 
 // The values of AdminDNSPeriod.RecordKind.
 const (
-	AdminDNSRecordKindA     AdminDNSRecordKind = "A"
-	AdminDNSRecordKindAAAA  AdminDNSRecordKind = "AAAA"
-	AdminDNSRecordKindCNAME AdminDNSRecordKind = "CNAME"
-	AdminDNSRecordKindMX    AdminDNSRecordKind = "MX"
-	AdminDNSRecordKindNS    AdminDNSRecordKind = "NS"
-	AdminDNSRecordKindTXT   AdminDNSRecordKind = "TXT"
-	AdminDNSRecordKindSPF   AdminDNSRecordKind = "SPF"
-	AdminDNSRecordKindDMARC AdminDNSRecordKind = "DMARC"
+	AdminDNSRecordKindA      AdminDNSRecordKind = "A"
+	AdminDNSRecordKindAAAA   AdminDNSRecordKind = "AAAA"
+	AdminDNSRecordKindCNAME  AdminDNSRecordKind = "CNAME"
+	AdminDNSRecordKindMX     AdminDNSRecordKind = "MX"
+	AdminDNSRecordKindNS     AdminDNSRecordKind = "NS"
+	AdminDNSRecordKindTXT    AdminDNSRecordKind = "TXT"
+	AdminDNSRecordKindSPF    AdminDNSRecordKind = "SPF"
+	AdminDNSRecordKindDMARC  AdminDNSRecordKind = "DMARC"
+	AdminDNSRecordKindCAA    AdminDNSRecordKind = "CAA"
+	AdminDNSRecordKindDS     AdminDNSRecordKind = "DS"
+	AdminDNSRecordKindDNSKEY AdminDNSRecordKind = "DNSKEY"
 )
 
 // AdminDNSAnswerState is how a record's servers answered during a period.
@@ -132,10 +140,29 @@ type AdminSiteDNSCheck struct {
 	Snapshot    *AdminDNSSnapshot      `json:"snapshot,omitempty"`
 }
 
+// AdminDNSHealth summarizes delegation, DNSSEC, CAA, and nameserver safety observations.
+type AdminDNSHealth struct {
+	ParentNameservers   []string   `json:"parentNameservers,omitempty"`
+	ZoneNameservers     []string   `json:"zoneNameservers,omitempty"`
+	GlueMatched         *bool      `json:"glueMatched,omitempty"`
+	AuthoritativeAll    *bool      `json:"authoritativeAll,omitempty"`
+	SOAAgreed           *bool      `json:"soaAgreed,omitempty"`
+	DistinctNetworks    int        `json:"distinctNetworks,omitempty"`
+	OpenRecursion       []string   `json:"openRecursion,omitempty"`
+	OpenAXFR            []string   `json:"openAxfr,omitempty"`
+	DanglingCNAMEs      []string   `json:"danglingCnames,omitempty"`
+	DNSSECSigned        bool       `json:"dnssecSigned,omitempty"`
+	DSMatchesDNSKEY     *bool      `json:"dsMatchesDnskey,omitempty"`
+	RRSIGEarliestExpiry *time.Time `json:"rrsigEarliestExpiry,omitempty"`
+	DNSSECAlgorithms    []uint8    `json:"dnssecAlgorithms,omitempty"`
+	CAAIssuers          []string   `json:"caaIssuers,omitempty"`
+}
+
 // AdminDNSSnapshot is every lookup of one completed check.
 type AdminDNSSnapshot struct {
 	CheckedAt time.Time        `json:"checkedAt"`
 	Lookups   []AdminDNSLookup `json:"lookups"`
+	Health    *AdminDNSHealth  `json:"health,omitempty"`
 }
 
 // AdminDNSLookup is one name and record type, with each server's own answer. Agreed is false when

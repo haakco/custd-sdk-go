@@ -330,6 +330,54 @@ var siteDomainSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/registration-history",
+		path: "/api/v1/site-domains/a1/registration-history",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.RegistrationHistory(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/moves",
+		path: "/api/v1/site-domains/a1/moves",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.DomainMoves(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/moves",
+		path: "/api/v1/site-domains/a1/moves",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.StartDomainMove(context.Background(), "a1", AdminStartDomainMoveRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/moves/{moveUuid}",
+		path: "/api/v1/site-domains/a1/moves/b2",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.DomainMove(context.Background(), "a1", "b2")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/moves/{moveUuid}/extend",
+		path: "/api/v1/site-domains/a1/moves/b2/extend",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.ExtendDomainMove(context.Background(), "a1", "b2", AdminExtendDomainMoveRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/moves/{moveUuid}/cancel",
+		path: "/api/v1/site-domains/a1/moves/b2/cancel",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.CancelDomainMove(context.Background(), "a1", "b2")
+			return err
+		},
+	},
+	{
 		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/dmarc-reports",
 		path: "/api/v1/site-domains/a1/dmarc-reports",
 		call: func(e *surfaceEnv) error {

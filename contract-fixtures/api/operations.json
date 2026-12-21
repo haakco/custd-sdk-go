@@ -3890,6 +3890,30 @@
       "example": "examples/listSiteMaintenance.json"
     },
     {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/moves",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/moves",
+      "sdk": "required",
+      "operationId": "listSiteDomainMoves",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listSiteDomainMoves.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/moves/{moveUuid}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/moves/{moveUuid}",
+      "sdk": "required",
+      "operationId": "getSiteDomainMove",
+      "example": "examples/getSiteDomainMove.json"
+    },
+    {
       "id": "admin-api GET /api/v1/site-domains/{domainUuid}/next-actions",
       "service": "admin-api",
       "method": "GET",
@@ -4047,6 +4071,21 @@
         }
       ],
       "example": "examples/getSiteRankings.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/site-domains/{domainUuid}/registration-history",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/site-domains/{domainUuid}/registration-history",
+      "sdk": "required",
+      "operationId": "getSiteRegistrationHistory",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getSiteRegistrationHistory.json"
     },
     {
       "id": "admin-api GET /api/v1/site-domains/{domainUuid}/report",
@@ -7229,6 +7268,33 @@
         }
       ],
       "example": "examples/scheduleSiteMaintenance.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/moves",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/moves",
+      "sdk": "required",
+      "operationId": "startSiteDomainMove",
+      "example": "examples/startSiteDomainMove.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/moves/{moveUuid}/cancel",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/moves/{moveUuid}/cancel",
+      "sdk": "required",
+      "operationId": "cancelSiteDomainMove",
+      "example": "examples/cancelSiteDomainMove.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/site-domains/{domainUuid}/moves/{moveUuid}/extend",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/site-domains/{domainUuid}/moves/{moveUuid}/extend",
+      "sdk": "required",
+      "operationId": "extendSiteDomainMove",
+      "example": "examples/extendSiteDomainMove.json"
     },
     {
       "id": "admin-api POST /api/v1/site-domains/{domainUuid}/page-check",
