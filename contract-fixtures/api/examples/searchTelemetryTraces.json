@@ -1,0 +1,29 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": [
+      {
+        "commitSha": "example",
+        "durationMs": 1,
+        "errorCount": 1,
+        "httpRoute": "example",
+        "releaseName": "example",
+        "serviceName": "example",
+        "siteUuid": "example",
+        "spanCount": 1,
+        "startTime": "2026-11-20T06:00:00Z",
+        "statusCode": 1,
+        "traceId": "example"
+      }
+    ],
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": null,
+    "hasMore": true,
+    "source": "example"
+  }
+}

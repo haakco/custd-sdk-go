@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "suggestions": [
+      {
+        "candidates": [
+          {
+            "appName": "example",
+            "appSlug": "example",
+            "environmentId": "example",
+            "environmentName": "example",
+            "environmentSlug": "example",
+            "reason": "example",
+            "score": 1
+          }
+        ],
+        "environment": "example",
+        "siteName": "example",
+        "siteUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "suggestions": null
+  }
+}

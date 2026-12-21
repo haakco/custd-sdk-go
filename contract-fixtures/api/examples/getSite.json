@@ -6,6 +6,7 @@
     "allowedOrigins": [
       "example"
     ],
+    "captureErrorMessages": true,
     "companySlug": "example",
     "enabled": true,
     "environment": "example",
@@ -16,21 +17,29 @@
       "scopeCode": "example",
       "scopeUuid": "example"
     },
+    "linkedAppEnvironmentId": "example",
+    "linkedAppName": "example",
+    "linkedEnvironmentName": "example",
+    "managedByCustd": true,
     "name": "example",
     "rateLimitPerMinute": 1,
     "retentionDays": 1,
+    "sendDefaultPii": true,
     "siteUuid": "example"
   },
   "minimal": {
     "allowedEnvironments": null,
     "allowedOrigins": null,
+    "captureErrorMessages": true,
     "companySlug": "example",
     "enabled": true,
     "environment": "example",
     "identityMode": "cookieless",
+    "managedByCustd": true,
     "name": "example",
     "rateLimitPerMinute": 1,
     "retentionDays": 1,
+    "sendDefaultPii": true,
     "siteUuid": "example"
   }
 }

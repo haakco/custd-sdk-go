@@ -608,8 +608,17 @@ type adminDownload struct {
 // holding the whole file in memory, through the caller's HTTPClient as much as the built one. The
 // body has no whole-download deadline; it fails only once it stalls (see sendStream).
 func (c *AdminClient) openAdminDownload(ctx context.Context, path, label string) (*adminDownload, error) {
+	return c.openDownload(ctx, c.endpoint(path), label)
+}
+
+func (c *AdminClient) openNonAdminDownload(ctx context.Context, path, label string) (*adminDownload, error) {
+	fullURL := strings.TrimRight(c.client.config.BaseURL, "/") + "/api/v1" + path
+	return c.openDownload(ctx, fullURL, label)
+}
+
+func (c *AdminClient) openDownload(ctx context.Context, fullURL, label string) (*adminDownload, error) {
 	resp, err := c.client.sendStream(ctx, &bufferedRequest{
-		Method: http.MethodGet, URL: c.endpoint(path), Headers: c.client.headers(false),
+		Method: http.MethodGet, URL: fullURL, Headers: c.client.headers(false),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("custd: %s failed: %w", label, err)

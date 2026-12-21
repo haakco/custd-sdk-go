@@ -1,6 +1,9 @@
 package custd
 
-import "context"
+import (
+	"context"
+	"io"
+)
 
 var operationsSurfaceRows = []surfaceRow{
 	{
@@ -253,7 +256,7 @@ var operationsSurfaceRows = []surfaceRow{
 		id:   "admin-api GET /api/v1/error-issues",
 		path: "/api/v1/error-issues",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.ErrorIssues.List(context.Background(), ErrorIssueListOptions{SiteUUID: "a1", State: "a2", Sort: "a3", Limit: 5, Cursor: "a4"})
+			_, err := e.client.Admin.ErrorIssues.List(context.Background(), ErrorIssueListOptions{SiteUUID: "a1", AppEnvironmentID: "a5", State: "a2", Sort: "a3", Limit: 5, Cursor: "a4"})
 			return err
 		},
 	},
@@ -270,6 +273,149 @@ var operationsSurfaceRows = []surfaceRow{
 		path: "/api/v1/error-issues/a1/state",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.Admin.ErrorIssues.SetState(context.Background(), "", "a1", ErrorIssueStateRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/sites/{siteUuid}/app-environment",
+		path: "/api/v1/sites/a1/app-environment",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.SetAppEnvironment(context.Background(), "", "a1", SiteAppEnvironmentLinkRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/sites/app-link-suggestions",
+		path: "/api/v1/sites/app-link-suggestions",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.ListAppLinkSuggestions(context.Background(), "")
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/sites/{siteUuid}/error-message-capture",
+		path: "/api/v1/sites/a1/error-message-capture",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.SetErrorMessageCapture(context.Background(), "", "a1", ErrorMessageCaptureRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/server-error-site",
+		path: "/api/v1/admin/environments/a1/server-error-site",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.EnsureEnvironmentServerErrorSite(context.Background(), "", "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/server-error-site/rotate-key",
+		path: "/api/v1/admin/environments/a1/server-error-site/rotate-key",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.RotateEnvironmentServerErrorSiteKey(context.Background(), "", "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/admin/environments/{environmentId}/server-error-site/enabled",
+		path: "/api/v1/admin/environments/a1/server-error-site/enabled",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.SetEnvironmentServerErrorSiteEnabled(context.Background(), "", "a1", ServerErrorSiteEnabledRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/admin/environments/{environmentId}/alert-recipients",
+		path: "/api/v1/admin/environments/a1/alert-recipients",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.GetEnvironmentAlertRecipients(context.Background(), "", "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/admin/environments/{environmentId}/alert-recipients",
+		path: "/api/v1/admin/environments/a1/alert-recipients",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.SetEnvironmentAlertRecipients(context.Background(), "", "a1", EnvironmentAlertRecipientsRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/admin/environments/{environmentId}/error-message-capture",
+		path: "/api/v1/admin/environments/a1/error-message-capture",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.SetEnvironmentErrorMessageCapture(context.Background(), "", "a1", ErrorMessageCaptureRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/error-sourcemaps",
+		path: "/api/v1/error-sourcemaps",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.ListSourceMaps(context.Background(), ErrorSourceMapListOptions{SiteUUID: "a1", ReleaseName: "r1"})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/error-sourcemaps",
+		path: "/api/v1/error-sourcemaps",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.UploadSourceMap(context.Background(), "", ErrorSourceMapUploadRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/error-sourcemaps/{sourceMapUuid}",
+		path: "/api/v1/error-sourcemaps/a1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Admin.ErrorIssues.DeleteSourceMap(context.Background(), "", "a1")
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/error-sourcemaps/releases",
+		path: "/api/v1/error-sourcemaps/releases",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.DeleteSourceMapsByRelease(context.Background(), ErrorSourceMapReleaseDeleteOptions{SiteUUID: "a1", ReleaseName: "r1"})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/releases/commits",
+		path: "/api/v1/releases/commits",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.UpsertReleaseCommit(context.Background(), "", ReleaseCommitRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/error-issues/exports",
+		path: "/api/v1/error-issues/exports",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.ListExports(context.Background(), "")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/error-issues/exports",
+		path: "/api/v1/error-issues/exports",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.CreateExport(context.Background(), "", ErrorIssueExportRequest{Format: ErrorIssueExportFormatJSON})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/error-issues/exports/{exportUuid}",
+		path: "/api/v1/error-issues/exports/a1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.GetExport(context.Background(), "", "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/error-issues/exports/{exportUuid}/download",
+		path: "/api/v1/error-issues/exports/a1/download",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.DownloadExport(context.Background(), "", "a1", io.Discard)
 			return err
 		},
 	},

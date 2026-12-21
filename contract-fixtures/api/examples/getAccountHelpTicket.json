@@ -1,0 +1,65 @@
+{
+  "maximal": {
+    "links": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "id": "example",
+        "kind": "example",
+        "label": "example",
+        "linkUuid": "example",
+        "url": "example"
+      }
+    ],
+    "messages": [
+      {
+        "authorExternalId": "example",
+        "authorKind": "example",
+        "authorName": "example",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "messageUuid": "example",
+        "sequence": 1,
+        "sourceSlug": "example",
+        "text": "example",
+        "ticketUuid": "example"
+      }
+    ],
+    "participants": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "email": "example",
+        "emailVerified": true,
+        "name": "example",
+        "requesterUuid": "example",
+        "userId": "example"
+      }
+    ],
+    "ticket": {
+      "accountId": "example",
+      "lastMessageAt": "2026-11-20T06:00:00Z",
+      "lastSequence": 1,
+      "number": 1,
+      "openedAt": "2026-11-20T06:00:00Z",
+      "resolvedAt": "2026-11-20T06:00:00Z",
+      "statusSlug": "example",
+      "subject": "example",
+      "ticketUuid": "example",
+      "unreadCount": 1
+    }
+  },
+  "minimal": {
+    "links": null,
+    "messages": null,
+    "participants": null,
+    "ticket": {
+      "accountId": "example",
+      "lastMessageAt": "2026-11-20T06:00:00Z",
+      "lastSequence": 1,
+      "number": 1,
+      "openedAt": "2026-11-20T06:00:00Z",
+      "statusSlug": "example",
+      "subject": "example",
+      "ticketUuid": "example",
+      "unreadCount": 1
+    }
+  }
+}

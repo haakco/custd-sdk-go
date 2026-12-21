@@ -538,3 +538,171 @@ func TestSupportErrorsAndSignInTokenHelper(t *testing.T) {
 		t.Fatalf("expected error for malformed jwt")
 	}
 }
+
+func TestSupportDeskAdditionalRoutesAndPublicAttachments(t *testing.T) {
+	const deskUUID = "desk-1"
+	const envUUID = "env-1"
+	const mailboxUUID = "mb-1"
+	const sourceUUID = "src-1"
+	const ticketUUID = "tkt-1"
+	const linkUUID = "lnk-1"
+	const attachmentUUID = "att-1"
+	const requesterUUID = "req-1"
+	const accountUUID = "acc-1"
+	const exportUUID = "exp-1"
+
+	deskBase := "/api/v1/support/desks/" + deskUUID
+	staffBase := deskBase + "/staff"
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/support/queue":
+			if r.URL.Query().Get("errorUuid") != "err-42" {
+				t.Errorf("errorUuid query = %q, want err-42", r.URL.Query().Get("errorUuid"))
+			}
+			_, _ = io.WriteString(w, `{"items":[],"totalCount":0}`)
+		case r.Method == http.MethodGet && r.URL.Path == deskBase+"/environments":
+			_, _ = io.WriteString(w, `{"items":[{"deskUuid":"desk-1","environmentUuid":"env-1","appName":"Meridian","createdAt":"2026-12-21T00:00:00Z","updatedAt":"2026-12-21T00:00:00Z"}]}`)
+		case r.Method == http.MethodPut && r.URL.Path == deskBase+"/environments/"+envUUID:
+			_, _ = io.WriteString(w, `{"deskUuid":"desk-1","environmentUuid":"env-1","appName":"Meridian","createdAt":"2026-12-21T00:00:00Z","updatedAt":"2026-12-21T00:00:00Z"}`)
+		case r.Method == http.MethodDelete && r.URL.Path == deskBase+"/environments/"+envUUID:
+			w.WriteHeader(http.StatusNoContent)
+		case r.Method == http.MethodPost && r.URL.Path == deskBase+"/mailboxes/"+mailboxUUID+"/sources":
+			w.WriteHeader(http.StatusCreated)
+			_, _ = io.WriteString(w, `{"sourceUuid":"src-1","mailboxUuid":"mb-1","sourceSlug":"email","state":"pending","intakeAddress":"in@support.test","testVerified":false,"createdAt":"2026-12-21T00:00:00Z"}`)
+		case r.Method == http.MethodDelete && r.URL.Path == deskBase+"/sources/"+sourceUUID:
+			w.WriteHeader(http.StatusNoContent)
+		case r.Method == http.MethodPost && r.URL.Path == deskBase+"/sources/"+sourceUUID+"/test":
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = io.WriteString(w, `{"sourceUuid":"src-1","sentTo":"ops@example.test","messageId":"msg-1","sentAt":"2026-12-21T00:00:00Z"}`)
+		case r.Method == http.MethodPost && r.URL.Path == deskBase+"/sources/"+sourceUUID+"/open-held":
+			_, _ = io.WriteString(w, `{"openedCount":1,"tickets":[{"ticketUuid":"tkt-1","deskUuid":"desk-1","number":1,"mailboxUuid":"mb-1","sourceSlug":"email","statusSlug":"open","isInternal":false,"subject":"Held","openedAt":"2026-12-21T00:00:00Z","lastMessageAt":"2026-12-21T00:00:00Z","lastSequence":1}]}`)
+		case r.Method == http.MethodPost && r.URL.Path == staffBase+"/tickets/"+ticketUUID+"/links":
+			w.WriteHeader(http.StatusCreated)
+			_, _ = io.WriteString(w, `{"linkUuid":"lnk-1","kind":"error_issue","id":"err-42","appEnvironmentUuid":"env-1","consolePath":"/errors/err-42","staffOnly":true}`)
+		case r.Method == http.MethodDelete && r.URL.Path == staffBase+"/tickets/"+ticketUUID+"/links/"+linkUUID:
+			w.WriteHeader(http.StatusNoContent)
+		case r.Method == http.MethodPut && r.URL.Path == staffBase+"/tickets/"+ticketUUID+"/mailbox":
+			_, _ = io.WriteString(w, `{"ticketUuid":"tkt-1","deskUuid":"desk-1","number":1,"mailboxUuid":"mb-2","sourceSlug":"email","statusSlug":"open","isInternal":false,"subject":"Moved","openedAt":"2026-12-21T00:00:00Z","lastMessageAt":"2026-12-21T00:00:00Z","lastSequence":1}`)
+		case r.Method == http.MethodPut && r.URL.Path == staffBase+"/tickets/"+ticketUUID+"/account":
+			_, _ = io.WriteString(w, `{"ticketUuid":"tkt-1","deskUuid":"desk-1","number":1,"mailboxUuid":"mb-2","sourceSlug":"email","statusSlug":"open","isInternal":false,"accountId":"acct-ext","accountName":"Acme","environmentUuid":"env-1","subject":"Linked","openedAt":"2026-12-21T00:00:00Z","lastMessageAt":"2026-12-21T00:00:00Z","lastSequence":1}`)
+		case r.Method == http.MethodPost && r.URL.Path == staffBase+"/attachments":
+			mr, err := r.MultipartReader()
+			if err != nil {
+				t.Fatalf("expected multipart body: %v", err)
+			}
+			part, err := mr.NextPart()
+			if err != nil || part.FormName() != "file" || part.FileName() != "note.txt" {
+				t.Fatalf("unexpected multipart part: %v", err)
+			}
+			w.WriteHeader(http.StatusCreated)
+			_, _ = io.WriteString(w, `{"attachmentUuid":"att-1","filename":"note.txt","contentType":"text/plain","sizeBytes":5,"createdAt":"2026-12-21T00:00:00Z"}`)
+		case r.Method == http.MethodPost && r.URL.Path == staffBase+"/attachments/"+attachmentUUID+"/link":
+			w.WriteHeader(http.StatusCreated)
+			_, _ = io.WriteString(w, `{"url":"https://support.test/api/v1/support/downloads/tok-99","expiresAt":"2026-12-21T01:00:00Z","attachmentUuid":"att-1","filename":"note.txt","contentType":"text/plain","sizeBytes":5,"disposition":"attachment"}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/support/downloads/tok-99":
+			w.Header().Set("Content-Type", "text/plain")
+			w.Header().Set("Content-Disposition", `attachment; filename="note.txt"`)
+			_, _ = io.WriteString(w, "hello")
+		case r.Method == http.MethodGet && r.URL.Path == staffBase+"/requesters":
+			if r.URL.Query().Get("email") != "ada@example.test" {
+				t.Errorf("email query = %q, want ada@example.test", r.URL.Query().Get("email"))
+			}
+			_, _ = io.WriteString(w, `{"items":[{"requester":{"requesterUuid":"req-1","name":"Ada","email":"ada@example.test","createdAt":"2026-12-21T00:00:00Z"},"ticketCount":3}]}`)
+		case r.Method == http.MethodPost && r.URL.Path == staffBase+"/requesters/"+requesterUUID+"/anonymise":
+			_, _ = io.WriteString(w, `{"requesterUuid":"req-1","name":"Deleted user","createdAt":"2026-12-21T00:00:00Z"}`)
+		case r.Method == http.MethodDelete && r.URL.Path == staffBase+"/accounts/"+accountUUID:
+			_, _ = io.WriteString(w, `{"deskUuid":"desk-1","accountUuid":"acc-1","erasedTickets":2,"deletedFiles":1,"deletedInboundMessages":0,"invalidatedExports":0}`)
+		case r.Method == http.MethodGet && r.URL.Path == deskBase+"/exports/"+exportUUID:
+			if r.URL.Query().Get("download") != "true" {
+				t.Errorf("download query = %q, want true", r.URL.Query().Get("download"))
+			}
+			w.Header().Set("Content-Type", "application/zip")
+			_, _ = io.WriteString(w, "PKzip")
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/support/environments/"+envUUID+"/tickets/"+ticketUUID+"/messages":
+			_, _ = io.WriteString(w, `{"items":[{"messageUuid":"msg-1","ticketUuid":"tkt-1","sequence":1,"authorKind":"requester","authorName":"Ada","sourceSlug":"app","text":"See attached","attachments":[{"attachmentUuid":"att-1","filename":"note.txt","contentType":"text/plain","sizeBytes":5,"createdAt":"2026-12-21T00:00:00Z"}],"createdAt":"2026-12-21T00:00:00Z"}]}`)
+		default:
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.RequestURI())
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	client := NewClient(&ClientConfig{BaseURL: srv.URL, APIKey: "staff-token"})
+	ctx := context.Background()
+
+	if _, err := client.Support.ListQueue(ctx, ListSupportQueueOptions{ErrorUUID: "err-42"}); err != nil {
+		t.Fatalf("ListQueue(errorUuid): %v", err)
+	}
+	envs, err := client.Support.ListDeskEnvironments(ctx, deskUUID)
+	if err != nil || len(envs.Items) != 1 || envs.Items[0].AppName != "Meridian" {
+		t.Fatalf("ListDeskEnvironments = (%+v, %v)", envs, err)
+	}
+	if _, err := client.Support.ConnectDeskEnvironment(ctx, deskUUID, envUUID, ConnectSupportDeskEnvironmentRequest{AppName: "Meridian"}); err != nil {
+		t.Fatalf("ConnectDeskEnvironment: %v", err)
+	}
+	if err := client.Support.DisconnectDeskEnvironment(ctx, deskUUID, envUUID); err != nil {
+		t.Fatalf("DisconnectDeskEnvironment: %v", err)
+	}
+	src, err := client.Support.AddMailboxSource(ctx, deskUUID, mailboxUUID, AddSupportMailboxSourceRequest{SourceSlug: "email"})
+	if err != nil || src.SourceUUID != sourceUUID || src.IntakeAddress != "in@support.test" {
+		t.Fatalf("AddMailboxSource = (%+v, %v)", src, err)
+	}
+	if _, err := client.Support.TestMailboxSource(ctx, deskUUID, sourceUUID, SendSupportSourceTestRequest{ForwardEmail: "ops@example.test"}); err != nil {
+		t.Fatalf("TestMailboxSource: %v", err)
+	}
+	held, err := client.Support.OpenHeldMailboxMail(ctx, deskUUID, sourceUUID)
+	if err != nil || held.OpenedCount != 1 || len(held.Tickets) != 1 {
+		t.Fatalf("OpenHeldMailboxMail = (%+v, %v)", held, err)
+	}
+	if err := client.Support.DeleteMailboxSource(ctx, deskUUID, sourceUUID); err != nil {
+		t.Fatalf("DeleteMailboxSource: %v", err)
+	}
+	lnk, err := client.Support.AddTicketLink(ctx, deskUUID, ticketUUID, CreateSupportTicketLinkRequest{Kind: "error_issue", TargetUUID: "err-42"})
+	if err != nil || lnk.LinkUUID != linkUUID || lnk.ConsolePath != "/errors/err-42" || lnk.AppEnvironmentUUID != envUUID {
+		t.Fatalf("AddTicketLink = (%+v, %v)", lnk, err)
+	}
+	if err := client.Support.DeleteTicketLink(ctx, deskUUID, ticketUUID, linkUUID); err != nil {
+		t.Fatalf("DeleteTicketLink: %v", err)
+	}
+	moved, err := client.Support.MoveTicketMailbox(ctx, deskUUID, ticketUUID, MoveSupportTicketMailboxRequest{MailboxUUID: "mb-2"})
+	if err != nil || moved.MailboxUUID != "mb-2" {
+		t.Fatalf("MoveTicketMailbox = (%+v, %v)", moved, err)
+	}
+	linked, err := client.Support.LinkTicketAccount(ctx, deskUUID, ticketUUID, LinkSupportTicketAccountRequest{EnvironmentUUID: envUUID, AccountID: "acct-ext", AccountName: "Acme"})
+	if err != nil || linked.AccountID != "acct-ext" || linked.AccountName != "Acme" {
+		t.Fatalf("LinkTicketAccount = (%+v, %v)", linked, err)
+	}
+	att, err := client.Support.UploadStaffAttachment(ctx, deskUUID, "note.txt", []byte("hello"))
+	if err != nil || att.AttachmentUUID != attachmentUUID {
+		t.Fatalf("UploadStaffAttachment = (%+v, %v)", att, err)
+	}
+	dlLink, err := client.Support.CreateStaffAttachmentLink(ctx, deskUUID, attachmentUUID, CreateSupportDownloadLinkInput{Disposition: "attachment"})
+	if err != nil || dlLink.AttachmentUUID != attachmentUUID {
+		t.Fatalf("CreateStaffAttachmentLink = (%+v, %v)", dlLink, err)
+	}
+	dl, err := client.Support.DownloadAttachment(ctx, "tok-99")
+	if err != nil || dl.ContentType != "text/plain" || string(dl.Data) != "hello" {
+		t.Fatalf("DownloadAttachment = (%+v, %v)", dl, err)
+	}
+	reqs, err := client.Support.SearchRequesters(ctx, deskUUID, "ada@example.test")
+	if err != nil || len(reqs.Items) != 1 || reqs.Items[0].TicketCount != 3 {
+		t.Fatalf("SearchRequesters = (%+v, %v)", reqs, err)
+	}
+	anon, err := client.Support.AnonymiseStaffRequester(ctx, deskUUID, requesterUUID)
+	if err != nil || anon.Name != "Deleted user" {
+		t.Fatalf("AnonymiseStaffRequester = (%+v, %v)", anon, err)
+	}
+	erased, err := client.Support.EraseStaffAccount(ctx, deskUUID, accountUUID)
+	if err != nil || erased.ErasedTickets != 2 {
+		t.Fatalf("EraseStaffAccount = (%+v, %v)", erased, err)
+	}
+	zipBytes, err := client.Support.DownloadExport(ctx, deskUUID, exportUUID)
+	if err != nil || string(zipBytes) != "PKzip" {
+		t.Fatalf("DownloadExport = (%q, %v)", string(zipBytes), err)
+	}
+	msgs, err := client.Support.Environment(envUUID).ListMessages(ctx, ticketUUID, "acct-ext", "")
+	if err != nil || len(msgs.Items) != 1 || len(msgs.Items[0].Attachments) != 1 || msgs.Items[0].Attachments[0].AttachmentUUID != attachmentUUID {
+		t.Fatalf("ListMessages attachments = (%+v, %v)", msgs, err)
+	}
+}

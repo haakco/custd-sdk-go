@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": [
+      {
+        "callCount": 1,
+        "callKind": "example",
+        "calleeService": "example",
+        "callerService": "example",
+        "errorCount": 1,
+        "p50Ms": 1,
+        "p95Ms": 1,
+        "p99Ms": 1
+      }
+    ],
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": null,
+    "hasMore": true,
+    "source": "example"
+  }
+}

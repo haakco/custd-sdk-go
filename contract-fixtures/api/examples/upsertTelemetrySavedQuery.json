@@ -1,0 +1,20 @@
+{
+  "maximal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "filter": {
+      "key": {}
+    },
+    "queryName": "example",
+    "queryUuid": "example",
+    "signalKind": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "filter": {},
+    "queryName": "example",
+    "queryUuid": "example",
+    "signalKind": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  }
+}

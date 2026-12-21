@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "filter": {
+          "key": {}
+        },
+        "queryName": "example",
+        "queryUuid": "example",
+        "signalKind": "example",
+        "updatedAt": "2026-11-20T06:00:00Z"
+      }
+    ],
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": null,
+    "hasMore": true,
+    "source": "example"
+  }
+}

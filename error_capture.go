@@ -234,8 +234,13 @@ func (c *ErrorCaptureClient) CaptureException(ctx context.Context, request Captu
 }
 
 // CaptureMessage sends an exception-less diagnostic message matching Custd's error-occurred schema.
+// Messages are opt-in and rejected without sending unless ErrorCaptureConfig.IncludeErrorMessage is true.
 func (c *ErrorCaptureClient) CaptureMessage(ctx context.Context, request CaptureMessageRequest) ErrorCaptureResult {
-	if request.Message == "" || (request.UserKeyHash != "" && !captureUserKeyHashPattern.MatchString(request.UserKeyHash)) {
+	if !c.config.IncludeErrorMessage || request.Message == "" || (request.UserKeyHash != "" && !captureUserKeyHashPattern.MatchString(request.UserKeyHash)) {
+		return ErrorCaptureResult{Outcome: ErrorCaptureRejected}
+	}
+	scrubbedMessage := scrubErrorMessage(request.Message)
+	if scrubbedMessage == "" {
 		return ErrorCaptureResult{Outcome: ErrorCaptureRejected}
 	}
 	if !c.tryAcquire() {
@@ -276,7 +281,7 @@ func (c *ErrorCaptureClient) CaptureMessage(ctx context.Context, request Capture
 		"timestamp":   c.now().UTC().Format(time.RFC3339Nano),
 		"platform":    ErrorPlatformGo,
 		"level":       level,
-		"message":     request.Message,
+		"message":     scrubbedMessage,
 		"environment": c.config.Environment,
 		"sdk":         map[string]string{"name": "custd.go", "version": Version},
 		"exception":   map[string]any{"values": []any{}},

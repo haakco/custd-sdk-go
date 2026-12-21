@@ -1,0 +1,55 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": {
+      "source": "example",
+      "spans": [
+        {
+          "dbSqlShape": "example",
+          "dbSystem": "example",
+          "durationMs": 1,
+          "httpStatus": 1,
+          "parentSpanId": "example",
+          "route": "example",
+          "serviceName": "example",
+          "spanId": "example",
+          "startTime": "2026-11-20T06:00:00Z",
+          "statusCode": "example"
+        }
+      ],
+      "summary": {
+        "commitSha": "example",
+        "durationMs": 1,
+        "errorCount": 1,
+        "httpRoute": "example",
+        "releaseName": "example",
+        "serviceName": "example",
+        "siteUuid": "example",
+        "spanCount": 1,
+        "startTime": "2026-11-20T06:00:00Z",
+        "statusCode": 1,
+        "traceId": "example"
+      }
+    },
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": {
+      "source": "example",
+      "spans": null,
+      "summary": {
+        "durationMs": 1,
+        "errorCount": 1,
+        "serviceName": "example",
+        "spanCount": 1,
+        "startTime": "2026-11-20T06:00:00Z",
+        "traceId": "example"
+      }
+    },
+    "hasMore": true,
+    "source": "example"
+  }
+}

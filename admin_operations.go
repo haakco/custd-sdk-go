@@ -528,15 +528,53 @@ type ErrorIssueListResponse struct {
 }
 
 type ErrorIssueFrame struct {
-	Column      int64    `json:"column,omitempty"`
-	ContextLine string   `json:"contextLine,omitempty"`
-	Filename    string   `json:"filename,omitempty"`
-	Function    string   `json:"function,omitempty"`
-	InApp       bool     `json:"inApp,omitempty"`
-	Line        int64    `json:"line,omitempty"`
-	Module      string   `json:"module,omitempty"`
-	PostContext []string `json:"postContext,omitempty"`
-	PreContext  []string `json:"preContext,omitempty"`
+	Column      int64             `json:"column,omitempty"`
+	ContextLine string            `json:"contextLine,omitempty"`
+	Filename    string            `json:"filename,omitempty"`
+	Function    string            `json:"function,omitempty"`
+	InApp       bool              `json:"inApp,omitempty"`
+	Line        int64             `json:"line,omitempty"`
+	Module      string            `json:"module,omitempty"`
+	PostContext []string          `json:"postContext,omitempty"`
+	PreContext  []string          `json:"preContext,omitempty"`
+	Vars        map[string]string `json:"vars,omitempty"`
+}
+
+// ErrorIssueBreadcrumb describes one event breadcrumb attached to an error issue event.
+type ErrorIssueBreadcrumb struct {
+	Category  string         `json:"category,omitempty"`
+	Data      map[string]any `json:"data,omitempty"`
+	Level     string         `json:"level,omitempty"`
+	Message   string         `json:"message,omitempty"`
+	Timestamp string         `json:"timestamp,omitempty"`
+	Type      string         `json:"type,omitempty"`
+}
+
+// ErrorIssueRequest describes sanitized HTTP request metadata on an error issue event.
+type ErrorIssueRequest struct {
+	Headers    map[string]string `json:"headers,omitempty"`
+	Method     string            `json:"method,omitempty"`
+	Query      map[string]string `json:"query,omitempty"`
+	Route      string            `json:"route,omitempty"`
+	StatusCode int64             `json:"statusCode,omitempty"`
+	URL        string            `json:"url,omitempty"`
+}
+
+// ErrorIssueThread describes one thread stack captured on an error issue event.
+type ErrorIssueThread struct {
+	Crashed bool              `json:"crashed,omitempty"`
+	Current bool              `json:"current,omitempty"`
+	Frames  []ErrorIssueFrame `json:"frames,omitempty"`
+	ID      string            `json:"id,omitempty"`
+	Name    string            `json:"name,omitempty"`
+}
+
+// ErrorIssueUser describes pseudonymous user context attached to an error issue event.
+type ErrorIssueUser struct {
+	Email     string `json:"email,omitempty"`
+	ID        string `json:"id,omitempty"`
+	IPAddress string `json:"ipAddress,omitempty"`
+	Username  string `json:"username,omitempty"`
 }
 
 type ErrorIssueException struct {
@@ -551,26 +589,41 @@ type ErrorIssueException struct {
 }
 
 type ErrorIssueEvent struct {
-	CorrelationID  string                `json:"correlationId,omitempty"`
-	Environment    string                `json:"environment,omitempty"`
-	Exceptions     []ErrorIssueException `json:"exceptions"`
-	Fingerprint    string                `json:"fingerprint"`
-	Level          string                `json:"level,omitempty"`
-	Platform       string                `json:"platform,omitempty"`
-	Release        string                `json:"release,omitempty"`
-	RuntimeName    string                `json:"runtimeName,omitempty"`
-	RuntimeVersion string                `json:"runtimeVersion,omitempty"`
-	SDKName        string                `json:"sdkName,omitempty"`
-	SDKVersion     string                `json:"sdkVersion,omitempty"`
-	SiteUUID       string                `json:"siteUuid,omitempty"`
-	Truncated      bool                  `json:"truncated,omitempty"`
+	Breadcrumbs    []ErrorIssueBreadcrumb    `json:"breadcrumbs,omitempty"`
+	Commit         string                    `json:"commit,omitempty"`
+	Contexts       map[string]map[string]any `json:"contexts,omitempty"`
+	CorrelationID  string                    `json:"correlationId,omitempty"`
+	Environment    string                    `json:"environment,omitempty"`
+	Exceptions     []ErrorIssueException     `json:"exceptions"`
+	Extra          map[string]any            `json:"extra,omitempty"`
+	Fingerprint    string                    `json:"fingerprint"`
+	Level          string                    `json:"level,omitempty"`
+	Logger         string                    `json:"logger,omitempty"`
+	Message        string                    `json:"message,omitempty"`
+	Platform       string                    `json:"platform,omitempty"`
+	Release        string                    `json:"release,omitempty"`
+	Request        *ErrorIssueRequest        `json:"request,omitempty"`
+	RuntimeName    string                    `json:"runtimeName,omitempty"`
+	RuntimeVersion string                    `json:"runtimeVersion,omitempty"`
+	SDKName        string                    `json:"sdkName,omitempty"`
+	SDKVersion     string                    `json:"sdkVersion,omitempty"`
+	ServerName     string                    `json:"serverName,omitempty"`
+	SiteUUID       string                    `json:"siteUuid,omitempty"`
+	SpanID         string                    `json:"spanId,omitempty"`
+	Tags           map[string]string         `json:"tags,omitempty"`
+	Threads        []ErrorIssueThread        `json:"threads,omitempty"`
+	TraceID        string                    `json:"traceId,omitempty"`
+	Transaction    string                    `json:"transaction,omitempty"`
+	Truncated      bool                      `json:"truncated,omitempty"`
+	User           *ErrorIssueUser           `json:"user,omitempty"`
 }
 
 type ErrorIssueDetail struct {
-	CompanyName     string          `json:"companyName"`
-	Issue           ErrorIssue      `json:"issue"`
-	LatestEvent     ErrorIssueEvent `json:"latestEvent"`
-	LatestEventUUID string          `json:"latestEventUuid"`
+	CompanyName         string          `json:"companyName"`
+	Issue               ErrorIssue      `json:"issue"`
+	LatestEvent         ErrorIssueEvent `json:"latestEvent"`
+	LatestEventUUID     string          `json:"latestEventUuid"`
+	SymbolicationStatus string          `json:"symbolicationStatus,omitempty"`
 }
 
 type ErrorIssueStateRequest struct {

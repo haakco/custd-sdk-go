@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "exports": [
+      {
+        "appEnvironmentId": "example",
+        "completedAt": "2026-11-20T06:00:00Z",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "errorMessage": "example",
+        "expiresAt": "2026-11-20T06:00:00Z",
+        "format": "json",
+        "issueCount": 1,
+        "objectKey": "example",
+        "status": "pending",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "exports": null
+  }
+}

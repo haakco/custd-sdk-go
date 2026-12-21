@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "credentialsKept": true,
+    "environmentId": "example",
+    "environmentKept": true,
+    "filesKept": true,
+    "releasesPurged": 1,
+    "siteRemoved": true
+  },
+  "minimal": {
+    "credentialsKept": true,
+    "environmentId": "example",
+    "environmentKept": true,
+    "filesKept": true,
+    "releasesPurged": 1,
+    "siteRemoved": true
+  }
+}

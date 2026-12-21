@@ -1,0 +1,16 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "recipients": [
+      {
+        "email": "example",
+        "name": "example",
+        "userUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "environmentId": "example",
+    "recipients": null
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "accountId": "example",
+    "lastMessageAt": "2026-11-20T06:00:00Z",
+    "lastSequence": 1,
+    "number": 1,
+    "openedAt": "2026-11-20T06:00:00Z",
+    "resolvedAt": "2026-11-20T06:00:00Z",
+    "statusSlug": "example",
+    "subject": "example",
+    "ticketUuid": "example",
+    "unreadCount": 1
+  },
+  "minimal": {
+    "accountId": "example",
+    "lastMessageAt": "2026-11-20T06:00:00Z",
+    "lastSequence": 1,
+    "number": 1,
+    "openedAt": "2026-11-20T06:00:00Z",
+    "statusSlug": "example",
+    "subject": "example",
+    "ticketUuid": "example",
+    "unreadCount": 1
+  }
+}

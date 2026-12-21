@@ -56,16 +56,22 @@ const (
 )
 
 type AdminSite struct {
-	SiteUUID            string              `json:"siteUuid"`
-	CompanySlug         string              `json:"companySlug"`
-	Name                string              `json:"name"`
-	IdentityMode        BrowserIdentityMode `json:"identityMode"`
-	Environment         string              `json:"environment"`
-	AllowedOrigins      []string            `json:"allowedOrigins"`
-	AllowedEnvironments []string            `json:"allowedEnvironments"`
-	RateLimitPerMinute  int                 `json:"rateLimitPerMinute"`
-	RetentionDays       int                 `json:"retentionDays"`
-	Enabled             bool                `json:"enabled"`
+	SiteUUID               string              `json:"siteUuid"`
+	CompanySlug            string              `json:"companySlug"`
+	Name                   string              `json:"name"`
+	IdentityMode           BrowserIdentityMode `json:"identityMode"`
+	Environment            string              `json:"environment"`
+	AllowedOrigins         []string            `json:"allowedOrigins"`
+	AllowedEnvironments    []string            `json:"allowedEnvironments"`
+	RateLimitPerMinute     int                 `json:"rateLimitPerMinute"`
+	RetentionDays          int                 `json:"retentionDays"`
+	Enabled                bool                `json:"enabled"`
+	CaptureErrorMessages   bool                `json:"captureErrorMessages"`
+	SendDefaultPii         bool                `json:"sendDefaultPii"`
+	ManagedByCustd         bool                `json:"managedByCustd"`
+	LinkedAppEnvironmentID string              `json:"linkedAppEnvironmentId,omitempty"`
+	LinkedAppName          string              `json:"linkedAppName,omitempty"`
+	LinkedEnvironmentName  string              `json:"linkedEnvironmentName,omitempty"`
 	// IngestTarget is empty for a site created before destinations existed. Such a
 	// site keeps its previous authorisation and is not resource-isolated.
 	IngestTarget *AdminSiteIngestTarget `json:"ingestTarget,omitempty"`

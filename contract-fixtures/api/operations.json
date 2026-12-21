@@ -2,16 +2,40 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "c6f5dbaf76f044f8cac336ffce80dab96ce4652e6e7ea7f6b589eb6f2be11f43",
-      "analytics-api.openapi.yaml": "d3ef87a69a0ce37c1972913a8c4861ce2f489337bcfc364d2cbf7d5890fda95d",
-      "api-operations.json": "5f08ca01db64a65b0a7c2522e8b97563fd87f7375f36c810bc51295aff0ee6ca",
+      "admin-api.openapi.yaml": "49cff93b2872af7de10fab8ae68342af4c7d9bc467da541cba9d59626acf1828",
+      "analytics-api.openapi.yaml": "310ab80a9905bed05c1c26729c3873b39378afc96b22de47a1ba4911f5c50d55",
+      "api-operations.json": "067561ef9cc7a92cb6226e406e18453a329698be2df8a9a717e46fb09a49bb24",
       "files-api.openapi.yaml": "8c1a0371c365dbfa987395cde1e15bba0df04067f962db4b5be4a72c392ea28b",
-      "notification-api.openapi.yaml": "acbda57394d39b99554fabc71edb2233df55bd57ed3dc9e5b9ebba8cf693d6bd",
+      "notification-api.openapi.yaml": "5551cf10e1946e28832ee1a70090bdfa4ce26977a299446842bdcbd264501595",
       "processing-api.openapi.yaml": "819f65a6ab1cfd6555a2119fb88d948960427c983d893ed5c9e924eb505e717b",
       "project-secrets.openapi.yaml": "8892ef495ceb2d9a0df3bb3d4fbf4809192deb8e08216516e23acbcc2094042f"
     }
   },
   "operations": [
+    {
+      "id": "admin-api ANY /api/v1/account/help/",
+      "service": "admin-api",
+      "method": "ANY",
+      "path": "/api/v1/account/help/",
+      "sdk": "excluded",
+      "reason": "router mount prefix with no operation at this exact path"
+    },
+    {
+      "id": "admin-api ANY /api/v1/admin/environments",
+      "service": "admin-api",
+      "method": "ANY",
+      "path": "/api/v1/admin/environments",
+      "sdk": "excluded",
+      "reason": "router mount prefix with no operation at this exact path"
+    },
+    {
+      "id": "admin-api ANY /api/v1/admin/environments/",
+      "service": "admin-api",
+      "method": "ANY",
+      "path": "/api/v1/admin/environments/",
+      "sdk": "excluded",
+      "reason": "router mount prefix with no operation at this exact path"
+    },
     {
       "id": "admin-api ANY /api/v1/admin/measurement/predictions",
       "service": "admin-api",
@@ -117,6 +141,15 @@
       "operationId": "deleteAppDeployCredential"
     },
     {
+      "id": "admin-api DELETE /api/v1/admin/apps/{slug}/hosting",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/apps/{slug}/hosting",
+      "sdk": "required",
+      "operationId": "removeHostedAppOnly",
+      "example": "examples/removeHostedAppOnly.json"
+    },
+    {
       "id": "admin-api DELETE /api/v1/admin/apps/{slug}/purchase-handoff-credentials/{clientId}",
       "service": "admin-api",
       "method": "DELETE",
@@ -201,6 +234,14 @@
       "path": "/api/v1/admin/email-relay/{tenantSlug}",
       "sdk": "required",
       "operationId": "deleteEmailRelay"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
+      "sdk": "required",
+      "operationId": "deleteEnvironmentServerCredential"
     },
     {
       "id": "admin-api DELETE /api/v1/admin/event-types/{slug}/data-label-defaults/{definitionUuid}",
@@ -401,6 +442,43 @@
       "sdk": "required",
       "operationId": "withdrawCompanyDomainApproval",
       "example": "examples/withdrawCompanyDomainApproval.json"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/error-sourcemaps/releases",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/error-sourcemaps/releases",
+      "sdk": "required",
+      "operationId": "deleteErrorSourceMapsByRelease",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        },
+        {
+          "name": "siteUuid",
+          "required": true
+        },
+        {
+          "name": "releaseName",
+          "required": true
+        }
+      ],
+      "example": "examples/deleteErrorSourceMapsByRelease.json"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/error-sourcemaps/{sourceMapUuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/error-sourcemaps/{sourceMapUuid}",
+      "sdk": "required",
+      "operationId": "deleteErrorSourceMap",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/producer-provisioning/{clientId}",
@@ -655,6 +733,38 @@
       "path": "/admin/identities/{id}",
       "sdk": "excluded",
       "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "admin-api GET /api/v1/account/help/tickets",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/account/help/tickets",
+      "sdk": "required",
+      "operationId": "listAccountHelpTickets",
+      "query": [
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "cursor",
+          "required": false
+        }
+      ],
+      "example": "examples/listAccountHelpTickets.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/account/help/tickets/{ticketUuid}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/account/help/tickets/{ticketUuid}",
+      "sdk": "required",
+      "operationId": "getAccountHelpTicket",
+      "example": "examples/getAccountHelpTicket.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/accounting/evidence",
@@ -1393,6 +1503,30 @@
       "example": "examples/getEnvironmentPolicy.json"
     },
     {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/alert-recipients",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/alert-recipients",
+      "sdk": "required",
+      "operationId": "getEnvironmentAlertRecipients",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getEnvironmentAlertRecipients.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/server-credentials",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/server-credentials",
+      "sdk": "required",
+      "operationId": "listEnvironmentServerCredentials",
+      "example": "examples/listEnvironmentServerCredentials.json"
+    },
+    {
       "id": "admin-api GET /api/v1/admin/event-categories",
       "service": "admin-api",
       "method": "GET",
@@ -1841,6 +1975,15 @@
       "sdk": "required",
       "operationId": "getOffboardingRequest",
       "example": "examples/getOffboardingRequest.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/platform/app-server-credentials/scope-audit",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/platform/app-server-credentials/scope-audit",
+      "sdk": "required",
+      "operationId": "auditAppServerCredentialScopes",
+      "example": "examples/auditAppServerCredentialScopes.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/privacy/consent",
@@ -3044,6 +3187,51 @@
       "example": "examples/listErrorIssues.json"
     },
     {
+      "id": "admin-api GET /api/v1/error-issues/exports",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/error-issues/exports",
+      "sdk": "required",
+      "operationId": "listErrorIssueExports",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listErrorIssueExports.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/error-issues/exports/{exportUuid}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/error-issues/exports/{exportUuid}",
+      "sdk": "required",
+      "operationId": "getErrorIssueExport",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getErrorIssueExport.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/error-issues/exports/{exportUuid}/download",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/error-issues/exports/{exportUuid}/download",
+      "sdk": "required",
+      "operationId": "downloadErrorIssueExport",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/downloadErrorIssueExport.json"
+    },
+    {
       "id": "admin-api GET /api/v1/error-issues/{issueUuid}",
       "service": "admin-api",
       "method": "GET",
@@ -3057,6 +3245,29 @@
         }
       ],
       "example": "examples/getErrorIssue.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/error-sourcemaps",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/error-sourcemaps",
+      "sdk": "required",
+      "operationId": "listErrorSourceMaps",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        },
+        {
+          "name": "siteUuid",
+          "required": false
+        },
+        {
+          "name": "releaseName",
+          "required": false
+        }
+      ],
+      "example": "examples/listErrorSourceMaps.json"
     },
     {
       "id": "admin-api GET /api/v1/notification-destinations/members",
@@ -3136,6 +3347,21 @@
       "method": "GET",
       "path": "/api/v1/public-status-pages/{key}",
       "sdk": "required"
+    },
+    {
+      "id": "admin-api GET /api/v1/releases/retention-horizon",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/releases/retention-horizon",
+      "sdk": "required",
+      "operationId": "getReleaseRetentionHorizon",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getReleaseRetentionHorizon.json"
     },
     {
       "id": "admin-api GET /api/v1/shared-site-reports/{token}",
@@ -4320,6 +4546,21 @@
       "sdk": "required"
     },
     {
+      "id": "admin-api GET /api/v1/sites/app-link-suggestions",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/sites/app-link-suggestions",
+      "sdk": "required",
+      "operationId": "listSiteAppLinkSuggestions",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listSiteAppLinkSuggestions.json"
+    },
+    {
       "id": "admin-api GET /api/v1/sites/{siteUuid}/config",
       "service": "admin-api",
       "method": "GET",
@@ -4395,6 +4636,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api GET /internal/error-issues/{issueUuid}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/internal/error-issues/{issueUuid}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api GET /metrics",
       "service": "admin-api",
       "method": "GET",
@@ -4441,6 +4690,15 @@
       "path": "/oauth2/register",
       "sdk": "excluded",
       "reason": "browser CORS preflight"
+    },
+    {
+      "id": "admin-api PATCH /api/v1/admin/apps/{slug}/server-credentials/{clientId}",
+      "service": "admin-api",
+      "method": "PATCH",
+      "path": "/api/v1/admin/apps/{slug}/server-credentials/{clientId}",
+      "sdk": "required",
+      "operationId": "updateAppServerCredential",
+      "example": "examples/updateAppServerCredential.json"
     },
     {
       "id": "admin-api PATCH /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/organisations/{organisationId}",
@@ -4525,6 +4783,15 @@
         }
       ],
       "example": "examples/updateEnvironmentPolicy.json"
+    },
+    {
+      "id": "admin-api PATCH /api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
+      "service": "admin-api",
+      "method": "PATCH",
+      "path": "/api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
+      "sdk": "required",
+      "operationId": "updateEnvironmentServerCredential",
+      "example": "examples/updateEnvironmentServerCredential.json"
     },
     {
       "id": "admin-api PATCH /api/v1/admin/event-categories/{slug}",
@@ -4652,6 +4919,33 @@
       "sdk": "required",
       "operationId": "updateProducerEnvironment",
       "example": "examples/updateProducerEnvironment.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/account/help/tickets",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/account/help/tickets",
+      "sdk": "required",
+      "operationId": "openAccountHelpTicket",
+      "example": "examples/openAccountHelpTicket.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/account/help/tickets/{ticketUuid}/messages",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/account/help/tickets/{ticketUuid}/messages",
+      "sdk": "required",
+      "operationId": "replyAccountHelpTicket",
+      "example": "examples/replyAccountHelpTicket.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/account/help/tickets/{ticketUuid}/resolve",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/account/help/tickets/{ticketUuid}/resolve",
+      "sdk": "required",
+      "operationId": "resolveAccountHelpTicket",
+      "example": "examples/resolveAccountHelpTicket.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/access-log-hours/replay",
@@ -5436,6 +5730,45 @@
       "sdk": "required",
       "operationId": "testSendEmailRelay",
       "example": "examples/testSendEmailRelay.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/server-credentials",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/server-credentials",
+      "sdk": "required",
+      "operationId": "createEnvironmentServerCredential",
+      "example": "examples/createEnvironmentServerCredential.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/server-error-site",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/server-error-site",
+      "sdk": "required",
+      "operationId": "ensureEnvironmentServerErrorSite",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/ensureEnvironmentServerErrorSite.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/server-error-site/rotate-key",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/server-error-site/rotate-key",
+      "sdk": "required",
+      "operationId": "rotateEnvironmentServerErrorSiteKey",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/rotateEnvironmentServerErrorSiteKey.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/impersonation-sessions",
@@ -6896,6 +7229,21 @@
       "example": "examples/takeOverCompanyDomain.json"
     },
     {
+      "id": "admin-api POST /api/v1/error-issues/exports",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/error-issues/exports",
+      "sdk": "required",
+      "operationId": "createErrorIssueExport",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/createErrorIssueExport.json"
+    },
+    {
       "id": "admin-api POST /api/v1/error-issues/{issueUuid}/state",
       "service": "admin-api",
       "method": "POST",
@@ -6909,6 +7257,21 @@
         }
       ],
       "example": "examples/updateErrorIssueState.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/error-sourcemaps",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/error-sourcemaps",
+      "sdk": "required",
+      "operationId": "uploadErrorSourceMap",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/uploadErrorSourceMap.json"
     },
     {
       "id": "admin-api POST /api/v1/managed-audit/provision",
@@ -6965,6 +7328,21 @@
       "method": "POST",
       "path": "/api/v1/public-status-pages/{key}/unsubscribe",
       "sdk": "required"
+    },
+    {
+      "id": "admin-api POST /api/v1/releases/commits",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/releases/commits",
+      "sdk": "required",
+      "operationId": "upsertReleaseCommit",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/upsertReleaseCommit.json"
     },
     {
       "id": "admin-api POST /api/v1/site-ai-owner/keys",
@@ -7767,6 +8145,22 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api POST /internal/service-access/authorize",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/service-access/authorize",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/service-access/company-members",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/service-access/company-members",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api POST /oauth/account-emails/add",
       "service": "admin-api",
       "method": "POST",
@@ -7919,6 +8313,14 @@
       "reason": "OAuth 2.0 dynamic client registration protocol endpoint"
     },
     {
+      "id": "admin-api PUT /api/v1/account/help/tickets/{ticketUuid}/read",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/account/help/tickets/{ticketUuid}/read",
+      "sdk": "required",
+      "operationId": "markAccountHelpTicketRead"
+    },
+    {
       "id": "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/account-webhooks",
       "service": "admin-api",
       "method": "PUT",
@@ -7995,6 +8397,51 @@
       "sdk": "required",
       "operationId": "upsertEmailRelay",
       "example": "examples/upsertEmailRelay.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/environments/{environmentId}/alert-recipients",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/environments/{environmentId}/alert-recipients",
+      "sdk": "required",
+      "operationId": "setEnvironmentAlertRecipients",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setEnvironmentAlertRecipients.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/environments/{environmentId}/error-message-capture",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/environments/{environmentId}/error-message-capture",
+      "sdk": "required",
+      "operationId": "setEnvironmentErrorMessageCapture",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setEnvironmentErrorMessageCapture.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/environments/{environmentId}/server-error-site/enabled",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/environments/{environmentId}/server-error-site/enabled",
+      "sdk": "required",
+      "operationId": "setEnvironmentServerErrorSiteEnabled",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setEnvironmentServerErrorSiteEnabled.json"
     },
     {
       "id": "admin-api PUT /api/v1/admin/event-schemas/{schemaUuid}/field-data-labels",
@@ -8501,6 +8948,36 @@
       "example": "examples/publishSiteStatusPage.json"
     },
     {
+      "id": "admin-api PUT /api/v1/sites/{siteUuid}/app-environment",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/sites/{siteUuid}/app-environment",
+      "sdk": "required",
+      "operationId": "setSiteAppEnvironment",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setSiteAppEnvironment.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/sites/{siteUuid}/error-message-capture",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/sites/{siteUuid}/error-message-capture",
+      "sdk": "required",
+      "operationId": "setSiteErrorMessageCapture",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setSiteErrorMessageCapture.json"
+    },
+    {
       "id": "analytics-api ANY /.well-known/oauth-protected-resource",
       "service": "analytics-api",
       "method": "ANY",
@@ -8603,6 +9080,14 @@
       "path": "/readyz",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "analytics-api DELETE /api/v1/telemetry/saved-queries/{queryUuid}",
+      "service": "analytics-api",
+      "method": "DELETE",
+      "path": "/api/v1/telemetry/saved-queries/{queryUuid}",
+      "sdk": "required",
+      "operationId": "deleteTelemetrySavedQuery"
     },
     {
       "id": "analytics-api GET /api/v1/analytics/active-now",
@@ -8811,6 +9296,15 @@
       "example": "examples/getPreparedDataOutput.json"
     },
     {
+      "id": "analytics-api GET /api/v1/telemetry/dependencies",
+      "service": "analytics-api",
+      "method": "GET",
+      "path": "/api/v1/telemetry/dependencies",
+      "sdk": "required",
+      "operationId": "getTelemetryDependencies",
+      "example": "examples/getTelemetryDependencies.json"
+    },
+    {
       "id": "analytics-api GET /api/v1/telemetry/event-count",
       "service": "analytics-api",
       "method": "GET",
@@ -8828,6 +9322,33 @@
         }
       ],
       "example": "examples/countTelemetryEvents.json"
+    },
+    {
+      "id": "analytics-api GET /api/v1/telemetry/health",
+      "service": "analytics-api",
+      "method": "GET",
+      "path": "/api/v1/telemetry/health",
+      "sdk": "required",
+      "operationId": "getTelemetryRuntimeHealth",
+      "example": "examples/getTelemetryRuntimeHealth.json"
+    },
+    {
+      "id": "analytics-api GET /api/v1/telemetry/saved-queries",
+      "service": "analytics-api",
+      "method": "GET",
+      "path": "/api/v1/telemetry/saved-queries",
+      "sdk": "required",
+      "operationId": "listTelemetrySavedQueries",
+      "example": "examples/listTelemetrySavedQueries.json"
+    },
+    {
+      "id": "analytics-api GET /api/v1/telemetry/traces/{traceId}",
+      "service": "analytics-api",
+      "method": "GET",
+      "path": "/api/v1/telemetry/traces/{traceId}",
+      "sdk": "required",
+      "operationId": "getTelemetryTrace",
+      "example": "examples/getTelemetryTrace.json"
     },
     {
       "id": "analytics-api POST /api/v1/analytics/query",
@@ -8945,6 +9466,51 @@
       "sdk": "required",
       "operationId": "queryReporting",
       "example": "examples/queryReporting.json"
+    },
+    {
+      "id": "analytics-api POST /api/v1/telemetry/incidents",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/api/v1/telemetry/incidents",
+      "sdk": "required",
+      "operationId": "getTelemetryIncidentContext",
+      "example": "examples/getTelemetryIncidentContext.json"
+    },
+    {
+      "id": "analytics-api POST /api/v1/telemetry/logs/context",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/api/v1/telemetry/logs/context",
+      "sdk": "required",
+      "operationId": "getTelemetryLogContext",
+      "example": "examples/getTelemetryLogContext.json"
+    },
+    {
+      "id": "analytics-api POST /api/v1/telemetry/logs/search",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/api/v1/telemetry/logs/search",
+      "sdk": "required",
+      "operationId": "searchTelemetryLogs",
+      "example": "examples/searchTelemetryLogs.json"
+    },
+    {
+      "id": "analytics-api POST /api/v1/telemetry/saved-queries",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/api/v1/telemetry/saved-queries",
+      "sdk": "required",
+      "operationId": "upsertTelemetrySavedQuery",
+      "example": "examples/upsertTelemetrySavedQuery.json"
+    },
+    {
+      "id": "analytics-api POST /api/v1/telemetry/traces/search",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/api/v1/telemetry/traces/search",
+      "sdk": "required",
+      "operationId": "searchTelemetryTraces",
+      "example": "examples/searchTelemetryTraces.json"
     },
     {
       "id": "app-delivery ANY /api/v1/app-hosting/companies/",
@@ -9403,6 +9969,14 @@
       "service": "app-delivery",
       "method": "POST",
       "path": "/internal/app-hosting/domain-releases",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery POST /internal/app-hosting/error-write-key",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/internal/app-hosting/error-write-key",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -9928,6 +10502,14 @@
       "path": "/api/v1/files/organisations/{orgId}/files/{fileId}",
       "sdk": "required",
       "operationId": "deleteOrganisationFile"
+    },
+    {
+      "id": "files-api DELETE /internal/files/{fileId}",
+      "service": "files-api",
+      "method": "DELETE",
+      "path": "/internal/files/{fileId}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
     },
     {
       "id": "files-api GET /api/v1/files/downloads/{grantToken}",

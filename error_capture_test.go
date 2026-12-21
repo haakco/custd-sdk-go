@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -243,12 +244,13 @@ func TestErrorCaptureRefillsBudgetAndSupportsMessageAndRepoFrames(t *testing.T) 
 	}))
 	defer server.Close()
 	client, err := NewErrorCaptureClient(ErrorCaptureConfig{
-		BaseURL:         server.URL,
-		WriteKey:        "site_pk_" + strings.Repeat("f", 48),
-		Environment:     "test",
-		RepoRoot:        "/workspace/app",
-		RefillPerMinute: 20,
-		Now:             func() time.Time { return now },
+		BaseURL:             server.URL,
+		WriteKey:            "site_pk_" + strings.Repeat("f", 48),
+		Environment:         "test",
+		RepoRoot:            "/workspace/app",
+		RefillPerMinute:     20,
+		IncludeErrorMessage: true,
+		Now:                 func() time.Time { return now },
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -396,7 +398,7 @@ func TestHashUserKeyAndEnvelopeField(t *testing.T) {
 		w.WriteHeader(http.StatusAccepted)
 	}))
 	defer server.Close()
-	client, err := NewErrorCaptureClient(ErrorCaptureConfig{BaseURL: server.URL, WriteKey: "site_pk_" + strings.Repeat("u", 48), Environment: "test"})
+	client, err := NewErrorCaptureClient(ErrorCaptureConfig{BaseURL: server.URL, WriteKey: "site_pk_" + strings.Repeat("u", 48), Environment: "test", IncludeErrorMessage: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -417,5 +419,112 @@ func TestHashUserKeyAndEnvelopeField(t *testing.T) {
 	}
 	if !strings.Contains(body, `"user":{"id":"`+h1+`"}`) {
 		t.Fatalf("missing user envelope on message: %s", body)
+	}
+}
+
+func TestCaptureMessageOptInAndScrubbing(t *testing.T) {
+	var requests atomic.Int32
+	var lastBody string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		data, _ := io.ReadAll(r.Body)
+		lastBody = string(data)
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+
+	raw := "failed for alice@example.test with Bearer eyJhbGciOiJIUzI1NiJ9.abc password=supersecret order 123456789012"
+	defaultClient, err := NewErrorCaptureClient(ErrorCaptureConfig{
+		BaseURL:     server.URL,
+		WriteKey:    "site_pk_" + strings.Repeat("n", 48),
+		Environment: "test",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := defaultClient.CaptureMessage(context.Background(), CaptureMessageRequest{Message: raw}); got.Outcome != ErrorCaptureRejected {
+		t.Fatalf("default CaptureMessage = %+v, want rejected", got)
+	}
+	if requests.Load() != 0 {
+		t.Fatalf("default CaptureMessage sent %d HTTP requests, want 0", requests.Load())
+	}
+
+	optInClient, err := NewErrorCaptureClient(ErrorCaptureConfig{
+		BaseURL:             server.URL,
+		WriteKey:            "site_pk_" + strings.Repeat("n", 48),
+		Environment:         "test",
+		IncludeErrorMessage: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := optInClient.CaptureMessage(context.Background(), CaptureMessageRequest{Message: raw}); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("opt-in CaptureMessage = %+v, want accepted", got)
+	}
+	if requests.Load() != 1 {
+		t.Fatalf("opt-in CaptureMessage sent %d HTTP requests, want 1", requests.Load())
+	}
+	var event struct {
+		Message string `json:"message"`
+	}
+	if err := json.Unmarshal([]byte(strings.Split(lastBody, "\n")[2]), &event); err != nil {
+		t.Fatal(err)
+	}
+	for _, forbidden := range []string{"alice@example.test", "eyJhbGciOiJIUzI1NiJ9", "supersecret", "123456789012"} {
+		if strings.Contains(event.Message, forbidden) {
+			t.Fatalf("CaptureMessage leaked %q in %q", forbidden, event.Message)
+		}
+	}
+	for _, marker := range []string{"[email]", "[redacted]", "[number]"} {
+		if !strings.Contains(event.Message, marker) {
+			t.Fatalf("CaptureMessage missing %q in %q", marker, event.Message)
+		}
+	}
+}
+
+func TestErrorCaptureConcurrencyLimitAndRecovery(t *testing.T) {
+	arrived := make(chan struct{}, 4)
+	release := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		arrived <- struct{}{}
+		<-release
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+
+	client, err := NewErrorCaptureClient(ErrorCaptureConfig{
+		BaseURL:             server.URL,
+		WriteKey:            "site_pk_" + strings.Repeat("q", 48),
+		Environment:         "test",
+		IncludeErrorMessage: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	results := make(chan ErrorCaptureResult, 4)
+	for range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results <- client.CaptureMessage(context.Background(), CaptureMessageRequest{Message: "inflight"})
+		}()
+	}
+	for range 4 {
+		<-arrived
+	}
+	if got := client.CaptureMessage(context.Background(), CaptureMessageRequest{Message: "fifth"}); got.Outcome != ErrorCaptureLimited {
+		t.Fatalf("5th concurrent send = %+v, want limited", got)
+	}
+	close(release)
+	wg.Wait()
+	close(results)
+	for res := range results {
+		if res.Outcome != ErrorCaptureAccepted {
+			t.Fatalf("in-flight send = %+v, want accepted", res)
+		}
+	}
+	if got := client.CaptureMessage(context.Background(), CaptureMessageRequest{Message: "recovered"}); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("post-recovery send = %+v, want accepted", got)
 	}
 }

@@ -1,0 +1,15 @@
+{
+  "maximal": {
+    "activeUntil": "2026-11-20T06:00:00Z",
+    "commitSha": "example",
+    "releaseName": "example",
+    "repository": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "commitSha": "example",
+    "releaseName": "example",
+    "repository": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  }
+}

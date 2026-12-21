@@ -152,13 +152,15 @@ type SupportActorUser struct {
 
 // SupportTicketLink represents an external https link attached to a ticket.
 type SupportTicketLink struct {
-	LinkUUID  string    `json:"linkUuid,omitempty"`
-	Kind      string    `json:"kind"`
-	ID        string    `json:"id"`
-	Label     string    `json:"label,omitempty"`
-	URL       string    `json:"url"`
-	StaffOnly bool      `json:"staffOnly,omitempty"`
-	CreatedAt time.Time `json:"createdAt,omitempty"`
+	LinkUUID           string    `json:"linkUuid,omitempty"`
+	Kind               string    `json:"kind"`
+	ID                 string    `json:"id"`
+	Label              string    `json:"label,omitempty"`
+	URL                string    `json:"url,omitempty"`
+	AppEnvironmentUUID string    `json:"appEnvironmentUuid,omitempty"`
+	ConsolePath        string    `json:"consolePath,omitempty"`
+	StaffOnly          bool      `json:"staffOnly,omitempty"`
+	CreatedAt          time.Time `json:"createdAt,omitempty"`
 }
 
 // OpenSupportTicketRequest opens a support ticket from a client's server.
@@ -232,15 +234,16 @@ type SupportPublicTicketDetail struct {
 
 // SupportPublicMessage is one public ticket message returned to client servers.
 type SupportPublicMessage struct {
-	MessageUUID      string    `json:"messageUuid"`
-	TicketUUID       string    `json:"ticketUuid"`
-	Sequence         int       `json:"sequence"`
-	AuthorKind       string    `json:"authorKind"`
-	AuthorExternalID string    `json:"authorExternalId,omitempty"`
-	AuthorName       string    `json:"authorName"`
-	SourceSlug       string    `json:"sourceSlug"`
-	Text             string    `json:"text"`
-	CreatedAt        time.Time `json:"createdAt"`
+	MessageUUID      string              `json:"messageUuid"`
+	TicketUUID       string              `json:"ticketUuid"`
+	Sequence         int                 `json:"sequence"`
+	AuthorKind       string              `json:"authorKind"`
+	AuthorExternalID string              `json:"authorExternalId,omitempty"`
+	AuthorName       string              `json:"authorName"`
+	SourceSlug       string              `json:"sourceSlug"`
+	Text             string              `json:"text"`
+	Attachments      []SupportAttachment `json:"attachments,omitempty"`
+	CreatedAt        time.Time           `json:"createdAt"`
 }
 
 // ListSupportMessagesResponse lists public messages on a ticket ordered oldest first.
@@ -435,6 +438,67 @@ func (c *SupportEnvironmentClient) MarkRead(
 	return supportNoContentCall(ctx, c.client, http.MethodPut, path, req)
 }
 
+// SupportAttachmentDownload holds binary attachment bytes and response headers from a signed download token.
+type SupportAttachmentDownload struct {
+	Data               []byte
+	ContentType        string
+	ContentDisposition string
+}
+
+// DownloadAttachment fetches an attachment using a short-lived signed download token.
+func (s *SupportClient) DownloadAttachment(
+	ctx context.Context, token string,
+) (*SupportAttachmentDownload, error) {
+	trimmed := strings.TrimSpace(token)
+	if trimmed == "" {
+		return nil, validationErrorf("custd support: download token is required")
+	}
+	path := supportAPIBasePath + "/downloads/" + url.PathEscape(trimmed)
+	resp, err := s.client.exchange(ctx, &bufferedRequest{
+		Method:  http.MethodGet,
+		URL:     strings.TrimRight(s.client.config.BaseURL, "/") + path,
+		Headers: s.client.headers(false),
+	})
+	if err != nil {
+		return nil, &SupportError{
+			StatusCode: 0,
+			Code:       SupportCodeUnavailable,
+			Detail:     fmt.Sprintf("support request failed: %v", err),
+			Cause:      err,
+		}
+	}
+	recordMetadata(ctx, resp.Header.Get(requestIDHeader))
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, buildSupportError(resp)
+	}
+	return &SupportAttachmentDownload{
+		Data:               resp.Body,
+		ContentType:        resp.Header.Get("Content-Type"),
+		ContentDisposition: resp.Header.Get("Content-Disposition"),
+	}, nil
+}
+
+func buildSupportMultipartUpload(accountID, filename string, data []byte) ([]byte, string, error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
+	if trimmedAccount := strings.TrimSpace(accountID); trimmedAccount != "" {
+		if err := writer.WriteField("accountId", trimmedAccount); err != nil {
+			return nil, "", fmt.Errorf("custd support: encode accountId field: %w", err)
+		}
+	}
+	part, err := writer.CreateFormFile("file", filename)
+	if err != nil {
+		return nil, "", fmt.Errorf("custd support: encode file field: %w", err)
+	}
+	if _, err := part.Write(data); err != nil {
+		return nil, "", fmt.Errorf("custd support: write file bytes: %w", err)
+	}
+	if err := writer.Close(); err != nil {
+		return nil, "", fmt.Errorf("custd support: close multipart body: %w", err)
+	}
+	return buf.Bytes(), writer.FormDataContentType(), nil
+}
+
 // UploadAttachment uploads one attachment file for an account using multipart/form-data.
 func (c *SupportEnvironmentClient) UploadAttachment(
 	ctx context.Context, accountID, filename string, data []byte,
@@ -446,24 +510,13 @@ func (c *SupportEnvironmentClient) UploadAttachment(
 	if err != nil {
 		return nil, err
 	}
-	var buf bytes.Buffer
-	writer := multipart.NewWriter(&buf)
-	if err := writer.WriteField("accountId", strings.TrimSpace(accountID)); err != nil {
-		return nil, fmt.Errorf("custd support: encode accountId field: %w", err)
-	}
-	part, err := writer.CreateFormFile("file", filename)
+	body, contentType, err := buildSupportMultipartUpload(accountID, filename, data)
 	if err != nil {
-		return nil, fmt.Errorf("custd support: encode file field: %w", err)
-	}
-	if _, err := part.Write(data); err != nil {
-		return nil, fmt.Errorf("custd support: write file bytes: %w", err)
-	}
-	if err := writer.Close(); err != nil {
-		return nil, fmt.Errorf("custd support: close multipart body: %w", err)
+		return nil, err
 	}
 	headers := c.client.headers(false)
-	headers["Content-Type"] = writer.FormDataContentType()
-	respBody, err := supportRawExchange(ctx, c.client, http.MethodPost, path, buf.Bytes(), headers)
+	headers["Content-Type"] = contentType
+	respBody, err := supportRawExchange(ctx, c.client, http.MethodPost, path, body, headers)
 	if err != nil {
 		return nil, err
 	}

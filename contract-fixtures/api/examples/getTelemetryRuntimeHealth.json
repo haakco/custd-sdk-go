@@ -1,0 +1,29 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": {
+      "errorRate": 1.5,
+      "lastSeenAt": "2026-11-20T06:00:00Z",
+      "openErrors": 1,
+      "p95Ms": 1,
+      "route": "example",
+      "serviceName": "example",
+      "telemetryCoverage": "example"
+    },
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": {
+      "errorRate": 1.5,
+      "openErrors": 1,
+      "p95Ms": 1,
+      "serviceName": "example",
+      "telemetryCoverage": "example"
+    },
+    "hasMore": true,
+    "source": "example"
+  }
+}

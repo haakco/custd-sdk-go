@@ -2,6 +2,7 @@ package custd
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -50,7 +51,79 @@ type SupportMailboxSource struct {
 	LastError          string     `json:"lastError,omitempty"`
 	TestVerified       bool       `json:"testVerified,omitempty"`
 	CreatedAt          time.Time  `json:"createdAt"`
-	UpdatedAt          time.Time  `json:"updatedAt"`
+	UpdatedAt          time.Time  `json:"updatedAt,omitempty"`
+}
+
+// SupportDeskEnvironment represents one app environment connected to a support desk.
+type SupportDeskEnvironment struct {
+	DeskUUID        string    `json:"deskUuid"`
+	EnvironmentUUID string    `json:"environmentUuid"`
+	AppName         string    `json:"appName"`
+	CreatedAt       time.Time `json:"createdAt"`
+	UpdatedAt       time.Time `json:"updatedAt"`
+}
+
+// ListSupportDeskEnvironmentsResponse lists app environments connected to a desk.
+type ListSupportDeskEnvironmentsResponse struct {
+	Items []SupportDeskEnvironment `json:"items"`
+}
+
+// ConnectSupportDeskEnvironmentRequest connects or updates an app environment on a desk.
+type ConnectSupportDeskEnvironmentRequest struct {
+	AppName string `json:"appName,omitempty"`
+}
+
+// AddSupportMailboxSourceRequest attaches an intake source to a mailbox.
+type AddSupportMailboxSourceRequest struct {
+	SourceSlug string `json:"sourceSlug"`
+}
+
+// SendSupportSourceTestRequest sends a test email for a mailbox source.
+type SendSupportSourceTestRequest struct {
+	ForwardEmail string `json:"forwardEmail"`
+}
+
+// SupportSourceTestResponse reports the dispatched mailbox source verification email.
+type SupportSourceTestResponse struct {
+	SourceUUID string    `json:"sourceUuid"`
+	SentTo     string    `json:"sentTo"`
+	MessageID  string    `json:"messageId"`
+	SentAt     time.Time `json:"sentAt"`
+}
+
+// OpenHeldMailResponse reports tickets created when opening held mail for a source.
+type OpenHeldMailResponse struct {
+	OpenedCount int                  `json:"openedCount"`
+	Tickets     []SupportStaffTicket `json:"tickets"`
+}
+
+// CreateSupportTicketLinkRequest attaches a typed link target to a ticket.
+type CreateSupportTicketLinkRequest struct {
+	Kind       string `json:"kind"`
+	TargetUUID string `json:"targetUuid"`
+}
+
+// MoveSupportTicketMailboxRequest moves a ticket into another mailbox in the same desk.
+type MoveSupportTicketMailboxRequest struct {
+	MailboxUUID string `json:"mailboxUuid"`
+}
+
+// LinkSupportTicketAccountRequest associates a ticket with an environment customer account.
+type LinkSupportTicketAccountRequest struct {
+	EnvironmentUUID string `json:"environmentUuid"`
+	AccountID       string `json:"accountId"`
+	AccountName     string `json:"accountName,omitempty"`
+}
+
+// SupportRequesterSummary pairs a requester with their total ticket count on a desk.
+type SupportRequesterSummary struct {
+	Requester   SupportRequester `json:"requester"`
+	TicketCount int              `json:"ticketCount"`
+}
+
+// ListSupportRequestersResponse lists requesters matching a staff search query.
+type ListSupportRequestersResponse struct {
+	Items []SupportRequesterSummary `json:"items"`
 }
 
 // SupportMailbox represents one named queue inside a support desk.
@@ -135,6 +208,7 @@ type ListSupportQueueOptions struct {
 	MailboxUUID     string
 	Source          string
 	Query           string
+	ErrorUUID       string
 	Limit           int
 	Cursor          string
 }
@@ -371,6 +445,9 @@ func (s *SupportClient) ListQueue(
 	if v := strings.TrimSpace(opts.Query); v != "" {
 		q.Set("q", v)
 	}
+	if v := strings.TrimSpace(opts.ErrorUUID); v != "" {
+		q.Set("errorUuid", v)
+	}
 	if opts.Limit > 0 {
 		q.Set("limit", strconv.Itoa(opts.Limit))
 	}
@@ -600,4 +677,266 @@ func (s *SupportClient) GetExport(ctx context.Context, deskUUID, exportUUID stri
 	}
 	path := base + "/exports/" + url.PathEscape(strings.TrimSpace(exportUUID))
 	return supportJSONCall[SupportExport](ctx, s.client, http.MethodGet, path, nil, "")
+}
+
+// DownloadExport downloads the zip archive for a ready desk export.
+func (s *SupportClient) DownloadExport(ctx context.Context, deskUUID, exportUUID string) ([]byte, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(exportUUID) == "" {
+		return nil, validationErrorf("custd support: exportUuid is required")
+	}
+	path := base + "/exports/" + url.PathEscape(strings.TrimSpace(exportUUID)) + "?download=true"
+	headers := s.client.headers(false)
+	headers["Accept"] = "application/zip"
+	return supportRawExchange(ctx, s.client, http.MethodGet, path, nil, headers)
+}
+
+// ListDeskEnvironments lists app environments connected to a desk.
+func (s *SupportClient) ListDeskEnvironments(
+	ctx context.Context, deskUUID string,
+) (*ListSupportDeskEnvironmentsResponse, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	return supportJSONCall[ListSupportDeskEnvironmentsResponse](ctx, s.client, http.MethodGet, base+"/environments", nil, "")
+}
+
+// ConnectDeskEnvironment connects or updates an app environment on a desk.
+func (s *SupportClient) ConnectDeskEnvironment(
+	ctx context.Context, deskUUID, environmentUUID string, req ConnectSupportDeskEnvironmentRequest,
+) (*SupportDeskEnvironment, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(environmentUUID) == "" {
+		return nil, validationErrorf("custd support: environmentUuid is required")
+	}
+	path := base + "/environments/" + url.PathEscape(strings.TrimSpace(environmentUUID))
+	return supportJSONCall[SupportDeskEnvironment](ctx, s.client, http.MethodPut, path, req, "")
+}
+
+// DisconnectDeskEnvironment disconnects an app environment from a desk.
+func (s *SupportClient) DisconnectDeskEnvironment(
+	ctx context.Context, deskUUID, environmentUUID string,
+) error {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(environmentUUID) == "" {
+		return validationErrorf("custd support: environmentUuid is required")
+	}
+	path := base + "/environments/" + url.PathEscape(strings.TrimSpace(environmentUUID))
+	return supportNoContentCall(ctx, s.client, http.MethodDelete, path, nil)
+}
+
+// AddMailboxSource attaches an intake source to a mailbox.
+func (s *SupportClient) AddMailboxSource(
+	ctx context.Context, deskUUID, mailboxUUID string, req AddSupportMailboxSourceRequest,
+) (*SupportMailboxSource, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(mailboxUUID) == "" {
+		return nil, validationErrorf("custd support: mailboxUuid is required")
+	}
+	path := base + "/mailboxes/" + url.PathEscape(strings.TrimSpace(mailboxUUID)) + "/sources"
+	return supportJSONCall[SupportMailboxSource](ctx, s.client, http.MethodPost, path, req, "")
+}
+
+// DeleteMailboxSource removes an intake source from a desk mailbox.
+func (s *SupportClient) DeleteMailboxSource(ctx context.Context, deskUUID, sourceUUID string) error {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(sourceUUID) == "" {
+		return validationErrorf("custd support: sourceUuid is required")
+	}
+	path := base + "/sources/" + url.PathEscape(strings.TrimSpace(sourceUUID))
+	return supportNoContentCall(ctx, s.client, http.MethodDelete, path, nil)
+}
+
+// TestMailboxSource sends a verification email through a mailbox source.
+func (s *SupportClient) TestMailboxSource(
+	ctx context.Context, deskUUID, sourceUUID string, req SendSupportSourceTestRequest,
+) (*SupportSourceTestResponse, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(sourceUUID) == "" {
+		return nil, validationErrorf("custd support: sourceUuid is required")
+	}
+	path := base + "/sources/" + url.PathEscape(strings.TrimSpace(sourceUUID)) + "/test"
+	return supportJSONCall[SupportSourceTestResponse](ctx, s.client, http.MethodPost, path, req, "")
+}
+
+// OpenHeldMailboxMail opens tickets for held inbound emails on a mailbox source.
+func (s *SupportClient) OpenHeldMailboxMail(
+	ctx context.Context, deskUUID, sourceUUID string,
+) (*OpenHeldMailResponse, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(sourceUUID) == "" {
+		return nil, validationErrorf("custd support: sourceUuid is required")
+	}
+	path := base + "/sources/" + url.PathEscape(strings.TrimSpace(sourceUUID)) + "/open-held"
+	return supportJSONCall[OpenHeldMailResponse](ctx, s.client, http.MethodPost, path, nil, "")
+}
+
+// AddTicketLink attaches a link (for example an error issue) to a ticket.
+func (s *SupportClient) AddTicketLink(
+	ctx context.Context, deskUUID, ticketUUID string, req CreateSupportTicketLinkRequest,
+) (*SupportTicketLink, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(ticketUUID) == "" {
+		return nil, validationErrorf("custd support: ticketUuid is required")
+	}
+	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/links"
+	return supportJSONCall[SupportTicketLink](ctx, s.client, http.MethodPost, path, req, "")
+}
+
+// DeleteTicketLink removes a link from a ticket.
+func (s *SupportClient) DeleteTicketLink(
+	ctx context.Context, deskUUID, ticketUUID, linkUUID string,
+) error {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(ticketUUID) == "" || strings.TrimSpace(linkUUID) == "" {
+		return validationErrorf("custd support: ticketUuid and linkUuid are required")
+	}
+	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/links/" + url.PathEscape(strings.TrimSpace(linkUUID))
+	return supportNoContentCall(ctx, s.client, http.MethodDelete, path, nil)
+}
+
+// MoveTicketMailbox moves a ticket to another mailbox inside the same desk.
+func (s *SupportClient) MoveTicketMailbox(
+	ctx context.Context, deskUUID, ticketUUID string, req MoveSupportTicketMailboxRequest,
+) (*SupportStaffTicket, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(ticketUUID) == "" {
+		return nil, validationErrorf("custd support: ticketUuid is required")
+	}
+	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/mailbox"
+	return supportJSONCall[SupportStaffTicket](ctx, s.client, http.MethodPut, path, req, "")
+}
+
+// LinkTicketAccount associates a ticket with a connected environment's customer account.
+func (s *SupportClient) LinkTicketAccount(
+	ctx context.Context, deskUUID, ticketUUID string, req LinkSupportTicketAccountRequest,
+) (*SupportStaffTicket, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(ticketUUID) == "" {
+		return nil, validationErrorf("custd support: ticketUuid is required")
+	}
+	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/account"
+	return supportJSONCall[SupportStaffTicket](ctx, s.client, http.MethodPut, path, req, "")
+}
+
+// UploadStaffAttachment uploads an attachment file for a desk reply or internal note.
+func (s *SupportClient) UploadStaffAttachment(
+	ctx context.Context, deskUUID, filename string, data []byte,
+) (*SupportAttachment, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(filename) == "" {
+		return nil, validationErrorf("custd support: filename is required")
+	}
+	body, contentType, err := buildSupportMultipartUpload("", filename, data)
+	if err != nil {
+		return nil, err
+	}
+	headers := s.client.headers(false)
+	headers["Content-Type"] = contentType
+	respBody, err := supportRawExchange(ctx, s.client, http.MethodPost, base+"/staff/attachments", body, headers)
+	if err != nil {
+		return nil, err
+	}
+	var out SupportAttachment
+	if err := unmarshalResponse(respBody, &out); err != nil {
+		return nil, fmt.Errorf("custd support: decode attachment response: %w", err)
+	}
+	return &out, nil
+}
+
+// CreateStaffAttachmentLink creates a short-lived signed download link for a desk attachment.
+func (s *SupportClient) CreateStaffAttachmentLink(
+	ctx context.Context, deskUUID, attachmentUUID string, req CreateSupportDownloadLinkInput,
+) (*SupportDownloadLink, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(attachmentUUID) == "" {
+		return nil, validationErrorf("custd support: attachmentUuid is required")
+	}
+	path := base + "/staff/attachments/" + url.PathEscape(strings.TrimSpace(attachmentUUID)) + "/link"
+	return supportJSONCall[SupportDownloadLink](ctx, s.client, http.MethodPost, path, req, "")
+}
+
+// SearchRequesters searches requesters on a desk by optional email filter.
+func (s *SupportClient) SearchRequesters(
+	ctx context.Context, deskUUID, email string,
+) (*ListSupportRequestersResponse, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	path := base + "/staff/requesters"
+	if trimmed := strings.TrimSpace(email); trimmed != "" {
+		path += "?email=" + url.QueryEscape(trimmed)
+	}
+	return supportJSONCall[ListSupportRequestersResponse](ctx, s.client, http.MethodGet, path, nil, "")
+}
+
+// AnonymiseStaffRequester anonymises one requester across a desk's tickets.
+func (s *SupportClient) AnonymiseStaffRequester(
+	ctx context.Context, deskUUID, requesterUUID string,
+) (*SupportRequester, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(requesterUUID) == "" {
+		return nil, validationErrorf("custd support: requesterUuid is required")
+	}
+	path := base + "/staff/requesters/" + url.PathEscape(strings.TrimSpace(requesterUUID)) + "/anonymise"
+	return supportJSONCall[SupportRequester](ctx, s.client, http.MethodPost, path, nil, "")
+}
+
+// EraseStaffAccount erases one customer account's tickets, files, and inbound mail on a desk.
+func (s *SupportClient) EraseStaffAccount(
+	ctx context.Context, deskUUID, accountUUID string,
+) (*SupportErasureSummary, error) {
+	base, err := deskBasePath(deskUUID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(accountUUID) == "" {
+		return nil, validationErrorf("custd support: accountUuid is required")
+	}
+	path := base + "/staff/accounts/" + url.PathEscape(strings.TrimSpace(accountUUID))
+	return supportJSONCall[SupportErasureSummary](ctx, s.client, http.MethodDelete, path, nil, "")
 }

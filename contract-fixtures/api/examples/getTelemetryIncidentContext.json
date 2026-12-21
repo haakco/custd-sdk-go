@@ -1,0 +1,75 @@
+{
+  "maximal": {
+    "anchor": "example",
+    "codeEvidence": {},
+    "dependencies": [
+      {
+        "callCount": 1,
+        "callKind": "example",
+        "calleeService": "example",
+        "callerService": "example",
+        "errorCount": 1,
+        "p50Ms": 1,
+        "p95Ms": 1,
+        "p99Ms": 1
+      }
+    ],
+    "health": {
+      "errorRate": 1.5,
+      "lastSeenAt": "2026-11-20T06:00:00Z",
+      "openErrors": 1,
+      "p95Ms": 1,
+      "route": "example",
+      "serviceName": "example",
+      "telemetryCoverage": "example"
+    },
+    "logs": [
+      {
+        "body": "example",
+        "commitSha": "example",
+        "environment": "example",
+        "route": "example",
+        "serviceName": "example",
+        "severity": "example",
+        "timestamp": "2026-11-20T06:00:00Z",
+        "traceId": "example"
+      }
+    ],
+    "nextCalls": [
+      "example"
+    ],
+    "trace": {
+      "source": "example",
+      "spans": [
+        {
+          "dbSqlShape": "example",
+          "dbSystem": "example",
+          "durationMs": 1,
+          "httpStatus": 1,
+          "parentSpanId": "example",
+          "route": "example",
+          "serviceName": "example",
+          "spanId": "example",
+          "startTime": "2026-11-20T06:00:00Z",
+          "statusCode": "example"
+        }
+      ],
+      "summary": {
+        "commitSha": "example",
+        "durationMs": 1,
+        "errorCount": 1,
+        "httpRoute": "example",
+        "releaseName": "example",
+        "serviceName": "example",
+        "siteUuid": "example",
+        "spanCount": 1,
+        "startTime": "2026-11-20T06:00:00Z",
+        "statusCode": 1,
+        "traceId": "example"
+      }
+    }
+  },
+  "minimal": {
+    "anchor": "example"
+  }
+}
