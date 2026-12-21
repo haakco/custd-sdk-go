@@ -280,3 +280,142 @@ func TestErrorCaptureRefillsBudgetAndSupportsMessageAndRepoFrames(t *testing.T) 
 		t.Fatal("unsafe frame path accepted")
 	}
 }
+
+func TestErrorCaptureFromEnv(t *testing.T) {
+	key := "site_pk_" + strings.Repeat("k", 48)
+	t.Setenv("CUSTD_ERROR_WRITE_KEY", "")
+	t.Setenv("CUSTD_API_URL", "")
+	if _, err := NewErrorCaptureClientFromEnv(ErrorCaptureConfig{}); err == nil || !strings.Contains(err.Error(), "CUSTD_ERROR_WRITE_KEY") {
+		t.Fatalf("expected missing write key error, got %v", err)
+	}
+	t.Setenv("CUSTD_ERROR_WRITE_KEY", key)
+	t.Setenv("CUSTD_API_URL", "https://api.example.test")
+	client, err := NewErrorCaptureClientFromEnv(ErrorCaptureConfig{})
+	if err != nil {
+		t.Fatalf("NewErrorCaptureClientFromEnv failed: %v", err)
+	}
+	if client.config.Environment != "production" || client.config.BaseURL != "https://api.example.test" || client.config.WriteKey != key {
+		t.Fatalf("unexpected env config: %+v", client.config)
+	}
+	override, err := NewErrorCaptureClientFromEnv(ErrorCaptureConfig{Environment: "staging", BaseURL: "https://override.example.test"})
+	if err != nil {
+		t.Fatalf("override failed: %v", err)
+	}
+	if override.config.Environment != "staging" || override.config.BaseURL != "https://override.example.test" {
+		t.Fatalf("override ignored: %+v", override.config)
+	}
+}
+
+func TestErrorCaptureOptInMessageScrubbing(t *testing.T) {
+	var body string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		body = string(data)
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+	raw := "failed for alice@example.test with Bearer eyJhbGciOiJIUzI1NiJ9.abc and site_pk_" + strings.Repeat("x", 32) + " password=supersecret order 123456789012"
+	defaultClient, err := NewErrorCaptureClient(ErrorCaptureConfig{BaseURL: server.URL, WriteKey: "site_pk_" + strings.Repeat("m", 48), Environment: "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := defaultClient.CaptureException(context.Background(), CaptureExceptionRequest{Error: errors.New(raw)}); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("%+v", got)
+	}
+	if strings.Contains(body, `"value"`) || strings.Contains(body, `"message"`) || strings.Contains(body, "alice@example.test") {
+		t.Fatalf("default config leaked error message: %s", body)
+	}
+	optInClient, err := NewErrorCaptureClient(ErrorCaptureConfig{BaseURL: server.URL, WriteKey: "site_pk_" + strings.Repeat("m", 48), Environment: "test", IncludeErrorMessage: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := optInClient.CaptureException(context.Background(), CaptureExceptionRequest{Error: errors.New(raw)}); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("%+v", got)
+	}
+	lines := strings.Split(body, "\n")
+	var event struct {
+		Message   string `json:"message"`
+		Exception struct {
+			Values []struct {
+				Value string `json:"value"`
+			} `json:"values"`
+		} `json:"exception"`
+	}
+	if err := json.Unmarshal([]byte(lines[2]), &event); err != nil {
+		t.Fatal(err)
+	}
+	scrubbed := event.Exception.Values[0].Value
+	if scrubbed == "" || event.Message != scrubbed {
+		t.Fatalf("expected matching value/message, got value=%q message=%q", scrubbed, event.Message)
+	}
+	for _, forbidden := range []string{"alice@example.test", "eyJhbGciOiJIUzI1NiJ9", "site_pk_", "supersecret", "123456789012"} {
+		if strings.Contains(scrubbed, forbidden) {
+			t.Fatalf("scrubbed message leaked %q: %s", forbidden, scrubbed)
+		}
+	}
+	for _, marker := range []string{"[email]", "[redacted]", "[number]"} {
+		if !strings.Contains(scrubbed, marker) {
+			t.Fatalf("scrubbed message missing %q: %s", marker, scrubbed)
+		}
+	}
+	longErr := errors.New(strings.Repeat("a", 1500))
+	if got := optInClient.CaptureException(context.Background(), CaptureExceptionRequest{Error: longErr}); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("%+v", got)
+	}
+	if err := json.Unmarshal([]byte(strings.Split(body, "\n")[2]), &event); err != nil {
+		t.Fatal(err)
+	}
+	if len(event.Exception.Values[0].Value) != 1024 {
+		t.Fatalf("expected bounded 1024-char message, got %d", len(event.Exception.Values[0].Value))
+	}
+}
+
+func TestHashUserKeyAndEnvelopeField(t *testing.T) {
+	h1, err := HashUserKey("  alice@example.test  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h2, err := HashUserKey("alice@example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h1 != h2 || len(h1) != 64 || h1 != strings.ToLower(h1) || strings.Contains(h1, "alice") {
+		t.Fatalf("unexpected hash: %q %q", h1, h2)
+	}
+	abc, err := HashUserKey("abc")
+	if err != nil || abc != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" {
+		t.Fatalf("unexpected SHA-256 vector for abc: %q %v", abc, err)
+	}
+	if _, err := HashUserKey("   "); err == nil {
+		t.Fatal("empty key accepted")
+	}
+	var body string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		body = string(data)
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+	client, err := NewErrorCaptureClient(ErrorCaptureConfig{BaseURL: server.URL, WriteKey: "site_pk_" + strings.Repeat("u", 48), Environment: "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := client.CaptureException(context.Background(), CaptureExceptionRequest{Error: errors.New("boom"), UserKeyHash: "alice@example.test"}); got.Outcome != ErrorCaptureRejected {
+		t.Fatalf("expected non-hex userKeyHash rejected, got %+v", got)
+	}
+	if got := client.CaptureMessage(context.Background(), CaptureMessageRequest{Message: "hi", UserKeyHash: "NOTHEX"}); got.Outcome != ErrorCaptureRejected {
+		t.Fatalf("expected non-hex message userKeyHash rejected, got %+v", got)
+	}
+	if got := client.CaptureException(context.Background(), CaptureExceptionRequest{Error: errors.New("boom"), UserKeyHash: h1}); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("%+v", got)
+	}
+	if !strings.Contains(body, `"user":{"id":"`+h1+`"}`) || strings.Contains(body, "alice@example.test") {
+		t.Fatalf("unexpected user envelope: %s", body)
+	}
+	if got := client.CaptureMessage(context.Background(), CaptureMessageRequest{Message: "hi", UserKeyHash: h1}); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("%+v", got)
+	}
+	if !strings.Contains(body, `"user":{"id":"`+h1+`"}`) {
+		t.Fatalf("missing user envelope on message: %s", body)
+	}
+}

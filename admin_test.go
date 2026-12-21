@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -296,5 +297,37 @@ func TestNullableAnswersKeepWhatTheServerSaid(t *testing.T) {
 	}
 	if !strings.Contains(string(encoded), `"handled":false`) {
 		t.Fatalf("re-encoded exception %s lost handled=false", encoded)
+	}
+}
+
+func TestErrorIssueAppFieldsAndFilter(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"openCount":2,"issues":[{"uuid":"iss-1","siteUuid":"site-1","siteName":"App","fingerprint":"fp-1","title":"Boom","exceptionType":"Error","culprit":"handler.go","platform":"go","state":"open","eventCount":5,"environments":["production"],"firstSeenAt":"2026-12-21T00:00:00Z","lastSeenAt":"2026-12-21T01:00:00Z","firstRelease":"1.0.0","lastRelease":"1.0.1","appEnvironmentId":"env-123","appName":"Meridian","environmentName":"production","affectedUsers":42},{"uuid":"iss-2","siteUuid":"site-1","siteName":"App","fingerprint":"fp-2","title":"Old","exceptionType":"Error","culprit":"old.go","platform":"go","state":"open","eventCount":1,"environments":["staging"],"firstSeenAt":"2026-12-21T00:00:00Z","lastSeenAt":"2026-12-21T01:00:00Z","firstRelease":"1.0.0","lastRelease":"1.0.0","appEnvironmentId":null,"appName":null,"environmentName":null,"affectedUsers":null}]}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+	resp, err := client.Admin.ErrorIssues.List(context.Background(), ErrorIssueListOptions{
+		AppEnvironmentID: "env-123",
+	})
+	if err != nil {
+		t.Fatalf("List failed: %v", err)
+	}
+	if len(doer.requests) != 1 {
+		t.Fatalf("got %d requests, want 1", len(doer.requests))
+	}
+	parsed, err := url.Parse(doer.requests[0].URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := parsed.Query().Get("appEnvironmentId"); got != "env-123" {
+		t.Fatalf("appEnvironmentId query = %q, want env-123", got)
+	}
+	if len(resp.Issues) != 2 {
+		t.Fatalf("got %d issues, want 2", len(resp.Issues))
+	}
+	first := resp.Issues[0]
+	if first.AppEnvironmentID != "env-123" || first.AppName != "Meridian" || first.EnvironmentName != "production" || first.AffectedUsers != 42 {
+		t.Fatalf("unexpected first issue app fields: %+v", first)
+	}
+	second := resp.Issues[1]
+	if second.AppEnvironmentID != "" || second.AppName != "" || second.EnvironmentName != "" || second.AffectedUsers != 0 {
+		t.Fatalf("unexpected second issue defaults: %+v", second)
 	}
 }
