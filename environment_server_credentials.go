@@ -118,3 +118,21 @@ func (c *AuthProjectAdminClient) DeleteEnvironmentServerCredential(
 	path := base + "/" + url.PathEscape(strings.TrimSpace(clientID))
 	return c.admin.requestWithHeaders(ctx, http.MethodDelete, path, nil, nil, authProjectHeaders(options))
 }
+
+// ReplaceEnvironmentServerCredential replaces an environment server credential's secret and
+// returns the new credential once.
+func (c *AuthProjectAdminClient) ReplaceEnvironmentServerCredential(
+	ctx context.Context, environmentID, clientID string, options AuthProjectRequestOptions,
+) (*EnvironmentServerCredential, error) {
+	base, err := environmentServerCredentialsPath(environmentID)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(clientID) == "" {
+		return nil, validationErrorf("custd: clientId is required")
+	}
+	path := base + "/" + url.PathEscape(strings.TrimSpace(clientID)) + "/replace"
+	var out EnvironmentServerCredential
+	err = c.admin.requestWithHeaders(ctx, http.MethodPost, path, nil, &out, authProjectHeaders(options))
+	return &out, err
+}

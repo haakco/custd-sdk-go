@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -117,6 +118,23 @@ func (c *AuthProjectAdminClient) DeleteAppServerCredential(
 ) error {
 	path := appServerCredentialsPath(slug) + "/" + url.PathEscape(clientID)
 	return c.admin.requestWithHeaders(ctx, http.MethodDelete, path, nil, nil, authProjectHeaders(options))
+}
+
+// ReplaceAppServerCredential replaces an app server credential's secret and returns the new
+// credential once.
+func (c *AuthProjectAdminClient) ReplaceAppServerCredential(
+	ctx context.Context, slug, clientID string, options AuthProjectRequestOptions,
+) (*EnvironmentServerCredential, error) {
+	if strings.TrimSpace(slug) == "" {
+		return nil, validationErrorf("custd: app slug is required")
+	}
+	if strings.TrimSpace(clientID) == "" {
+		return nil, validationErrorf("custd: clientId is required")
+	}
+	path := appServerCredentialsPath(strings.TrimSpace(slug)) + "/" + url.PathEscape(strings.TrimSpace(clientID)) + "/replace"
+	var out EnvironmentServerCredential
+	err := c.admin.requestWithHeaders(ctx, http.MethodPost, path, nil, &out, authProjectHeaders(options))
+	return &out, err
 }
 
 // RecordAppAuditEvents records the app's audit events. Call it with the app's

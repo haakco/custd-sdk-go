@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "keys": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "enabled": true,
+        "expiresAt": "2026-11-20T06:00:00Z",
+        "keyPrefix": "example",
+        "keyUuid": "example",
+        "name": "example",
+        "revokedAt": "2026-11-20T06:00:00Z",
+        "siteUuid": "example",
+        "updatedAt": "2026-11-20T06:00:00Z"
+      }
+    ],
+    "mobileErrorIntakeEnabled": true
+  },
+  "minimal": {
+    "keys": null,
+    "mobileErrorIntakeEnabled": true
+  }
+}

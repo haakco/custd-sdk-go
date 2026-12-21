@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "49cff93b2872af7de10fab8ae68342af4c7d9bc467da541cba9d59626acf1828",
+      "admin-api.openapi.yaml": "56c0d80de7bae91ecca8cd71cf9d1066564dbc0cd6219b993f4c6780f91a0333",
       "analytics-api.openapi.yaml": "310ab80a9905bed05c1c26729c3873b39378afc96b22de47a1ba4911f5c50d55",
-      "api-operations.json": "067561ef9cc7a92cb6226e406e18453a329698be2df8a9a717e46fb09a49bb24",
+      "api-operations.json": "6d473303498d78b7788c715f40591254dede3fac22541ced43ec7a90a2b1a792",
       "files-api.openapi.yaml": "8c1a0371c365dbfa987395cde1e15bba0df04067f962db4b5be4a72c392ea28b",
       "notification-api.openapi.yaml": "5551cf10e1946e28832ee1a70090bdfa4ce26977a299446842bdcbd264501595",
       "processing-api.openapi.yaml": "819f65a6ab1cfd6555a2119fb88d948960427c983d893ed5c9e924eb505e717b",
@@ -711,6 +711,20 @@
       "path": "/api/v1/site-domains/{domainUuid}/status-page",
       "sdk": "required",
       "operationId": "unpublishSiteStatusPage",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "admin-api DELETE /api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}",
+      "sdk": "required",
+      "operationId": "revokeSiteMobileErrorKey",
       "query": [
         {
           "name": "companySlug",
@@ -3168,6 +3182,10 @@
           "required": false
         },
         {
+          "name": "appEnvironmentId",
+          "required": false
+        },
+        {
           "name": "state",
           "required": false
         },
@@ -4570,6 +4588,21 @@
       "example": "examples/getSiteConfig.json"
     },
     {
+      "id": "admin-api GET /api/v1/sites/{siteUuid}/mobile-error-keys",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/sites/{siteUuid}/mobile-error-keys",
+      "sdk": "required",
+      "operationId": "listSiteMobileErrorKeys",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/listSiteMobileErrorKeys.json"
+    },
+    {
       "id": "admin-api GET /api/v1/tenant-storage-locations",
       "service": "admin-api",
       "method": "GET",
@@ -5054,6 +5087,15 @@
       "sdk": "required",
       "operationId": "createAppServerCredential",
       "example": "examples/createAppServerCredential.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/apps/{slug}/server-credentials/{clientId}/replace",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/apps/{slug}/server-credentials/{clientId}/replace",
+      "sdk": "required",
+      "operationId": "replaceAppServerCredential",
+      "example": "examples/replaceAppServerCredential.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/apps/{slug}/sign-in",
@@ -5739,6 +5781,15 @@
       "sdk": "required",
       "operationId": "createEnvironmentServerCredential",
       "example": "examples/createEnvironmentServerCredential.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/server-credentials/{clientId}/replace",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/server-credentials/{clientId}/replace",
+      "sdk": "required",
+      "operationId": "replaceEnvironmentServerCredential",
+      "example": "examples/replaceEnvironmentServerCredential.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/environments/{environmentId}/server-error-site",
@@ -7944,6 +7995,36 @@
       "sdk": "required"
     },
     {
+      "id": "admin-api POST /api/v1/sites/{siteUuid}/mobile-error-keys",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/sites/{siteUuid}/mobile-error-keys",
+      "sdk": "required",
+      "operationId": "createSiteMobileErrorKey",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/createSiteMobileErrorKey.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}/rotate",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}/rotate",
+      "sdk": "required",
+      "operationId": "rotateSiteMobileErrorKey",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/rotateSiteMobileErrorKey.json"
+    },
+    {
       "id": "admin-api POST /api/v1/tenant-storage-locations",
       "service": "admin-api",
       "method": "POST",
@@ -8976,6 +9057,36 @@
         }
       ],
       "example": "examples/setSiteErrorMessageCapture.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/sites/{siteUuid}/mobile-error-intake",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/sites/{siteUuid}/mobile-error-intake",
+      "sdk": "required",
+      "operationId": "setSiteMobileErrorIntakeEnabled",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setSiteMobileErrorIntakeEnabled.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}/enabled",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}/enabled",
+      "sdk": "required",
+      "operationId": "setSiteMobileErrorKeyEnabled",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/setSiteMobileErrorKeyEnabled.json"
     },
     {
       "id": "analytics-api ANY /.well-known/oauth-protected-resource",
@@ -11068,6 +11179,13 @@
       "service": "ingest-api",
       "method": "POST",
       "path": "/api/v1/collect/events/batch",
+      "sdk": "required"
+    },
+    {
+      "id": "ingest-api POST /api/v1/errors/mobile/intake",
+      "service": "ingest-api",
+      "method": "POST",
+      "path": "/api/v1/errors/mobile/intake",
       "sdk": "required"
     },
     {

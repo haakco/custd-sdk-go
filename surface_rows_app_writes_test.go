@@ -14,6 +14,10 @@ var appWriteSurfaceRows = []surfaceRow{
 	{id: "admin-api DELETE /api/v1/admin/apps/{slug}/server-credentials/{clientId}", path: "/api/v1/admin/apps/a1/server-credentials/c1", call: func(e *surfaceEnv) error {
 		return e.client.Admin.AuthProjects.DeleteAppServerCredential(context.Background(), "a1", "c1", AuthProjectRequestOptions{})
 	}},
+	{id: "admin-api POST /api/v1/admin/apps/{slug}/server-credentials/{clientId}/replace", path: "/api/v1/admin/apps/a1/server-credentials/c1/replace", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.ReplaceAppServerCredential(context.Background(), "a1", "c1", AuthProjectRequestOptions{})
+		return err
+	}},
 	{id: "admin-api POST /api/v1/admin/apps/{slug}/audit-events", path: "/api/v1/admin/apps/a1/audit-events", call: func(e *surfaceEnv) error {
 		_, err := e.client.Admin.AuthProjects.RecordAppAuditEvents(context.Background(), "a1", AppAuditEventBatch{Events: []AppAuditEvent{{EventID: "e1", Action: "message.read", ResourceType: "message", Outcome: AppAuditOutcomeSuccess}}})
 		return err

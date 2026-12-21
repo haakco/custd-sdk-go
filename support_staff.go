@@ -19,6 +19,7 @@ type SupportDesk struct {
 	AutoResolveDays int       `json:"autoResolveDays"`
 	AutoCloseDays   int       `json:"autoCloseDays"`
 	ReminderHours   *int      `json:"reminderHours"`
+	HeldCount       int64     `json:"heldCount,omitempty"`
 	CreatedAt       time.Time `json:"createdAt"`
 	UpdatedAt       time.Time `json:"updatedAt"`
 }
@@ -50,6 +51,7 @@ type SupportMailboxSource struct {
 	LastItemReceivedAt *time.Time `json:"lastItemReceivedAt,omitempty"`
 	LastError          string     `json:"lastError,omitempty"`
 	TestVerified       bool       `json:"testVerified,omitempty"`
+	HeldCount          int64      `json:"heldCount,omitempty"`
 	CreatedAt          time.Time  `json:"createdAt"`
 	UpdatedAt          time.Time  `json:"updatedAt,omitempty"`
 }
@@ -135,6 +137,7 @@ type SupportMailbox struct {
 	ReplyDomain     *string                `json:"replyDomain,omitempty"`
 	StaffNoticeMode string                 `json:"staffNoticeMode"`
 	IsDefault       bool                   `json:"isDefault"`
+	HeldCount       int64                  `json:"heldCount,omitempty"`
 	Sources         []SupportMailboxSource `json:"sources,omitempty"`
 	CreatedAt       time.Time              `json:"createdAt"`
 	UpdatedAt       time.Time              `json:"updatedAt"`
@@ -241,22 +244,27 @@ type SupportStaffTicket struct {
 	WaitingSince      *time.Time `json:"waitingSince,omitempty"`
 	RemindedAt        *time.Time `json:"remindedAt,omitempty"`
 	LastSequence      int        `json:"lastSequence"`
+	HasFailedDelivery bool       `json:"hasFailedDelivery,omitempty"`
 	Subject           string     `json:"subject"`
 }
 
 // SupportStaffQueueItem is one row in the company-wide staff Inbox queue.
 type SupportStaffQueueItem struct {
-	Ticket      SupportStaffTicket `json:"ticket"`
-	DeskName    string             `json:"deskName"`
-	MailboxName string             `json:"mailboxName"`
-	UnreadCount int                `json:"unreadCount"`
+	Ticket            SupportStaffTicket `json:"ticket"`
+	DeskName          string             `json:"deskName"`
+	MailboxName       string             `json:"mailboxName"`
+	UnreadCount       int                `json:"unreadCount"`
+	HasFailedDelivery bool               `json:"hasFailedDelivery,omitempty"`
 }
 
 // ListSupportQueueResponse is a cursor-paginated company-wide staff Inbox list.
 type ListSupportQueueResponse struct {
-	Items      []SupportStaffQueueItem `json:"items"`
-	TotalCount int                     `json:"totalCount"`
-	NextCursor string                  `json:"nextCursor,omitempty"`
+	Items          []SupportStaffQueueItem `json:"items"`
+	TotalCount     int                     `json:"totalCount"`
+	NextCursor     string                  `json:"nextCursor,omitempty"`
+	HeldCount      int64                   `json:"heldCount,omitempty"`
+	HeldSourceUUID string                  `json:"heldSourceUuid,omitempty"`
+	HeldDeskUUID   string                  `json:"heldDeskUuid,omitempty"`
 }
 
 // OpenSupportStaffTicketRequest opens a customer ticket on behalf of staff or an internal ticket.
@@ -309,6 +317,7 @@ type SupportStaffDraft struct {
 // SupportActiveWriter indicates another staff member actively drafting on the same ticket.
 type SupportActiveWriter struct {
 	StaffUserUUID string    `json:"staffUserUuid"`
+	AuthorName    string    `json:"authorName,omitempty"`
 	KindSlug      string    `json:"kindSlug"`
 	UpdatedAt     time.Time `json:"updatedAt"`
 }

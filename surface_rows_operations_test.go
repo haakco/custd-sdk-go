@@ -309,6 +309,61 @@ var operationsSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/server-credentials/{clientId}/replace",
+		path: "/api/v1/admin/environments/a1/server-credentials/c1/replace",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.ReplaceEnvironmentServerCredential(context.Background(), "a1", "c1", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/sites/{siteUuid}/mobile-error-keys",
+		path: "/api/v1/sites/a1/mobile-error-keys",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.ListMobileErrorKeys(context.Background(), "", "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/sites/{siteUuid}/mobile-error-keys",
+		path: "/api/v1/sites/a1/mobile-error-keys",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.CreateMobileErrorKey(context.Background(), "", "a1", CreateMobileErrorKeyRequest{Name: "ios"})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}/rotate",
+		path: "/api/v1/sites/a1/mobile-error-keys/k1/rotate",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.RotateMobileErrorKey(context.Background(), "", "a1", "k1", RotateMobileErrorKeyRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}/enabled",
+		path: "/api/v1/sites/a1/mobile-error-keys/k1/enabled",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.SetMobileErrorKeyEnabled(context.Background(), "", "a1", "k1", SetMobileErrorKeyEnabledRequest{Enabled: false})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}",
+		path: "/api/v1/sites/a1/mobile-error-keys/k1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Admin.Sites.RevokeMobileErrorKey(context.Background(), "", "a1", "k1")
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/sites/{siteUuid}/mobile-error-intake",
+		path: "/api/v1/sites/a1/mobile-error-intake",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.SetMobileErrorIntakeEnabled(context.Background(), "", "a1", SetMobileErrorIntakeEnabledRequest{Enabled: true})
+			return err
+		},
+	},
+	{
 		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/server-error-site/rotate-key",
 		path: "/api/v1/admin/environments/a1/server-error-site/rotate-key",
 		call: func(e *surfaceEnv) error {
