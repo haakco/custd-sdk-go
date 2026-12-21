@@ -628,7 +628,7 @@ func TestAuthProjectDesiredStateKeepsWhatItLeavesOut(t *testing.T) {
 	if err := json.Unmarshal(kept, &keptFields); err != nil {
 		t.Fatal(err)
 	}
-	for _, key := range []string{"entryPath", "brandAccent", "brandMode", "brandPalette", "brandSupportUrl", "brandPrivacyUrl", "accountReturnUrl", "accountReturnLabel", "loginPaused"} {
+	for _, key := range []string{"brandAccent", "brandMode", "brandPalette", "brandSupportUrl", "brandPrivacyUrl", "accountReturnUrl", "accountReturnLabel", "loginPaused"} {
 		if _, sent := keptFields[key]; sent {
 			t.Errorf("unset %s was sent: %s", key, kept)
 		}
@@ -639,7 +639,7 @@ func TestAuthProjectDesiredStateKeepsWhatItLeavesOut(t *testing.T) {
 		}
 	}
 	cleared, err := json.Marshal(AuthProjectDesiredState{
-		EntryPath: new(""), BrandAccent: new(""), LoginPaused: new(false),
+		BrandAccent: new(""), LoginPaused: new(false),
 		BrandMode: new(AuthProjectBrandModeShared), BrandPalette: new(AuthProjectBrandPaletteDefault),
 		BrandSupportURL: new(""), BrandPrivacyURL: new(""),
 		AccountReturnURL: new(""), AccountReturnLabel: new(""),
@@ -649,7 +649,7 @@ func TestAuthProjectDesiredStateKeepsWhatItLeavesOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`"entryPath":""`, `"brandAccent":""`, `"brandMode":"shared"`, `"brandPalette":"default"`,
+		`"brandAccent":""`, `"brandMode":"shared"`, `"brandPalette":"default"`,
 		`"brandSupportUrl":""`, `"brandPrivacyUrl":""`, `"accountReturnUrl":""`, `"accountReturnLabel":""`,
 		`"loginPaused":false`, `"signInMethods":[]`, `"profileFields":[]`,
 	} {

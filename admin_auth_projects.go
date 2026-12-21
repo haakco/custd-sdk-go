@@ -259,7 +259,7 @@ const (
 // carry the rest. The legal scalar vocabularies are read from the capability
 // operation Custd exposes for the environment, not fixed here.
 //
-// EntryPath, BrandAccent, LoginPaused, SignInMethods and ProfileFields follow one
+// BrandAccent, LoginPaused, SignInMethods and ProfileFields follow one
 // rule on an apply or preview: nil keeps the stored value, so a tool can reconcile
 // only its own sections; an explicit empty value ("" or an empty, non-nil slice)
 // clears it; LoginPaused true or false sets it. A status read always fills them.
@@ -268,9 +268,6 @@ type AuthProjectDesiredState struct {
 	RegistrationPolicy AuthProjectRegistrationPolicy `json:"registrationPolicy"`
 	// LoginPaused pauses or resumes sign-in; nil keeps the stored pause.
 	LoginPaused *bool `json:"loginPaused,omitempty"`
-	// EntryPath is the realm's public entry path; "" clears it and nil keeps it. A configured
-	// path is validated and globally unique, so a taken path is refused rather than silently moved.
-	EntryPath *string `json:"entryPath,omitempty"`
 	// BrandAccent is the realm's optional sign-in accent as #rrggbb; "" restores the shared
 	// default and nil keeps the stored accent.
 	BrandAccent *string `json:"brandAccent,omitempty"`

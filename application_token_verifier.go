@@ -41,7 +41,7 @@ const (
 // ApplicationTokenVerifierConfig names the one application a server accepts
 // tokens for. Issuer, Audience and EnvironmentID are required.
 type ApplicationTokenVerifierConfig struct {
-	// Issuer is the Custd sign-in issuer, for example https://auth.custd.com/.
+	// Issuer is the Custd sign-in issuer, for example https://login.custd.com/.
 	// A trailing slash is not significant.
 	Issuer string
 	// Audience is the application audience the access token is issued for (the

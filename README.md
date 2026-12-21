@@ -173,7 +173,7 @@ go run github.com/haakco/custd-sdk-go/v3/cmd/custd-sdk-setup@latest \
   --base-url=https://custd.com \
   --admin-url=https://custd.com \
   --admin-token="$CUSTD_ADMIN_TOKEN" \
-  --token-url=https://auth.custd.com/oauth2/token \
+  --token-url=https://login.custd.com/oauth2/token \
   --tenant=tracklab \
   --company-name="TrackLab" \
   --client-id=tl-custd-bridge \
@@ -376,7 +376,7 @@ when a token names an unknown key, so a key rotation needs no restart.
 
 ```go
 verifier, err := custd.NewApplicationTokenVerifier(custd.ApplicationTokenVerifierConfig{
-    Issuer:        "https://auth.custd.com/",
+    Issuer:        "https://login.custd.com/",
     Audience:      "meridian-api",                         // the access-token audience, not the client ID
     EnvironmentID: "01a104c3-fd1a-7f1e-8cf4-442b200c62dc", // tokens from other environments are refused
 })
@@ -509,8 +509,8 @@ application principals a directory holds, through `/api/v1/admin/auth-projects`:
   `PhoneNumberVerified`. An empty `Value` clears an optional field; an address whose
   parts are all empty clears it, and `Formatted` is derived by Custd on read only
 
-An apply or preview keeps every realm field it leaves nil: `EntryPath`,
-`BrandAccent` and `LoginPaused` are pointers, and nil `SignInMethods` or
+An apply or preview keeps every realm field it leaves nil: `BrandAccent`
+and `LoginPaused` are pointers, and nil `SignInMethods` or
 `ProfileFields` are sent as null. An explicit `""` or empty slice clears the field.
 
 An environment is served as a hosted app by the optional `Hosting` field of
