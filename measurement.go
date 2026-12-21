@@ -280,6 +280,52 @@ type MeasurementForecastWarning struct {
 	Message  string `json:"message"`
 }
 
+type MeasurementForecastInterval struct {
+	Confidence float64   `json:"confidence"`
+	Lower      time.Time `json:"lower"`
+	Upper      time.Time `json:"upper"`
+}
+
+type MeasurementForecastHistogramBin struct {
+	Count int64     `json:"count"`
+	End   time.Time `json:"end"`
+	Start time.Time `json:"start"`
+}
+
+type MeasurementForecastHistogram struct {
+	Bins       []MeasurementForecastHistogramBin `json:"bins"`
+	NeverCount int64                             `json:"neverCount"`
+}
+
+type MeasurementForecastPoint struct {
+	At    time.Time `json:"at"`
+	Value float64   `json:"value"`
+}
+
+type MeasurementForecastLine struct {
+	Points []MeasurementForecastPoint `json:"points"`
+}
+
+type MeasurementForecastDetail struct {
+	ArrivalHistogram MeasurementForecastHistogram `json:"arrivalHistogram"`
+	PosteriorLines   []MeasurementForecastLine    `json:"posteriorLines"`
+}
+
+type MeasurementForecastRate struct {
+	PerDay    float64 `json:"perDay"`
+	PerHour   float64 `json:"perHour"`
+	PerMinute float64 `json:"perMinute"`
+	PerSecond float64 `json:"perSecond"`
+}
+
+type MeasurementForecastCounterResult struct {
+	CompletionInterval  *MeasurementForecastInterval `json:"completionInterval,omitempty"`
+	DeadlineProbability float64                      `json:"deadlineProbability,omitempty"`
+	Detail              MeasurementForecastDetail    `json:"detail"`
+	PooledRunCount      int64                        `json:"pooledRunCount"`
+	Rate                *MeasurementForecastRate     `json:"rate,omitempty"`
+}
+
 type MeasurementSimulationRunRequest struct {
 	Seed        int64 `json:"seed,omitempty"`
 	SampleCount int   `json:"sampleCount,omitempty"`

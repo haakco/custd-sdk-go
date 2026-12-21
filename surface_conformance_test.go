@@ -83,7 +83,6 @@ func allSurfaceRows() []surfaceRow {
 	rows = append(rows, measurementSurfaceRows...)
 	rows = append(rows, measurementStorySurfaceRows...)
 	rows = append(rows, predictionReadSurfaceRows...)
-	rows = append(rows, appItemSurfaceRows...)
 	rows = append(rows, appHostingSurfaceRows...)
 	rows = append(rows, appWriteSurfaceRows...)
 	rows = append(rows, storefrontSurfaceRows...)

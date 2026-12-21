@@ -104,6 +104,24 @@ type MintAuthDomainRequest struct {
 	Label string `json:"label"`
 }
 
+// AppItemKind is the kind of an app item.
+type AppItemKind string
+
+const (
+	AppItemKindMeasurementProject AppItemKind = "measurement_project"
+	AppItemKindLinkCollection     AppItemKind = "link_collection"
+	AppItemKindUncertaintyModel   AppItemKind = "uncertainty_model"
+	AppItemKindPlan               AppItemKind = "plan"
+)
+
+// AppItemRole is whether a person owns an app item or has it shared with them.
+type AppItemRole string
+
+const (
+	AppItemRoleOwner AppItemRole = "owner"
+	AppItemRoleShare AppItemRole = "share"
+)
+
 type AppItemEnvironmentLink struct {
 	CreatedAt time.Time `json:"createdAt"`
 	// When the item expires unless it changes; its links stop working then.

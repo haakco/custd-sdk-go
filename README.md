@@ -355,13 +355,6 @@ eventType, err := client.Schemas.Register(ctx, custd.EventSchemaRegisterRequest{
 `CustdClient.Admin.Schemas` keeps the admin helpers that name the tenant in the
 path (`Register`, `EnableVersion`, `DryRun`, `Validate`, `Audit`).
 
-## Hosted app items
-
-`NewAppItemClient(client, custd.AppItemClientConfig{SiteKey, Origin})` calls the
-`/api/v1/app` item, forecast and model routes with the app's Site key. Each call
-takes a `custd.AppItemAccess` with the item's link token and, when someone is
-signed in, their user token. The client's own API credential is never sent.
-
 ## Signed-in member identity
 
 `GetCurrentAppProfile` and `UpdateCurrentAppProfile` read and change the signed-in
