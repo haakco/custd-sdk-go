@@ -247,38 +247,6 @@ var appItemSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api POST /api/v1/app/item/meeting/start",
-		path: "/api/v1/app/item/meeting/start",
-		call: func(e *surfaceEnv) error {
-			_, err := e.appItems().StartMeeting(context.Background(), surfaceItemAccess)
-			return err
-		},
-	},
-	{
-		id:   "admin-api POST /api/v1/app/item/meeting/advance",
-		path: "/api/v1/app/item/meeting/advance",
-		call: func(e *surfaceEnv) error {
-			_, err := e.appItems().AdvanceMeeting(context.Background(), surfaceItemAccess, AppMeetingAdvanceRequest{})
-			return err
-		},
-	},
-	{
-		id:   "admin-api POST /api/v1/app/item/meeting/end",
-		path: "/api/v1/app/item/meeting/end",
-		call: func(e *surfaceEnv) error {
-			_, err := e.appItems().EndMeeting(context.Background(), surfaceItemAccess)
-			return err
-		},
-	},
-	{
-		id:   "admin-api PATCH /api/v1/app/item/meeting/minutes",
-		path: "/api/v1/app/item/meeting/minutes",
-		call: func(e *surfaceEnv) error {
-			_, err := e.appItems().UpdateMeetingMinutes(context.Background(), surfaceItemAccess, AppMeetingMinutesUpdate{})
-			return err
-		},
-	},
-	{
 		id:   "analytics-api POST /api/v1/app/forecast/runs",
 		path: "/api/v1/app/forecast/runs",
 		call: func(e *surfaceEnv) error {

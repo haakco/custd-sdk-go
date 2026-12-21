@@ -160,23 +160,12 @@ type AppMeasurementProjectCreate struct {
 	Target      MeasurementTargetCreate   `json:"target"`
 }
 
-type AppMeetingBlockCreate struct {
-	PredictedMs int64  `json:"predictedMs"`
-	Title       string `json:"title"`
-}
-
-type AppMeetingCreate struct {
-	Blocks []AppMeetingBlockCreate `json:"blocks"`
-	Name   string                  `json:"name"`
-}
-
 // AppItemKind is the kind of an app item.
 type AppItemKind string
 
 const (
 	AppItemKindMeasurementProject AppItemKind = "measurement_project"
 	AppItemKindLinkCollection     AppItemKind = "link_collection"
-	AppItemKindMeeting            AppItemKind = "meeting"
 	AppItemKindUncertaintyModel   AppItemKind = "uncertainty_model"
 	AppItemKindPlan               AppItemKind = "plan"
 )
@@ -185,7 +174,6 @@ type AppItemCreateRequest struct {
 	IdleExpirySeconds  *int64                       `json:"idleExpirySeconds,omitempty"`
 	Kind               AppItemKind                  `json:"kind"`
 	MeasurementProject *AppMeasurementProjectCreate `json:"measurementProject,omitempty"`
-	Meeting            *AppMeetingCreate            `json:"meeting,omitempty"`
 	// Display name of a link collection or plan.
 	Name             string                         `json:"name,omitempty"`
 	UncertaintyModel *UncertaintyCreateModelRequest `json:"uncertaintyModel,omitempty"`
@@ -264,92 +252,6 @@ type AppItemRunPage struct {
 	Runs       []AppItemRun `json:"runs"`
 }
 
-// AppMeetingBlockStatus is where one meeting block stands.
-type AppMeetingBlockStatus string
-
-const (
-	AppMeetingBlockStatusPending   AppMeetingBlockStatus = "pending"
-	AppMeetingBlockStatusActive    AppMeetingBlockStatus = "active"
-	AppMeetingBlockStatusCompleted AppMeetingBlockStatus = "completed"
-	AppMeetingBlockStatusSkipped   AppMeetingBlockStatus = "skipped"
-	AppMeetingBlockStatusNotRun    AppMeetingBlockStatus = "not_run"
-)
-
-type AppMeetingBlock struct {
-	// The time it took, once it is done.
-	ActualMs int64 `json:"actualMs"`
-	// The time currently allocated to the block.
-	AllocatedMs        int64      `json:"allocatedMs"`
-	AllocatedAtStartMs *int64     `json:"allocatedAtStartMs,omitempty"`
-	BlockUUID          string     `json:"blockUuid"`
-	EndedAt            *time.Time `json:"endedAt,omitempty"`
-	Position           int64      `json:"position"`
-	// The time the agenda predicted.
-	PredictedMs int64                 `json:"predictedMs"`
-	StartedAt   *time.Time            `json:"startedAt,omitempty"`
-	Status      AppMeetingBlockStatus `json:"status"`
-	Title       string                `json:"title"`
-}
-
-type AppMeetingSummary struct {
-	// The time the blocks that have finished took.
-	FinishedActualMs int64 `json:"finishedActualMs"`
-	FinishedBlocks   int64 `json:"finishedBlocks"`
-	// The predicted time of the blocks that have finished.
-	FinishedPredictedMs int64 `json:"finishedPredictedMs"`
-	// How far the meeting ran past its planned end.
-	OverrunMs int64 `json:"overrunMs"`
-	// The agenda's predicted length.
-	PredictedMs int64 `json:"predictedMs"`
-}
-
-// AppMeetingStatus is where a meeting stands.
-type AppMeetingStatus string
-
-const (
-	AppMeetingStatusReady     AppMeetingStatus = "ready"
-	AppMeetingStatusRunning   AppMeetingStatus = "running"
-	AppMeetingStatusCompleted AppMeetingStatus = "completed"
-	AppMeetingStatusCancelled AppMeetingStatus = "cancelled"
-)
-
-type AppMeetingAdjustment struct {
-	BlockUUID string                       `json:"blockUuid"`
-	Changes   []AppMeetingAllocationChange `json:"changes"`
-}
-
-type AppMeetingAllocationChange struct {
-	BlockUUID string `json:"blockUuid"`
-	BeforeMs  int64  `json:"beforeMs"`
-	AfterMs   int64  `json:"afterMs"`
-}
-
-type AppMeeting struct {
-	Adjustments []AppMeetingAdjustment `json:"adjustments,omitempty"`
-	Blocks      []AppMeetingBlock      `json:"blocks"`
-	// The block that is on now, if any.
-	CurrentBlockUUID string     `json:"currentBlockUuid,omitempty"`
-	EndsAt           *time.Time `json:"endsAt,omitempty"`
-	Name             string     `json:"name"`
-	StartedAt        *time.Time `json:"startedAt,omitempty"`
-	// ready until started; completed once ended.
-	Status  AppMeetingStatus  `json:"status"`
-	Summary AppMeetingSummary `json:"summary"`
-}
-
-type AppMeetingAction struct {
-	Description string `json:"description"`
-	PartUUID    string `json:"partUuid,omitempty"`
-}
-
-type AppMeetingMinutes struct {
-	Actions       []AppMeetingAction `json:"actions"`
-	Decisions     string             `json:"decisions"`
-	Minutes       string             `json:"minutes"`
-	PlanUUID      string             `json:"planUuid,omitempty"`
-	SharedSummary string             `json:"sharedSummary,omitempty"`
-}
-
 type AppModelPreview struct {
 	P5       float64 `json:"p5"`
 	P50      float64 `json:"p50"`
@@ -370,26 +272,17 @@ type AppPlan struct {
 	Revision int64         `json:"revision"`
 }
 
-type AppPlanMeetingSummary struct {
-	MeetingUUID string `json:"meetingUuid"`
-	Name        string `json:"name"`
-	Summary     string `json:"summary"`
-}
-
 type AppItemRead struct {
-	CounterProgress      *AppItemCounterProgress  `json:"counterProgress,omitempty"`
-	Estimates            *MeasurementEstimateList `json:"estimates,omitempty"`
-	Item                 AppItem                  `json:"item"`
-	LinkCollection       *AppLinkCollection       `json:"linkCollection,omitempty"`
-	Links                []AppItemLink            `json:"links,omitempty"`
-	MeasurementProject   *MeasurementProject      `json:"measurementProject,omitempty"`
-	MeasurementRuns      *AppItemRunPage          `json:"measurementRuns,omitempty"`
-	Meeting              *AppMeeting              `json:"meeting,omitempty"`
-	MeetingMinutes       *AppMeetingMinutes       `json:"meetingMinutes,omitempty"`
-	ModelPreview         *AppModelPreview         `json:"modelPreview,omitempty"`
-	Plan                 *AppPlan                 `json:"plan,omitempty"`
-	PlanMeetingSummaries []AppPlanMeetingSummary  `json:"planMeetingSummaries,omitempty"`
-	UncertaintyModel     *UncertaintyModelDetail  `json:"uncertaintyModel,omitempty"`
+	CounterProgress    *AppItemCounterProgress  `json:"counterProgress,omitempty"`
+	Estimates          *MeasurementEstimateList `json:"estimates,omitempty"`
+	Item               AppItem                  `json:"item"`
+	LinkCollection     *AppLinkCollection       `json:"linkCollection,omitempty"`
+	Links              []AppItemLink            `json:"links,omitempty"`
+	MeasurementProject *MeasurementProject      `json:"measurementProject,omitempty"`
+	MeasurementRuns    *AppItemRunPage          `json:"measurementRuns,omitempty"`
+	ModelPreview       *AppModelPreview         `json:"modelPreview,omitempty"`
+	Plan               *AppPlan                 `json:"plan,omitempty"`
+	UncertaintyModel   *UncertaintyModelDetail  `json:"uncertaintyModel,omitempty"`
 }
 
 type AppItemCreated struct {
@@ -414,7 +307,7 @@ type AppItemSummary struct {
 	Role AppItemRole `json:"role"`
 	// Code of the first series in a measurement project.
 	SeriesCode string `json:"seriesCode,omitempty"`
-	// The measurement project's or meeting run's status; empty for a link collection or a model.
+	// The measurement project's status; empty for a link collection or a model.
 	Status    string    `json:"status"`
 	UpdatedAt time.Time `json:"updatedAt"`
 	// Moves on with every change; the read's ETag carries it.
@@ -617,21 +510,6 @@ type AppItemAlertWebhookCreated struct {
 type AppItemAlertSlackCreateRequest struct {
 	// Slack incoming-webhook URL, https://hooks.slack.com/services/...
 	WebhookURL string `json:"webhookUrl"`
-}
-
-type AppMeetingAdvanceRequest struct {
-	// The block to finish (currentBlockUuid); a repeat is a no-op, a stale one 409.
-	BlockUUID string `json:"blockUuid"`
-}
-
-type AppMeetingMinutesUpdate struct {
-	Actions          []AppMeetingAction `json:"actions"`
-	Decisions        string             `json:"decisions"`
-	ExpectedRevision int64              `json:"expectedRevision"`
-	Minutes          string             `json:"minutes"`
-	PlanLinkToken    string             `json:"planLinkToken,omitempty"`
-	PlanUUID         string             `json:"planUuid,omitempty"`
-	SharedSummary    string             `json:"sharedSummary,omitempty"`
 }
 
 type MeasurementForecastInterval struct {
@@ -924,34 +802,6 @@ func (c *AppItemClient) SubscribeAlertEmail(ctx context.Context, access AppItemA
 // UnsubscribeAlertEmail stops your alert emails for the item (signed in).
 func (c *AppItemClient) UnsubscribeAlertEmail(ctx context.Context, access AppItemAccess) error {
 	return c.send(ctx, access, http.MethodDelete, "/item/alerts/subscription", nil, nil)
-}
-
-// StartMeeting starts a meeting: its first block goes on.
-func (c *AppItemClient) StartMeeting(ctx context.Context, access AppItemAccess) (*AppItemRead, error) {
-	var out AppItemRead
-	err := c.send(ctx, access, http.MethodPost, "/item/meeting/start", nil, &out)
-	return &out, err
-}
-
-// AdvanceMeeting finishes the named current block and start the next.
-func (c *AppItemClient) AdvanceMeeting(ctx context.Context, access AppItemAccess, req AppMeetingAdvanceRequest) (*AppItemRead, error) {
-	var out AppItemRead
-	err := c.send(ctx, access, http.MethodPost, "/item/meeting/advance", req, &out)
-	return &out, err
-}
-
-// EndMeeting ends a meeting now.
-func (c *AppItemClient) EndMeeting(ctx context.Context, access AppItemAccess) (*AppItemRead, error) {
-	var out AppItemRead
-	err := c.send(ctx, access, http.MethodPost, "/item/meeting/end", nil, &out)
-	return &out, err
-}
-
-// UpdateMeetingMinutes saves owner-only meeting minutes and linked actions.
-func (c *AppItemClient) UpdateMeetingMinutes(ctx context.Context, access AppItemAccess, req AppMeetingMinutesUpdate) (*AppItemRead, error) {
-	var out AppItemRead
-	err := c.send(ctx, access, http.MethodPatch, "/item/meeting/minutes", req, &out)
-	return &out, err
 }
 
 // RunForecast runs the item's forecast.

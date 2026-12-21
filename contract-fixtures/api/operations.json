@@ -4839,21 +4839,6 @@
       "example": "examples/updateAppItem.json"
     },
     {
-      "id": "admin-api PATCH /api/v1/app/item/meeting/minutes",
-      "service": "admin-api",
-      "method": "PATCH",
-      "path": "/api/v1/app/item/meeting/minutes",
-      "sdk": "required",
-      "operationId": "updateAppMeetingMinutes",
-      "query": [
-        {
-          "name": "item",
-          "required": false
-        }
-      ],
-      "example": "examples/updateAppMeetingMinutes.json"
-    },
-    {
       "id": "admin-api PATCH /api/v1/app/item/plan",
       "service": "admin-api",
       "method": "PATCH",
@@ -7144,51 +7129,6 @@
         }
       ],
       "example": "examples/importAppItemMeasurementsCSV.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/item/meeting/advance",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/item/meeting/advance",
-      "sdk": "required",
-      "operationId": "advanceAppItemMeeting",
-      "query": [
-        {
-          "name": "item",
-          "required": false
-        }
-      ],
-      "example": "examples/advanceAppItemMeeting.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/item/meeting/end",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/item/meeting/end",
-      "sdk": "required",
-      "operationId": "endAppItemMeeting",
-      "query": [
-        {
-          "name": "item",
-          "required": false
-        }
-      ],
-      "example": "examples/endAppItemMeeting.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/item/meeting/start",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/item/meeting/start",
-      "sdk": "required",
-      "operationId": "startAppItemMeeting",
-      "query": [
-        {
-          "name": "item",
-          "required": false
-        }
-      ],
-      "example": "examples/startAppItemMeeting.json"
     },
     {
       "id": "admin-api POST /api/v1/app/item/model/copy",

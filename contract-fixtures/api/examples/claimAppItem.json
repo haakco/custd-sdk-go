@@ -111,58 +111,6 @@
         }
       ]
     },
-    "meeting": {
-      "adjustments": [
-        {
-          "blockUuid": "example",
-          "changes": [
-            {
-              "afterMs": 1,
-              "beforeMs": 1,
-              "blockUuid": "example"
-            }
-          ]
-        }
-      ],
-      "blocks": [
-        {
-          "actualMs": 1,
-          "allocatedAtStartMs": 1,
-          "allocatedMs": 1,
-          "blockUuid": "example",
-          "endedAt": "2026-11-20T06:00:00Z",
-          "position": 1,
-          "predictedMs": 1,
-          "startedAt": "2026-11-20T06:00:00Z",
-          "status": "pending",
-          "title": "example"
-        }
-      ],
-      "currentBlockUuid": "example",
-      "endsAt": "2026-11-20T06:00:00Z",
-      "name": "example",
-      "startedAt": "2026-11-20T06:00:00Z",
-      "status": "ready",
-      "summary": {
-        "finishedActualMs": 1,
-        "finishedBlocks": 1,
-        "finishedPredictedMs": 1,
-        "overrunMs": 1,
-        "predictedMs": 1
-      }
-    },
-    "meetingMinutes": {
-      "actions": [
-        {
-          "description": "example",
-          "partUuid": "example"
-        }
-      ],
-      "decisions": "example",
-      "minutes": "example",
-      "planUuid": "example",
-      "sharedSummary": "example"
-    },
     "modelPreview": {
       "p5": 1.5,
       "p50": 1.5,
@@ -183,13 +131,6 @@
       ],
       "revision": 1
     },
-    "planMeetingSummaries": [
-      {
-        "meetingUuid": "example",
-        "name": "example",
-        "summary": "example"
-      }
-    ],
     "uncertaintyModel": {
       "createdAt": "2026-11-20T06:00:00Z",
       "description": "example",
