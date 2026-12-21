@@ -232,3 +232,51 @@ func TestErrorReporterRelayReturnsConfirmedOutcome(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestErrorCaptureRefillsBudgetAndSupportsMessageAndRepoFrames(t *testing.T) {
+	now := time.Date(2026, 12, 21, 3, 0, 0, 0, time.UTC)
+	var lastBody string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		lastBody = string(data)
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+	client, err := NewErrorCaptureClient(ErrorCaptureConfig{
+		BaseURL:         server.URL,
+		WriteKey:        "site_pk_" + strings.Repeat("f", 48),
+		Environment:     "test",
+		RepoRoot:        "/workspace/app",
+		RefillPerMinute: 20,
+		Now:             func() time.Time { return now },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 20 {
+		if got := client.CaptureMessage(context.Background(), CaptureMessageRequest{Message: "ok"}); got.Outcome != ErrorCaptureAccepted {
+			t.Fatalf("burst send failed: %+v", got)
+		}
+	}
+	if got := client.CaptureMessage(context.Background(), CaptureMessageRequest{Message: "capped"}); got.Outcome != ErrorCaptureLimited {
+		t.Fatalf("expected limited, got %+v", got)
+	}
+	now = now.Add(6 * time.Second)
+	traceID := "0123456789abcdef0123456789abcdef"
+	spanID := "0123456789abcdef"
+	if got := client.CaptureMessage(context.Background(), CaptureMessageRequest{
+		Message: "recovered", Level: "warning", TraceID: traceID, SpanID: spanID, Commit: "abcdef1234567",
+	}); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("refill send failed: %+v", got)
+	}
+	if !strings.Contains(lastBody, `"message":"recovered"`) || !strings.Contains(lastBody, traceID) || !strings.Contains(lastBody, `"values":[]`) {
+		t.Fatalf("unexpected message envelope: %s", lastBody)
+	}
+	rel, fn := normalizeGoFrame("/workspace/app/services/api/handler.go", "pkg.Handle", "/workspace/app")
+	if rel != "services/api/handler.go" || fn != "pkg.Handle" {
+		t.Fatalf("unexpected normalized frame: %q %q", rel, fn)
+	}
+	if validFramePath("../secret.go") || validFramePath("/abs/secret.go") {
+		t.Fatal("unsafe frame path accepted")
+	}
+}

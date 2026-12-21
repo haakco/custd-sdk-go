@@ -10,6 +10,10 @@ import (
 
 // SnapshotError freezes safe code locations before an asynchronous handoff. Error messages are never read.
 func SnapshotError(request CaptureExceptionRequest) ErrorCaptureEvent {
+	return snapshotErrorWithRoot(request, "")
+}
+
+func snapshotErrorWithRoot(request CaptureExceptionRequest, repoRoot string) ErrorCaptureEvent {
 	mode := request.Mode
 	if mode == "" {
 		mode = ErrorCaptureHandled
@@ -28,12 +32,14 @@ func SnapshotError(request CaptureExceptionRequest) ErrorCaptureEvent {
 	count := runtime.Callers(2, pcs)
 	iterator := runtime.CallersFrames(pcs[:count])
 	frames := make([]ErrorCaptureFrame, 0, count)
+	normalizedRoot := strings.TrimSuffix(filepath.ToSlash(strings.TrimSpace(repoRoot)), "/")
 	for {
 		frame, more := iterator.Next()
-		name := filepath.Base(frame.File)
-		internal := strings.HasPrefix(frame.Function, "github.com/haakco/custd-sdk-go/v3.") && (name == "error_capture.go" || name == "error_capture_snapshot.go" || name == "error_capture_reporter.go")
-		if !internal && captureFilenamePattern.MatchString(name) && frame.Line > 0 && frame.Line <= 1000000 {
-			frames = append(frames, ErrorCaptureFrame{Filename: name, Lineno: frame.Line})
+		base := filepath.Base(frame.File)
+		internal := strings.HasPrefix(frame.Function, "github.com/haakco/custd-sdk-go/v3.") && (base == "error_capture.go" || base == "error_capture_snapshot.go" || base == "error_capture_reporter.go")
+		relPath, fn := normalizeGoFrame(frame.File, frame.Function, normalizedRoot)
+		if !internal && validFramePath(relPath) && frame.Line > 0 && frame.Line <= 1000000 {
+			frames = append(frames, ErrorCaptureFrame{Filename: relPath, Function: fn, Lineno: frame.Line})
 		}
 		if !more {
 			break
@@ -44,6 +50,23 @@ func SnapshotError(request CaptureExceptionRequest) ErrorCaptureEvent {
 		frames[left], frames[right] = frames[right], frames[left]
 	}
 	return ErrorCaptureEvent{Platform: ErrorPlatformGo, ExceptionType: name, Frames: frames, Mode: mode, CorrelationID: request.CorrelationID}
+}
+
+func normalizeGoFrame(file, function, normalizedRoot string) (string, string) {
+	if normalizedRoot == "" {
+		return filepath.Base(file), ""
+	}
+	slashed := filepath.ToSlash(file)
+	prefix := normalizedRoot + "/"
+	rel := filepath.Base(file)
+	if strings.HasPrefix(slashed, prefix) {
+		rel = strings.TrimPrefix(slashed, prefix)
+	}
+	fn := ""
+	if captureFunctionPattern.MatchString(function) {
+		fn = function
+	}
+	return rel, fn
 }
 
 type errorEnvelopeException struct {
