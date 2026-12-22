@@ -38,6 +38,14 @@ var authProjectSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/favicon",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/brand/favicon",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.ClearAuthProjectBrandFavicon(context.Background(), "a1", "a2", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
 		id:   "admin-api POST /api/v1/admin/apps/{slug}/deploy-credentials",
 		path: "/api/v1/admin/apps/a1/deploy-credentials",
 		call: func(e *surfaceEnv) error {
@@ -256,6 +264,14 @@ var authProjectSurfaceRows = []surfaceRow{
 		path: "/api/v1/admin/auth-projects/a1/environments/a2/brand/logo",
 		call: func(e *surfaceEnv) error {
 			_, _, err := e.client.Admin.AuthProjects.SetAuthProjectBrandLogo(context.Background(), "a1", "a2", "a3", nil, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/favicon",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/brand/favicon",
+		call: func(e *surfaceEnv) error {
+			_, _, err := e.client.Admin.AuthProjects.SetAuthProjectBrandFavicon(context.Background(), "a1", "a2", "a3", nil, AuthProjectRequestOptions{})
 			return err
 		},
 	},

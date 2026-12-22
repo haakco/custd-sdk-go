@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "56c0d80de7bae91ecca8cd71cf9d1066564dbc0cd6219b993f4c6780f91a0333",
+      "admin-api.openapi.yaml": "3b09405d3a1891b279b186d757c13de9999e6319a143c75e47471920bbd98a0e",
       "analytics-api.openapi.yaml": "310ab80a9905bed05c1c26729c3873b39378afc96b22de47a1ba4911f5c50d55",
-      "api-operations.json": "6d473303498d78b7788c715f40591254dede3fac22541ced43ec7a90a2b1a792",
+      "api-operations.json": "cb93f977d5f119c6e9efab67fb0b8036b8bee8e84aee44c2af12e0c7ae308007",
       "files-api.openapi.yaml": "8c1a0371c365dbfa987395cde1e15bba0df04067f962db4b5be4a72c392ea28b",
       "notification-api.openapi.yaml": "5551cf10e1946e28832ee1a70090bdfa4ce26977a299446842bdcbd264501595",
       "processing-api.openapi.yaml": "819f65a6ab1cfd6555a2119fb88d948960427c983d893ed5c9e924eb505e717b",
@@ -164,6 +164,14 @@
       "path": "/api/v1/admin/apps/{slug}/server-credentials/{clientId}",
       "sdk": "required",
       "operationId": "deleteAppServerCredential"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/favicon",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/favicon",
+      "sdk": "required",
+      "operationId": "clearAuthProjectBrandFavicon"
     },
     {
       "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/logo",
@@ -5168,6 +5176,15 @@
       "sdk": "required",
       "operationId": "applyAuthProject",
       "example": "examples/applyAuthProject.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/favicon",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/favicon",
+      "sdk": "required",
+      "operationId": "setAuthProjectBrandFavicon",
+      "example": "examples/setAuthProjectBrandFavicon.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/logo",

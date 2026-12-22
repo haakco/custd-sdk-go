@@ -8,8 +8,8 @@ import (
 	"net/http"
 )
 
-// AuthProjectBrandLogo is the stored realm logo metadata the upload route
-// returns. UpdatedAt is the server's own timestamp; the image bytes are served
+// AuthProjectBrandLogo is the stored realm image metadata the logo and favicon
+// upload routes return. UpdatedAt is the server's own timestamp; the image bytes are served
 // by the realm and are never part of this answer.
 type AuthProjectBrandLogo struct {
 	ContentType string `json:"contentType"`
@@ -33,14 +33,45 @@ func (c *AuthProjectAdminClient) SetAuthProjectBrandLogo(
 	data []byte,
 	options AuthProjectRequestOptions,
 ) (*AuthProjectBrandLogo, ResponseMetadata, error) {
-	body, contentType, err := authProjectBrandLogoBody(filename, data)
+	return c.setBrandImage(ctx, projectID, environmentID, brandImage{"logo", filename, data}, options)
+}
+
+// SetAuthProjectBrandFavicon uploads the realm's browser-tab icon under the same
+// rules as its logo. A realm without a favicon shows its logo instead.
+func (c *AuthProjectAdminClient) SetAuthProjectBrandFavicon(
+	ctx context.Context,
+	projectID string,
+	environmentID string,
+	filename string,
+	data []byte,
+	options AuthProjectRequestOptions,
+) (*AuthProjectBrandLogo, ResponseMetadata, error) {
+	return c.setBrandImage(ctx, projectID, environmentID, brandImage{"favicon", filename, data}, options)
+}
+
+// brandImage is one image to upload. field names both the form part and the
+// route's last segment.
+type brandImage struct {
+	field    string
+	filename string
+	data     []byte
+}
+
+func (c *AuthProjectAdminClient) setBrandImage(
+	ctx context.Context,
+	projectID string,
+	environmentID string,
+	image brandImage,
+	options AuthProjectRequestOptions,
+) (*AuthProjectBrandLogo, ResponseMetadata, error) {
+	body, contentType, err := image.form()
 	if err != nil {
 		return nil, ResponseMetadata{}, err
 	}
 	var out AuthProjectBrandLogo
 	metadata, err := sendAuthProjectRawRequest(
 		ctx, c.admin, http.MethodPost,
-		authProjectEnvironmentPath(projectID, environmentID)+"/brand/logo",
+		authProjectEnvironmentPath(projectID, environmentID)+"/brand/"+image.field,
 		body, contentType, &out, authProjectHeaders(options),
 	)
 	if err != nil {
@@ -58,27 +89,47 @@ func (c *AuthProjectAdminClient) ClearAuthProjectBrandLogo(
 	environmentID string,
 	options AuthProjectRequestOptions,
 ) (ResponseMetadata, error) {
+	return c.clearBrandImage(ctx, projectID, environmentID, "logo", options)
+}
+
+// ClearAuthProjectBrandFavicon removes a realm's stored favicon and its object.
+func (c *AuthProjectAdminClient) ClearAuthProjectBrandFavicon(
+	ctx context.Context,
+	projectID string,
+	environmentID string,
+	options AuthProjectRequestOptions,
+) (ResponseMetadata, error) {
+	return c.clearBrandImage(ctx, projectID, environmentID, "favicon", options)
+}
+
+func (c *AuthProjectAdminClient) clearBrandImage(
+	ctx context.Context,
+	projectID string,
+	environmentID string,
+	field string,
+	options AuthProjectRequestOptions,
+) (ResponseMetadata, error) {
 	return sendAuthProjectRawRequest(
 		ctx, c.admin, http.MethodDelete,
-		authProjectEnvironmentPath(projectID, environmentID)+"/brand/logo",
+		authProjectEnvironmentPath(projectID, environmentID)+"/brand/"+field,
 		nil, "", nil, authProjectHeaders(options),
 	)
 }
 
-// authProjectBrandLogoBody packs one image under the "logo" field and returns
-// the body with the boundary-bearing content type the route reads.
-func authProjectBrandLogoBody(filename string, data []byte) ([]byte, string, error) {
+// form packs the image under its field and returns the body with the
+// boundary-bearing content type the route reads.
+func (image *brandImage) form() ([]byte, string, error) {
 	body := &bytes.Buffer{}
 	writer := multipart.NewWriter(body)
-	part, err := writer.CreateFormFile("logo", filename)
+	part, err := writer.CreateFormFile(image.field, image.filename)
 	if err != nil {
-		return nil, "", fmt.Errorf("custd: build realm logo upload: %w", err)
+		return nil, "", fmt.Errorf("custd: build realm %s upload: %w", image.field, err)
 	}
-	if _, err := part.Write(data); err != nil {
-		return nil, "", fmt.Errorf("custd: build realm logo upload: %w", err)
+	if _, err := part.Write(image.data); err != nil {
+		return nil, "", fmt.Errorf("custd: build realm %s upload: %w", image.field, err)
 	}
 	if err := writer.Close(); err != nil {
-		return nil, "", fmt.Errorf("custd: build realm logo upload: %w", err)
+		return nil, "", fmt.Errorf("custd: build realm %s upload: %w", image.field, err)
 	}
 	return body.Bytes(), writer.FormDataContentType(), nil
 }

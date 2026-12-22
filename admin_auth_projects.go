@@ -477,6 +477,8 @@ type AuthProjectStatus struct {
 	// when the environment is unbound.
 	CompanySlug  string `json:"companySlug,omitempty"`
 	BrandLogoURL string `json:"brandLogoUrl,omitempty"`
+	// BrandFaviconURL is the realm's own favicon, empty when it has none.
+	BrandFaviconURL string `json:"brandFaviconUrl,omitempty"`
 	// Hosting is the derived serving identity of a hosted environment, nil when
 	// it is not served.
 	Hosting *AuthProjectHostingStatus `json:"hosting,omitempty"`

@@ -112,3 +112,26 @@ func TestAuthProjectBrandLogoRoutesUseTypedPaths(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthProjectBrandFaviconUsesItsOwnRouteAndField(t *testing.T) {
+	const want = "http://localhost:8080/api/v1/admin/auth-projects/project-1/environments/environment-1/brand/favicon"
+	doer := newCaptureDoer(http.StatusOK, `{"contentType":"image/png","byteSize":4}`)
+	projects := newAdminTestClient(t, doer, "http://localhost:8080").Admin.AuthProjects
+	if _, _, err := projects.SetAuthProjectBrandFavicon(
+		context.Background(), "project-1", "environment-1", "icon.png", []byte("icon"), AuthProjectRequestOptions{},
+	); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := projects.ClearAuthProjectBrandFavicon(
+		context.Background(), "project-1", "environment-1", AuthProjectRequestOptions{},
+	); err != nil {
+		t.Fatal(err)
+	}
+	upload, removal := doer.requests[0], doer.requests[1]
+	if upload.URL != want || !bytes.Contains(upload.Body, []byte(`name="favicon"; filename="icon.png"`)) {
+		t.Fatalf("upload = %s %q", upload.URL, upload.Body)
+	}
+	if removal.URL != want || removal.Method != http.MethodDelete {
+		t.Fatalf("removal = %s %s", removal.Method, removal.URL)
+	}
+}
