@@ -23,6 +23,7 @@ const (
 	SiteAIProviderOpenAI    SiteAIProvider = "openai"
 	SiteAIProviderAnthropic SiteAIProvider = "anthropic"
 	SiteAIProviderGoogle    SiteAIProvider = "google"
+	SiteAIProviderMeta      SiteAIProvider = "meta"
 )
 
 type SiteAIConsentAction string
