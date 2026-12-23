@@ -383,7 +383,8 @@ func TestSupportStaffClientAndEnvCredentials(t *testing.T) {
 		t.Fatalf("CreateDesk = (%+v, %v)", createdDesk, err)
 	}
 	queue, err := client.Support.ListQueue(ctx, ListSupportQueueOptions{View: "waiting", Query: "backups"})
-	if err != nil || len(queue.Items) != 1 || queue.Items[0].DeskName != "Support" {
+	if err != nil || len(queue.Items) != 1 || queue.Items[0].DeskName != "Support" ||
+		len(queue.HeldReasons) != 1 || queue.HeldReasons[0] != (SupportHeldReason{Reason: "rate_limited", Count: 3}) {
 		t.Fatalf("ListQueue = (%+v, %v)", queue, err)
 	}
 	settings, err := client.Support.GetDeskSettings(ctx, f.IDs.DeskUUID)
@@ -395,7 +396,8 @@ func TestSupportStaffClientAndEnvCredentials(t *testing.T) {
 		t.Fatalf("UpdateDeskSettings = (%+v, %v)", updatedSettings, err)
 	}
 	status, err := client.Support.GetDeskStatus(ctx, f.IDs.DeskUUID)
-	if err != nil || status.FailedDeliveryCount != 1 {
+	if err != nil || status.FailedDeliveryCount != 1 || status.UsageToday.EmailsSent != 25 ||
+		status.FairUseCaps.MaxAttachmentBytesPerDay != 1<<30 || !status.BetaFreeTier {
 		t.Fatalf("GetDeskStatus = (%+v, %v)", status, err)
 	}
 	mailboxes, err := client.Support.ListMailboxes(ctx, f.IDs.DeskUUID)
@@ -698,9 +700,10 @@ func TestSupportDeskAdditionalRoutesAndPublicAttachments(t *testing.T) {
 	if err != nil || erased.ErasedTickets != 2 {
 		t.Fatalf("EraseStaffAccount = (%+v, %v)", erased, err)
 	}
-	zipBytes, err := client.Support.DownloadExport(ctx, deskUUID, exportUUID)
-	if err != nil || string(zipBytes) != "PKzip" {
-		t.Fatalf("DownloadExport = (%q, %v)", string(zipBytes), err)
+	var archive bytes.Buffer
+	download, err := client.Support.DownloadExport(ctx, deskUUID, exportUUID, &archive)
+	if err != nil || archive.String() != "PKzip" || download.ByteSize != 5 || download.ContentType != "application/zip" {
+		t.Fatalf("DownloadExport = (%+v, %q, %v)", download, archive.String(), err)
 	}
 	msgs, err := client.Support.Environment(envUUID).ListMessages(ctx, ticketUUID, "acct-ext", "")
 	if err != nil || len(msgs.Items) != 1 || len(msgs.Items[0].Attachments) != 1 || msgs.Items[0].Attachments[0].AttachmentUUID != attachmentUUID {

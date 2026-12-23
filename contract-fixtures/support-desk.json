@@ -295,7 +295,14 @@
           "unreadCount": 1
         }
       ],
-      "totalCount": 1
+      "totalCount": 1,
+      "heldCount": 3,
+      "heldReasons": [
+        {
+          "reason": "rate_limited",
+          "count": 3
+        }
+      ]
     },
     "deskSettingsResponse": {
       "desk": {
@@ -333,7 +340,21 @@
     "deskStatusResponse": {
       "oldestWaitingEmailAt": "2026-12-19T14:55:00Z",
       "failedDeliveryCount": 1,
-      "lastInboundReplyAt": "2026-12-19T14:59:00Z"
+      "lastInboundReplyAt": "2026-12-19T14:59:00Z",
+      "usageToday": {
+        "day": "2026-12-19",
+        "ticketsOpened": 12,
+        "messagesCount": 40,
+        "emailsSent": 25,
+        "attachmentBytes": 1048576
+      },
+      "fairUseCaps": {
+        "maxTicketsPerDay": 1000,
+        "maxMessagesPerDay": 5000,
+        "maxEmailsPerDay": 5000,
+        "maxAttachmentBytesPerDay": 1073741824
+      },
+      "betaFreeTier": true
     },
     "ticketEmailStaffResponse": {
       "items": [

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"net/url"
@@ -391,12 +392,7 @@ func (s *SupportClient) DownloadAttachment(
 		Headers: s.client.headers(false),
 	})
 	if err != nil {
-		return nil, &SupportError{
-			StatusCode: 0,
-			Code:       SupportCodeUnavailable,
-			Detail:     fmt.Sprintf("support request failed: %v", err),
-			Cause:      err,
-		}
+		return nil, supportUnavailable("support request failed", err)
 	}
 	recordMetadata(ctx, resp.Header.Get(requestIDHeader))
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
@@ -481,9 +477,11 @@ func (c *SupportEnvironmentClient) ExportAccount(ctx context.Context, accountID 
 	if err != nil {
 		return nil, err
 	}
-	headers := c.client.headers(false)
-	headers["Accept"] = "application/zip"
-	return supportRawExchange(ctx, c.client, http.MethodGet, path, nil, headers)
+	var archive bytes.Buffer
+	if _, err := streamSupportDownload(ctx, c.client, path, &archive); err != nil {
+		return nil, err
+	}
+	return archive.Bytes(), nil
 }
 
 // EraseAccount erases an account's tickets, files, and stored inbound mail (requires support.erase).
@@ -552,6 +550,43 @@ func supportNoContentCall(
 	return err
 }
 
+// streamSupportDownload copies a support file into w as it arrives, without the client's whole-request
+// timeout, and turns a refusal into the same SupportError a buffered call returns.
+func streamSupportDownload(
+	ctx context.Context, client *CustdClient, path string, w io.Writer,
+) (*SupportExportDownload, error) {
+	headers := client.headers(false)
+	headers["Accept"] = "application/zip"
+	resp, err := client.sendStream(ctx, &bufferedRequest{
+		Method: http.MethodGet, URL: strings.TrimRight(client.config.BaseURL, "/") + path, Headers: headers,
+	})
+	if err != nil {
+		return nil, supportUnavailable("support request failed", err)
+	}
+	metadata := ResponseMetadata{RequestID: resp.Header.Get(requestIDHeader)}
+	recordMetadata(ctx, metadata.RequestID)
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		body, readErr := readResponseBody(resp.Body)
+		if readErr != nil {
+			return nil, supportUnavailable("read support refusal", readErr)
+		}
+		return nil, buildSupportError(&bufferedResponse{StatusCode: resp.StatusCode, Body: body, Header: resp.Header})
+	}
+	written, copyErr := io.Copy(w, resp.Body)
+	if err := errors.Join(copyErr, resp.Body.Close()); err != nil {
+		return nil, supportUnavailable("support download failed", err)
+	}
+	return &SupportExportDownload{
+		ContentType: resp.Header.Get("Content-Type"), ByteSize: written, Metadata: metadata,
+	}, nil
+}
+
+func supportUnavailable(action string, cause error) *SupportError {
+	return &SupportError{
+		Code: SupportCodeUnavailable, Detail: fmt.Sprintf("%s: %v", action, cause), Cause: cause,
+	}
+}
+
 func supportRawExchange(
 	ctx context.Context, client *CustdClient, method, path string, body []byte, headers map[string]string,
 ) ([]byte, error) {
@@ -562,12 +597,7 @@ func supportRawExchange(
 		Body:    body,
 	})
 	if err != nil {
-		return nil, &SupportError{
-			StatusCode: 0,
-			Code:       SupportCodeUnavailable,
-			Detail:     fmt.Sprintf("support request failed: %v", err),
-			Cause:      err,
-		}
+		return nil, supportUnavailable("support request failed", err)
 	}
 	recordMetadata(ctx, resp.Header.Get(requestIDHeader))
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {

@@ -3,6 +3,7 @@ package custd
 import (
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -10,18 +11,25 @@ import (
 	"time"
 )
 
+// SupportHeldReason counts the held emails that share one reason, such as rate_limited or daily_cap.
+type SupportHeldReason struct {
+	Reason string `json:"reason"`
+	Count  int64  `json:"count"`
+}
+
 // SupportDesk represents one company-owned support desk.
 type SupportDesk struct {
-	DeskUUID        string    `json:"deskUuid"`
-	Name            string    `json:"name"`
-	Enabled         bool      `json:"enabled"`
-	RetentionDays   int       `json:"retentionDays"`
-	AutoResolveDays int       `json:"autoResolveDays"`
-	AutoCloseDays   int       `json:"autoCloseDays"`
-	ReminderHours   *int      `json:"reminderHours"`
-	HeldCount       int64     `json:"heldCount,omitempty"`
-	CreatedAt       time.Time `json:"createdAt"`
-	UpdatedAt       time.Time `json:"updatedAt"`
+	DeskUUID        string              `json:"deskUuid"`
+	Name            string              `json:"name"`
+	Enabled         bool                `json:"enabled"`
+	RetentionDays   int                 `json:"retentionDays"`
+	AutoResolveDays int                 `json:"autoResolveDays"`
+	AutoCloseDays   int                 `json:"autoCloseDays"`
+	ReminderHours   *int                `json:"reminderHours"`
+	HeldCount       int64               `json:"heldCount,omitempty"`
+	HeldReasons     []SupportHeldReason `json:"heldReasons,omitempty"`
+	CreatedAt       time.Time           `json:"createdAt"`
+	UpdatedAt       time.Time           `json:"updatedAt"`
 }
 
 // ListSupportDesksResponse lists all support desks belonging to the caller's company.
@@ -173,11 +181,31 @@ type UpdateSupportDeskSettingsInput struct {
 	EnvironmentNoticeStaff []SupportEnvironmentNoticeStaff `json:"environmentNoticeStaff,omitempty"`
 }
 
-// SupportDeskStatus summarizes delivery health and recent inbound activity for a desk.
+// SupportDeskUsage counts today's use (UTC day) of the desk's busiest environment for each counter.
+type SupportDeskUsage struct {
+	Day             string `json:"day"`
+	TicketsOpened   int    `json:"ticketsOpened"`
+	MessagesCount   int    `json:"messagesCount"`
+	EmailsSent      int    `json:"emailsSent"`
+	AttachmentBytes int64  `json:"attachmentBytes"`
+}
+
+// SupportFairUseCaps holds the daily limits of one environment on a desk.
+type SupportFairUseCaps struct {
+	MaxTicketsPerDay         int   `json:"maxTicketsPerDay"`
+	MaxMessagesPerDay        int   `json:"maxMessagesPerDay"`
+	MaxEmailsPerDay          int   `json:"maxEmailsPerDay"`
+	MaxAttachmentBytesPerDay int64 `json:"maxAttachmentBytesPerDay"`
+}
+
+// SupportDeskStatus summarizes delivery health, recent inbound activity and today's use of a desk.
 type SupportDeskStatus struct {
-	OldestWaitingEmailAt *time.Time `json:"oldestWaitingEmailAt,omitempty"`
-	FailedDeliveryCount  int        `json:"failedDeliveryCount"`
-	LastInboundReplyAt   *time.Time `json:"lastInboundReplyAt,omitempty"`
+	OldestWaitingEmailAt *time.Time         `json:"oldestWaitingEmailAt,omitempty"`
+	FailedDeliveryCount  int                `json:"failedDeliveryCount"`
+	LastInboundReplyAt   *time.Time         `json:"lastInboundReplyAt,omitempty"`
+	UsageToday           SupportDeskUsage   `json:"usageToday"`
+	FairUseCaps          SupportFairUseCaps `json:"fairUseCaps"`
+	BetaFreeTier         bool               `json:"betaFreeTier"`
 }
 
 // SupportTicketEmailStaffMember is one person who can get ticket emails and whether they do.
@@ -283,6 +311,7 @@ type ListSupportQueueResponse struct {
 	HeldCount      int64                   `json:"heldCount,omitempty"`
 	HeldSourceUUID string                  `json:"heldSourceUuid,omitempty"`
 	HeldDeskUUID   string                  `json:"heldDeskUuid,omitempty"`
+	HeldReasons    []SupportHeldReason     `json:"heldReasons,omitempty"`
 }
 
 // OpenSupportStaffTicketRequest opens a customer ticket on behalf of staff or an internal ticket.
@@ -725,8 +754,18 @@ func (s *SupportClient) GetExport(ctx context.Context, deskUUID, exportUUID stri
 	return supportJSONCall[SupportExport](ctx, s.client, http.MethodGet, path, nil, "")
 }
 
-// DownloadExport downloads the zip archive for a ready desk export.
-func (s *SupportClient) DownloadExport(ctx context.Context, deskUUID, exportUUID string) ([]byte, error) {
+// SupportExportDownload summarizes a streamed desk export download.
+type SupportExportDownload struct {
+	ContentType string
+	ByteSize    int64
+	Metadata    ResponseMetadata
+}
+
+// DownloadExport streams the zip archive of a ready desk export into w. The download takes as long as
+// bytes keep arriving. On error w may hold part of the archive, which the caller must discard.
+func (s *SupportClient) DownloadExport(
+	ctx context.Context, deskUUID, exportUUID string, w io.Writer,
+) (*SupportExportDownload, error) {
 	base, err := deskBasePath(deskUUID)
 	if err != nil {
 		return nil, err
@@ -734,10 +773,10 @@ func (s *SupportClient) DownloadExport(ctx context.Context, deskUUID, exportUUID
 	if strings.TrimSpace(exportUUID) == "" {
 		return nil, validationErrorf("custd support: exportUuid is required")
 	}
-	path := base + "/exports/" + url.PathEscape(strings.TrimSpace(exportUUID)) + "?download=true"
-	headers := s.client.headers(false)
-	headers["Accept"] = "application/zip"
-	return supportRawExchange(ctx, s.client, http.MethodGet, path, nil, headers)
+	if w == nil {
+		return nil, validationErrorf("custd support: export destination writer is required")
+	}
+	return streamSupportDownload(ctx, s.client, base+"/exports/"+url.PathEscape(strings.TrimSpace(exportUUID))+"?download=true", w)
 }
 
 // ListDeskEnvironments lists app environments connected to a desk.
