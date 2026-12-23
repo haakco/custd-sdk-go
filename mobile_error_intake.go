@@ -17,7 +17,7 @@ type MobileErrorReceipt struct {
 
 // CaptureMobileError reports one pre-sign-in mobile error with a site's site_mk_ intake key. It
 // carries none of the client's own credentials. The server accepts the javascript, react-native,
-// ios and android platforms and needs at least one frame.
+// ios and android platforms and needs at least one frame. It accepts no message, so none is sent.
 func (c *CustdClient) CaptureMobileError(
 	ctx context.Context, mobileKey string, event ErrorCaptureEvent,
 ) (*MobileErrorReceipt, error) {
@@ -25,6 +25,7 @@ func (c *CustdClient) CaptureMobileError(
 	if !strings.HasPrefix(key, "site_mk_") {
 		return nil, validationErrorf("custd: mobile error intake requires a site_mk_ key")
 	}
+	event.Message = ""
 	var out MobileErrorReceipt
 	headers := map[string]string{MobileErrorKeyHeader: key}
 	if err := c.postWithSiteKey(ctx, "/api/v1/errors/mobile/intake", headers, event, &out); err != nil {

@@ -611,8 +611,9 @@ with redirects and cookie jars disabled, so the caller's client is not changed.
 For request-scoped synchronous capture use `NewErrorCaptureClient(config)` and
 `CaptureException(ctx, request)`. Its typed result distinguishes `accepted`,
 `rejected`, `unavailable` and `limited`; each client permits twenty captures and
-four concurrent sends. Envelopes are capped at 16 KiB and 24 frames. Capture never
-reads `Error.Error()` or panic string content. `SnapshotError(request)` freezes a
+four concurrent sends. Envelopes are capped at 16 KiB and 24 frames. Capture
+reads `Error.Error()` or panic string content only when `IncludeErrorMessage` is true,
+and then scrubs it. `SnapshotError(request)` freezes a
 safe Go event at the call site when another component owns the handoff; set its
 environment/release before `CaptureEvent`.
 
@@ -623,7 +624,10 @@ Site key. Reject unknown JSON fields at the application HTTP boundary and enforc
 its authentication and request-size limits. The DTO contains only optional
 32-hex `eventId`, required `platform` (`javascript` or `go`), `exceptionType`,
 `frames` (`filename`, `lineno`, optional `colno`), `mode` (`handled` or `unhandled`),
-`environment`, optional `release` and optional application ULID `correlationId`.
+`environment`, optional `release`, optional application ULID `correlationId`, optional
+`userKeyHash` and an optional `message` of at most 1024 characters. The relay scrubs
+`message` again and drops it unless `IncludeErrorMessage` is true. Scrubbing cannot
+recognize names or street addresses.
 The client generates an event ID when absent. Server and browser Sites use
 different keys; never publish an originless server key in browser/mobile config.
 

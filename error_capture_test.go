@@ -528,3 +528,100 @@ func TestErrorCaptureConcurrencyLimitAndRecovery(t *testing.T) {
 		t.Fatalf("post-recovery send = %+v, want accepted", got)
 	}
 }
+
+func captureRelayedMessage(t *testing.T, include bool, message string) (ErrorCaptureResult, errorEnvelopeEvent) {
+	t.Helper()
+	var event ErrorCaptureEvent
+	if err := json.Unmarshal(readContractFixture(t, "error-capture-relay.json"), &event); err != nil {
+		t.Fatal(err)
+	}
+	event.Message = message
+	var sent errorEnvelopeEvent
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		if err := json.Unmarshal([]byte(strings.Split(string(data), "\n")[2]), &sent); err != nil {
+			t.Error(err)
+		}
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+	reporter, err := NewErrorReporter(ErrorCaptureConfig{BaseURL: server.URL, WriteKey: "site_pk_" + strings.Repeat("m", 48), Environment: "test", IncludeErrorMessage: include})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return reporter.CaptureEvent(context.Background(), event), sent
+}
+
+func TestCaptureEventRelaysScrubbedMessageOnlyWhenOptedIn(t *testing.T) {
+	tests := []struct {
+		name, message, want string
+		include             bool
+		outcome             ErrorCaptureOutcome
+	}{
+		{"off by default", "no route to alice@example.test", "", false, ErrorCaptureAccepted},
+		{"scrubbed again", "no route to alice@example.test", "no route to [email]", true, ErrorCaptureAccepted},
+		{"no message", "", "", true, ErrorCaptureAccepted},
+		{"1024 characters", strings.Repeat("é", 1024), strings.Repeat("é", 1024), true, ErrorCaptureAccepted},
+		{"over 1024 characters", strings.Repeat("é", 1025), "", true, ErrorCaptureRejected},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, sent := captureRelayedMessage(t, tt.include, tt.message)
+			if result.Outcome != tt.outcome || sent.Message != tt.want {
+				t.Fatalf("result = %+v, message = %q", result, sent.Message)
+			}
+			if tt.outcome == ErrorCaptureAccepted && sent.Exception.Values[0].Value != tt.want {
+				t.Fatalf("exception value = %q", sent.Exception.Values[0].Value)
+			}
+		})
+	}
+}
+
+type redactionFixture struct {
+	Redacted     []struct{ Input, Expected string }
+	Secrets      []struct{ Input, Absent string }
+	Unchanged    []string
+	HostileSeeds []string
+}
+
+func readRedactionFixture(t *testing.T) redactionFixture {
+	t.Helper()
+	var fixture redactionFixture
+	if err := json.Unmarshal(readContractFixture(t, "error-message-redaction.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	return fixture
+}
+
+func TestScrubErrorMessageSharedExamples(t *testing.T) {
+	fixture := readRedactionFixture(t)
+	for _, example := range fixture.Redacted {
+		for _, input := range []string{example.Input, example.Expected} {
+			if got := scrubErrorMessage(input); got != example.Expected {
+				t.Errorf("scrub(%q) = %q, want %q", input, got, example.Expected)
+			}
+		}
+	}
+	for _, example := range fixture.Secrets {
+		if got := scrubErrorMessage(example.Input); strings.Contains(got, example.Absent) {
+			t.Errorf("scrub(%q) leaked: %q", example.Input, got)
+		}
+	}
+	for _, input := range fixture.Unchanged {
+		if got := scrubErrorMessage(input); got != input {
+			t.Errorf("scrub(%q) = %q, want it unchanged", input, got)
+		}
+	}
+}
+
+func TestScrubErrorMessageStaysFastOnHostileInput(t *testing.T) {
+	started := time.Now()
+	for _, seed := range readRedactionFixture(t).HostileSeeds {
+		if got := scrubErrorMessage("start " + strings.Repeat(seed, 4096)); !strings.HasPrefix(got, "start") {
+			t.Errorf("seed %q gave %q", seed, got)
+		}
+	}
+	if elapsed := time.Since(started); elapsed > 10*time.Second {
+		t.Errorf("scrubbing took %s", elapsed)
+	}
+}

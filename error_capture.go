@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 type ErrorCaptureMode string
@@ -79,6 +80,9 @@ type ErrorCaptureEvent struct {
 	Release       string              `json:"release,omitempty"`
 	CorrelationID string              `json:"correlationId,omitempty"`
 	UserKeyHash   string              `json:"userKeyHash,omitempty"`
+	// Message is an optional scrubbed error message of at most 1024 characters. The relay scrubs it
+	// again and drops it unless ErrorCaptureConfig.IncludeErrorMessage is true.
+	Message string `json:"message,omitempty"`
 }
 
 // CaptureExceptionRequest reads Error's message only when ErrorCaptureConfig.IncludeErrorMessage is true.
@@ -230,11 +234,10 @@ func (c *ErrorCaptureClient) CaptureException(ctx context.Context, request Captu
 	event := snapshotErrorWithRoot(request, c.config.RepoRoot)
 	event.Environment = c.config.Environment
 	event.Release = c.config.Release
-	var scrubbedMessage string
 	if c.config.IncludeErrorMessage {
-		scrubbedMessage = scrubErrorMessage(extractErrorMessage(request.Error))
+		event.Message = scrubErrorMessage(extractErrorMessage(request.Error))
 	}
-	return c.captureEventWithMessage(ctx, event, scrubbedMessage)
+	return c.CaptureEvent(ctx, event)
 }
 
 // CaptureMessage sends an exception-less diagnostic message matching Custd's error-occurred schema.
@@ -317,10 +320,6 @@ func (c *ErrorCaptureClient) CaptureMessage(ctx context.Context, request Capture
 
 // CaptureEvent revalidates relay metadata and builds the collector envelope with this client's private Site key.
 func (c *ErrorCaptureClient) CaptureEvent(ctx context.Context, event ErrorCaptureEvent) ErrorCaptureResult {
-	return c.captureEventWithMessage(ctx, event, "")
-}
-
-func (c *ErrorCaptureClient) captureEventWithMessage(ctx context.Context, event ErrorCaptureEvent, message string) ErrorCaptureResult {
 	if !validErrorCaptureEvent(event) {
 		return ErrorCaptureResult{Outcome: ErrorCaptureRejected}
 	}
@@ -328,7 +327,12 @@ func (c *ErrorCaptureClient) captureEventWithMessage(ctx context.Context, event 
 		return ErrorCaptureResult{Outcome: ErrorCaptureLimited}
 	}
 	defer c.release()
-	body, err := c.envelope(event, message)
+	if c.config.IncludeErrorMessage {
+		event.Message = scrubErrorMessage(event.Message)
+	} else {
+		event.Message = ""
+	}
+	body, err := c.envelope(event)
 	if err != nil {
 		return ErrorCaptureResult{Outcome: ErrorCaptureUnavailable}
 	}
@@ -359,7 +363,7 @@ func (c *ErrorCaptureClient) postEnvelope(ctx context.Context, body []byte) Erro
 }
 
 func validErrorCaptureEvent(event ErrorCaptureEvent) bool {
-	if (event.Platform != ErrorPlatformGo && event.Platform != ErrorPlatformJavaScript) || !captureTypePattern.MatchString(event.ExceptionType) || (event.Mode != ErrorCaptureHandled && event.Mode != ErrorCaptureUnhandled) || !captureEnvironmentPattern.MatchString(event.Environment) || (event.Release != "" && !captureReleasePattern.MatchString(event.Release)) || (event.EventID != "" && !captureIDPattern.MatchString(event.EventID)) || (event.CorrelationID != "" && !captureCorrelationPattern.MatchString(event.CorrelationID)) || (event.UserKeyHash != "" && !captureUserKeyHashPattern.MatchString(event.UserKeyHash)) || len(event.Frames) > 24 {
+	if (event.Platform != ErrorPlatformGo && event.Platform != ErrorPlatformJavaScript) || !captureTypePattern.MatchString(event.ExceptionType) || (event.Mode != ErrorCaptureHandled && event.Mode != ErrorCaptureUnhandled) || !captureEnvironmentPattern.MatchString(event.Environment) || (event.Release != "" && !captureReleasePattern.MatchString(event.Release)) || (event.EventID != "" && !captureIDPattern.MatchString(event.EventID)) || (event.CorrelationID != "" && !captureCorrelationPattern.MatchString(event.CorrelationID)) || (event.UserKeyHash != "" && !captureUserKeyHashPattern.MatchString(event.UserKeyHash)) || len(event.Frames) > 24 || utf8.RuneCountInString(event.Message) > maxErrorMessageRunes {
 		return false
 	}
 	for _, frame := range event.Frames {
@@ -405,12 +409,12 @@ func newCaptureEventID(eventID string) (string, error) {
 	return hex.EncodeToString(random[:]), nil
 }
 
-func (c *ErrorCaptureClient) envelope(event ErrorCaptureEvent, message string) ([]byte, error) {
+func (c *ErrorCaptureClient) envelope(event ErrorCaptureEvent) ([]byte, error) {
 	id, err := newCaptureEventID(event.EventID)
 	if err != nil {
 		return nil, err
 	}
-	return c.marshalEnvelope(id, newErrorEnvelopeEvent(id, event, message))
+	return c.marshalEnvelope(id, newErrorEnvelopeEvent(id, event))
 }
 
 func (c *ErrorCaptureClient) marshalEnvelope(id string, payload any) ([]byte, error) {

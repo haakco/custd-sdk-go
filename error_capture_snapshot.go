@@ -71,11 +71,18 @@ func normalizeGoFrame(file, function, normalizedRoot string) (string, string) {
 }
 
 var (
-	scrubEmailPattern  = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`)
-	scrubBearerPattern = regexp.MustCompile(`(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]+`)
-	scrubAPIKeyPattern = regexp.MustCompile(`\b(?:site_pk_|sk_live_|sk_test_|pk_live_|pk_test_|custd_|gh[pousr]_|AKIA)[A-Za-z0-9_-]{8,}`)
-	scrubSecretPattern = regexp.MustCompile(`(?i)\b(password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|authorization|cookie|set-cookie|client[_-]?secret|private[_-]?key|dsn|credential)\s*([=:])\s*(?:"[^"]*"|'[^']*'|[^\s,;&)]+)`)
-	scrubDigitsPattern = regexp.MustCompile(`\d{8,}`)
+	scrubEmailPattern         = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`)
+	scrubAuthorizationPattern = regexp.MustCompile(`(?i)\b((?:proxy-)?authorization\\?["']?\s*[:=]>?\s*)(?:"[^"]*"|'[^']*'|\\?["']?(?:(?:bearer|basic|digest|negotiate|token|apikey)\s+)?[^\s"',;&)\\]+)`)
+	scrubBearerPattern        = regexp.MustCompile(`(?i)\b(bearer)\s+[^\s"',;]+`)
+	scrubAPIKeyPattern        = regexp.MustCompile(`\b(?:site_pk_|sk_live_|sk_test_|pk_live_|pk_test_|custd_|gh[pousr]_|AKIA)[A-Za-z0-9_-]{8,}`)
+	scrubSecretPattern        = regexp.MustCompile(`(?i)\b(password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|cookie|set-cookie|client[_-]?secret|private[_-]?key|dsn|credential)\s*([=:])\s*(?:"[^"]*"|'[^']*'|[^\s,;&)]+)`)
+	// The query, location and phone patterns are the same in every SDK.
+	scrubURLQueryPattern           = regexp.MustCompile(`([A-Za-z][A-Za-z0-9+.-]{1,30}://[^\s?"'<>\x60]*)\?[^\s"'<>\x60]+`)
+	scrubPathQueryPattern          = regexp.MustCompile(`([A-Za-z0-9_/.~%-])\?[A-Za-z0-9_.%~\[\]-]+=[^\s"'<>\x60]*`)
+	scrubLocationPattern           = regexp.MustCompile(`(^|[^A-Za-z0-9_.])(?:[-+]?[0-9]{1,3}\.[0-9]{4,}(?:\s{0,3},\s{0,3}|\s{1,3})[-+]?[0-9]{1,3}\.[0-9]{2,}|[-+]?[0-9]{1,3}\.[0-9]{2,}(?:\s{0,3},\s{0,3}|\s{1,3})[-+]?[0-9]{1,3}\.[0-9]{4,})\b`)
+	scrubInternationalPhonePattern = regexp.MustCompile(`(^|[^A-Za-z0-9_.+-])(?:\+[1-9][0-9]{0,2}[ -]?\([0-9]{1,4}\)[ -]?[0-9]{2,4}(?:[ -][0-9]{2,7}){1,4}|\+[1-9][0-9]{0,2}\)?[ -](?:[0-9]{1,4}(?:[ -][0-9]{2,4}){2,4}|[0-9]{2,4}[ -][0-9]{4,9}|[0-9]{7,12})|\+[2-9][0-9]{3,6}(?:(?:[ -][0-9]{3,4}){2}|[ -][0-9]{5,9})|\+1[2-9][0-9]{2}[ -][0-9]{3}[ -][0-9]{4})\b`)
+	scrubNationalPhonePattern      = regexp.MustCompile(`(^|[^A-Za-z0-9_.+-])(?:\(?0[0-9]{1,4}\)?[ -][0-9]{3,4}[ -][0-9]{3,4}|\(?0[0-9]{2,4}\)?[ -][0-9]{6,9}|0[1-9](?:[ -][0-9]{2}){4}|(?:\([0-9]{3}\) ?|[0-9]{3}[ -])[0-9]{3}[ -][0-9]{4})\b`)
+	scrubDigitsPattern             = regexp.MustCompile(`\d{8,}`)
 )
 
 const (
@@ -101,9 +108,15 @@ func scrubErrorMessage(raw string) string {
 	}
 	s := truncateRunes(raw, maxScrubInputRunes)
 	s = scrubEmailPattern.ReplaceAllString(s, "[email]")
+	s = scrubAuthorizationPattern.ReplaceAllString(s, "$1[redacted]")
 	s = scrubBearerPattern.ReplaceAllString(s, "$1 [redacted]")
 	s = scrubAPIKeyPattern.ReplaceAllString(s, "[redacted]")
 	s = scrubSecretPattern.ReplaceAllString(s, "$1$2[redacted]")
+	s = scrubURLQueryPattern.ReplaceAllString(s, "$1?[query]")
+	s = scrubPathQueryPattern.ReplaceAllString(s, "$1?[query]")
+	s = scrubLocationPattern.ReplaceAllString(s, "$1[location]")
+	s = scrubInternationalPhonePattern.ReplaceAllString(s, "$1[phone]")
+	s = scrubNationalPhonePattern.ReplaceAllString(s, "$1[phone]")
 	s = scrubDigitsPattern.ReplaceAllString(s, "[number]")
 	return truncateRunes(strings.TrimSpace(s), maxErrorMessageRunes)
 }
@@ -143,8 +156,8 @@ type errorEnvelopeTags struct {
 	CorrelationID string `json:"correlation_id"`
 }
 
-func newErrorEnvelopeEvent(id string, input ErrorCaptureEvent, message string) errorEnvelopeEvent {
-	event := errorEnvelopeEvent{ID: id, Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Platform: input.Platform, Level: "error", Message: message, Environment: input.Environment, Release: input.Release}
+func newErrorEnvelopeEvent(id string, input ErrorCaptureEvent) errorEnvelopeEvent {
+	event := errorEnvelopeEvent{ID: id, Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Platform: input.Platform, Level: "error", Message: input.Message, Environment: input.Environment, Release: input.Release}
 	event.SDK.Name = "custd.go"
 	event.SDK.Version = Version
 	if input.UserKeyHash != "" {
@@ -153,7 +166,7 @@ func newErrorEnvelopeEvent(id string, input ErrorCaptureEvent, message string) e
 	if input.CorrelationID != "" {
 		event.Tags = &errorEnvelopeTags{CorrelationID: input.CorrelationID}
 	}
-	exception := errorEnvelopeException{Type: input.ExceptionType, Value: message}
+	exception := errorEnvelopeException{Type: input.ExceptionType, Value: input.Message}
 	exception.Mechanism.Handled = input.Mode != ErrorCaptureUnhandled
 	exception.Stacktrace.Frames = append([]ErrorCaptureFrame{}, input.Frames...)
 	event.Exception.Values = []errorEnvelopeException{exception}

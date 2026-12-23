@@ -1,0 +1,59 @@
+{
+  "redacted": [
+    { "input": "no route to +27 82 123 4567 today", "expected": "no route to [phone] today" },
+    { "input": "no route to 082-123-4567 today", "expected": "no route to [phone] today" },
+    { "input": "sms to '082 123 4567' refused", "expected": "sms to '[phone]' refused" },
+    { "input": "sms to (082) 123 4567 refused", "expected": "sms to [phone] refused" },
+    { "input": "sms to +2782 123 4567 refused", "expected": "sms to [phone] refused" },
+    { "input": "sms to +27 821234567 refused", "expected": "sms to [phone] refused" },
+    { "input": "sms to +44 (0)20 7946 0958 refused", "expected": "sms to [phone] refused" },
+    { "input": "sms to +1 (415) 555-0171 refused", "expected": "sms to [phone] refused" },
+    { "input": "sms to 415-555-0171 refused", "expected": "sms to [phone] refused" },
+    { "input": "sms to +33 1 99 00 12 34 refused", "expected": "sms to [phone] refused" },
+    { "input": "sms to 07700 900123, 07700 900456", "expected": "sms to [phone], [phone]" },
+    { "input": "outside area -26.204103, 28.047305", "expected": "outside area [location]" },
+    { "input": "outside area (-26.204103,28.047305)", "expected": "outside area ([location])" },
+    { "input": "outside POINT(28.047305 -26.204103)", "expected": "outside POINT([location])" },
+    {
+      "input": "GET https://api.example.test/people?name=Alice&page=2 returned 404",
+      "expected": "GET https://api.example.test/people?[query] returned 404"
+    },
+    { "input": "GET /people?name=Alice&page=2 returned 404", "expected": "GET /people?[query] returned 404" },
+    { "input": "GET /people.php?name=Alice returned 404", "expected": "GET /people.php?[query] returned 404" },
+    { "input": "GET https://example.test/find?Alice failed", "expected": "GET https://example.test/find?[query] failed" },
+    { "input": "Authorization: Bearer abc123 returned 401", "expected": "Authorization: [redacted] returned 401" },
+    { "input": "authorization: bearer 12|abc.def returned 401", "expected": "authorization: [redacted] returned 401" },
+    { "input": "Authorization: Basic YWxpY2U6cGFzcw== returned 401", "expected": "Authorization: [redacted] returned 401" },
+    { "input": "{\"Authorization\":\"Bearer abc123\",\"status\":401}", "expected": "{\"Authorization\":[redacted],\"status\":401}" },
+    { "input": "sent authorization=\"Basic abc123", "expected": "sent authorization=[redacted]" },
+    { "input": "sent {\\\"Authorization\\\":\\\"Basic abc123\\\"}", "expected": "sent {\\\"Authorization\\\":[redacted]\\\"}" }
+  ],
+  "secrets": [
+    { "input": "sent Bearer 12|abcdef and failed", "absent": "abcdef" },
+    { "input": "sent bearer eyJhbGciOiJIUzI1NiJ9.e30.c2ln and failed", "absent": "eyJ" }
+  ],
+  "unchanged": [
+    "SELECT * FROM people WHERE id = ? AND status IN (?, ?)",
+    "UPDATE people SET a=?,b=? WHERE c=?",
+    "INSERT INTO people (a, b) VALUES (?,?)",
+    "did it fail? status=500",
+    "SDK 3.181.0 needs PHP 8.3.0",
+    "released on 2026-12-23",
+    "released on 23-12-2026 and 23/12/2026",
+    "failed at 2026-12-23T10:11:12.123Z",
+    "failed at 2026-12-23T10:11:12+02:00",
+    "failed at 2026-12-23 10:11:12 +0200 404 1234",
+    "failed at 0001-01-01 00:00:00 +0000 UTC",
+    "connect to 192.168.0.10:5432 refused",
+    "tried 127.0.0.1, 10.0.0.1",
+    "HTTP 404 after 200 301 302",
+    "Charge.php:123",
+    "SQLSTATE[23000]: Integrity constraint violation: 1062",
+    "took 1.25, 2.50 seconds",
+    "id 7f3c1a2b-12ab-4cde-8f01-2345abcd6789"
+  ],
+  "hostileSeeds": [
+    "a", "1", "a.", "a@", "1 ", "+1 ", "+1 23 ", "082-", "1.2345 ", "1.2345,", "http://", "http://a?", "?a", "a?a.",
+    "authorization:", "authorization ", "bearer ", "password=\"", "(", "\t", "é"
+  ]
+}
