@@ -6,6 +6,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 // UsageQuery carries parameters of ListUsage, ListCurrentUsage.
@@ -13,9 +14,9 @@ type UsageQuery struct {
 	// Optional meter slug.
 	MeterSlug string
 	// Inclusive RFC3339 UTC window start.
-	Start string
+	Start time.Time
 	// Exclusive RFC3339 UTC window end.
-	End string
+	End time.Time
 	// Maximum 5,000 rows.
 	Limit int64
 }
@@ -35,8 +36,8 @@ func (c *UsageAdminClient) ListUsage(ctx context.Context, companySlug string, qu
 		query: url.Values{
 			"companySlug": queryText(companySlug),
 			"meter":       queryText(query.MeterSlug),
-			"start":       queryText(query.Start),
-			"end":         queryText(query.End),
+			"start":       queryTime(query.Start),
+			"end":         queryTime(query.End),
 			"limit":       queryInteger(query.Limit),
 		},
 		actingCompany: true,
@@ -53,8 +54,8 @@ func (c *UsageAdminClient) ListCurrentUsage(ctx context.Context, query UsageQuer
 		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/usage/me",
 		query: url.Values{
 			"meter": queryText(query.MeterSlug),
-			"start": queryText(query.Start),
-			"end":   queryText(query.End),
+			"start": queryTime(query.Start),
+			"end":   queryTime(query.End),
 			"limit": queryInteger(query.Limit),
 		},
 		actingCompany: true,

@@ -60,7 +60,6 @@ func checkTopLevelFields(event *EventEnvelope, missing []string) []string {
 		{name: "timestamp", missing: event.Timestamp == ""},
 		{name: "sessionId", missing: event.SessionID == ""},
 		{name: "anonymousId", missing: event.AnonymousID == ""},
-		{name: "companySlug", missing: event.CompanySlug == ""},
 		{name: "payload", missing: event.Payload == nil},
 	})...)
 }

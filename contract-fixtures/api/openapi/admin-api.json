@@ -18642,6 +18642,7 @@
             "name": "start",
             "schema": {
               "description": "Inclusive RFC3339 UTC window start.",
+              "format": "date-time",
               "type": "string"
             }
           },
@@ -18652,6 +18653,7 @@
             "name": "end",
             "schema": {
               "description": "Exclusive RFC3339 UTC window end.",
+              "format": "date-time",
               "type": "string"
             }
           },
@@ -18718,6 +18720,7 @@
             "name": "start",
             "schema": {
               "description": "Inclusive RFC3339 UTC window start.",
+              "format": "date-time",
               "type": "string"
             }
           },
@@ -18728,6 +18731,7 @@
             "name": "end",
             "schema": {
               "description": "Exclusive RFC3339 UTC window end.",
+              "format": "date-time",
               "type": "string"
             }
           },
@@ -18822,6 +18826,7 @@
             "name": "start",
             "schema": {
               "description": "Inclusive RFC3339 UTC window start.",
+              "format": "date-time",
               "type": "string"
             }
           },
@@ -18832,6 +18837,7 @@
             "name": "end",
             "schema": {
               "description": "Exclusive RFC3339 UTC window end.",
+              "format": "date-time",
               "type": "string"
             }
           },
@@ -38186,10 +38192,24 @@
         "additionalProperties": false,
         "properties": {
           "remaining": {
-            "$ref": "#/components/schemas/AppHostingPoolBudget"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppHostingPoolBudget"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "total": {
-            "$ref": "#/components/schemas/AppHostingPoolBudget"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppHostingPoolBudget"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "units": {
             "format": "int64",
@@ -43790,8 +43810,7 @@
           }
         },
         "required": [
-          "stream",
-          "executionStatus"
+          "stream"
         ],
         "type": "object"
       },
@@ -47286,6 +47305,7 @@
             "type": "boolean"
           },
           "measuredAt": {
+            "description": "When retained usage was last measured; 0001-01-01T00:00:00Z before the first time.",
             "format": "date-time",
             "type": "string"
           },
@@ -47336,6 +47356,7 @@
             ]
           },
           "measuredAt": {
+            "description": "When retained usage was last measured; 0001-01-01T00:00:00Z before the first time.",
             "format": "date-time",
             "type": "string"
           },
@@ -75890,6 +75911,7 @@
             "type": "integer"
           },
           "completenessState": {
+            "description": "final, or incomplete when some bytes are unknown or not measured yet.",
             "type": "string"
           },
           "sourceWatermark": {
@@ -75961,6 +75983,7 @@
             "type": "integer"
           },
           "measuredAt": {
+            "description": "Older of the retained and attributed measurements; 0001-01-01T00:00:00Z until both exist.",
             "format": "date-time",
             "type": "string"
           },
@@ -77170,6 +77193,7 @@
             "$ref": "#/components/schemas/StorageLimit"
           },
           "measuredAt": {
+            "description": "Older of the retained and attributed measurements; 0001-01-01T00:00:00Z until both exist.",
             "format": "date-time",
             "type": "string"
           },
@@ -77202,7 +77226,7 @@
         "required": [
           "companySlug",
           "companyName",
-          "measuredAt",
+          "limit",
           "retainedLogicalBytes",
           "attributedStorageBytes",
           "retainedEventCount",
@@ -77211,8 +77235,8 @@
           "remainingBytes",
           "warning",
           "warningState",
-          "measurementState",
-          "limit"
+          "measuredAt",
+          "measurementState"
         ],
         "type": "object"
       },

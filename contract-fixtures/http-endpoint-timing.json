@@ -29,7 +29,6 @@
   },
   "minimal": {
     "input": {
-      "companySlug": "acme",
       "service": "web",
       "method": "GET",
       "route": "/health",

@@ -34,7 +34,7 @@ var dogfoodForbiddenPayloadFields = map[string]struct{}{
 type DogfoodEventInput struct {
 	EventTypeSlug string
 	SchemaVersion string
-	CompanySlug   string
+	CompanySlug   string // Optional, as on EventEnvelope.
 	SourceSystem  string
 	SourceCompany string
 	Environment   string
@@ -63,7 +63,6 @@ func validateDogfoodInput(input *DogfoodEventInput) error {
 	missing := collectMissingRequiredFields([]requiredField{
 		{name: "eventTypeSlug", missing: input.EventTypeSlug == ""},
 		{name: "schemaVersion", missing: input.SchemaVersion == ""},
-		{name: "companySlug", missing: input.CompanySlug == ""},
 		{name: "sourceSystem", missing: input.SourceSystem == ""},
 		{name: "sourceCompany", missing: input.SourceCompany == ""},
 		{name: "environment", missing: input.Environment == ""},

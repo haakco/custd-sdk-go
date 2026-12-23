@@ -8890,7 +8890,7 @@
           },
           "filter": {
             "additionalProperties": {},
-            "description": "The filter as it was saved; the caller's own JSON.",
+            "description": "The caller's own JSON as saved; empty when none was saved.",
             "type": "object"
           },
           "queryName": {

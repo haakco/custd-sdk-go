@@ -63,36 +63,38 @@ type StorageUsageBreakdown struct {
 }
 
 type StorageUsageSummary struct {
-	TenantCount            int64                   `json:"tenantCount"`
-	Tenants                []TenantStorageUsage    `json:"tenants"`
-	RetainedLogicalBytes   int64                   `json:"retainedLogicalBytes"`
-	AttributedStorageBytes int64                   `json:"attributedStorageBytes"`
-	RetainedEventCount     int64                   `json:"retainedEventCount"`
-	EffectiveLimitBytes    int64                   `json:"effectiveLimitBytes"`
-	PercentUsed            float64                 `json:"percentUsed"`
-	RemainingBytes         int64                   `json:"remainingBytes"`
-	Warning                bool                    `json:"warning"`
-	WarningState           string                  `json:"warningState"`
-	MeasuredAt             time.Time               `json:"measuredAt"`
-	MeasurementState       StorageMeasurementState `json:"measurementState"`
-	Breakdown              *StorageUsageBreakdown  `json:"breakdown,omitempty"`
+	TenantCount            int64                `json:"tenantCount"`
+	Tenants                []TenantStorageUsage `json:"tenants"`
+	RetainedLogicalBytes   int64                `json:"retainedLogicalBytes"`
+	AttributedStorageBytes int64                `json:"attributedStorageBytes"`
+	RetainedEventCount     int64                `json:"retainedEventCount"`
+	EffectiveLimitBytes    int64                `json:"effectiveLimitBytes"`
+	PercentUsed            float64              `json:"percentUsed"`
+	RemainingBytes         int64                `json:"remainingBytes"`
+	Warning                bool                 `json:"warning"`
+	WarningState           string               `json:"warningState"`
+	// Older of the retained and attributed measurements; 0001-01-01T00:00:00Z until both exist.
+	MeasuredAt       time.Time               `json:"measuredAt"`
+	MeasurementState StorageMeasurementState `json:"measurementState"`
+	Breakdown        *StorageUsageBreakdown  `json:"breakdown,omitempty"`
 }
 
 type TenantStorageUsage struct {
-	CompanySlug            string                  `json:"companySlug"`
-	CompanyName            string                  `json:"companyName"`
-	MeasuredAt             time.Time               `json:"measuredAt"`
-	RetainedLogicalBytes   int64                   `json:"retainedLogicalBytes"`
-	AttributedStorageBytes int64                   `json:"attributedStorageBytes"`
-	RetainedEventCount     int64                   `json:"retainedEventCount"`
-	EffectiveLimitBytes    int64                   `json:"effectiveLimitBytes"`
-	PercentUsed            float64                 `json:"percentUsed"`
-	RemainingBytes         int64                   `json:"remainingBytes"`
-	Warning                bool                    `json:"warning"`
-	WarningState           string                  `json:"warningState"`
-	MeasurementState       StorageMeasurementState `json:"measurementState"`
-	Limit                  StorageLimit            `json:"limit"`
-	Breakdown              *StorageUsageBreakdown  `json:"breakdown,omitempty"`
+	CompanySlug            string       `json:"companySlug"`
+	CompanyName            string       `json:"companyName"`
+	Limit                  StorageLimit `json:"limit"`
+	RetainedLogicalBytes   int64        `json:"retainedLogicalBytes"`
+	AttributedStorageBytes int64        `json:"attributedStorageBytes"`
+	RetainedEventCount     int64        `json:"retainedEventCount"`
+	EffectiveLimitBytes    int64        `json:"effectiveLimitBytes"`
+	PercentUsed            float64      `json:"percentUsed"`
+	RemainingBytes         int64        `json:"remainingBytes"`
+	Warning                bool         `json:"warning"`
+	WarningState           string       `json:"warningState"`
+	// Older of the retained and attributed measurements; 0001-01-01T00:00:00Z until both exist.
+	MeasuredAt       time.Time               `json:"measuredAt"`
+	MeasurementState StorageMeasurementState `json:"measurementState"`
+	Breakdown        *StorageUsageBreakdown  `json:"breakdown,omitempty"`
 }
 
 type UsageTotal struct {

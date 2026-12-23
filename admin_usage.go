@@ -5,7 +5,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"time"
 )
 
 // UsageDefaultLimit and UsageMaxLimit bound one usage request's row count. The
@@ -50,7 +49,7 @@ func (c *UsageAdminClient) ExportUsage(
 		surface: plainSurface, method: http.MethodGet, path: "/api/v1/admin/usage/export",
 		query: url.Values{
 			companySlugQueryParameter: queryText(companySlug), "meter": queryText(query.MeterSlug),
-			"start": queryText(query.Start), "end": queryText(query.End), "limit": queryInteger(query.Limit),
+			"start": queryTime(query.Start), "end": queryTime(query.End), "limit": queryInteger(query.Limit),
 			"format": {"csv"},
 		},
 		headers: map[string]string{"Accept": usageExportAccept},
@@ -70,9 +69,7 @@ func (q UsageQuery) Validate() error {
 	if q.Limit < 0 || q.Limit > UsageMaxLimit {
 		return validationErrorf("custd: usage limit must be between 1 and %d", UsageMaxLimit)
 	}
-	start, startErr := time.Parse(time.RFC3339, q.Start)
-	end, endErr := time.Parse(time.RFC3339, q.End)
-	if startErr == nil && endErr == nil && !start.Before(end) {
+	if !q.Start.IsZero() && !q.End.IsZero() && !q.Start.Before(q.End) {
 		return validationErrorf("custd: usage start must be before end")
 	}
 	return nil

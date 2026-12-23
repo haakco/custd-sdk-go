@@ -587,9 +587,9 @@ const (
 )
 
 type AppHostingPool struct {
-	Units     *int64               `json:"units"`
-	Total     AppHostingPoolBudget `json:"total"`
-	Remaining AppHostingPoolBudget `json:"remaining"`
+	Units     *int64                `json:"units"`
+	Total     *AppHostingPoolBudget `json:"total"`
+	Remaining *AppHostingPoolBudget `json:"remaining"`
 }
 
 type AppHostingPoolBudget struct {

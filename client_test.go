@@ -259,6 +259,12 @@ func TestValidateEventRejectsCanonicalMissingDeviceTypeFixture(t *testing.T) {
 	}
 }
 
+func TestValidateEventAcceptsFixtureWithoutCompanySlug(t *testing.T) {
+	if err := ValidateEvent(loadFixture(t, "valid-without-company-slug.json")); err != nil {
+		t.Fatalf("expected an event without companySlug to pass, got %v", err)
+	}
+}
+
 func TestTrackRejectsInvalidEvent(t *testing.T) {
 	client := NewClient(&ClientConfig{
 		BaseURL:       "http://localhost",
@@ -753,20 +759,6 @@ func validateEventCases() []validateEventCase {
 				SessionID:     "b2c3d4e5-f6a7-8901-bcde-f12345678901",
 				AnonymousID:   "c3d4e5f6-a7b8-9012-cdef-123456789012",
 				Context:       EventContext{},
-				Payload:       json.RawMessage(`{"page":"/home"}`),
-			},
-			wantErr: true,
-		},
-		{
-			name: "missing company slug",
-			event: &EventEnvelope{
-				EventUUID:     "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-				EventTypeSlug: "page_view",
-				SchemaVersion: "1.0.0",
-				Timestamp:     "2025-01-01T00:00:00Z",
-				SessionID:     "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-				AnonymousID:   "c3d4e5f6-a7b8-9012-cdef-123456789012",
-				Context:       EventContext{Device: &DeviceContext{Type: "desktop"}},
 				Payload:       json.RawMessage(`{"page":"/home"}`),
 			},
 			wantErr: true,

@@ -302,7 +302,7 @@ type TelemetrySavedQuery struct {
 	QueryUUID  string `json:"queryUuid"`
 	QueryName  string `json:"queryName"`
 	SignalKind string `json:"signalKind"`
-	// The filter as it was saved; the caller's own JSON.
+	// The caller's own JSON as saved; empty when none was saved.
 	Filter    map[string]any `json:"filter"`
 	CreatedAt time.Time      `json:"createdAt"`
 	UpdatedAt time.Time      `json:"updatedAt"`

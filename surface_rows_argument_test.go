@@ -311,7 +311,7 @@ var (
 	}
 	surfaceReservationScope = ProducerReservationScope{ParentCompanySlug: "p1"}
 	surfaceUsageQuery       = UsageQuery{
-		MeterSlug: "a1", Start: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano), End: time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano), Limit: 5,
+		MeterSlug: "a1", Start: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC), End: time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC), Limit: 5,
 	}
 	surfaceGrant = DataScopeGrant{
 		Principal: DataScopePrincipalRef{Kind: DataScopePrincipalHuman, UserUUID: surfaceUUID},

@@ -2384,7 +2384,8 @@ type StorageLimit struct {
 }
 
 type StorageMeasurementState struct {
-	SourceWatermark    int64  `json:"sourceWatermark"`
+	SourceWatermark int64 `json:"sourceWatermark"`
+	// final, or incomplete when some bytes are unknown or not measured yet.
 	CompletenessState  string `json:"completenessState"`
 	CalculationVersion int64  `json:"calculationVersion"`
 }

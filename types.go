@@ -37,7 +37,9 @@ type EventEnvelope struct {
 	SessionID     string `json:"sessionId"`
 	AnonymousID   string `json:"anonymousId"`
 	UserUUID      string `json:"userUuid,omitempty"`
-	CompanySlug   string `json:"companySlug,omitempty"`
+	// CompanySlug is optional: Custd uses the credential's own company, and refuses a
+	// different one. ClientConfig.ActingCompanySlug does not apply to events.
+	CompanySlug string `json:"companySlug,omitempty"`
 	// Environment is the environment this event came from. One credential
 	// serves every environment, so this is how a caller sends from a preview
 	// build, a staging deploy, or a local machine without provisioning another

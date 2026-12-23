@@ -44,7 +44,7 @@ var httpEndpointTimingStatusClasses = map[string]bool{
 
 // HTTPEndpointTimingInput describes one server-side HTTP endpoint timing observation.
 type HTTPEndpointTimingInput struct {
-	CompanySlug    string
+	CompanySlug    string // Optional, as on EventEnvelope.
 	Environment    string
 	Service        string
 	Method         string
@@ -73,7 +73,7 @@ type HTTPEndpointTimingPayload struct {
 
 // HTTPEndpointTimingMiddlewareConfig configures HTTP endpoint timing capture for net/http handlers.
 type HTTPEndpointTimingMiddlewareConfig struct {
-	CompanySlug string
+	CompanySlug string // Optional, as on EventEnvelope.
 	Environment string
 	Service     string
 	// RouteFunc returns a bounded route template for the request. When nil or empty,
@@ -129,10 +129,6 @@ func NewHTTPEndpointTimingEvent(input *HTTPEndpointTimingInput) (*EventEnvelope,
 	if input == nil {
 		return nil, fmt.Errorf("custd: http endpoint timing input is required")
 	}
-	companySlug := strings.TrimSpace(input.CompanySlug)
-	if companySlug == "" {
-		return nil, fmt.Errorf("custd: http endpoint timing companySlug is required")
-	}
 	service := strings.TrimSpace(input.Service)
 	if service == "" {
 		return nil, fmt.Errorf("custd: http endpoint timing service is required")
@@ -184,7 +180,7 @@ func NewHTTPEndpointTimingEvent(input *HTTPEndpointTimingInput) (*EventEnvelope,
 		EventTypeSlug: HTTPEndpointTimingEventTypeSlug,
 		SchemaVersion: HTTPEndpointTimingSchemaVersion,
 		Timestamp:     timestamp,
-		CompanySlug:   companySlug,
+		CompanySlug:   strings.TrimSpace(input.CompanySlug),
 		Environment:   strings.TrimSpace(input.Environment),
 		Context: EventContext{
 			Device: &DeviceContext{Type: "server"},

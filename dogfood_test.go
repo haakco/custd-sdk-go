@@ -2,6 +2,7 @@ package custd
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -44,6 +45,26 @@ func TestNewDogfoodEventBuildsValidEnvelopeWithCommonPayload(t *testing.T) {
 		"service":       "ingest-api",
 		"status":        "accepted",
 	})
+}
+
+func TestNewDogfoodEventLeavesOutMissingCompanySlug(t *testing.T) {
+	event, err := NewDogfoodEvent(&DogfoodEventInput{
+		EventTypeSlug: "ingest-accepted",
+		SchemaVersion: "1.0.0",
+		SourceSystem:  "custd",
+		SourceCompany: "haakco",
+		Environment:   "test",
+	})
+	if err != nil {
+		t.Fatalf("NewDogfoodEvent returned error: %v", err)
+	}
+	encoded, err := json.Marshal(event)
+	if err != nil {
+		t.Fatalf("marshal event: %v", err)
+	}
+	if strings.Contains(string(encoded), "companySlug") {
+		t.Fatalf("expected no companySlug, got %s", encoded)
+	}
 }
 
 func TestNewDogfoodEventProtectsCommonPayloadFields(t *testing.T) {

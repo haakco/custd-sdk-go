@@ -82,8 +82,8 @@ func TestAdminUsageGetEncodesWindow(t *testing.T) {
 
 	_, err := client.Admin.Usage.Get(context.Background(), UsageQuery{
 		MeterSlug: "events.ingested",
-		Start:     time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano),
-		End:       time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano),
+		Start:     time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC),
+		End:       time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC),
 		Limit:     100,
 	})
 	if err != nil {
@@ -167,8 +167,8 @@ func TestAdminUsageGetPreservesFractionalSecondsInWindow(t *testing.T) {
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 
 	_, err := client.Admin.Usage.Get(context.Background(), UsageQuery{
-		Start: time.Date(2026, 9, 1, 0, 0, 0, 100_000_000, time.UTC).Format(time.RFC3339Nano),
-		End:   time.Date(2026, 9, 1, 0, 0, 0, 200_000_000, time.UTC).Format(time.RFC3339Nano),
+		Start: time.Date(2026, 9, 1, 0, 0, 0, 100_000_000, time.UTC),
+		End:   time.Date(2026, 9, 1, 0, 0, 0, 200_000_000, time.UTC),
 	})
 	if err != nil {
 		t.Fatalf("Get returned error: %v", err)
@@ -184,8 +184,8 @@ func TestAdminUsageGetPreservesFractionalSecondsInWindow(t *testing.T) {
 func TestAdminUsageGetRejectsInvalidQueryBeforeSending(t *testing.T) {
 	cases := map[string]UsageQuery{
 		"start not before end": {
-			Start: time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano),
-			End:   time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano),
+			Start: time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC),
+			End:   time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC),
 		},
 		"limit above maximum": {Limit: UsageMaxLimit + 1},
 		"limit below minimum": {Limit: -1},

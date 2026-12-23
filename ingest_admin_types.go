@@ -154,8 +154,8 @@ type CleanupPlanItem struct {
 // CleanupJetStreamSelection: Cleanup plan jet stream selection.
 type CleanupJetStreamSelection struct {
 	Stream          string   `json:"stream"`
-	ExecutionStatus string   `json:"executionStatus"`
 	Consumers       []string `json:"consumers,omitzero"`
+	ExecutionStatus string   `json:"executionStatus,omitempty"`
 }
 
 // CleanupPlanList: Cleanup plan list response.
