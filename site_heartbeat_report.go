@@ -8,14 +8,6 @@ import (
 	"net/http"
 )
 
-// SiteHeartbeatOutcome is the final result of a scheduled job occurrence.
-type SiteHeartbeatOutcome string
-
-const (
-	SiteHeartbeatSucceeded SiteHeartbeatOutcome = "succeeded"
-	SiteHeartbeatFailed    SiteHeartbeatOutcome = "failed"
-)
-
 // SiteHeartbeatDestination pairs the API origin with the job monitor's write credential.
 type SiteHeartbeatDestination struct {
 	BaseURL    string

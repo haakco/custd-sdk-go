@@ -56,53 +56,11 @@ type eventBatchRequest struct {
 	Events []EventEnvelope `json:"events"`
 }
 
-// EventIngestResult is the per-event outcome the ingest API returns in a batch
-// response. On a partial failure the top-level success is false and the
-// rejected events are identifiable here. Error carries the RFC 9457 problem
-// detail for a rejected event and is absent for accepted events.
-type EventIngestResult struct {
-	EventUUID string   `json:"eventUuid"`
-	Success   bool     `json:"success"`
-	Status    int      `json:"status"`
-	Error     *Problem `json:"error,omitempty"`
-}
-
 type eventResult = EventIngestResult
 
 type eventBatchResponse struct {
 	Success bool          `json:"success"`
 	Results []eventResult `json:"results"`
-}
-
-type DataSpaceCreate struct {
-	Slug        string `json:"slug"`
-	CompanyName string `json:"companyName"`
-}
-
-type DataSpace struct {
-	Slug              string `json:"slug"`
-	CompanyName       string `json:"companyName"`
-	ParentCompanySlug string `json:"parentCompanySlug"`
-	Enabled           bool   `json:"enabled"`
-}
-
-// DataSpaceEntitlementUpdateRequest replaces a tenant's data-space limits.
-type DataSpaceEntitlementUpdateRequest struct {
-	Enabled                        bool `json:"enabled"`
-	MaxActiveDataSpaces            int  `json:"maxActiveDataSpaces"`
-	MaxActiveProducersPerDataSpace int  `json:"maxActiveProducersPerDataSpace"`
-}
-
-type DataSpaceEntitlementState struct {
-	Enabled                        bool `json:"enabled"`
-	ActiveDataSpaces               int  `json:"activeDataSpaces"`
-	MaxActiveDataSpaces            int  `json:"maxActiveDataSpaces"`
-	MaxActiveProducersPerDataSpace int  `json:"maxActiveProducersPerDataSpace"`
-}
-
-type DataSpaceList struct {
-	DataSpaces  []DataSpace               `json:"dataSpaces"`
-	Entitlement DataSpaceEntitlementState `json:"entitlement"`
 }
 
 // ScopeTemplateSiteInsights provisions a site-bound Site Insights credential: Custd creates a
@@ -127,52 +85,3 @@ const ScopeTemplateHostingPanelRead = "hosting-panel-read"
 
 // ScopeTemplateHostingCampaignRender mints a credential limited to rendering campaign email revisions.
 const ScopeTemplateHostingCampaignRender = "hosting-campaign-render"
-
-type ProducerProvisionRequest struct {
-	CompanySlug   string   `json:"companySlug"`
-	ProducerSlug  string   `json:"producerSlug"`
-	DisplayName   string   `json:"displayName,omitempty"`
-	Environment   string   `json:"environment,omitempty"`
-	ScopeTemplate string   `json:"scopeTemplate,omitempty"`
-	Scopes        []string `json:"scopes,omitempty"`
-	// AllowedEnvironments optionally restricts the producer at creation time.
-	// Nil or empty allows every environment.
-	AllowedEnvironments *[]string `json:"allowedEnvironments,omitempty"`
-}
-
-type ProducerProvisionResponse struct {
-	BaseURL      string   `json:"baseUrl"`
-	TokenURL     string   `json:"tokenUrl"`
-	Audience     string   `json:"audience"`
-	CompanySlug  string   `json:"companySlug"`
-	ProducerSlug string   `json:"producerSlug"`
-	ClientID     string   `json:"clientId"`
-	ClientSecret string   `json:"clientSecret"`
-	Scopes       []string `json:"scopes"`
-	Environment  string   `json:"environment,omitempty"`
-	// AllowedEnvironments is the credential's optional restriction. An empty
-	// list allows every environment, which is the default.
-	AllowedEnvironments []string `json:"allowedEnvironments"`
-}
-
-// ProducerSecretRotationResponse is the one-time credential a producer secret
-// rotation returns.
-type ProducerSecretRotationResponse struct {
-	BaseURL      string `json:"baseUrl"`
-	TokenURL     string `json:"tokenUrl"`
-	Audience     string `json:"audience"`
-	ClientID     string `json:"clientId"`
-	ClientSecret string `json:"clientSecret"`
-}
-
-type ProducerProvisionPublicClient struct {
-	ClientID     string   `json:"clientId"`
-	CompanySlug  string   `json:"companySlug"`
-	ProducerSlug string   `json:"producerSlug"`
-	DisplayName  string   `json:"displayName,omitempty"`
-	Scopes       []string `json:"scopes"`
-	Environment  string   `json:"environment,omitempty"`
-	// AllowedEnvironments is the credential's optional restriction. An empty
-	// list allows every environment, which is the default.
-	AllowedEnvironments []string `json:"allowedEnvironments"`
-}

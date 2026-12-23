@@ -17,7 +17,7 @@ func TestSiteDMARCReportsAddAndRead(t *testing.T) {
 	if _, err := domains.AddDMARCReport(ctx, "d-1", AdminSiteDMARCReportRequest{
 		ReportKey: "google-1", PolicyDomain: "example.com", Reporter: "google.com",
 		PeriodStart: start, PeriodEnd: start.Add(24 * time.Hour),
-		Sources: []AdminDMARCSource{{Address: "192.0.2.1", Messages: 5, Disposition: AdminDMARCNone, SPFAligned: true}},
+		Sources: []AdminDMARCSource{{Address: "192.0.2.1", Messages: 5, Disposition: AdminDMARCNone, DKIMAligned: new(false), SPFAligned: new(true)}},
 	}); err != nil {
 		t.Fatal(err)
 	}

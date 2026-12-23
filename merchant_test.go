@@ -5,6 +5,11 @@ import (
 	"testing"
 )
 
+const (
+	storefrontRegistryPath = "/api/v1/billing/storefronts"
+	merchantPath           = "/api/v1/billing/merchant"
+)
+
 func TestStorefrontPartnerStatementEncodesCursorAndExactReversal(t *testing.T) {
 	const baseURL = "https://store.example"
 	doer := newCaptureDoer(http.StatusOK, `{"movements":[{"kind":"reversal","partnerDelta":{"currency":"ZAR","amountMinor":"-9007199254740993"}}]}`)
@@ -123,7 +128,7 @@ func TestMerchantAccountUsesScopedBillingRoute(t *testing.T) {
 	client := NewClient(&ClientConfig{BaseURL: baseURL, APIKey: "seller-token", HTTPClient: fakeTransport(doer)})
 	t.Cleanup(func() { _ = client.Close(t.Context()) })
 	result, err := client.Storefronts.ConfigureMerchant(t.Context(), ConfigureMerchant{
-		MerchantID: "fixture", ExpectedRevision: 6, BusinessTimeZone: "Africa/Johannesburg",
+		MerchantID: "fixture", ExpectedRevision: new(int64(6)), BusinessTimeZone: "Africa/Johannesburg",
 		CheckoutSecretKey: "fixture-key", PaymentsReadToken: "fixture-read",
 	})
 	if err != nil || result.Account == nil || result.Account.Revision != 7 {

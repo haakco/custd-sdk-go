@@ -110,13 +110,13 @@ func TestPredictionEvaluateDurationHistoryUsesTypedScopedRoute(t *testing.T) {
 			client := newAdminTestClient(t, doer, "http://localhost:8080")
 
 			response, metadata, err := client.Admin.Predictions.EvaluateDurationHistory(
-				context.Background(), "acme co", test.definitionUUID, &DurationEvaluationRequest{
+				context.Background(), "acme co", test.definitionUUID, DurationEvaluationRequest{
 					PlanUUID:              "plan-1",
 					SemanticKey:           "build_step",
 					PredictionVersionUUID: "version-1",
-					WindowStart:           time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC),
-					AsOf:                  time.Date(2026, 8, 12, 12, 0, 0, 0, time.UTC),
-					Limit:                 128,
+					WindowStart:           new(time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)),
+					AsOf:                  new(time.Date(2026, 8, 12, 12, 0, 0, 0, time.UTC)),
+					Limit:                 new(int64(128)),
 				},
 			)
 			if err != nil {

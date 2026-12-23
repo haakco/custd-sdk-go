@@ -129,33 +129,27 @@ func canonicalPackFixture() Pack {
 		Version: 1, Enabled: true,
 		EventTypes: []string{"audit.event"},
 		Metrics: []PackMetric{{
-			MetricDefinition: MetricDefinition{Key: "audit_events", Label: "Events", Kind: MetricKindCount, Unit: "count", Description: "audit events"},
-			Calculation:      CalculationCount,
-			Match:            []MatchPredicate{{Selector: "payload.status", Exact: "ok", AnyOf: []string{"a", "b"}, NonEmpty: true, Pattern: "^a"}},
-			FlowResult:       FlowResultSteps,
-			Numeric:          &NumericSelector{Selector: "payload.duration", Type: NumericTypeNumber, Unit: NumericUnitMilliseconds},
-			Distinct:         &SelectorDefinition{Selector: "payload.actor", Type: SelectorTypeString},
-			MeasurementKind:  MeasurementKindGauge,
-			PackMetricCounter: PackMetricCounter{
-				MaximumGapSeconds: 300, ResetPolicy: CounterResetRollover, RolloverAt: 1.5, CanonicalUnit: UnitKilowatt,
-			},
-			PackMetricRatio:     PackMetricRatio{Percentile: 95, NumeratorMetric: "a", DenominatorMetric: "b"},
-			PackMetricHierarchy: PackMetricHierarchy{SeriesKey: "series", HierarchyRootKey: "root"},
+			Key: "audit_events", Label: "Events", Kind: MetricKindCount, Unit: "count", Description: "audit events",
+			Calculation:       CalculationCount,
+			Match:             []MatchPredicate{{Selector: "payload.status", Exact: "ok", AnyOf: []string{"a", "b"}, NonEmpty: new(true), Pattern: "^a"}},
+			FlowResult:        FlowResultSteps,
+			Numeric:           &NumericSelector{Selector: "payload.duration", Type: NumericTypeNumber, Unit: NumericUnitMilliseconds},
+			Distinct:          &SelectorDefinition{Selector: "payload.actor", Type: SelectorTypeString},
+			MeasurementKind:   MeasurementKindGauge,
+			MaximumGapSeconds: new(int64(300)), ResetPolicy: CounterResetRollover, RolloverAt: new(float64(1.5)), CanonicalUnit: UnitKilowatt,
+			Percentile: new(int64(95)), NumeratorMetric: "a", DenominatorMetric: "b",
+			SeriesKey: "series", HierarchyRootKey: "root",
 		}},
 		Dimensions: []PackDimension{{
-			DimensionDefinition: DimensionDefinition{
-				Key: "audit_status", Label: "Status", Description: "status",
-				LabelDefinitionUUID: "uuid", LabelDefinitionKey: "def", LabelValueUUIDs: []string{"v1"},
-			},
-			Selector: "payload.status", AllowedValuePattern: "^[a-z]+$", Fallback: "unknown", MaxCardinality: 100,
+			Key: "audit_status", Label: "Status", Description: "status",
+			LabelDefinitionUUID: "uuid", LabelDefinitionKey: "def", LabelValueUUIDs: []string{"v1"},
+			Selector: "payload.status", AllowedValuePattern: "^[a-z]+$", Fallback: "unknown", MaxCardinality: new(int64(100)),
 		}},
 		Templates: []PackTemplate{{
-			QueryTemplate: QueryTemplate{
-				Name: "audit_overview", AllowedMetrics: []string{"audit_events"}, AllowedDimensions: []string{"audit_status"},
-				AllowedFilters: []FilterDefinition{{Dimension: "audit_status", Operators: []FilterOperator{OpEq, OpIn}}},
-				SourceModes:    []SourceMode{SourceModeAuto}, MaxRows: 250, DefaultRange: "7d",
-				SubjectScope: &SubjectScopeRule{Required: true, Dimension: "audit_status"}, CompositionRules: []string{"rule"},
-			},
+			Name: "audit_overview", AllowedMetrics: []string{"audit_events"}, AllowedDimensions: []string{"audit_status"},
+			AllowedFilters: []FilterDefinition{{Dimension: "audit_status", Operators: []FilterOperator{OpEq, OpIn}}},
+			SourceModes:    []SourceMode{SourceModeAuto}, MaxRows: 250, DefaultRange: "7d",
+			SubjectScope: &SubjectScopeRule{Required: true, Dimension: "audit_status"}, CompositionRules: []string{"rule"},
 			EventTypes: []string{"audit.event"}, Aggregation: AggregationCount, FlowRule: "audit_flow",
 		}},
 		FlowRules: []FlowRule{{
@@ -198,10 +192,8 @@ func canonicalPackFixture() Pack {
 				}},
 			}},
 			Executive: &ExecutiveReportDefinition{
-				ExecutiveRecipeSelection: ExecutiveRecipeSelection{
-					Recipe: ExecutiveRecipeWeeklyPerformance, PrimaryWidgetKey: "overview",
-					PrimaryMetricKey: "audit_events", PrimaryLabel: "Events", PrimaryUnit: "count", ScopeLabel: "all",
-				},
+				Recipe: ExecutiveRecipeWeeklyPerformance, PrimaryWidgetKey: "overview",
+				PrimaryMetricKey: "audit_events", PrimaryLabel: "Events", PrimaryUnit: "count", ScopeLabel: "all",
 				ComparisonBasis: ExecutiveComparisonPreviousPeriod, ComparisonLabel: "previous",
 				TargetValue: packContractFloat64(10), TargetUnit: "count",
 				Findings: []string{"finding"}, Actions: []string{"action"}, SupportingWidgetKeys: []string{"overview"},
@@ -214,8 +206,8 @@ func canonicalPackFixture() Pack {
 			ForbiddenFields: []string{"email"}, OutputLayout: "summary",
 		},
 		Identity: &IdentitySelectors{
-			Subject:     SelectorDefinition{Selector: "anonymous_id", Type: SelectorTypeString},
-			Correlation: SelectorDefinition{Selector: "payload.trace", Type: SelectorTypeString},
+			Subject:     &SelectorDefinition{Selector: "anonymous_id", Type: SelectorTypeString},
+			Correlation: &SelectorDefinition{Selector: "payload.trace", Type: SelectorTypeString},
 		},
 		TransitionRules: []TransitionRule{{
 			Key: "transition", Identity: IdentityRoleSubject, StepSelector: "payload.step",
@@ -226,7 +218,7 @@ func canonicalPackFixture() Pack {
 			Predicate: MatchPredicate{Selector: "payload.status", Exact: "first"}, CohortWindowDays: 7,
 		}},
 		RetentionRules: []RetentionRule{{
-			Key: "retention", ActivationRule: "activation", ReturnWindowDays: []int{1, 7},
+			Key: "retention", ActivationRule: "activation", ReturnWindowDays: []int64{1, 7},
 			ReturnPredicate: MatchPredicate{Selector: "payload.status"},
 		}},
 		ActivityRules: []ActivityRule{{Key: "activity", Identity: IdentityRoleSession, BucketDays: 1}},
@@ -241,11 +233,11 @@ func canonicalPackFixture() Pack {
 		},
 		Reconciliations: []SourceReconciliation{{
 			Version: 1, TenantKey: "acme", SeriesKey: "series", CanonicalUnit: UnitKilowatt,
-			Mode: SourceSelectionPriority, MaxAgeSeconds: 3600, AbsoluteTolerance: 0.5, RelativeTolerance: 0.1,
+			Mode: SourceSelectionPriority, MaxAgeSeconds: 3600, AbsoluteTolerance: new(float64(0.5)), RelativeTolerance: new(float64(0.1)),
 			Sources: []SourceSeries{{SourceKey: "source", SourceSeriesKey: "source_series", Priority: 1}},
 		}},
 		AssetHierarchy: &AssetHierarchy{
-			Version: 1, TenantKey: "acme", MaxDepth: 3,
+			Version: 1, TenantKey: "acme", MaxDepth: new(int64(3)),
 			Nodes: []AssetNode{{TenantKey: "acme", Key: "root", Label: "Root"}},
 			Edges: []AssetHierarchyEdge{{TenantKey: "acme", ParentKey: "root", ChildKey: "child", Mode: AssetEdgeInclusive}},
 		},

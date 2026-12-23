@@ -19,22 +19,8 @@ import (
 	"unicode/utf8"
 )
 
-type ErrorCaptureMode string
-
 const (
-	ErrorCaptureHandled   ErrorCaptureMode = "handled"
-	ErrorCaptureUnhandled ErrorCaptureMode = "unhandled"
-)
-
-type ErrorPlatform string
-
-const (
-	ErrorPlatformJavaScript ErrorPlatform = "javascript"
-	ErrorPlatformGo         ErrorPlatform = "go"
-	// The mobile platforms are accepted only by CaptureMobileError.
-	ErrorPlatformReactNative ErrorPlatform = "react-native"
-	ErrorPlatformIOS         ErrorPlatform = "ios"
-	ErrorPlatformAndroid     ErrorPlatform = "android"
+	ErrorPlatformGo ErrorPlatform = "go"
 )
 
 type ErrorCaptureOutcome string
@@ -45,14 +31,6 @@ const (
 	ErrorCaptureUnavailable ErrorCaptureOutcome = "unavailable"
 	ErrorCaptureLimited     ErrorCaptureOutcome = "limited"
 )
-
-// ErrorCaptureFrame contains code locations only, never an absolute path or source content.
-type ErrorCaptureFrame struct {
-	Filename string `json:"filename"`
-	Function string `json:"function,omitempty"`
-	Lineno   int    `json:"lineno"`
-	Colno    int    `json:"colno,omitempty"`
-}
 
 // CaptureMessageRequest sends an exception-less diagnostic message matching Custd's error-occurred schema.
 type CaptureMessageRequest struct {
@@ -367,7 +345,7 @@ func validErrorCaptureEvent(event ErrorCaptureEvent) bool {
 		return false
 	}
 	for _, frame := range event.Frames {
-		if len(frame.Filename) > 256 || !validFramePath(frame.Filename) || (frame.Function != "" && !captureFunctionPattern.MatchString(frame.Function)) || frame.Lineno < 1 || frame.Lineno > 1000000 || frame.Colno < 0 || frame.Colno > math.MaxInt32 {
+		if len(frame.Filename) > 256 || !validFramePath(frame.Filename) || (frame.Function != "" && !captureFunctionPattern.MatchString(frame.Function)) || frame.Lineno < 1 || frame.Lineno > 1000000 || (frame.Colno != nil && (*frame.Colno < 0 || *frame.Colno > math.MaxInt32)) {
 			return false
 		}
 	}

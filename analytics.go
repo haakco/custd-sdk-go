@@ -6,11 +6,6 @@ import (
 	"net/http"
 )
 
-// analyticsQueryPath is the tenant-facing query route. It sits under /api/v1/analytics rather
-// than /api/v1/admin, so it is issued through the non-admin path builder and the tenant comes
-// from the credential rather than from a slug the caller supplies.
-const analyticsQueryPath = "/analytics/query"
-
 // AnalyticsEventLabelFilter is one exact label predicate on an event query.
 type AnalyticsEventLabelFilter struct {
 	Key   string `json:"key"`
@@ -31,7 +26,7 @@ type AnalyticsEventQuery struct {
 // AnalyticsEventCount is the count a query reports, which answers "how many events" without
 // pulling the rows back.
 type AnalyticsEventCount struct {
-	Count int `json:"count"`
+	Count int64 `json:"count"`
 }
 
 // CountEvents answers how many events match a query.
@@ -48,8 +43,10 @@ func (c *AdminClient) CountEvents(
 		return nil, fmt.Errorf("custd: analytics query source is required")
 	}
 	// The route answers with the whole query result; only its count is kept.
-	var out AnalyticsEventQueryResponse
-	if err := c.requestNonAdmin(ctx, http.MethodPost, analyticsQueryPath, query, &out); err != nil {
+	out, err := callFor[AnalyticsEventQueryResponse](ctx, c.client, apiCall{
+		surface: plainSurface, method: http.MethodPost, path: "/api/v1/analytics/query", body: query,
+	})
+	if err != nil {
 		return nil, err
 	}
 	return &AnalyticsEventCount{Count: out.Count}, nil

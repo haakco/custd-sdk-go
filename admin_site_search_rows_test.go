@@ -16,7 +16,7 @@ func TestSiteSearchRowsQueryAndUnavailable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if page.Provider != "" || page.Total != 1 || page.Rows[0].Key != "zaf" || page.Rows[0].Totals.Position != 6.5 ||
+	if page.Provider != "" || page.Total != 1 || page.Rows[0].Key != "zaf" || *page.Rows[0].Totals.Position != 6.5 ||
 		len(page.Unavailable) != 1 || page.Unavailable[0].Provider != AdminSiteSearchProviderBing {
 		t.Fatalf("page = %+v", page)
 	}
@@ -105,14 +105,14 @@ func TestSiteProjectContextHackerNewsOptInAndRegionalTrends(t *testing.T) {
 	ctx := context.Background()
 	enable := true
 	enabled, err := domains.SetProjectContext(ctx, "s-1", AdminSiteProjectContextRequest{HackerNewsEnabled: &enable})
-	if err != nil || !enabled.HackerNewsEnabled {
+	if err != nil || !*enabled.HackerNewsEnabled {
 		t.Fatalf("enabled context = %+v, %v", enabled, err)
 	}
 	assertSiteBody(t, doer.requests[0], `{"brandNames":[],"competitorDomains":[],"markets":[],"hackerNewsEnabled":true}`)
 	disable := false
 	doer.body = `{"siteUuid":"s-1"}`
 	disabled, err := domains.SetProjectContext(ctx, "", AdminSiteProjectContextRequest{HackerNewsEnabled: &disable})
-	if err != nil || disabled.HackerNewsEnabled {
+	if err != nil || disabled.HackerNewsEnabled != nil {
 		t.Fatalf("disabled context = %+v, %v", disabled, err)
 	}
 	assertSiteBody(t, doer.requests[1], `{"brandNames":[],"competitorDomains":[],"markets":[],"hackerNewsEnabled":false}`)

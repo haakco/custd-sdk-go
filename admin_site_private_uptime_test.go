@@ -27,7 +27,7 @@ func TestSitePrivateUptimeManagement(t *testing.T) {
 	doer.status = http.StatusOK
 	doer.body = `{"monitorUuid":"m-1","networkLabel":"Office","status":"up","latest":{"reportUuid":"r-1","observedAt":"2026-11-20T00:18:42Z","statusCode":200,"responseMs":419}}`
 	monitor, err := domains.GetPrivateUptime(ctx, "d-1")
-	if err != nil || monitor.Status != "up" || monitor.RequestedAt != nil || monitor.Latest == nil || monitor.Latest.StatusCode != 200 {
+	if err != nil || monitor.Status != "up" || monitor.RequestedAt != nil || monitor.Latest == nil || *monitor.Latest.StatusCode != 200 {
 		t.Fatalf("monitor = %+v, %v", monitor, err)
 	}
 

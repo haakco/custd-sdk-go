@@ -87,7 +87,7 @@ var analyticsReadSurfaceRows = []surfaceRow{
 		id:   "analytics-api POST /api/v1/telemetry/saved-queries",
 		path: "/api/v1/telemetry/saved-queries",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Analytics.UpsertTelemetrySavedQuery(context.Background(), TelemetrySavedQuery{})
+			_, err := e.client.Analytics.UpsertTelemetrySavedQuery(context.Background(), TelemetrySavedQueryRequest{})
 			return err
 		},
 	},

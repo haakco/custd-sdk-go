@@ -177,8 +177,8 @@ func TestProvisioningProducersUsePublicAPIAndKeepSecretExplicit(t *testing.T) {
 	if err != nil {
 		t.Fatalf("List returned error: %v", err)
 	}
-	if len(producers) != 1 || producers[0].ProducerSlug != "webhook" || producers[0].DisplayName != "Webhook" ||
-		len(producers[0].AllowedEnvironments) != 2 {
+	if len(producers.Producers) != 1 || producers.Producers[0].ProducerSlug != "webhook" || producers.Producers[0].DisplayName != "Webhook" ||
+		len(producers.Producers[0].AllowedEnvironments) != 2 {
 		t.Fatalf("producers = %+v", producers)
 	}
 	doer.body = `{"baseUrl":"https://api.custd.test","tokenUrl":"https://auth.custd.test/oauth2/token","audience":"custd","clientId":"custd-agency-store-001-webhook","clientSecret":"next"}`

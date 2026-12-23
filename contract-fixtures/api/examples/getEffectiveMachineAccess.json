@@ -4,10 +4,10 @@
     "areas": [
       {
         "allowed": true,
-        "area": "example",
-        "companyState": "example",
-        "decidedBy": "example",
-        "machineState": "example"
+        "area": "sites",
+        "companyState": "allowed",
+        "decidedBy": "company",
+        "machineState": "allowed"
       }
     ],
     "clientId": "example",

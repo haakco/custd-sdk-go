@@ -1,6 +1,7 @@
 package custd
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 )
@@ -25,6 +26,22 @@ func TestStorefrontUsageKeepsCertifiedQuantitiesAndNoAmountDue(t *testing.T) {
 	if pageRequest.Method != http.MethodGet || pageRequest.URL != endpoint+"?before=previous" ||
 		issueRequest.Method != http.MethodPost || issueRequest.URL != endpoint+"/enrollment/issue" || len(issueRequest.Body) != 0 {
 		t.Fatal("usage calls used the wrong scoped endpoint, cursor or issue body")
+	}
+}
+
+func TestStorefrontUsageInvoiceNamesItsScope(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"status":"issued","invoice":{"scope":{"sellerCompanyUuid":"seller","appUuid":"app","buyerCompanyUuid":"buyer"}}}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+	result, err := client.Storefronts.IssueUsageInvoice(t.Context(), "shop", "enrollment")
+	if err != nil || result.Invoice == nil {
+		t.Fatalf("issue usage = %+v, %v", result, err)
+	}
+	want := UsageInvoiceScope{SellerCompanyUUID: "seller", AppUUID: "app", BuyerCompanyUUID: "buyer"}
+	if result.Invoice.Scope != want {
+		t.Fatalf("scope = %+v, want %+v", result.Invoice.Scope, want)
+	}
+	if sent, err := json.Marshal(want); err != nil || !sameJSON(string(sent), `{"sellerCompanyUuid":"seller","appUuid":"app","buyerCompanyUuid":"buyer"}`) {
+		t.Fatalf("scope as JSON = %s, %v", sent, err)
 	}
 }
 

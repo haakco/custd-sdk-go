@@ -127,15 +127,15 @@ func TestSiteKeywordDemandAndRelated(t *testing.T) {
 	decodeSiteFixture(t, siteWebDataFixture(t, "keywordClustersNoMarket"), &noMarket)
 	decodeSiteFixture(t, siteWebDataFixture(t, "keywordClusters"), &older)
 	set := demand.Demand
-	if set == nil || set.State != AdminSiteKeywordDemandAvailable || set.Source != AdminSiteKeywordDemandSourceBing ||
+	if set.State != AdminSiteKeywordDemandAvailable || set.Source != AdminSiteKeywordDemandSourceBing ||
 		set.Market != "en-ZA" || len(set.Keywords) != 3 || *set.Keywords[0].WeeklyImpressions != 1100 ||
 		set.Keywords[1].BroadImpressions != nil || set.Keywords[2].WeeklyImpressions != nil || set.Keywords[2].LastFailure == "" ||
 		demand.Clusters[0].BingWeeklyImpressions == nil || *demand.Clusters[0].BingWeeklyImpressions != 1400 ||
 		demand.Clusters[1].BingWeeklyImpressions != nil {
 		t.Fatalf("demand = %+v", demand)
 	}
-	if noMarket.Demand == nil || noMarket.Demand.State != AdminSiteKeywordDemandNoMarket || len(noMarket.Demand.Keywords) != 0 ||
-		older.Demand != nil {
+	if noMarket.Demand.State != AdminSiteKeywordDemandNoMarket || len(noMarket.Demand.Keywords) != 0 ||
+		older.Demand.State != "" || older.Demand.Keywords != nil {
 		t.Fatalf("no market = %+v, older = %+v", noMarket.Demand, older.Demand)
 	}
 	var list AdminSiteKeywordList
@@ -157,7 +157,7 @@ func decodeSiteFixture(t *testing.T, body string, into any) {
 func TestSiteKeywordListSaveSendsMarketSample(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, siteWebDataFixture(t, "keywordList"))
 	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
-	req := AdminSiteKeywordListRequest{Name: "Trail", SeedTerm: "trail running", Keywords: []string{"trail shoes"}, MarketSampleEnabled: true}
+	req := AdminSiteKeywordListRequest{Name: "Trail", SeedTerm: "trail running", Keywords: []string{"trail shoes"}, MarketSampleEnabled: new(true)}
 	if _, err := domains.SaveKeywordList(context.Background(), "s-1", req); err != nil {
 		t.Fatal(err)
 	}

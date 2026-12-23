@@ -74,6 +74,18 @@
       "status": "open",
       "issuedAt": "2026-12-01T09:00:00Z",
       "buyerClientId": "platform-operator",
+      "businessTimeZone": "Africa/Johannesburg",
+      "sellerName": "Custd",
+      "scope": {
+        "sellerCompanyUuid": "0198a3b2-0000-7000-8000-000000000018",
+        "appUuid": "0198a3b2-0000-7000-8000-000000000019",
+        "buyerCompanyUuid": "0198a3b2-0000-7000-8000-000000000010"
+      },
+      "billTo": {
+        "companyUuid": "0198a3b2-0000-7000-8000-000000000010",
+        "name": "Acme",
+        "email": "accounts@example.com"
+      },
       "totals": {
         "netTotal": {
           "currency": "ZAR",

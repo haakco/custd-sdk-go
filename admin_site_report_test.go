@@ -72,7 +72,7 @@ func TestSiteReportShareRoutes(t *testing.T) {
 		t.Fatalf("shares = %+v, %v", shares, err)
 	}
 	doer.status, doer.body = http.StatusCreated, siteReportingFixture(t, "created")
-	created, err := domains.CreateReportShare(ctx, "d-1", AdminSiteReportShareRequest{ExpiresInDays: 14})
+	created, err := domains.CreateReportShare(ctx, "d-1", AdminSiteReportShareRequest{ExpiresInDays: new(int64(14))})
 	if err != nil || created.Token != "test-only-share-token" || created.Share.ExpiresAt.IsZero() {
 		t.Fatalf("created = %+v, %v", created, err)
 	}

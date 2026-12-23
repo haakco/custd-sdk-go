@@ -105,10 +105,10 @@ func TestReportingQueryReturnsTrustDiagnostics(t *testing.T) {
 	if widget.Trust == nil || widget.Trust.Status != "healthy" || widget.Trust.RollupState != "complete" {
 		t.Fatalf("trust = %#v", widget.Trust)
 	}
-	if widget.Value.Value != 50 || widget.Value.SampleCount != 50 || !widget.Value.Complete || widget.Value.Truncated || widget.QueryDurationMs != 42 || widget.ParquetURICount != 1 || widget.SnapshotAgeMs != 120000 || widget.EventLagP95Ms != 8000 || widget.Delta == nil || widget.Delta.Value != 25 || widget.DeltaPercent != 100 || widget.DeltaLabel != "vs previous period" || widget.SecondaryLabel != "" {
+	if widget.Value.Value != 50 || widget.Value.SampleCount != 50 || !widget.Value.Complete || *widget.Value.Truncated || widget.QueryDurationMs != 42 || *widget.ParquetURICount != 1 || widget.SnapshotAgeMs != 120000 || widget.EventLagP95Ms != 8000 || widget.Delta == nil || widget.Delta.Value != 25 || widget.DeltaPercent == nil || *widget.DeltaPercent != 100 || widget.DeltaLabel != "vs previous period" || widget.SecondaryLabel != "" {
 		t.Fatalf("widget metadata = %#v", widget)
 	}
-	if len(widget.Buckets) != 1 || widget.Buckets[0].Source != "auto" || !widget.Buckets[0].Value.Complete || widget.Buckets[0].QueryDurationMs != 42 || widget.Buckets[0].ParquetURICount != 1 {
+	if len(widget.Buckets) != 1 || widget.Buckets[0].Source != "auto" || !widget.Buckets[0].Value.Complete || widget.Buckets[0].QueryDurationMs != 42 || *widget.Buckets[0].ParquetURICount != 1 {
 		t.Fatalf("bucket metadata = %#v", widget.Buckets)
 	}
 	if widget.Trust.Retryability != "none" || widget.Trust.NextAction.Action != "none" || widget.Trust.SchemaVersion != "security-event/1.0.0" || widget.Trust.Coverage != "complete" || widget.Trust.PermissionClass != "reporting.read" || len(widget.Trust.QueryWarnings) != 0 {
@@ -157,7 +157,7 @@ func TestReportingQueryRejectsUnsafeTrustDiagnostics(t *testing.T) {
 	_, err := client.Reporting.Query(context.Background(), ReportingQueryRequest{
 		Template:  "awthy_secure_checkout_flow",
 		Metrics:   []string{"flow_completion_rate"},
-		RangeDays: 1,
+		RangeDays: new(int64(1)),
 	})
 	if err == nil {
 		t.Fatal("Query returned no error for unsafe trust diagnostics")
@@ -257,7 +257,7 @@ func TestReportingSubjectInsightRejectsMalformedRenderedData(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, string(readContractFixture(t, "invalid-reporting-subject-insight-response.json")))
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 
-	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: 7})
+	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: new(int64(7))})
 	if err == nil || !strings.Contains(err.Error(), "rendered widget data missing value") {
 		t.Fatalf("error = %v", err)
 	}
@@ -268,7 +268,7 @@ func TestReportingSubjectInsightUsesRenderedTrustContract(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, responseBody)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 
-	response, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: 7})
+	response, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: new(int64(7))})
 	if err != nil {
 		t.Fatalf("SubjectInsight returned error: %v", err)
 	}
@@ -278,7 +278,7 @@ func TestReportingSubjectInsightUsesRenderedTrustContract(t *testing.T) {
 
 	unsafeDoer := newCaptureDoer(http.StatusOK, strings.Replace(responseBody, `"lastExport":"2026-07-18T00:00:00Z"`, `"token":"unsafe"`, 1))
 	unsafeClient := newAdminTestClient(t, unsafeDoer, "http://localhost:8080")
-	_, err = unsafeClient.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: 7})
+	_, err = unsafeClient.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: new(int64(7))})
 	if err == nil || err.Error() != "custd: decode reporting response: custd: unsafe reporting trust diagnostics" {
 		t.Fatalf("unsafe trust error = %v", err)
 	}
@@ -299,7 +299,7 @@ func TestReportingSubjectInsightNativeHTTPPreservesCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	errorResult := make(chan error, 1)
 	go func() {
-		_, err := client.Reporting.SubjectInsight(ctx, SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: 7})
+		_, err := client.Reporting.SubjectInsight(ctx, SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: new(int64(7))})
 		errorResult <- err
 	}()
 	select {
@@ -329,7 +329,7 @@ func TestReportingSubjectInsightNativeHTTPPreservesAuthAndErrors(t *testing.T) {
 	client := NewClient(&ClientConfig{BaseURL: server.URL, APIKey: "reporting-token"})
 	defer func() { _ = client.Close(context.Background()) }()
 
-	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: 7})
+	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: new(int64(7))})
 	if err == nil || !strings.Contains(err.Error(), "403") {
 		t.Fatalf("SubjectInsight error = %v, want propagated 403", err)
 	}
@@ -343,7 +343,7 @@ func TestReportingSubjectInsightRejectsMalformedOptionalMetadata(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, responseBody)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 
-	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: 7})
+	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: new(int64(7))})
 	if err == nil {
 		t.Fatal("SubjectInsight accepted malformed empty metadata; want rejection")
 	}
@@ -357,7 +357,7 @@ func TestReportingSubjectInsightRejectsMalformedOptionalSources(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, responseBody)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 
-	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: 7})
+	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: new(int64(7))})
 	if err == nil {
 		t.Fatal("SubjectInsight accepted malformed empty source entry; want rejection")
 	}
@@ -371,7 +371,7 @@ func TestReportingSubjectInsightRejectsMalformedOptionalTrust(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, responseBody)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 
-	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: 7})
+	_, err := client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "security_events", Subject: "subject-123", RangeDays: new(int64(7))})
 	if err == nil {
 		t.Fatal("SubjectInsight accepted structurally incomplete trust; want rejection")
 	}

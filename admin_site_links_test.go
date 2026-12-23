@@ -18,7 +18,7 @@ func TestSiteReferringDomainsKeepZeroAndAbsentApart(t *testing.T) {
 
 	own, err := domains.GetReferringDomains(ctx, "s-1", "example.com")
 	if err != nil || own.Role != AdminSiteWebRoleOwn || len(own.Sources) != 3 || own.Authority == nil ||
-		own.Authority.HarmonicRank == nil || own.Lost.Status != AdminSiteLinkStatusAvailable || len(own.Lost.Domains) != 2 {
+		own.Authority.HarmonicRank == nil || own.Lost.Status != AdminSiteLostLinksStatus(AdminSiteLinkStatusAvailable) || len(own.Lost.Domains) != 2 {
 		t.Fatalf("own = %+v, %v", own, err)
 	}
 	graph := own.Sources[1]
@@ -35,7 +35,7 @@ func TestSiteReferringDomainsKeepZeroAndAbsentApart(t *testing.T) {
 	pending, err := domains.GetReferringDomains(ctx, "", "rival.example")
 	if err != nil || pending.Role != AdminSiteWebRoleCompetitor || pending.Authority != nil ||
 		pending.Sources[0].Status != AdminSiteLinkStatusUnavailable || pending.Sources[1].Status != AdminSiteLinkStatusPending ||
-		pending.Sources[1].ReferringDomains != nil || len(pending.ReferringDomains) != 0 || pending.Lost.Status != AdminSiteLinkStatusPending {
+		pending.Sources[1].ReferringDomains != nil || len(pending.ReferringDomains) != 0 || pending.Lost.Status != AdminSiteLostLinksStatus(AdminSiteLinkStatusPending) {
 		t.Fatalf("pending = %+v, %v", pending, err)
 	}
 	doer.body = siteLinksFixture(t, "referringDomainsOutsideGraph")

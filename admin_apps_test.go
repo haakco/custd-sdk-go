@@ -20,7 +20,7 @@ func TestAppOperationsSendTheirRoutes(t *testing.T) {
 			name: "create", body: `{"app":` + summary + `,"replayed":false,"trafficReporting":"ready"}`,
 			method: http.MethodPost, url: appsURL, key: "create-done-when",
 			call: func(c *AuthProjectAdminClient) error {
-				created, err := c.CreateApp(context.Background(), AppCreateRequest{Name: "Done When", SignIn: true}, options)
+				created, err := c.CreateApp(context.Background(), AppCreateRequest{Name: "Done When", SignIn: new(true)}, options)
 				if err == nil && (created.App.Status != AppStatusNeedsAttention || created.App.Reason.Code != AppReasonSignInNotReady ||
 					created.TrafficReporting != AppTrafficReportingReady) {
 					t.Fatalf("created = %+v", created)

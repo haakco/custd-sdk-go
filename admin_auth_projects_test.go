@@ -344,7 +344,7 @@ func authProjectDesiredState() AuthProjectDesiredState {
 		LoginPaused:        new(false),
 		Audiences: []AuthProjectAudienceBinding{{
 			Audience:               "hosting-edge",
-			PublicClient:           true,
+			PublicClient:           new(true),
 			RedirectURIs:           []string{"https://app.example.com/callback"},
 			PostLogoutRedirectURIs: []string{"https://app.example.com/logout"},
 			AllowedOrigins:         []string{"https://app.example.com"},
@@ -522,7 +522,7 @@ func TestAuthProjectsGetEnvironmentStatusReadsBackAudienceBinding(t *testing.T) 
 		t.Fatalf("recommendations = %v", status.Recommendations)
 	}
 	if len(status.Desired.Audiences) != 1 || status.Desired.Audiences[0].Audience != "hosting-edge" ||
-		!status.Desired.Audiences[0].PublicClient {
+		!*status.Desired.Audiences[0].PublicClient {
 		t.Fatalf("audience binding = %+v", status.Desired.Audiences)
 	}
 	if status.ClientSync == nil || len(status.ClientSync.Registrations) != 1 ||
@@ -566,7 +566,7 @@ func TestAuthProjectDesiredStateSendsWithdrawalOnlyWhenAsked(t *testing.T) {
 		t.Fatalf("withdrawDisplayName was sent without being asked for: %v", wire["withdrawDisplayName"])
 	}
 
-	desired.WithdrawDisplayName = true
+	desired.WithdrawDisplayName = new(true)
 	encoded, err = json.Marshal(desired)
 	if err != nil {
 		t.Fatalf("marshal withdrawal: %v", err)
@@ -634,8 +634,8 @@ func TestAuthProjectDesiredStateKeepsWhatItLeavesOut(t *testing.T) {
 		}
 	}
 	for _, key := range []string{"signInMethods", "profileFields"} {
-		if string(keptFields[key]) != "null" {
-			t.Errorf("unset %s = %s, want null", key, keptFields[key])
+		if sent, ok := keptFields[key]; ok && string(sent) != "null" {
+			t.Errorf("unset %s = %s, want it left out or null", key, sent)
 		}
 	}
 	cleared, err := json.Marshal(AuthProjectDesiredState{

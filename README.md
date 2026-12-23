@@ -203,7 +203,7 @@ findings (`ListFindings`), and remove it (`Delete`). `Create` returns the DNS
 TXT record and well-known file instructions. Auditing an unverified domain
 returns a `*RequestError` whose `Problem.Code` is `SiteDomainNotVerifiedCode`.
 A system administrator names the tenant with `ClientConfig.ActingCompanySlug`,
-which every admin and billing call sends as `companySlug`.
+which every admin and billing call that reads a company sends as `companySlug`.
 
 `Ownership.VerifiedBy` says how control was proven: `dns`, `file`, `attested`,
 `parent` or `operator`. A host is verified by DNS through a proven company

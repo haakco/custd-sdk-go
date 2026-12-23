@@ -115,12 +115,9 @@ func run() error {
 		return fmt.Errorf("prediction: %w", err)
 	}
 	fmt.Printf(
-		"expectation for the run: state=%s baselineMs=%d pointMs=%v interval=[%v, %v] sampleCount=%d method=%s\n",
+		"expectation for the run: state=%s baselineMs=%d sampleCount=%d method=%s\n",
 		prediction.Run.State,
 		prediction.Run.BaselineMS,
-		prediction.Run.ExpectedMS,
-		prediction.Run.ConservativeLowMS,
-		prediction.Run.ConservativeHighMS,
 		prediction.Run.SampleCount,
 		prediction.Run.Method,
 	)
@@ -129,7 +126,10 @@ func run() error {
 		// there is not enough comparable history yet, and the point and interval
 		// are absent so it cannot be mistaken for a forecast.
 		fmt.Printf("expectation is not supported yet: %v\n", prediction.Run.Warnings)
+		return nil
 	}
+	fmt.Printf("expected to take %d ms, between %d and %d\n",
+		*prediction.Run.ExpectedMS, *prediction.Run.ConservativeLowMS, *prediction.Run.ConservativeHighMS)
 
 	return nil
 }
@@ -139,9 +139,7 @@ func run() error {
 // rather than a second duration fact.
 func observedRun(externalRunID string, startedAt time.Time) []custd.WorkflowTimingObservation {
 	keys := custd.WorkflowTimingIdempotency{}
-	at := func(offset time.Duration) string {
-		return startedAt.Add(offset).Format(time.RFC3339)
-	}
+	at := startedAt.Add
 	const collector = "go-collector-example"
 
 	observations := []custd.WorkflowTimingObservation{{
@@ -185,7 +183,7 @@ func observedRun(externalRunID string, startedAt time.Time) []custd.WorkflowTimi
 				Kind:       "step_started",
 				OccurredAt: at(phase.start),
 				Step: &custd.WorkflowTimingStepFact{
-					StepKey: phase.stepKey, Attempt: phase.attempt, State: "running",
+					StepKey: phase.stepKey, Attempt: int64(phase.attempt), State: "running",
 				},
 			},
 		})
@@ -198,7 +196,7 @@ func observedRun(externalRunID string, startedAt time.Time) []custd.WorkflowTimi
 				Kind:       "step_finished",
 				OccurredAt: at(phase.finish),
 				Step: &custd.WorkflowTimingStepFact{
-					StepKey: phase.stepKey, Attempt: phase.attempt,
+					StepKey: phase.stepKey, Attempt: int64(phase.attempt),
 					State: phase.state, ErrorClass: phase.errClass,
 				},
 			},

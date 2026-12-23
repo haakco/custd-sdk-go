@@ -85,24 +85,6 @@ func requireJSONFields(fields map[string]json.RawMessage, context string, names 
 	return nil
 }
 
-// requireJSONObject validates that an object field is present and carries every
-// required nested field. A present null is rejected here: the owner never emits
-// a null for these DTO fields.
-func requireJSONObject(fields map[string]json.RawMessage, context, name string, required ...string) error {
-	raw, ok := fields[name]
-	if !ok || string(raw) == "null" {
-		return validationErrorf("custd: %s field %s is required", context, name)
-	}
-	var object map[string]json.RawMessage
-	if err := json.Unmarshal(raw, &object); err != nil {
-		return validationWrap(fmt.Sprintf("custd: %s field %s must be an object", context, name), err)
-	}
-	if object == nil {
-		return validationErrorf("custd: %s field %s must be an object", context, name)
-	}
-	return requireJSONFields(object, fmt.Sprintf("%s %s", context, name), required...)
-}
-
 // requireJSONObjectList validates that a field is a JSON list of objects and
 // that every element carries the named required fields. A non-list container or
 // a null element is rejected. An empty list and a present null are accepted:

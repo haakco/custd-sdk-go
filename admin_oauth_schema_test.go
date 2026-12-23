@@ -36,7 +36,7 @@ func TestOAuthClientRolesCreateAndSetRoles(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal create: %v", err)
 	}
-	if !strings.Contains(string(create), `"roles":["tenant_analyst"],"permissions":["events.read"]`) {
+	if !sameJSON(string(create), `{"clientId":"acme-reader","companySlug":"acme","roles":["tenant_analyst"],"permissions":["events.read"]}`) {
 		t.Fatalf("create body = %s", create)
 	}
 
@@ -109,7 +109,7 @@ func TestSchemaAdminClientValidateEnableDryRunAudit(t *testing.T) {
 		EventTypeSlug: "courib.delivery.created",
 		Dialect:       "jsonschema",
 		SchemaJSON:    `{"type":"object"}`,
-		Samples:       []any{map[string]any{"x": 1}},
+		Samples:       []json.RawMessage{json.RawMessage(`{"x":1}`)},
 	})
 	if err != nil {
 		t.Fatalf("DryRun error: %v", err)

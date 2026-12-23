@@ -54,7 +54,7 @@ var siteDomainSurfaceRows = []surfaceRow{
 		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/page-wording",
 		path: "/api/v1/site-domains/a1/page-wording",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.ComparePageWording(context.Background(), "a1", AdminSitePageWordingQuery{})
+			_, err := e.client.Admin.SiteDomains.ComparePageWording(context.Background(), "a1", AdminSitePageWordingQuery{FirstURL: "a2", SecondURL: "a3"})
 			return err
 		},
 	},
@@ -767,7 +767,7 @@ var siteDomainSurfaceRows = []surfaceRow{
 		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/page-rechecks",
 		path: "/api/v1/site-domains/a1/page-rechecks",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.ListPageRechecks(context.Background(), "a1", nil)
+			_, err := e.client.Admin.SiteDomains.ListPageRechecks(context.Background(), "a1", []string{"a2"})
 			return err
 		},
 	},
@@ -1085,7 +1085,7 @@ var siteDomainSurfaceRows = []surfaceRow{
 		id:   "admin-api PUT /api/v1/site-domains/search-pool",
 		path: "/api/v1/site-domains/search-pool",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.SetSearchPool(context.Background(), false, "a2")
+			_, err := e.client.Admin.SiteDomains.SetSearchPool(context.Background(), AdminSiteSearchPoolRequest{Joined: false, TermsVersion: "a2"})
 			return err
 		},
 	},

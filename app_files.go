@@ -6,7 +6,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -17,44 +16,6 @@ const (
 	maxIdempotencyLookupLen = 500
 	defaultBulkImportWorker = 4
 )
-
-// FilesClient manages private organisation files, download grants, quotas, exports,
-// resumable bulk imports, and environment-scoped client S3 buckets.
-type FilesClient struct {
-	client *CustdClient
-}
-
-// FileRecord describes a private organisation file and its current version metadata.
-type FileRecord struct {
-	FileID              string    `json:"fileId"`
-	CurrentVersionID    string    `json:"currentVersionId"`
-	Profile             string    `json:"profile"`
-	CreatedBySubject    string    `json:"createdBySubject"`
-	CreatedAt           time.Time `json:"createdAt"`
-	UpdatedAt           time.Time `json:"updatedAt"`
-	CompanyID           string    `json:"companyId"`
-	ProjectID           string    `json:"projectId"`
-	EnvironmentID       string    `json:"environmentId"`
-	OrganisationID      string    `json:"organisationId"`
-	OriginalFilename    string    `json:"originalFilename"`
-	ByteSize            int64     `json:"byteSize"`
-	SHA256Hex           string    `json:"sha256Hex"`
-	DeclaredContentType string    `json:"declaredContentType"`
-	DetectedContentType string    `json:"detectedContentType"`
-}
-
-// ListFilesOptions holds optional profile filtering and pagination for ListFiles.
-type ListFilesOptions struct {
-	Profile string
-	Limit   int64
-	Offset  int64
-}
-
-// ListFilesResponse holds one page of private organisation files.
-type ListFilesResponse struct {
-	Files []FileRecord `json:"files"`
-	Total int64        `json:"total"`
-}
 
 // UploadFileOptions configures metadata and integrity headers for UploadFile.
 type UploadFileOptions struct {
@@ -72,20 +33,6 @@ type ReplaceFileContentOptions struct {
 	SHA256Hex           string
 }
 
-// CreateDownloadGrantRequest requests a short-lived signed download grant for a file.
-type CreateDownloadGrantRequest struct {
-	Disposition string `json:"disposition"`
-	TTLSeconds  int64  `json:"ttlSeconds"`
-}
-
-// FileDownloadGrant holds a signed download grant token and relative URL.
-type FileDownloadGrant struct {
-	GrantToken  string    `json:"grantToken"`
-	DownloadURL string    `json:"downloadUrl"`
-	Disposition string    `json:"disposition"`
-	ExpiresAt   time.Time `json:"expiresAt"`
-}
-
 // DownloadFileOptions configures optional assertions and authentication for DownloadFile.
 type DownloadFileOptions struct {
 	OrganisationID    string
@@ -99,41 +46,6 @@ type FileDownload struct {
 	ContentType        string
 	ContentDisposition string
 	Metadata           ResponseMetadata
-}
-
-// FileUsageRecord reports organisation storage consumption and package-bounded limits.
-type FileUsageRecord struct {
-	CompanyID       string `json:"companyId"`
-	EnvironmentID   string `json:"environmentId"`
-	OrganisationID  string `json:"organisationId"`
-	UsedBytes       int64  `json:"usedBytes"`
-	FileCount       int64  `json:"fileCount"`
-	MaxBytes        int64  `json:"maxBytes"`
-	MaxFiles        int64  `json:"maxFiles"`
-	PackageMaxBytes int64  `json:"packageMaxBytes"`
-	PackageMaxFiles int64  `json:"packageMaxFiles"`
-}
-
-// SetFileQuotaRequest updates an organisation's storage quota within package bounds.
-type SetFileQuotaRequest struct {
-	MaxBytes int64 `json:"maxBytes"`
-	MaxFiles int64 `json:"maxFiles"`
-}
-
-// LookupIdempotencyKeysRequest queries active files by idempotency key.
-type LookupIdempotencyKeysRequest struct {
-	Keys []string `json:"keys"`
-}
-
-// IdempotencyFileMatch pairs one matched idempotency key with its existing file record.
-type IdempotencyFileMatch struct {
-	IdempotencyKey string     `json:"idempotencyKey"`
-	File           FileRecord `json:"file"`
-}
-
-// LookupIdempotencyKeysResponse holds matched idempotency keys for an organisation.
-type LookupIdempotencyKeysResponse struct {
-	Matches []IdempotencyFileMatch `json:"matches"`
 }
 
 // BulkImportItem describes one local file to import idempotently via BulkImportFiles.
@@ -180,32 +92,16 @@ func (f *FilesClient) UploadFile(
 	if err != nil {
 		return nil, fmt.Errorf("custd: read upload content: %w", err)
 	}
-	q := url.Values{}
-	if opts.Profile != "" {
-		q.Set("profile", opts.Profile)
-	}
-	if opts.Filename != "" {
-		q.Set("filename", opts.Filename)
-	}
-	if opts.DeclaredContentType != "" {
-		q.Set("declaredContentType", opts.DeclaredContentType)
-	}
-	path := filesOrgPath(orgID) + "/files"
-	if encoded := q.Encode(); encoded != "" {
-		path += "?" + encoded
-	}
-	extra := map[string]string{"Content-Type": "application/octet-stream"}
-	if opts.IdempotencyKey != "" {
-		extra["Idempotency-Key"] = opts.IdempotencyKey
-	}
-	if opts.SHA256Hex != "" {
-		extra["X-Content-SHA256"] = opts.SHA256Hex
-	}
-	var out FileRecord
-	if err := filesSendRaw(ctx, f.client, http.MethodPost, path, body, extra, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	return callFor[FileRecord](ctx, f.client, apiCall{
+		surface: filesSurface, method: http.MethodPost, path: "/api/v1/files/organisations/{organisationId}/files",
+		values: []string{orgID},
+		query: url.Values{
+			"profile": queryText(opts.Profile), "filename": queryText(opts.Filename),
+			"declaredContentType": queryText(opts.DeclaredContentType),
+		},
+		headers: map[string]string{idempotencyKeyHeader: opts.IdempotencyKey, "X-Content-SHA256": opts.SHA256Hex},
+		body:    rawBody{"application/octet-stream", body},
+	})
 }
 
 // ReplaceFileContent replaces an existing file's content bytes.
@@ -222,70 +118,14 @@ func (f *FilesClient) ReplaceFileContent(
 	if err != nil {
 		return nil, fmt.Errorf("custd: read replacement content: %w", err)
 	}
-	q := url.Values{}
-	if opts.Filename != "" {
-		q.Set("filename", opts.Filename)
-	}
-	if opts.DeclaredContentType != "" {
-		q.Set("declaredContentType", opts.DeclaredContentType)
-	}
-	path := filesOrgPath(orgID) + "/files/" + url.PathEscape(fileID) + "/content"
-	if encoded := q.Encode(); encoded != "" {
-		path += "?" + encoded
-	}
-	extra := map[string]string{"Content-Type": "application/octet-stream"}
-	if opts.SHA256Hex != "" {
-		extra["X-Content-SHA256"] = opts.SHA256Hex
-	}
-	var out FileRecord
-	if err := filesSendRaw(ctx, f.client, http.MethodPut, path, body, extra, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListFiles lists private files for an organisation with optional profile filter and pagination.
-func (f *FilesClient) ListFiles(
-	ctx context.Context, orgID string, opts ListFilesOptions,
-) (*ListFilesResponse, error) {
-	if strings.TrimSpace(orgID) == "" {
-		return nil, validationErrorf("custd: files list needs an organisation ID")
-	}
-	q := url.Values{}
-	if opts.Profile != "" {
-		q.Set("profile", opts.Profile)
-	}
-	if opts.Limit > 0 {
-		q.Set("limit", strconv.FormatInt(opts.Limit, 10))
-	}
-	if opts.Offset > 0 {
-		q.Set("offset", strconv.FormatInt(opts.Offset, 10))
-	}
-	path := filesOrgPath(orgID) + "/files"
-	if encoded := q.Encode(); encoded != "" {
-		path += "?" + encoded
-	}
-	return filesCallJSON[ListFilesResponse](ctx, f.client, http.MethodGet, path, nil)
-}
-
-// GetFile fetches metadata for one private organisation file.
-func (f *FilesClient) GetFile(ctx context.Context, orgID, fileID string) (*FileRecord, error) {
-	if strings.TrimSpace(orgID) == "" || strings.TrimSpace(fileID) == "" {
-		return nil, validationErrorf("custd: files get needs organisation and file IDs")
-	}
-	path := filesOrgPath(orgID) + "/files/" + url.PathEscape(fileID)
-	return filesCallJSON[FileRecord](ctx, f.client, http.MethodGet, path, nil)
-}
-
-// CreateDownloadGrant creates a short-lived signed download grant for a file.
-func (f *FilesClient) CreateDownloadGrant(
-	ctx context.Context, orgID, fileID string, req CreateDownloadGrantRequest,
-) (*FileDownloadGrant, error) {
-	if strings.TrimSpace(orgID) == "" || strings.TrimSpace(fileID) == "" {
-		return nil, validationErrorf("custd: files grant needs organisation and file IDs")
-	}
-	path := filesOrgPath(orgID) + "/files/" + url.PathEscape(fileID) + "/grants"
-	return filesCallJSON[FileDownloadGrant](ctx, f.client, http.MethodPost, path, req)
+	return callFor[FileRecord](ctx, f.client, apiCall{
+		surface: filesSurface, method: http.MethodPut,
+		path:    "/api/v1/files/organisations/{organisationId}/files/{fileId}/content",
+		values:  []string{orgID, fileID},
+		query:   url.Values{"filename": queryText(opts.Filename), "declaredContentType": queryText(opts.DeclaredContentType)},
+		headers: map[string]string{"X-Content-SHA256": opts.SHA256Hex},
+		body:    rawBody{"application/octet-stream", body},
+	})
 }
 
 // DownloadFile streams a file addressed by a signed download grant token.
@@ -320,55 +160,12 @@ func (f *FilesClient) DownloadFile(
 	return filesOpenStream(ctx, f.client, path, headers, "file download")
 }
 
-// DeleteFile deletes a private organisation file.
-func (f *FilesClient) DeleteFile(ctx context.Context, orgID, fileID string) error {
-	if strings.TrimSpace(orgID) == "" || strings.TrimSpace(fileID) == "" {
-		return validationErrorf("custd: files delete needs organisation and file IDs")
-	}
-	path := filesOrgPath(orgID) + "/files/" + url.PathEscape(fileID)
-	_, _, err := f.client.exchangeChecked(ctx, "files request", &bufferedRequest{
-		Method:  http.MethodDelete,
-		URL:     strings.TrimRight(f.client.config.BaseURL, "/") + path,
-		Headers: f.client.headers(false),
-	})
-	return err
-}
-
-// GetFileUsage fetches storage usage and package limits for an organisation.
-func (f *FilesClient) GetFileUsage(ctx context.Context, orgID string) (*FileUsageRecord, error) {
-	if strings.TrimSpace(orgID) == "" {
-		return nil, validationErrorf("custd: files usage needs an organisation ID")
-	}
-	return filesCallJSON[FileUsageRecord](ctx, f.client, http.MethodGet, filesOrgPath(orgID)+"/usage", nil)
-}
-
-// SetFileQuota updates an organisation's storage quota within package bounds.
-func (f *FilesClient) SetFileQuota(
-	ctx context.Context, orgID string, req SetFileQuotaRequest,
-) (*FileUsageRecord, error) {
-	if strings.TrimSpace(orgID) == "" {
-		return nil, validationErrorf("custd: files quota needs an organisation ID")
-	}
-	return filesCallJSON[FileUsageRecord](ctx, f.client, http.MethodPut, filesOrgPath(orgID)+"/quota", req)
-}
-
 // ExportOrganisationFiles streams an organisation's files as a deterministic .tar.gz archive.
 func (f *FilesClient) ExportOrganisationFiles(ctx context.Context, orgID string) (*FileDownload, error) {
 	if strings.TrimSpace(orgID) == "" {
 		return nil, validationErrorf("custd: files export needs an organisation ID")
 	}
-	return filesOpenStream(ctx, f.client, filesOrgPath(orgID)+"/export", f.client.headers(false), "organisation files export")
-}
-
-// LookupIdempotencyKeys checks which idempotency keys already correspond to active files.
-func (f *FilesClient) LookupIdempotencyKeys(
-	ctx context.Context, orgID string, req LookupIdempotencyKeysRequest,
-) (*LookupIdempotencyKeysResponse, error) {
-	if strings.TrimSpace(orgID) == "" {
-		return nil, validationErrorf("custd: files lookup idempotency needs an organisation ID")
-	}
-	path := filesOrgPath(orgID) + "/files/lookup-idempotency"
-	return filesCallJSON[LookupIdempotencyKeysResponse](ctx, f.client, http.MethodPost, path, req)
+	return filesOpenStream(ctx, f.client, filesAPIBasePath+"/organisations/"+url.PathEscape(orgID)+"/export", f.client.headers(false), "organisation files export")
 }
 
 // BulkImportFiles checks existing idempotency keys in batches of up to 500, skips matches,
@@ -497,54 +294,6 @@ func (f *FilesClient) uploadBulkItem(ctx context.Context, orgID string, item Bul
 		SHA256Hex:           item.SHA256Hex,
 	})
 	return err
-}
-
-func filesOrgPath(orgID string) string {
-	return filesAPIBasePath + "/organisations/" + url.PathEscape(orgID)
-}
-
-func filesCallJSON[T any](
-	ctx context.Context, client *CustdClient, method, path string, payload any,
-) (*T, error) {
-	body, err := encodeRequestBody(payload, "files")
-	if err != nil {
-		return nil, err
-	}
-	_, respBody, err := client.exchangeChecked(ctx, "files request", &bufferedRequest{
-		Method:  method,
-		URL:     strings.TrimRight(client.config.BaseURL, "/") + path,
-		Headers: client.headers(false),
-		Body:    body,
-	})
-	if err != nil {
-		return nil, err
-	}
-	var out T
-	if err := unmarshalResponse(respBody, &out); err != nil {
-		return nil, fmt.Errorf("custd: decode files response: %w", err)
-	}
-	return &out, nil
-}
-
-func filesSendRaw(
-	ctx context.Context, client *CustdClient, method, path string, body []byte, extraHeaders map[string]string, out any,
-) error {
-	_, respBody, err := client.exchangeChecked(ctx, "files request", &bufferedRequest{
-		Method:  method,
-		URL:     strings.TrimRight(client.config.BaseURL, "/") + path,
-		Headers: client.withCredentials(extraHeaders),
-		Body:    body,
-	})
-	if err != nil {
-		return err
-	}
-	if out == nil || len(respBody) == 0 {
-		return nil
-	}
-	if err := unmarshalResponse(respBody, out); err != nil {
-		return fmt.Errorf("custd: decode files response: %w", err)
-	}
-	return nil
 }
 
 func filesOpenStream(

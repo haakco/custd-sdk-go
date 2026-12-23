@@ -2,7 +2,6 @@ package custd
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -15,49 +14,9 @@ const (
 	currentAppPhotoLimit  = 256 * 1024
 )
 
-// CurrentAppProfile is the profile disclosed to the application's signed-in
-// member. Fields report whether the member can edit them. ManagedPhoto means
-// the uploaded photo must be read with the same app profile grant.
-type CurrentAppProfile struct {
-	Fields  []CurrentAppProfileField   `json:"fields"`
-	Address *ApplicationProfileAddress `json:"address,omitempty"`
-	// PhoneNumberVerified is false until Custd can verify a number.
-	PhoneNumberVerified bool `json:"phoneNumberVerified"`
-	ManagedPhoto        bool `json:"managedPhoto,omitempty"`
-}
-
-// CurrentAppProfileField includes whether a field has ever been written.
-// A cleared field remains initialized so importing old app data cannot restore it.
-type CurrentAppProfileField struct {
-	ApplicationProfileField
-	Initialized bool `json:"initialized"`
-}
-
 type CurrentAppProfilePhoto struct {
 	ContentType string
 	Bytes       []byte
-}
-
-func (c *CustdClient) GetCurrentAppProfile(ctx context.Context, token string) (*CurrentAppProfile, error) {
-	return c.currentAppProfile(ctx, token, http.MethodGet, currentAppProfilePath, "", nil)
-}
-
-func (c *CustdClient) UpdateCurrentAppProfile(ctx context.Context, token string, update ApplicationProfileValuesRequest) (*CurrentAppProfile, error) {
-	return c.writeCurrentAppProfile(ctx, token, http.MethodPatch, update)
-}
-
-// InitializeCurrentAppProfile fills only previously uninitialized fields.
-// The response carries the current values, including any concurrent winner.
-func (c *CustdClient) InitializeCurrentAppProfile(ctx context.Context, token string, update ApplicationProfileValuesRequest) (*CurrentAppProfile, error) {
-	return c.writeCurrentAppProfile(ctx, token, http.MethodPost, update)
-}
-
-func (c *CustdClient) writeCurrentAppProfile(ctx context.Context, token, method string, update ApplicationProfileValuesRequest) (*CurrentAppProfile, error) {
-	body, err := json.Marshal(update)
-	if err != nil {
-		return nil, fmt.Errorf("custd: encode application profile update: %w", err)
-	}
-	return c.currentAppProfile(ctx, token, method, currentAppProfilePath, "application/json", body)
 }
 
 func (c *CustdClient) GetCurrentAppProfilePhoto(ctx context.Context, token string) (*CurrentAppProfilePhoto, error) {
@@ -92,10 +51,6 @@ func (c *CustdClient) writeCurrentAppProfilePhoto(ctx context.Context, token, me
 	return c.currentAppProfile(ctx, token, method, currentAppPhotoPath, photo.ContentType, photo.Bytes)
 }
 
-func (c *CustdClient) RemoveCurrentAppProfilePhoto(ctx context.Context, token string) (*CurrentAppProfile, error) {
-	return c.currentAppProfile(ctx, token, http.MethodDelete, currentAppPhotoPath, "", nil)
-}
-
 func (p CurrentAppProfilePhoto) validate() error {
 	if (p.ContentType != "image/png" && p.ContentType != "image/webp") || len(p.Bytes) == 0 || len(p.Bytes) > currentAppPhotoLimit {
 		return validationErrorf("custd: app profile photo must be PNG or WebP and at most 256 KiB")
@@ -124,14 +79,9 @@ func (c *CustdClient) currentAppProfile(ctx context.Context, token, method, path
 }
 
 func (c *CustdClient) requestCurrentAppProfile(ctx context.Context, token, method, path, contentType string, body []byte) (*bufferedResponse, error) {
-	if token == "" || len(strings.Fields(token)) != 1 || strings.TrimSpace(token) != token {
-		return nil, fmt.Errorf("custd: application profile access token is required")
-	}
 	base := c.config.BaseURL
-	origin, err := url.Parse(base)
-	if err != nil || origin.Hostname() == "" || origin.User != nil || origin.RawQuery != "" ||
-		origin.ForceQuery || origin.Fragment != "" || (origin.Path != "" && origin.Path != "/") || !isSecureOrLocalHTTP(base) {
-		return nil, fmt.Errorf("custd: current app profile requires an HTTPS API origin")
+	if err := checkApplicationToken(token, base); err != nil {
+		return nil, err
 	}
 	headers := map[string]string{"Authorization": "Bearer " + token, "X-Custd-Sdk": sdkIdentity}
 	if contentType != "" {
@@ -147,4 +97,17 @@ func (c *CustdClient) requestCurrentAppProfile(ctx context.Context, token, metho
 		return nil, err
 	}
 	return response, nil
+}
+
+// checkApplicationToken refuses a call that has no usable token, or that would send it anywhere but an HTTPS origin.
+func checkApplicationToken(token, base string) error {
+	if token == "" || len(strings.Fields(token)) != 1 || strings.TrimSpace(token) != token {
+		return fmt.Errorf("custd: application profile access token is required")
+	}
+	origin, err := url.Parse(base)
+	if err != nil || origin.Hostname() == "" || origin.User != nil || origin.RawQuery != "" ||
+		origin.ForceQuery || origin.Fragment != "" || (origin.Path != "" && origin.Path != "/") || !isSecureOrLocalHTTP(base) {
+		return fmt.Errorf("custd: current app profile requires an HTTPS API origin")
+	}
+	return nil
 }

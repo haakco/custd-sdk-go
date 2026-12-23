@@ -468,7 +468,7 @@
       },
       "version": 1
     },
-    "kind": "example"
+    "kind": "managed_audit_security"
   },
   "minimal": {
     "definition": {
@@ -493,6 +493,6 @@
       },
       "version": 1
     },
-    "kind": "example"
+    "kind": "managed_audit_security"
   }
 }

@@ -39,7 +39,7 @@ var schemaRegistrySurfaceRows = []surfaceRow{
 		id:   "schema-registry POST /api/v1/schemas/validate",
 		path: "/api/v1/schemas/validate",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Schemas.Validate(context.Background(), EventSchemaCheckRequest{})
+			_, err := e.client.Schemas.Validate(context.Background(), EventSchemaValidateRequest{})
 			return err
 		},
 	},

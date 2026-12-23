@@ -23,14 +23,6 @@ func (r TimePlanCommandRequest) Validate() error {
 	if !validTimePlanCommandType(r.Type) || len(r.Reason) > 500 {
 		return fmt.Errorf("custd: time-plan command type or reason is invalid")
 	}
-	for name, value := range map[string]string{
-		"clientOccurredAt": r.ClientOccurredAt, "boundaryEndsAt": r.BoundaryEndsAt,
-		"scheduledStartsAt": r.ScheduledStartsAt, "scheduledEndsAt": r.ScheduledEndsAt,
-	} {
-		if err := validateOptionalTime(name, value); err != nil {
-			return err
-		}
-	}
 	if r.Type != TimePlanCommandTypeAppendCorrection && (r.Corrected != nil || strings.TrimSpace(r.SupersedesTransitionUUID) != "") {
 		return fmt.Errorf("custd: non-correction command cannot contain correction fields")
 	}
@@ -49,15 +41,15 @@ func (c TimePlanCorrectedCommand) Validate() error {
 	if !validTimePlanCommandType(c.Type) || c.Type == TimePlanCommandTypeAppendCorrection {
 		return fmt.Errorf("custd: corrected time-plan command type is invalid")
 	}
-	return validateRequiredTime("effectiveAt", c.EffectiveAt)
+	if c.EffectiveAt.IsZero() {
+		return fmt.Errorf("custd: time-plan effectiveAt is required")
+	}
+	return nil
 }
 
 func (i TimePlanAnnotationInput) Validate() error {
 	if len(i.Text) > 4_000 {
 		return fmt.Errorf("custd: time-plan annotation text cannot exceed 4000 bytes")
-	}
-	if err := validateOptionalTime("dueDate", i.DueDate); err != nil {
-		return err
 	}
 	switch i.Type {
 	case "note":
@@ -79,7 +71,7 @@ func (i TimePlanAnnotationInput) Validate() error {
 	default:
 		return fmt.Errorf("custd: time-plan annotation type is invalid")
 	}
-	if i.Type != "action" && (i.AssigneeRef != "" || i.DueDate != "" || i.ActionStatus != "") {
+	if i.Type != "action" && (i.AssigneeRef != "" || i.DueDate != nil || i.ActionStatus != "") {
 		return fmt.Errorf("custd: action annotation fields require action type")
 	}
 	return nil
@@ -92,35 +84,14 @@ func (r TimePlanRedactionRequest) Validate() error {
 	return nil
 }
 
-func validateTimePlanSchedule(startsAt, endsAt string) error {
-	if startsAt == "" && endsAt == "" {
+func validateTimePlanSchedule(startsAt, endsAt *time.Time) error {
+	if startsAt == nil && endsAt == nil {
 		return nil
 	}
-	if startsAt == "" || endsAt == "" {
-		return fmt.Errorf("custd: time-plan schedule requires an ordered start and end")
-	}
-	start, startErr := time.Parse(time.RFC3339, startsAt)
-	end, endErr := time.Parse(time.RFC3339, endsAt)
-	if startErr != nil || endErr != nil || !end.After(start) {
+	if startsAt == nil || endsAt == nil || !endsAt.After(*startsAt) {
 		return fmt.Errorf("custd: time-plan schedule requires an ordered start and end")
 	}
 	return nil
-}
-
-func validateOptionalTime(name, value string) error {
-	if value != "" {
-		if _, err := time.Parse(time.RFC3339, value); err != nil {
-			return fmt.Errorf("custd: time-plan %s is invalid", name)
-		}
-	}
-	return nil
-}
-
-func validateRequiredTime(name, value string) error {
-	if value == "" {
-		return fmt.Errorf("custd: time-plan %s is required", name)
-	}
-	return validateOptionalTime(name, value)
 }
 
 func validTimePlanUUID(value string) bool {

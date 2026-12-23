@@ -116,7 +116,7 @@ func run() error {
 		Date:      today,
 		SubClient: scope.Code,
 		Resource:  resource.Code,
-		Limit:     50,
+		Limit:     new(int64(50)),
 	})
 	if err != nil {
 		return fmt.Errorf("query scoped logs: %w", err)

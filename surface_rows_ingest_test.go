@@ -65,7 +65,7 @@ var ingestSurfaceRows = []surfaceRow{
 		id:   "ingest-api GET /api/v1/diagnostics/ingest",
 		path: "/api/v1/diagnostics/ingest",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Ingest.Diagnostics(context.Background(), IngestDiagnosticsIngest)
+			_, err := e.client.Admin.Ingest.IngestDiagnostics(context.Background())
 			return err
 		},
 	},
@@ -73,7 +73,7 @@ var ingestSurfaceRows = []surfaceRow{
 		id:   "ingest-api GET /api/v1/diagnostics/buffers",
 		path: "/api/v1/diagnostics/buffers",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Ingest.Diagnostics(context.Background(), IngestDiagnosticsBuffers)
+			_, err := e.client.Admin.Ingest.BufferDiagnostics(context.Background())
 			return err
 		},
 	},
@@ -81,7 +81,7 @@ var ingestSurfaceRows = []surfaceRow{
 		id:   "ingest-api GET /api/v1/diagnostics/database",
 		path: "/api/v1/diagnostics/database",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Ingest.Diagnostics(context.Background(), IngestDiagnosticsDatabase)
+			_, err := e.client.Admin.Ingest.DatabaseDiagnostics(context.Background())
 			return err
 		},
 	},
@@ -89,7 +89,7 @@ var ingestSurfaceRows = []surfaceRow{
 		id:   "ingest-api GET /api/v1/diagnostics/segments",
 		path: "/api/v1/diagnostics/segments",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Ingest.Diagnostics(context.Background(), IngestDiagnosticsSegments)
+			_, err := e.client.Admin.Ingest.SegmentDiagnostics(context.Background())
 			return err
 		},
 	},
@@ -97,7 +97,7 @@ var ingestSurfaceRows = []surfaceRow{
 		id:   "ingest-api GET /api/v1/diagnostics/reporting",
 		path: "/api/v1/diagnostics/reporting",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Ingest.Diagnostics(context.Background(), IngestDiagnosticsReporting)
+			_, err := e.client.Admin.Ingest.ReportingDiagnostics(context.Background())
 			return err
 		},
 	},

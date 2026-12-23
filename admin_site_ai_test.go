@@ -26,8 +26,8 @@ func TestSiteAIClient(t *testing.T) {
 		settings.Keys[1].RefusalReason != SiteAIKeyNoCredit {
 		t.Fatalf("settings = %+v, %v", settings, err)
 	}
-	settings, err = admin.SiteDomains.SetAISettings(ctx, SiteAISettingsRequest{Mode: SiteAIOwnKey, Provider: SiteAIProviderOpenAI, MonthlyCapUSDMicros: 10_000_000})
-	if err != nil || !settings.OwnKeyAvailable {
+	settings, err = admin.SiteDomains.SetAISettings(ctx, SiteAISettingsRequest{Mode: SiteAIOwnKey, Provider: SiteAIProviderOpenAI, MonthlyCapUSDMicros: new(int64(10_000_000))})
+	if err != nil || !*settings.OwnKeyAvailable {
 		t.Fatalf("updated settings = %+v, %v", settings, err)
 	}
 	until := time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -52,7 +52,7 @@ func TestSiteAIClient(t *testing.T) {
 	}
 	doer.body = string(fixture.TenantUsage)
 	tenant, err := admin.SiteDomains.GetAIUsage(ctx)
-	if err != nil || tenant.MonthlyCapUsedUSDMicros == nil || *tenant.MonthlyCapUsedUSDMicros != 61 || len(tenant.Rows) != 1 || tenant.Rows[0].CapAccountedUSDMicros != 61 || tenant.Rows[0].SamplingProduct != "" {
+	if err != nil || tenant.MonthlyCapUsedUSDMicros != 61 || len(tenant.Rows) != 1 || tenant.Rows[0].CapAccountedUSDMicros != 61 || tenant.Rows[0].SamplingProduct != "" {
 		t.Fatalf("tenant usage = %+v, %v", tenant, err)
 	}
 	doer.body = string(fixture.PlatformUsage)

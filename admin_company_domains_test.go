@@ -21,7 +21,7 @@ func TestCompanyDomainRoutesNameTheActingCompany(t *testing.T) {
 
 	list, err := domains.List(ctx)
 	if err != nil || len(list.Domains) != 2 || list.Domains[0].ProvenBy != CompanyDomainProofMethodDNS ||
-		list.Domains[1].State != CompanyDomainStateUnproven || list.Domains[1].ProvenAt != "" {
+		list.Domains[1].State != CompanyDomainStateUnproven || list.Domains[1].ProvenAt != nil {
 		t.Fatalf("list = %+v, %v", list, err)
 	}
 	doer.status, doer.body = http.StatusCreated, companyDomainFixture(t, "unproven")

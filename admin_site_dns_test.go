@@ -14,8 +14,8 @@ func TestSiteDNSExpectationsSetReadAndClear(t *testing.T) {
 		{"host":"_dmarc.example.com","recordType":"TXT","match":"dmarc","values":[],"result":"pending","observed":null}]}`)
 	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
 	ctx := context.Background()
-	mx := AdminDNSExpectation{Host: "example.com", RecordType: AdminDNSRecordTypeMX, Match: AdminDNSMatchExact, Values: []string{"10 mx.example.net"}}
-	dmarc := AdminDNSExpectation{Host: "_dmarc.example.com", RecordType: AdminDNSRecordTypeTXT, Match: AdminDNSMatchDMARC}
+	mx := AdminDNSExpectation{Host: "example.com", RecordType: AdminDNSExpectationRecordType(AdminDNSRecordTypeMX), Match: AdminDNSMatchExact, Values: []string{"10 mx.example.net"}}
+	dmarc := AdminDNSExpectation{Host: "_dmarc.example.com", RecordType: AdminDNSExpectationRecordType(AdminDNSRecordTypeTXT), Match: AdminDNSMatchDMARC}
 	request := AdminSiteDNSExpectationsRequest{Expectations: []AdminDNSExpectation{mx, dmarc}}
 	if _, err := domains.SetDNSExpectations(ctx, "d-1", request); err != nil {
 		t.Fatal(err)
@@ -25,7 +25,7 @@ func TestSiteDNSExpectationsSetReadAndClear(t *testing.T) {
 		t.Fatalf("expectations = %+v, %v", list, err)
 	}
 	first, second := list.Expectations[0], list.Expectations[1]
-	if !reflect.DeepEqual(first.AdminDNSExpectation, mx) || first.Result != AdminDNSExpectationDifferent ||
+	if first.Host != mx.Host || first.RecordType != mx.RecordType || first.Match != mx.Match || !reflect.DeepEqual(first.Values, mx.Values) || first.Result != AdminDNSExpectationDifferent ||
 		len(first.Observed) != 1 || first.Since == nil || first.CheckedAt == nil {
 		t.Fatalf("mx = %+v", first)
 	}

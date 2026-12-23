@@ -8,7 +8,7 @@
         "enabled": true,
         "eventName": "example",
         "fieldKey": "example",
-        "fieldType": "example",
+        "fieldType": "text",
         "integerValue": 1,
         "maxPerContact": 1,
         "name": "example",

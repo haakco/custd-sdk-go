@@ -70,7 +70,7 @@ func TestParserListWrapsTheBareArrayResponse(t *testing.T) {
 	}
 	// Enabled and revision are newer optional fields; when present they carry the
 	// server's value unchanged.
-	if list.Parsers[0].Enabled == nil || !*list.Parsers[0].Enabled || list.Parsers[0].Revision == nil || *list.Parsers[0].Revision != 3 {
+	if !list.Parsers[0].Enabled || list.Parsers[0].Revision != 3 {
 		t.Fatalf("enabled/revision = %+v/%+v", list.Parsers[0].Enabled, list.Parsers[0].Revision)
 	}
 }
@@ -158,7 +158,7 @@ func TestParserPreviewPostsTheBoundedRequest(t *testing.T) {
 			Pattern: strPtr(`^\S+`), FieldMapping: map[string]string{"client_ip": "context.ip"},
 		},
 		Sample:   "127.0.0.1",
-		MaxLines: 20,
+		MaxLines: new(int64(20)),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -201,7 +201,7 @@ func TestParserFramingRoundTripsAndIsRevisionPinned(t *testing.T) {
 	parser, err := client.Parsers.Create(context.Background(), ParserSaveRequest{
 		Code: "docker", Name: "Docker", ParserType: ParserTypeJSON,
 		TimestampFormat: "2006-01-02T15:04:05Z07:00", FieldMapping: map[string]string{},
-		Framing: &ParserFraming{Type: ParserFramingDockerJSON, MaxRecordBytes: intPtr(262144), MaxLines: intPtr(200)},
+		Framing: &ParserFramingRequest{Type: ParserFramingDockerJSON, MaxRecordBytes: new(int64(262144)), MaxLines: new(int64(200))},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -211,21 +211,21 @@ func TestParserFramingRoundTripsAndIsRevisionPinned(t *testing.T) {
 	if err := json.Unmarshal(doer.requests[0].Body, &body); err != nil {
 		t.Fatal(err)
 	}
-	if string(body["framing"]) != `{"type":"docker-json","maxRecordBytes":262144,"maxLines":200}` {
+	if !sameJSON(string(body["framing"]), `{"type":"docker-json","maxRecordBytes":262144,"maxLines":200}`) {
 		t.Fatalf("framing body = %s", body["framing"])
 	}
-	if parser.Framing == nil || parser.Framing.Type != ParserFramingDockerJSON ||
-		parser.Framing.MaxLines == nil || *parser.Framing.MaxLines != 200 {
+	if parser.Framing.Type != ParserFramingDockerJSON ||
+		parser.Framing.MaxLines != 200 {
 		t.Fatalf("decoded framing = %+v", parser.Framing)
 	}
 	// The revision is what pins the framing; there is no separate framing revision.
-	if parser.Revision == nil || *parser.Revision != 4 {
+	if parser.Revision != 4 {
 		t.Fatalf("revision = %+v", parser.Revision)
 	}
 }
 
 func TestParserRejectsUnsupportedFramingBeforeSending(t *testing.T) {
-	framing := &ParserFraming{Type: "idle"}
+	framing := &ParserFramingRequest{Type: "idle"}
 	cases := []struct {
 		name string
 		call func(*ParserClient) error
@@ -242,9 +242,9 @@ func TestParserRejectsUnsupportedFramingBeforeSending(t *testing.T) {
 			_, err := p.Preview(context.Background(), ParserPreviewRequest{
 				Parser: ParserPreviewDefinition{
 					Code: "x", Name: "x", ParserType: ParserTypeJSON,
-					TimestampFormat: "t", FieldMapping: map[string]string{}, Framing: framing,
+					TimestampFormat: "t", FieldMapping: map[string]string{}, Framing: &ParserPreviewFraming{Type: "idle"},
 				},
-				Sample: "x", MaxLines: 1,
+				Sample: "x", MaxLines: new(int64(1)),
 			})
 			return err
 		}, newCaptureDoer(http.StatusOK, parserPreviewFixture)},
@@ -262,8 +262,6 @@ func TestParserRejectsUnsupportedFramingBeforeSending(t *testing.T) {
 	}
 }
 
-func intPtr(value int) *int { return &value }
-
 func TestParserPreviewDecodesFramingOutcome(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, `{"results":[
 	  {"line":1,"ok":true,"framing":"complete","eventTypeSlug":"access","payload":{}},
@@ -275,9 +273,9 @@ func TestParserPreviewDecodesFramingOutcome(t *testing.T) {
 		Parser: ParserPreviewDefinition{
 			Code: "php", Name: "PHP", ParserType: ParserTypeRegex, Pattern: strPtr(`^\S+`),
 			FieldMapping: map[string]string{},
-			Framing:      &ParserFraming{Type: ParserFramingPHPMultiline},
+			Framing:      &ParserPreviewFraming{Type: ParserFramingPHPMultiline},
 		},
-		Sample: "x", MaxLines: 5,
+		Sample: "x", MaxLines: new(int64(5)),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -293,12 +291,12 @@ func TestParserPreviewDecodesFramingOutcome(t *testing.T) {
 func TestParserFramingRejectsOutOfRangeBounds(t *testing.T) {
 	cases := []struct {
 		name    string
-		framing *ParserFraming
+		framing *ParserFramingRequest
 	}{
-		{"negative bytes", &ParserFraming{Type: ParserFramingDockerJSON, MaxRecordBytes: intPtr(-1)}},
-		{"bytes above hard ceiling", &ParserFraming{Type: ParserFramingDockerJSON, MaxRecordBytes: intPtr(MaxParserFramingRecordBytes + 1)}},
-		{"negative lines", &ParserFraming{Type: ParserFramingPHPMultiline, MaxLines: intPtr(-1)}},
-		{"lines above hard ceiling", &ParserFraming{Type: ParserFramingPHPMultiline, MaxLines: intPtr(MaxParserFramingLines + 1)}},
+		{"negative bytes", &ParserFramingRequest{Type: ParserFramingDockerJSON, MaxRecordBytes: new(int64(-1))}},
+		{"bytes above hard ceiling", &ParserFramingRequest{Type: ParserFramingDockerJSON, MaxRecordBytes: new(int64(MaxParserFramingRecordBytes + 1))}},
+		{"negative lines", &ParserFramingRequest{Type: ParserFramingPHPMultiline, MaxLines: new(int64(-1))}},
+		{"lines above hard ceiling", &ParserFramingRequest{Type: ParserFramingPHPMultiline, MaxLines: new(int64(MaxParserFramingLines + 1))}},
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {

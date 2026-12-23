@@ -97,11 +97,11 @@ func TestSiteHTTPExpectationsSetAndClear(t *testing.T) {
 		`{"checks":{"mode":"uptime","httpExpectations":{"path":"/ready","statusCode":200,"maxResponseMs":750,"json":{"field":"status","value":"ok"}}}}`)
 	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
 	settings := AdminSiteCheckSettings{Mode: AdminSiteCheckModeUptime, HTTPExpectations: &AdminSiteHTTPExpectations{
-		Path: "/ready", StatusCode: 200, MaxResponseMs: 750, JSON: &AdminSiteHTTPJSONExpectation{Field: "status", Value: "ok"},
+		Path: "/ready", StatusCode: new(int64(200)), MaxResponseMs: new(int64(750)), JSON: &AdminSiteHTTPJSONExpectation{Field: "status", Value: "ok"},
 	}}
 	domain, err := domains.SetCheckSettings(context.Background(), "d-1", settings)
 	if err != nil || domain.Checks.HTTPExpectations == nil || domain.Checks.HTTPExpectations.JSON == nil ||
-		domain.Checks.HTTPExpectations.Path != "/ready" || domain.Checks.HTTPExpectations.MaxResponseMs != 750 || domain.Checks.HTTPExpectations.JSON.Value != "ok" {
+		domain.Checks.HTTPExpectations.Path != "/ready" || *domain.Checks.HTTPExpectations.MaxResponseMs != 750 || domain.Checks.HTTPExpectations.JSON.Value != "ok" {
 		t.Fatalf("settings result = %+v, %v", domain, err)
 	}
 	doer.body = `{"checks":{"mode":"uptime"}}`

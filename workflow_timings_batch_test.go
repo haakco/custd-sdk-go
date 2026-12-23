@@ -25,7 +25,7 @@ func (d *workflowBatchDoer) Do(request *fakeRequest) (*fakeResponse, error) {
 	for index, observation := range batch.Observations {
 		accepted := observation.IdempotencyKey != "reject"
 		result.Results = append(result.Results, WorkflowTimingObservationResult{
-			Index: index, Accepted: accepted, IdempotencyKey: observation.IdempotencyKey,
+			Index: int64(index), Accepted: accepted, IdempotencyKey: observation.IdempotencyKey,
 		})
 		if accepted {
 			result.Accepted++
@@ -58,7 +58,7 @@ func TestWorkflowTimingBatchSplitsByBytesAndKeepsGlobalResults(t *testing.T) {
 		t.Fatalf("calls=%d seen=%d accepted=%d rejected=%d", doer.calls, doer.seen, result.Accepted, result.Rejected)
 	}
 	for index, item := range result.Results {
-		if item.Index != index || item.IdempotencyKey != observations[index].IdempotencyKey {
+		if item.Index != int64(index) || item.IdempotencyKey != observations[index].IdempotencyKey {
 			t.Fatalf("result %d lost its input identity: %+v", index, item)
 		}
 	}

@@ -3,8 +3,8 @@
     "allowSupportAutomation": true,
     "areas": [
       {
-        "area": "example",
-        "state": "example"
+        "area": "sites",
+        "state": "allowed"
       }
     ],
     "companySlug": "example"

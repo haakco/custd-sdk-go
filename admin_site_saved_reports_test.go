@@ -27,7 +27,7 @@ func TestSiteSavedReportRoutes(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, siteSavedReportsFixture(t, "savedReportList"))
 	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
 	ctx := context.Background()
-	req := AdminSiteSavedReportRequest{Name: "November client summary", Template: AdminSiteReportTemplateExecutive, Days: 14}
+	req := AdminSiteSavedReportRequest{Name: "November client summary", Template: AdminSiteReportTemplateExecutive, Days: new(int64(14))}
 
 	list, err := domains.ListSavedReports(ctx, "d-1")
 	if err != nil || len(list.Reports) != 2 || list.MaxReports != AdminSiteMaxSavedReports || list.Reports[1].LiveShares != 0 {
@@ -80,7 +80,7 @@ func TestSiteSavedReportShares(t *testing.T) {
 	}
 	doer.status, doer.body = http.StatusCreated, siteSavedReportsFixture(t, "reportShareCreated")
 	created, err := domains.CreateReportShare(ctx, "d-1",
-		AdminSiteReportShareRequest{ExpiresInDays: 14, ReportUUID: "c9f0f895-fb98-4b91-a2f1-2b0d6e3c5a33"})
+		AdminSiteReportShareRequest{ExpiresInDays: new(int64(14)), ReportUUID: "c9f0f895-fb98-4b91-a2f1-2b0d6e3c5a33"})
 	if err != nil || created.Share.ReportUUID == "" || created.Token == "" {
 		t.Fatalf("created = %+v, %v", created, err)
 	}

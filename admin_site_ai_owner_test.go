@@ -39,7 +39,7 @@ func TestSiteAIOwnerSessionRedeemsThenWritesWithBinding(t *testing.T) {
 	if err != nil {
 		t.Fatalf("redeem: %v", err)
 	}
-	settings, err := session.SetSettings(context.Background(), SiteAISettingsRequest{Mode: SiteAIPlatform, MonthlyCapUSDMicros: 5})
+	settings, err := session.SetSettings(context.Background(), SiteAISettingsRequest{Mode: SiteAIPlatform, MonthlyCapUSDMicros: new(int64(5))})
 	if err != nil || settings.Mode != SiteAIPlatform {
 		t.Fatalf("set settings = %+v, %v", settings, err)
 	}

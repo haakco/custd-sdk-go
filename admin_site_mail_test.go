@@ -29,7 +29,7 @@ func TestSiteMailSendersSetCheckAndClear(t *testing.T) {
 		t.Fatalf("server = %+v", server)
 	}
 	if got := sender.Checks[0]; sender.Address != "192.0.2.1" || got.Kind != AdminMailCheckBlocklistPSBL ||
-		got.Result != AdminMailCheckUnknown || got.LastResult != AdminMailCheckPassed || got.Since == nil {
+		got.Result != AdminMailCheckUnknown || got.LastResult != AdminMailCheckLastResult(AdminMailCheckPassed) || got.Since == nil {
 		t.Fatalf("sender = %+v", sender)
 	}
 	doer.body = `{"domainUuid":"d-1","state":"queued","senders":[]}`

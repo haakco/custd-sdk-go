@@ -20,7 +20,7 @@ func TestMachineAccessBlockedRefusalIsTyped(t *testing.T) {
 	}
 	problem := requestErr.Problem
 	want := MachineAccessBlock{
-		Area: MachineAccessReporting, BlockedBy: MachineAccessDecidedByMachine, CompanySlug: "acme", ClientID: "ci-reporting",
+		Area: MachineAccessReporting, BlockedBy: MachineAccessBlockedByMachine, CompanySlug: "acme", ClientID: "ci-reporting",
 	}
 	if problem.Code != ProblemCodeMachineAccessBlocked || problem.MachineAccess == nil || *problem.MachineAccess != want {
 		t.Fatalf("problem = %#v, machineAccess = %#v", problem, problem.MachineAccess)

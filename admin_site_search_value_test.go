@@ -17,7 +17,7 @@ func TestSiteFindingSearchImpactKeepsZeroAndAbsentApart(t *testing.T) {
 	ctx := context.Background()
 
 	impact, err := domains.GetFindingSearchImpact(ctx, "d-1", "f-fixed", 0)
-	if err != nil || impact.Status != AdminSiteSearchImpactMeasured || impact.FixedAt == nil || impact.Before == nil ||
+	if err != nil || impact.Status != AdminSiteFindingImpactStatus(AdminSiteSearchImpactMeasured) || impact.FixedAt == nil || impact.Before == nil ||
 		impact.After.To != "2026-11-12" || len(impact.Sources) != 2 {
 		t.Fatalf("impact = %+v, %v", impact, err)
 	}
@@ -29,7 +29,7 @@ func TestSiteFindingSearchImpactKeepsZeroAndAbsentApart(t *testing.T) {
 	}
 	doer.body = siteSearchValueFixture(t, "findingImpactOpen")
 	open, err := domains.GetFindingSearchImpact(ctx, "d-1", "f-open", AdminSiteSearchImpactMinDays)
-	if err != nil || open.Status != AdminSiteSearchImpactOpen || open.FixedAt != nil || open.Before != nil ||
+	if err != nil || open.Status != AdminSiteFindingImpactStatus(AdminSiteSearchImpactOpen) || open.FixedAt != nil || open.Before != nil ||
 		open.After != nil || len(open.Sources) != 0 {
 		t.Fatalf("open = %+v, %v", open, err)
 	}
@@ -48,7 +48,7 @@ func TestSiteSearchValueGoalsQueryAndAbsentConversions(t *testing.T) {
 		t.Fatalf("value = %+v, %v", value, err)
 	}
 	pricing, blog, old := value.Pages[0], value.Pages[1], value.Pages[2]
-	if pricing.GoalConversions == nil || *pricing.GoalConversions != 9 || pricing.Search.Position != 4.2 ||
+	if pricing.GoalConversions == nil || *pricing.GoalConversions != 9 || *pricing.Search.Position != 4.2 ||
 		blog.GoalConversions == nil || *blog.GoalConversions != 0 ||
 		old.Provider != AdminSiteSearchProviderBing || old.Landings != nil || old.GoalConversions != nil {
 		t.Fatalf("pages = %+v", value.Pages)
@@ -60,7 +60,7 @@ func TestSiteSearchValueGoalsQueryAndAbsentConversions(t *testing.T) {
 		t.Fatalf("unavailable = %+v, %v", unavailable, err)
 	}
 	assertSiteRequests(t, doer.requests, []string{
-		"GET " + siteTestBase + "/search-value?goal=signup&goal=purchase",
+		"GET " + siteTestBase + "/search-value?goal=signup%2Cpurchase",
 		"GET " + siteTestBase + "/search-value?days=7&goal=signup",
 	})
 }

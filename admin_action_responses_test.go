@@ -50,7 +50,7 @@ func TestImpersonationStopAndTerminateDecodeSessionState(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", state, err)
 		}
-		if got.SessionUUID != "s1" || got.State != state {
+		if got.SessionUUID != "s1" || string(got.State) != state {
 			t.Fatalf("%s: got %+v", state, got)
 		}
 	}
@@ -70,8 +70,8 @@ func TestGetScheduledTaskDecodesTaskAndRuns(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetScheduledTask: %v", err)
 	}
-	if detail.Task.TaskName != "compaction" || detail.Task.LatestRun == nil || detail.Task.LatestRun.JobsCompacted != 3 ||
-		len(detail.Runs) != 1 || detail.Runs[0].RunUUID != "r1" || detail.Runs[0].JobsCompacted != 3 {
+	if detail.Task.TaskName != "compaction" || detail.Task.LatestRun == nil || *detail.Task.LatestRun.JobsCompacted != 3 ||
+		len(detail.Runs) != 1 || detail.Runs[0].RunUUID != "r1" || *detail.Runs[0].JobsCompacted != 3 {
 		t.Fatalf("detail = %+v", detail)
 	}
 }
@@ -80,20 +80,21 @@ func TestGetScheduledTaskDecodesTaskAndRuns(t *testing.T) {
 // run the server wraps in a {run} envelope.
 func TestScheduledTaskRunActionsUnwrapTheRun(t *testing.T) {
 	body := `{"run":{"runUuid":"r1","taskName":"compaction","status":"queued","scheduledFor":"2026-11-20T06:00:00Z"}}`
-	actions := map[string]func(*SystemAdminClient) (*ScheduledTaskRun, ResponseMetadata, error){
-		"run": func(c *SystemAdminClient) (*ScheduledTaskRun, ResponseMetadata, error) {
+	actions := map[string]func(*SystemAdminClient) (*ScheduledTaskRunResponse, ResponseMetadata, error){
+		"run": func(c *SystemAdminClient) (*ScheduledTaskRunResponse, ResponseMetadata, error) {
 			return c.RunScheduledTask(context.Background(), "compaction")
 		},
-		"retry": func(c *SystemAdminClient) (*ScheduledTaskRun, ResponseMetadata, error) {
+		"retry": func(c *SystemAdminClient) (*ScheduledTaskRunResponse, ResponseMetadata, error) {
 			return c.RetryScheduledTaskRun(context.Background(), "r0")
 		},
 	}
 	for name, action := range actions {
 		client := newAdminTestClient(t, newCaptureDoer(http.StatusAccepted, body), "http://localhost:8080")
-		run, _, err := action(client.Admin.System)
+		answer, _, err := action(client.Admin.System)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
+		run := answer.Run
 		if run.RunUUID != "r1" || run.TaskName != "compaction" || run.Status != "queued" {
 			t.Fatalf("%s: run = %+v, want the enveloped run", name, run)
 		}
@@ -105,12 +106,12 @@ func TestScheduledTaskRunForceSendsExplicitRequest(t *testing.T) {
 		`{"run":{"runUuid":"r1","taskName":"compaction","status":"queued","scheduledFor":"2026-11-20T06:00:00Z"}}`)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 	run, _, err := client.Admin.System.RunScheduledTaskWithOptions(context.Background(), "compaction",
-		&ScheduledTaskRunRequest{Force: true})
-	if err != nil || run.RunUUID != "r1" {
+		ScheduledTaskRunRequest{Force: new(true)})
+	if err != nil || run.Run.RunUUID != "r1" {
 		t.Fatalf("forced run = %+v, err = %v", run, err)
 	}
 	var sent ScheduledTaskRunRequest
-	if err := json.Unmarshal(doer.requests[0].Body, &sent); err != nil || !sent.Force {
+	if err := json.Unmarshal(doer.requests[0].Body, &sent); err != nil || !*sent.Force {
 		t.Fatalf("request = %+v, err = %v", sent, err)
 	}
 }
@@ -119,10 +120,10 @@ func TestRLSPlanCreationSendsIdempotencyKey(t *testing.T) {
 	doer := newCaptureDoer(http.StatusCreated, `{"planUuid":"test-plan"}`)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 	request := RLSPlanRequest{}
-	if _, err := client.Admin.RLS.CreatePlanWithIdempotencyKey(context.Background(), request, ""); err == nil {
+	if _, err := client.Admin.RLS.CreatePlan(context.Background(), request, ""); err == nil {
 		t.Fatal("plan creation accepted an empty idempotency key")
 	}
-	if _, err := client.Admin.RLS.CreatePlanWithIdempotencyKey(context.Background(), request, "repeat-key"); err != nil {
+	if _, err := client.Admin.RLS.CreatePlan(context.Background(), request, "repeat-key"); err != nil {
 		t.Fatal(err)
 	}
 	if len(doer.requests) != 1 || doer.requests[0].Header("Idempotency-Key") != "repeat-key" {

@@ -8,18 +8,6 @@ import (
 	"strings"
 )
 
-// CampaignContactCSVRefusal identifies a physical CSV row and an optional field.
-type CampaignContactCSVRefusal struct {
-	Row    int    `json:"row"`
-	Field  string `json:"field,omitempty"`
-	Reason string `json:"reason"`
-}
-
-type CampaignContactCSVImport struct {
-	Imported int                         `json:"imported"`
-	Refusals []CampaignContactCSVRefusal `json:"refusals"`
-}
-
 type CampaignContactCSVExport struct {
 	Content   []byte
 	NextAfter string
@@ -75,7 +63,7 @@ func (c *CampaignEmailAdminClient) ExportContactsCSV(
 }
 
 func (c *CampaignEmailAdminClient) contactsCSVURL(companySlug string) string {
-	return strings.TrimRight(c.admin.client.config.BaseURL, "/") + "/api/v1" + campaignContactsPath + url.PathEscape(companySlug)
+	return strings.TrimRight(c.admin.client.config.BaseURL, "/") + "/api/v1/campaign-email/contacts/" + url.PathEscape(companySlug)
 }
 
 func (c *CampaignEmailAdminClient) exchangeContactsCSV(ctx context.Context, request *bufferedRequest) (*bufferedResponse, error) {

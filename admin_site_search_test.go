@@ -31,8 +31,8 @@ func TestSiteSearchOperationsSendTheirRoutesAndDecode(t *testing.T) {
 	}
 	if len(performance.Connections) != 1 || performance.Connections[0].Status != AdminSiteSearchConnectionActive ||
 		performance.Connections[0].LastImportedAt == nil || len(performance.Sources) != 1 ||
-		performance.Sources[0].Totals.Clicks != 42 || performance.Sources[0].Totals.Position != 8.4 ||
-		len(performance.TopPages) != 1 || performance.TopPages[0].Totals.Position != 0 ||
+		performance.Sources[0].Totals.Clicks != 42 || *performance.Sources[0].Totals.Position != 8.4 ||
+		len(performance.TopPages) != 1 || performance.TopPages[0].Totals.Position != nil ||
 		len(performance.TopQueries) != 1 || performance.TopQueries[0].Key != "example shop" {
 		t.Fatalf("performance = %+v", performance)
 	}

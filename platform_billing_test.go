@@ -36,12 +36,23 @@ func platformBillingClient(t *testing.T, body string) (*StorefrontClient, *captu
 }
 
 func TestEveryBillingCallNamesTheActingCompanyOnce(t *testing.T) {
+	// The seller's machine and the platform's own capacity offer act for no company, so these routes read none.
+	companyless := []string{
+		"billing GET /api/v1/billing/storefronts/{storefront}/purchase-handoffs/{handoff}",
+		"billing POST /api/v1/billing/storefronts/{storefront}/capacity-offers",
+		"billing POST /api/v1/billing/storefronts/{storefront}/purchase-handoffs",
+		"billing POST /api/v1/billing/storefronts/{storefront}/purchase-handoffs/{handoff}/cancel",
+	}
 	for _, row := range allSurfaceRows() {
 		if !strings.HasPrefix(row.id, "billing ") {
 			continue
 		}
-		if got := surfaceQuerySent(t, row)[companySlugQueryParameter]; !slices.Equal(got, []string{"acme"}) {
-			t.Errorf("%s: companySlug = %v, want acme once", row.id, got)
+		want := []string{"acme"}
+		if slices.Contains(companyless, row.id) {
+			want = nil
+		}
+		if got := surfaceQuerySent(t, row)[companySlugQueryParameter]; !slices.Equal(got, want) {
+			t.Errorf("%s: companySlug = %v, want %v", row.id, got, want)
 		}
 		env := newSurfaceEnv(t, `{}`)
 		_ = row.call(env)

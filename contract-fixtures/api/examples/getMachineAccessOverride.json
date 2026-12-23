@@ -2,8 +2,8 @@
   "maximal": {
     "areas": [
       {
-        "area": "example",
-        "state": "example"
+        "area": "sites",
+        "state": "allowed"
       }
     ],
     "clientId": "example",

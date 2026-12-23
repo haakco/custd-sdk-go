@@ -247,7 +247,7 @@ func TestAuthProjectIssueInvitationReturnsOneTimeLink(t *testing.T) {
 	assertAuthProjectRequest(t, doer.requests[0], http.MethodPost,
 		"http://localhost:8080/api/v1/admin/auth-projects/project-1/environments/environment-1/invitations",
 		authProjectOwningUser, "idem-invite")
-	if issued.InviteURL != "https://auth.example.com/invite/abc" || !issued.Invitation.Delivered {
+	if issued.InviteURL != "https://auth.example.com/invite/abc" || !*issued.Invitation.Delivered {
 		t.Fatalf("issued = %+v", issued)
 	}
 }

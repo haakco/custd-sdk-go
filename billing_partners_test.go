@@ -6,6 +6,8 @@ import (
 	"time"
 )
 
+const billingPartnersPath = "/api/v1/billing/partners"
+
 func TestStorefrontPartnerInvitationUsesScopedBody(t *testing.T) {
 	const baseURL = "https://store.example"
 	doer := newCaptureDoer(http.StatusOK, `{"sellerCompanyName":"Fixture Seller"}`)

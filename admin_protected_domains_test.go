@@ -70,7 +70,7 @@ func TestProtectedDomainSyncChangesCarryTheStaffReference(t *testing.T) {
 
 	added, err := sync.Add(context.Background(),
 		ProtectedDomainSyncAddRequest{Name: "absa.co.za", Reason: "Bank", StaffReference: "staff-1"})
-	if err != nil || added.Source != ProtectedDomainSourceOperator || added.CreatedAt == "" {
+	if err != nil || added.Source != ProtectedDomainSourceOperator || added.CreatedAt.IsZero() {
 		t.Fatalf("added = %+v, %v", added, err)
 	}
 	doer.status, doer.body = http.StatusConflict, protectedDomainFixture(t, "rankingProblem")

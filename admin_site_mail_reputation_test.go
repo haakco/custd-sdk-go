@@ -46,7 +46,7 @@ func TestSiteMailPostmasterAddAndRead(t *testing.T) {
 	polledAt := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
 	if _, err := domains.AddMailPostmasterReading(ctx, "d-1", AdminSitePostmasterReadingRequest{
 		MetricDate: "2026-12-11",
-		Status:     AdminSitePostmasterStatusOK,
+		Status:     AdminSitePostmasterDayStatus(AdminSitePostmasterStatusOK),
 		SpamRate:   &rate,
 		PolledAt:   polledAt,
 	}); err != nil {

@@ -98,7 +98,7 @@ func predictionCreateDefinitionWireCase() predictionWireCase {
 			}
 			if definition.ActiveVersionUUID != "version-active" ||
 				definition.CandidateVersionUUID != "version-candidate" ||
-				definition.CandidateVersionCount != 2 {
+				*definition.CandidateVersionCount != 2 {
 				t.Fatalf("version state = %+v", definition)
 			}
 		},

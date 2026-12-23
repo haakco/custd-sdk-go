@@ -40,7 +40,7 @@ func snapshotErrorWithRoot(request CaptureExceptionRequest, repoRoot string) Err
 		internal := strings.HasPrefix(frame.Function, "github.com/haakco/custd-sdk-go/v3.") && (base == "error_capture.go" || base == "error_capture_snapshot.go" || base == "error_capture_reporter.go")
 		relPath, fn := normalizeGoFrame(frame.File, frame.Function, normalizedRoot)
 		if !internal && validFramePath(relPath) && frame.Line > 0 && frame.Line <= 1000000 {
-			frames = append(frames, ErrorCaptureFrame{Filename: relPath, Function: fn, Lineno: frame.Line})
+			frames = append(frames, ErrorCaptureFrame{Filename: relPath, Function: fn, Lineno: int64(frame.Line)})
 		}
 		if !more {
 			break

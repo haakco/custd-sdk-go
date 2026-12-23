@@ -100,8 +100,8 @@ func TestMeasurementCalibrationExerciseCreateUsesAdminAPI(t *testing.T) {
 		MeasurementCalibrationExerciseCreate{
 			Question:    "Will checkout launch by target date?",
 			Confidence:  80,
-			LowerBound:  70,
-			UpperBound:  110,
+			LowerBound:  new(float64(70)),
+			UpperBound:  new(float64(110)),
 			ActualValue: &actualValue,
 			Contained:   &contained,
 			ResolvedAt:  "2026-08-31T00:00:00Z",
@@ -132,15 +132,15 @@ func TestMeasurementDecisionModelCreateUsesAdminAPI(t *testing.T) {
 			Choices: []MeasurementDecisionChoice{{
 				ChoiceCode: "ship",
 				Name:       "Ship",
-				Expression: &MeasurementDecisionExpression{Kind: "variable", VariableCode: "conversion-rate"},
+				Expression: MeasurementDecisionExpression{Kind: "variable", VariableCode: "conversion-rate"},
 			}},
 			Variables: []MeasurementDecisionVariable{{
 				VariableCode:     "conversion-rate",
 				Name:             "Conversion rate",
 				UnitSlug:         "percent",
 				DistributionSlug: "normal",
-				Parameters:       map[string]any{"mean": 10, "stddev": 2},
-				MeasurementCost:  1,
+				Parameters:       MeasurementDecisionDistributionParameters{Mean: new(10.0), StdDev: new(2.0)},
+				MeasurementCost:  new(float64(1)),
 			}},
 		},
 	)
@@ -168,7 +168,7 @@ func TestMeasurementForecastRunUsesAnalyticsAPI(t *testing.T) {
 	forecast, err := client.Measurement.Projects.RunForecast(
 		context.Background(),
 		"checkout-runway",
-		MeasurementForecastRunRequest{Seed: 770501, SampleCount: 2000},
+		MeasurementForecastRunRequest{Seed: new(int64(770501)), SampleCount: new(int64(2000))},
 	)
 	if err != nil {
 		t.Fatalf("RunForecast returned error: %v", err)
@@ -189,7 +189,7 @@ func TestMeasurementDecisionSimulationUsesAnalyticsAPI(t *testing.T) {
 		context.Background(),
 		"checkout-runway",
 		"launch-choice",
-		MeasurementSimulationRunRequest{Seed: 770501, SampleCount: 2000},
+		MeasurementSimulationRunRequest{Seed: new(int64(770501)), SampleCount: new(int64(2000))},
 	)
 	if err != nil {
 		t.Fatalf("RunDecisionSimulation returned error: %v", err)
@@ -234,7 +234,7 @@ func measurementBulkRequest(count int) MeasurementObservationBulkRequest {
 	for i := range rows {
 		rows[i] = MeasurementObservationInput{
 			SeriesUUID: "checkout-completions",
-			ObservedAt: "2026-07-01T00:00:00Z",
+			ObservedAt: testTime("2026-07-01T00:00:00Z"),
 			Value:      42,
 		}
 	}

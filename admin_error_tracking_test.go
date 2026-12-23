@@ -62,7 +62,7 @@ func TestErrorTrackingSiteAndEnvironmentRoutes(t *testing.T) {
 	if err != nil || len(sugg.Suggestions) != 1 || sugg.Suggestions[0].Candidates[0].Score != 90 {
 		t.Fatalf("ListAppLinkSuggestions = (%+v, %v)", sugg, err)
 	}
-	if _, err := client.Admin.Sites.SetErrorMessageCapture(ctx, "acme", "site-1", ErrorMessageCaptureRequest{Enabled: true}); err != nil {
+	if _, err := client.Admin.Sites.SetErrorMessageCapture(ctx, "acme", "site-1", ErrorMessageCaptureRequest{Enabled: new(true)}); err != nil {
 		t.Fatalf("SetErrorMessageCapture: %v", err)
 	}
 	ensured, err := client.Admin.ErrorIssues.EnsureEnvironmentServerErrorSite(ctx, "acme", "env-1")
@@ -73,18 +73,18 @@ func TestErrorTrackingSiteAndEnvironmentRoutes(t *testing.T) {
 	if err != nil || rotated.WriteKey != "site_pk_rotated" {
 		t.Fatalf("RotateEnvironmentServerErrorSiteKey = (%+v, %v)", rotated, err)
 	}
-	if _, err := client.Admin.ErrorIssues.SetEnvironmentServerErrorSiteEnabled(ctx, "acme", "env-1", ServerErrorSiteEnabledRequest{Enabled: false}); err != nil {
+	if _, err := client.Admin.ErrorIssues.SetEnvironmentServerErrorSiteEnabled(ctx, "acme", "env-1", ServerErrorSiteEnabledRequest{Enabled: new(false)}); err != nil {
 		t.Fatalf("SetEnvironmentServerErrorSiteEnabled: %v", err)
 	}
 	alerts, err := client.Admin.ErrorIssues.GetEnvironmentAlertRecipients(ctx, "acme", "env-1")
 	if err != nil || alerts.EnvironmentID != "env-1" || len(alerts.Recipients) != 1 {
 		t.Fatalf("GetEnvironmentAlertRecipients = (%+v, %v)", alerts, err)
 	}
-	updatedAlerts, err := client.Admin.ErrorIssues.SetEnvironmentAlertRecipients(ctx, "acme", "env-1", EnvironmentAlertRecipientsRequest{MemberUUIDs: []string{"u-1"}})
+	updatedAlerts, err := client.Admin.ErrorIssues.SetEnvironmentAlertRecipients(ctx, "acme", "env-1", AdminSiteAlertDestinationRequest{MemberUUIDs: []string{"u-1"}})
 	if err != nil || len(updatedAlerts.Recipients) != 1 {
 		t.Fatalf("SetEnvironmentAlertRecipients = (%+v, %v)", updatedAlerts, err)
 	}
-	capture, err := client.Admin.ErrorIssues.SetEnvironmentErrorMessageCapture(ctx, "acme", "env-1", ErrorMessageCaptureRequest{Enabled: true})
+	capture, err := client.Admin.ErrorIssues.SetEnvironmentErrorMessageCapture(ctx, "acme", "env-1", ErrorMessageCaptureRequest{Enabled: new(true)})
 	if err != nil || capture.UpdatedCount != 2 {
 		t.Fatalf("SetEnvironmentErrorMessageCapture = (%+v, %v)", capture, err)
 	}

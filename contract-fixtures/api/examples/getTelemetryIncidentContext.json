@@ -1,7 +1,6 @@
 {
   "maximal": {
     "anchor": "example",
-    "codeEvidence": {},
     "dependencies": [
       {
         "callCount": 1,

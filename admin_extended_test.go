@@ -37,9 +37,9 @@ func TestPrivacyAdminClientLifecycle(t *testing.T) {
 
 	doer.body = `{"companySlug":"acme","applyMode":"at_ingestion","enabled":true,` +
 		`"rules":[{"fieldPath":"payload.email","action":"remove","enabled":true}]}`
-	updated, err := client.Admin.Privacy.SetRules(context.Background(), PrivacyRules{
-		CompanySlug: "acme", ApplyMode: "at_ingestion", Enabled: true,
-		Rules: []PrivacyRule{{FieldPath: "payload.email", Action: "remove", Enabled: true}},
+	updated, err := client.Admin.Privacy.SetRules(context.Background(), PrivacyRulesReplaceRequest{
+		CompanySlug: "acme", ApplyMode: "at_ingestion", Enabled: new(true),
+		Rules: []PrivacyRule{{FieldPath: "payload.email", Action: "remove", Enabled: new(true)}},
 	})
 	if err != nil {
 		t.Fatalf("SetRules error: %v", err)
@@ -157,7 +157,7 @@ func TestStorageAlertAdminClientLifecycle(t *testing.T) {
 	created, err := client.Admin.StorageAlerts.CreateRule(context.Background(), "acme", StorageAlertRuleCreateRequest{
 		Metric:           "ingest_bytes",
 		ThresholdPercent: 90,
-		Enabled:          true,
+		Enabled:          new(true),
 	})
 	if err != nil {
 		t.Fatalf("CreateRule error: %v", err)
@@ -197,7 +197,7 @@ func TestAuditAdminClientLifecycle(t *testing.T) {
 		list.Events[0].Details["safe"] != "value" {
 		t.Fatalf("safe event = %+v", list.Events[0])
 	}
-	if list.CoverageBeginsAt != "2026-07-01T00:00:00Z" || list.Retention.EventMaxAgeSeconds != 31536000 {
+	if list.CoverageBeginsAt == nil || !list.CoverageBeginsAt.Equal(testTime("2026-07-01T00:00:00Z")) || list.Retention.EventMaxAgeSeconds != 31536000 {
 		t.Fatalf("audit disclosures = %+v", list)
 	}
 	if doer.requests[0].URL != "http://localhost:8080/api/v1/admin/audit/events?limit=50&resourceId=prod-1&resourceType=producer" {
@@ -272,7 +272,7 @@ func TestOffboardingAdminClientLifecycle(t *testing.T) {
 
 	sched, err := client.Admin.Offboarding.Schedule(context.Background(), OffboardingScheduleRequest{
 		TenantSlug:      "acme",
-		EffectiveAt:     "2026-08-23T00:00:00Z",
+		EffectiveAt:     testTime("2026-08-23T00:00:00Z"),
 		GracePeriodDays: 7,
 		Reason:          "client request",
 		Status:          "scheduled",
@@ -332,8 +332,8 @@ func TestOffboardingAdminClientLifecycle(t *testing.T) {
 	doer.status = http.StatusAccepted
 	doer.body = `{"requestUuid":"req-1","state":"preview","requestedAt":"2026-07-23T12:00:00Z"}`
 	created, err := client.Admin.Offboarding.RequestOffboarding(context.Background(), OffboardingRequestCreate{
-		Confirmation: "acme", IdempotencyKey: "acme-offboarding-1",
-	})
+		Confirmation: "acme",
+	}, "acme-offboarding-1")
 	if err != nil {
 		t.Fatalf("RequestOffboarding error: %v", err)
 	}

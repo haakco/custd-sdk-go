@@ -115,7 +115,7 @@ func TestWorkflowTimingConformanceFailsClosedOnAPartialBatch(t *testing.T) {
 
 	result, err := client.Admin.WorkflowTimings.Append(context.Background(), "acme", WorkflowTimingObservation{
 		WorkflowKey: "hosting.reconcile", ExternalRunID: "op-20260922-42", IdempotencyKey: "k",
-		Fact: WorkflowTimingFact{Kind: "run_started", OccurredAt: "2026-09-22T10:00:00Z"},
+		Fact: WorkflowTimingFact{Kind: "run_started", OccurredAt: testTime("2026-09-22T10:00:00Z")},
 	})
 	if err != nil {
 		t.Fatalf("Append returned error: %v", err)
@@ -156,7 +156,7 @@ func TestWorkflowTimingConformanceReadsARunWithPendingFacts(t *testing.T) {
 	if len(run.Attempts) != 2 || run.Attempts[0].StepKey != "foundation" || run.Attempts[0].State != "completed" {
 		t.Fatalf("attempts = %+v", run.Attempts)
 	}
-	if run.Attempts[1].FinishedAt != "" {
+	if run.Attempts[1].FinishedAt != nil {
 		t.Fatalf("an open attempt reported a finish time: %+v", run.Attempts[1])
 	}
 	if !run.ProjectionStatus.Behind() || run.ProjectionStatus.NextAction != "rebuild" {
@@ -182,7 +182,7 @@ func TestWorkflowTimingConformanceKeepsColdStartDistinctFromReady(t *testing.T) 
 	if coldStart.Run.BaselineMS != 600000 || coldStart.Run.SampleCount != 0 {
 		t.Fatalf("cold start baseline = %+v", coldStart.Run)
 	}
-	if coldStart.GeneratedAt == "" || coldStart.Run.EvidenceWindowFrom == "" {
+	if coldStart.GeneratedAt.IsZero() || coldStart.Run.EvidenceWindowFrom.IsZero() {
 		t.Fatalf("prediction provenance is incomplete: %+v", coldStart)
 	}
 

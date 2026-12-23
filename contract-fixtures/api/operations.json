@@ -2,13 +2,17 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "ee8f6fc0870bd43a47c2b14d98a07ceecf796b58db3c6f0dad4cb81bd8494ec6",
-      "analytics-api.openapi.yaml": "4f3f916e8afe054ad004ca7b6babc977c3bc13a9c8adcfdfbfe785af2e993df4",
-      "api-operations.json": "cb93f977d5f119c6e9efab67fb0b8036b8bee8e84aee44c2af12e0c7ae308007",
-      "files-api.openapi.yaml": "8c1a0371c365dbfa987395cde1e15bba0df04067f962db4b5be4a72c392ea28b",
-      "notification-api.openapi.yaml": "5551cf10e1946e28832ee1a70090bdfa4ce26977a299446842bdcbd264501595",
-      "processing-api.openapi.yaml": "819f65a6ab1cfd6555a2119fb88d948960427c983d893ed5c9e924eb505e717b",
-      "project-secrets.openapi.yaml": "8892ef495ceb2d9a0df3bb3d4fbf4809192deb8e08216516e23acbcc2094042f"
+      "admin-api.openapi.yaml": "177e4eb615a34f9baa49c660f942e8e8d9d238d31778e824c5c5762f102481e3",
+      "analytics-api.openapi.yaml": "54ace340733b40d946dd7b94bdd7c26d139ee13364dc7f97b07d53f04c442703",
+      "api-operations.json": "18a6868559b8efd3b0061113bfa5d807e8d55f56a40cb935311de25348e03855",
+      "billing.openapi.yaml": "01891ffcc68b38c12fb4247c6408e4ad5225e6eebc92fb9ff2fce0928526866d",
+      "files-api.openapi.yaml": "3ad0e02d8b3a041eaa1782d5e395fe420502e9938e93b9449e5e3987b5188463",
+      "ingest-api.openapi.yaml": "8bd48181159b7f26d422da48573292b874de4dd92adef67ba8cf50dee8fc83aa",
+      "notification-api.openapi.yaml": "2dc388607e268c8fd0d5e335ae4d301371ab5e5f19e143dd162848ef77352817",
+      "processing-api.openapi.yaml": "d31a3749a60198f53be222f7c594bcb55534a2d480da7148e40b15a13c90be16",
+      "project-secrets.openapi.yaml": "576e383a3f9523f5138d5641f0238711752270eec127a163a97101f8fb029df7",
+      "schema-registry.openapi.yaml": "588fb96356ab64b7e633334170309abdfed5349b3ef4146f63aa5988f7bf6f7d",
+      "support-api.openapi.yaml": "cb90aced81dfaa43705a9b8e87327f233244d1eb5c097fbe6d7359356f584bd8"
     }
   },
   "operations": [
@@ -319,7 +323,7 @@
         },
         {
           "name": "source",
-          "required": false
+          "required": true
         }
       ],
       "example": "examples/revokePrivacyConsent.json"
@@ -458,7 +462,13 @@
       "method": "DELETE",
       "path": "/api/v1/domains/{domainUuid}",
       "sdk": "required",
-      "operationId": "deleteCompanyDomain"
+      "operationId": "deleteCompanyDomain",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/domains/{domainUuid}/approval",
@@ -467,6 +477,12 @@
       "path": "/api/v1/domains/{domainUuid}/approval",
       "sdk": "required",
       "operationId": "withdrawCompanyDomainApproval",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/withdrawCompanyDomainApproval.json"
     },
     {
@@ -548,6 +564,12 @@
       "path": "/api/v1/site-domains/ai-settings/keys/{keyUuid}",
       "sdk": "required",
       "operationId": "removeSiteAIKey",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/removeSiteAIKey.json"
     },
     {
@@ -2399,6 +2421,12 @@
       "path": "/api/v1/admin/storage-usage",
       "sdk": "required",
       "operationId": "listStorageUsage",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/listStorageUsage.json"
     },
     {
@@ -3185,6 +3213,12 @@
       "path": "/api/v1/domains",
       "sdk": "required",
       "operationId": "listCompanyDomains",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/listCompanyDomains.json"
     },
     {
@@ -3194,6 +3228,12 @@
       "path": "/api/v1/domains/{domainUuid}",
       "sdk": "required",
       "operationId": "getCompanyDomain",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/getCompanyDomain.json"
     },
     {
@@ -3203,6 +3243,12 @@
       "path": "/api/v1/domains/{domainUuid}/take-over",
       "sdk": "required",
       "operationId": "previewCompanyDomainTakeover",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/previewCompanyDomainTakeover.json"
     },
     {
@@ -3467,6 +3513,12 @@
       "path": "/api/v1/site-domains/ai-settings",
       "sdk": "required",
       "operationId": "getSiteAISettings",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/getSiteAISettings.json"
     },
     {
@@ -3476,6 +3528,12 @@
       "path": "/api/v1/site-domains/ai-usage",
       "sdk": "required",
       "operationId": "getSiteAITenantUsage",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/getSiteAITenantUsage.json"
     },
     {
@@ -4201,6 +4259,12 @@
       "path": "/api/v1/site-domains/{domainUuid}/moves/{moveUuid}",
       "sdk": "required",
       "operationId": "getSiteDomainMove",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/getSiteDomainMove.json"
     },
     {
@@ -4995,6 +5059,12 @@
       "path": "/api/v1/admin/event-types/{slug}",
       "sdk": "required",
       "operationId": "updateEventType",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "body": [
         {
           "name": "retentionDays",
@@ -7762,6 +7832,20 @@
       "path": "/api/v1/admin/offboarding/requests/{requestUuid}/execute",
       "sdk": "required",
       "operationId": "executeOffboarding",
+      "body": [
+        {
+          "name": "waiver_reason",
+          "required": false
+        },
+        {
+          "name": "waiver_role",
+          "required": false
+        },
+        {
+          "name": "waiver_timestamp",
+          "required": false
+        }
+      ],
       "example": "examples/executeOffboarding.json"
     },
     {
@@ -9411,6 +9495,12 @@
       "path": "/api/v1/domains",
       "sdk": "required",
       "operationId": "createCompanyDomain",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "body": [
         {
           "name": "name",
@@ -9430,6 +9520,12 @@
       "path": "/api/v1/domains/{domainUuid}/approval",
       "sdk": "required",
       "operationId": "approveCompanyDomain",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/approveCompanyDomain.json"
     },
     {
@@ -9439,6 +9535,12 @@
       "path": "/api/v1/domains/{domainUuid}/check",
       "sdk": "required",
       "operationId": "checkCompanyDomain",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/checkCompanyDomain.json"
     },
     {
@@ -9448,6 +9550,12 @@
       "path": "/api/v1/domains/{domainUuid}/take-over",
       "sdk": "required",
       "operationId": "takeOverCompanyDomain",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/takeOverCompanyDomain.json"
     },
     {
@@ -9817,6 +9925,12 @@
       "path": "/api/v1/site-domains/ai-settings/keys",
       "sdk": "required",
       "operationId": "addSiteAIKey",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "body": [
         {
           "name": "activeFrom",
@@ -9844,6 +9958,12 @@
       "path": "/api/v1/site-domains/ai-settings/keys/{keyUuid}/check",
       "sdk": "required",
       "operationId": "checkSiteAIKey",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/checkSiteAIKey.json"
     },
     {
@@ -10229,6 +10349,12 @@
       "path": "/api/v1/site-domains/{domainUuid}/moves",
       "sdk": "required",
       "operationId": "startSiteDomainMove",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "body": [
         {
           "name": "direction",
@@ -10256,6 +10382,12 @@
       "path": "/api/v1/site-domains/{domainUuid}/moves/{moveUuid}/cancel",
       "sdk": "required",
       "operationId": "cancelSiteDomainMove",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "example": "examples/cancelSiteDomainMove.json"
     },
     {
@@ -10265,6 +10397,12 @@
       "path": "/api/v1/site-domains/{domainUuid}/moves/{moveUuid}/extend",
       "sdk": "required",
       "operationId": "extendSiteDomainMove",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "body": [
         {
           "name": "addHours",
@@ -10939,6 +11077,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api POST /internal/service-access/audit-events",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/service-access/audit-events",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api POST /internal/service-access/authorize",
       "service": "admin-api",
       "method": "POST",
@@ -10951,6 +11097,14 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/internal/service-access/company-members",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/service-access/machine-access-policy",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/service-access/machine-access-policy",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -11862,6 +12016,12 @@
       "path": "/api/v1/site-domains/ai-settings",
       "sdk": "required",
       "operationId": "setSiteAISettings",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "body": [
         {
           "name": "aiMode",
@@ -11885,6 +12045,12 @@
       "path": "/api/v1/site-domains/ai-settings/consent",
       "sdk": "required",
       "operationId": "setSiteAIConsent",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "body": [
         {
           "name": "action",
@@ -12049,6 +12215,12 @@
       "path": "/api/v1/site-domains/{domainUuid}/browser-collector",
       "sdk": "required",
       "operationId": "convergeSiteBrowserCollector",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
       "body": [
         {
           "name": "environment",
@@ -14607,8 +14779,7 @@
           "name": "environmentId",
           "required": false
         }
-      ],
-      "example": "examples/downloadFileByGrant.json"
+      ]
     },
     {
       "id": "files-api GET /api/v1/files/environments/{envId}/buckets",
@@ -14670,8 +14841,7 @@
       "method": "GET",
       "path": "/api/v1/files/organisations/{orgId}/export",
       "sdk": "required",
-      "operationId": "exportOrganisationFiles",
-      "example": "examples/exportOrganisationFiles.json"
+      "operationId": "exportOrganisationFiles"
     },
     {
       "id": "files-api GET /api/v1/files/organisations/{orgId}/files",

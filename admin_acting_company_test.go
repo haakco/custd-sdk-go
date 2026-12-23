@@ -11,12 +11,6 @@ import (
 	"time"
 )
 
-// supportContextHeader is how a caller explicitly asks the server to act for another
-// company. Ordinary system-administrator targeting names the tenant through
-// the companySlug query instead, so this header must only appear when the caller
-// supplies it itself.
-const supportContextHeader = "X-Custd-Effective-Company"
-
 // recordedAdminRequest is one request as it arrived at the server, whichever
 // transport carried it.
 type recordedAdminRequest struct {
@@ -126,14 +120,14 @@ func TestActingCompanyTargetsByQueryOnMetadataRequests(t *testing.T) {
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 	client.config.ActingCompanySlug = "haakco"
 	client.config.ClientLabel = "custdctl"
-	client.config.CommandLabel = "impersonate.list"
+	client.config.CommandLabel = "webhooks.list"
 
-	if _, _, err := client.Admin.Impersonation.List(context.Background()); err != nil {
+	if _, _, err := client.Admin.Webhooks.List(context.Background(), ""); err != nil {
 		t.Fatalf("List returned error: %v", err)
 	}
 	request := recordDoerRequest(doer)
 	assertTenantTargetedByQueryOnly(t, request, "haakco")
-	assertAuditLabels(t, request, "custdctl", "impersonate.list")
+	assertAuditLabels(t, request, "custdctl", "webhooks.list")
 }
 
 // TestActingCompanyTargetsByQueryOnMetadataRequestsOverHTTP proves the metadata helper's
@@ -142,7 +136,7 @@ func TestActingCompanyTargetsByQueryOnMetadataRequestsOverHTTP(t *testing.T) {
 	admin, lastRequest := newNativeAdmin(t, `{"sessions":[]}`)
 	admin.client.config.ActingCompanySlug = "haakco"
 
-	if _, _, err := admin.Impersonation.List(context.Background()); err != nil {
+	if _, _, err := admin.Webhooks.List(context.Background(), ""); err != nil {
 		t.Fatalf("List returned error: %v", err)
 	}
 	assertTenantTargetedByQueryOnly(t, lastRequest(), "haakco")
@@ -194,52 +188,24 @@ func TestActingCompanyIsOmittedWhenUnset(t *testing.T) {
 	}
 }
 
-// TestExplicitSupportHeaderIsPreserved proves a caller that supplies the
-// support-context header still gets it forwarded on both request helpers. Support use
-// stays possible; it is simply never inferred from ordinary target selection.
+// TestExplicitSupportHeaderIsPreserved proves a call that supplies the support-context header still sends it, beside
+// the acting company. Support use stays possible; it is simply never inferred from ordinary target selection.
 func TestExplicitSupportHeaderIsPreserved(t *testing.T) {
-	tests := []struct {
-		name    string
-		request func(*AdminClient, map[string]string) error
-	}{
-		{
-			name: "ordinary request",
-			request: func(admin *AdminClient, headers map[string]string) error {
-				var out DataScopeListResponse
-				return admin.requestWithHeaders(
-					context.Background(), http.MethodGet, "/data-scopes", nil, &out, headers,
-				)
-			},
-		},
-		{
-			name: "metadata request",
-			request: func(admin *AdminClient, headers map[string]string) error {
-				var out ImpersonationSessionListResponse
-				_, err := admin.requestWithMetadataHeaders(
-					context.Background(), http.MethodGet, "/impersonation-sessions", nil, &out, headers,
-				)
-				return err
-			},
-		},
+	doer := newCaptureDoer(http.StatusOK, `{"scopes":[],"grants":[]}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+	client.config.ActingCompanySlug = "haakco"
+	if _, err := callFor[DataScopeListResponse](context.Background(), client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/data-scopes", actingCompany: true,
+		headers: map[string]string{supportContextHeader: "awthy"},
+	}); err != nil {
+		t.Fatalf("request returned error: %v", err)
 	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			doer := newCaptureDoer(http.StatusOK, `{"scopes":[],"grants":[]}`)
-			client := newAdminTestClient(t, doer, "http://localhost:8080")
-			client.config.ActingCompanySlug = "haakco"
-			headers := map[string]string{supportContextHeader: "awthy"}
-
-			if err := test.request(client.Admin, headers); err != nil {
-				t.Fatalf("request returned error: %v", err)
-			}
-			request := recordDoerRequest(doer)
-			if got := request.headers[supportContextHeader]; got != "awthy" {
-				t.Fatalf("%s = %q, want the caller's own support header forwarded", supportContextHeader, got)
-			}
-			if !strings.Contains(request.url, "companySlug=haakco") {
-				t.Fatalf("url = %s, want the tenant query preserved", request.url)
-			}
-		})
+	request := recordDoerRequest(doer)
+	if got := request.headers[supportContextHeader]; got != "awthy" {
+		t.Fatalf("%s = %q, want the caller's own support header forwarded", supportContextHeader, got)
+	}
+	if !strings.Contains(request.url, "companySlug=haakco") {
+		t.Fatalf("url = %s, want the tenant query preserved", request.url)
 	}
 }
 
@@ -250,11 +216,10 @@ func TestExplicitSupportHeaderIsPreservedOverHTTP(t *testing.T) {
 	admin.client.config.ActingCompanySlug = "haakco"
 	headers := map[string]string{supportContextHeader: "awthy"}
 
-	var out ImpersonationSessionListResponse
-	if _, err := admin.requestWithMetadataHeaders(
-		context.Background(), http.MethodGet, "/impersonation-sessions", nil, &out, headers,
-	); err != nil {
-		t.Fatalf("requestWithMetadataHeaders returned error: %v", err)
+	if _, err := callFor[ImpersonationSessionListResponse](context.Background(), admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/impersonation-sessions", headers: headers,
+	}); err != nil {
+		t.Fatalf("request returned error: %v", err)
 	}
 	if got := lastRequest().headers[supportContextHeader]; got != "awthy" {
 		t.Fatalf("%s = %q, want the caller's own support header forwarded", supportContextHeader, got)

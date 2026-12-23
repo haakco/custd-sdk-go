@@ -22,17 +22,17 @@ func TestSiteSearchPoolSettingRoutesAndBodies(t *testing.T) {
 		setting.TermsVersion != AdminSiteSearchPoolTermsVersion || setting.AcceptedTermsVersion != "" {
 		t.Fatalf("setting = %+v, %v", setting, err)
 	}
-	if _, err := domains.SetSearchPool(ctx, true, " "); !errors.Is(err, ErrSearchPoolTermsVersionRequired) {
+	if _, err := domains.SetSearchPool(ctx, AdminSiteSearchPoolRequest{Joined: true, TermsVersion: " "}); !errors.Is(err, ErrSearchPoolTermsVersionRequired) {
 		t.Fatalf("join without terms err = %v", err)
 	}
 	doer.body = siteSearchPoolFixture(t, "settingJoined")
-	joined, err := domains.SetSearchPool(ctx, true, setting.TermsVersion)
+	joined, err := domains.SetSearchPool(ctx, AdminSiteSearchPoolRequest{Joined: true, TermsVersion: setting.TermsVersion})
 	if err != nil || !joined.Joined || joined.JoinedAt == nil || joined.WindowDays != AdminSiteSearchPoolWindowDays ||
 		joined.AcceptedTermsVersion != AdminSiteSearchPoolTermsVersion {
 		t.Fatalf("joined = %+v, %v", joined, err)
 	}
 	doer.body = siteSearchPoolFixture(t, "settingNotJoined")
-	if _, err := domains.SetSearchPool(ctx, false, "ignored"); err != nil {
+	if _, err := domains.SetSearchPool(ctx, AdminSiteSearchPoolRequest{}); err != nil {
 		t.Fatal(err)
 	}
 	pool := siteDomainsTestBase + "/search-pool"
@@ -40,10 +40,10 @@ func TestSiteSearchPoolSettingRoutesAndBodies(t *testing.T) {
 	assertSiteBody(t, doer.requests[1], siteSearchPoolFixture(t, "joinRequest"))
 	assertSiteBody(t, doer.requests[2], siteSearchPoolFixture(t, "leaveRequest"))
 	doer.status, doer.body = http.StatusForbidden, siteSearchPoolFixture(t, "siteBoundProblem")
-	_, err = domains.SetSearchPool(ctx, true, AdminSiteSearchPoolTermsVersion)
+	_, err = domains.SetSearchPool(ctx, AdminSiteSearchPoolRequest{Joined: true, TermsVersion: AdminSiteSearchPoolTermsVersion})
 	assertSiteProblemCode(t, err, http.StatusForbidden, SiteSearchPoolSiteBoundCode)
 	doer.status, doer.body = http.StatusBadRequest, siteSearchPoolFixture(t, "settingInvalidProblem")
-	_, err = domains.SetSearchPool(ctx, true, AdminSiteSearchPoolTermsVersion)
+	_, err = domains.SetSearchPool(ctx, AdminSiteSearchPoolRequest{Joined: true, TermsVersion: AdminSiteSearchPoolTermsVersion})
 	assertSiteProblemCode(t, err, http.StatusBadRequest, SiteSearchPoolSettingInvalidCode)
 }
 

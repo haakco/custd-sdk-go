@@ -5,7 +5,11 @@
         "isAudit": true,
         "name": "example",
         "retentionDays": 1,
-        "rollupDimensions": {},
+        "rollupDimensions": {
+          "key": [
+            "example"
+          ]
+        },
         "slug": "example"
       }
     ]

@@ -81,7 +81,7 @@ func TestSiteSearchPerformanceDecodesComparisonDailyAndStrikingDistance(t *testi
 		t.Fatalf("source = %+v", source)
 	}
 	striking := performance.StrikingDistance
-	if len(striking) != 1 || striking[0].Key != "cheap widgets" || striking[0].Totals.Position != 11.2 {
+	if len(striking) != 1 || striking[0].Key != "cheap widgets" || *striking[0].Totals.Position != 11.2 {
 		t.Fatalf("strikingDistance = %+v", striking)
 	}
 }
@@ -94,7 +94,7 @@ func TestSiteFindingRuleMatchesRuleConstant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if findings.Findings[0].Rule != string(SiteRuleTitleMissing) || findings.Findings[1].Rule != string(SiteRuleUptimeDown) {
+	if findings.Findings[0].Rule != AdminSiteFindingRule(SiteRuleTitleMissing) || findings.Findings[1].Rule != AdminSiteFindingRule(SiteRuleUptimeDown) {
 		t.Fatalf("findings = %+v", findings.Findings)
 	}
 	title, uptime := findings.Findings[0].Remedy, findings.Findings[1].Remedy

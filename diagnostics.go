@@ -11,26 +11,10 @@ import (
 )
 
 // AccountPrincipalKind says whether the caller is a person or a machine client.
-type AccountPrincipalKind string
-
 const (
-	AccountPrincipalHuman   AccountPrincipalKind = "human"
-	AccountPrincipalMachine AccountPrincipalKind = "machine"
+	AccountPrincipalHuman   = "human"
+	AccountPrincipalMachine = "machine"
 )
-
-// Account is the authenticated caller's own account, as the API publishes it.
-// UserUUID is set only for a human principal; a machine has no user.
-type Account struct {
-	UserUUID             string               `json:"userUuid,omitempty"`
-	CompanySlug          string               `json:"companySlug"`
-	CompanyName          string               `json:"companyName,omitempty"`
-	EffectiveCompanySlug string               `json:"effectiveCompanySlug,omitempty"`
-	Email                string               `json:"email"`
-	PrincipalKind        AccountPrincipalKind `json:"principalKind,omitempty"`
-	Roles                []string             `json:"roles"`
-	Permissions          []string             `json:"permissions"`
-	Scopes               []string             `json:"scopes,omitempty"`
-}
 
 // AuthorizationServerMetadata is the trusted discovery subset an OAuth
 // authorization server publishes.
@@ -89,28 +73,6 @@ func (c *AdminClient) GetHealth(ctx context.Context) (*Health, ResponseMetadata,
 		health.Status = "ok"
 	}
 	return health, metadata, nil
-}
-
-// GetAccount reads the authenticated caller's account document.
-//
-// The route is /api/v1/account/me, which is NOT under /api/v1/admin, so it is
-// requested by its full URL instead of through the admin-relative path helper.
-func (c *AdminClient) GetAccount(ctx context.Context) (*Account, ResponseMetadata, error) {
-	if !isSecureOrLocalHTTP(c.client.config.BaseURL) {
-		return nil, ResponseMetadata{}, errors.New("custd: base URL must use https unless it targets localhost")
-	}
-	url := strings.TrimRight(c.client.config.BaseURL, "/") + "/api/v1/account/me"
-	headers := c.client.headers(false)
-	c.applyRequestLabels(headers)
-	metadata, body, err := c.requestOutsideAdmin(ctx, http.MethodGet, url, headers, nil)
-	if err != nil {
-		return nil, metadata, err
-	}
-	var out Account
-	if err := decodeAdminResponse(body, &out); err != nil {
-		return nil, metadata, err
-	}
-	return &out, metadata, nil
 }
 
 // InspectIssuer reads an OAuth authorization server's discovery document and

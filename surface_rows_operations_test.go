@@ -232,7 +232,7 @@ var operationsSurfaceRows = []surfaceRow{
 		id:   "admin-api POST /api/v1/admin/rls/reconciliation-plans",
 		path: "/api/v1/admin/rls/reconciliation-plans",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.RLS.CreatePlanWithIdempotencyKey(context.Background(), RLSPlanRequest{}, "reconcile-key")
+			_, err := e.client.Admin.RLS.CreatePlan(context.Background(), RLSPlanRequest{}, "reconcile-key")
 			return err
 		},
 	},
@@ -344,7 +344,7 @@ var operationsSurfaceRows = []surfaceRow{
 		id:   "admin-api PUT /api/v1/sites/{siteUuid}/mobile-error-keys/{keyUuid}/enabled",
 		path: "/api/v1/sites/a1/mobile-error-keys/k1/enabled",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Sites.SetMobileErrorKeyEnabled(context.Background(), "", "a1", "k1", SetMobileErrorKeyEnabledRequest{Enabled: false})
+			_, err := e.client.Admin.Sites.SetMobileErrorKeyEnabled(context.Background(), "", "a1", "k1", SetMobileErrorKeyEnabledRequest{Enabled: new(false)})
 			return err
 		},
 	},
@@ -359,7 +359,7 @@ var operationsSurfaceRows = []surfaceRow{
 		id:   "admin-api PUT /api/v1/sites/{siteUuid}/mobile-error-intake",
 		path: "/api/v1/sites/a1/mobile-error-intake",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.Sites.SetMobileErrorIntakeEnabled(context.Background(), "", "a1", SetMobileErrorIntakeEnabledRequest{Enabled: true})
+			_, err := e.client.Admin.Sites.SetMobileErrorIntakeEnabled(context.Background(), "", "a1", SetMobileErrorIntakeEnabledRequest{Enabled: new(true)})
 			return err
 		},
 	},
@@ -391,7 +391,7 @@ var operationsSurfaceRows = []surfaceRow{
 		id:   "admin-api PUT /api/v1/admin/environments/{environmentId}/alert-recipients",
 		path: "/api/v1/admin/environments/a1/alert-recipients",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.ErrorIssues.SetEnvironmentAlertRecipients(context.Background(), "", "a1", EnvironmentAlertRecipientsRequest{})
+			_, err := e.client.Admin.ErrorIssues.SetEnvironmentAlertRecipients(context.Background(), "", "a1", AdminSiteAlertDestinationRequest{})
 			return err
 		},
 	},

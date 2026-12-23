@@ -94,21 +94,21 @@ func TestMobileErrorKeyLifecycleRoutes(t *testing.T) {
 	if err != nil || rotatedDefault.MobileKey != "mob_pk_next" || rotatedDefault.PreviousKey.KeyUUID != "mk-0" || rotatedDefault.PreviousKey.ExpiresAt == nil {
 		t.Fatalf("RotateMobileErrorKey(default) = (%+v, %v)", rotatedDefault, err)
 	}
-	if _, err := client.Admin.Sites.RotateMobileErrorKey(ctx, "acme", "site-1", "mk-1", RotateMobileErrorKeyRequest{OverlapHours: &zero}); err != nil {
+	if _, err := client.Admin.Sites.RotateMobileErrorKey(ctx, "acme", "site-1", "mk-1", RotateMobileErrorKeyRequest{OverlapHours: new(int64(zero))}); err != nil {
 		t.Fatalf("RotateMobileErrorKey(zero): %v", err)
 	}
 	hours := 48
-	if _, err := client.Admin.Sites.RotateMobileErrorKey(ctx, "acme", "site-1", "mk-1", RotateMobileErrorKeyRequest{OverlapHours: &hours}); err != nil {
+	if _, err := client.Admin.Sites.RotateMobileErrorKey(ctx, "acme", "site-1", "mk-1", RotateMobileErrorKeyRequest{OverlapHours: new(int64(hours))}); err != nil {
 		t.Fatalf("RotateMobileErrorKey(48): %v", err)
 	}
-	toggled, err := client.Admin.Sites.SetMobileErrorKeyEnabled(ctx, "acme", "site-1", "mk-1", SetMobileErrorKeyEnabledRequest{Enabled: false})
+	toggled, err := client.Admin.Sites.SetMobileErrorKeyEnabled(ctx, "acme", "site-1", "mk-1", SetMobileErrorKeyEnabledRequest{Enabled: new(false)})
 	if err != nil || toggled.Enabled || toggled.KeyUUID != "mk-1" {
 		t.Fatalf("SetMobileErrorKeyEnabled = (%+v, %v)", toggled, err)
 	}
 	if err := client.Admin.Sites.RevokeMobileErrorKey(ctx, "acme", "site-1", "mk-1"); err != nil {
 		t.Fatalf("RevokeMobileErrorKey: %v", err)
 	}
-	intake, err := client.Admin.Sites.SetMobileErrorIntakeEnabled(ctx, "acme", "site-1", SetMobileErrorIntakeEnabledRequest{Enabled: false})
+	intake, err := client.Admin.Sites.SetMobileErrorIntakeEnabled(ctx, "acme", "site-1", SetMobileErrorIntakeEnabledRequest{Enabled: new(false)})
 	if err != nil || intake.MobileErrorIntakeEnabled {
 		t.Fatalf("SetMobileErrorIntakeEnabled = (%+v, %v)", intake, err)
 	}

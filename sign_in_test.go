@@ -266,7 +266,7 @@ func TestClientReleaseOperationsSendTheirRoutes(t *testing.T) {
 			name: "native-sign-in", body: `{"slug":"done-when"}`,
 			call: func(c *AuthProjectAdminClient) error {
 				_, err := c.SetAppNativeSignIn(context.Background(), "done-when", AppNativeSignInRequest{
-					Enabled: true, CustomScheme: "donewhen", ExpectedRevision: 3,
+					Enabled: new(true), CustomScheme: "donewhen", ExpectedRevision: 3,
 				}, AuthProjectRequestOptions{OwningUserUUID: authProjectOwningUser, IdempotencyKey: "native-sign-in-1"})
 				return err
 			},

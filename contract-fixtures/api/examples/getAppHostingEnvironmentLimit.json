@@ -7,12 +7,16 @@
     },
     "hostingPool": {
       "remaining": {
+        "cpuLimitMillicores": 1,
         "cpuRequestMillicores": 1,
+        "memoryLimitMib": 1,
         "memoryRequestMib": 1,
         "storageLimitMib": 1
       },
       "total": {
+        "cpuLimitMillicores": 1,
         "cpuRequestMillicores": 1,
+        "memoryLimitMib": 1,
         "memoryRequestMib": 1,
         "storageLimitMib": 1
       },

@@ -3,7 +3,6 @@ package custd
 import (
 	"context"
 	"net/http"
-	"net/url"
 	"time"
 )
 
@@ -91,10 +90,6 @@ type AppRealtimeStatus struct {
 	Limits          AppRealtimeLimits       `json:"limits"`
 }
 
-func appRealtimePath(slug string) string {
-	return "/app-realtime/" + url.PathEscape(slug)
-}
-
 // PublishAppRealtimeChanges publishes a batch of channel revision changes for
 // the app. Call it with the app's server credential holding
 // apps.realtime.publish. When ctx has no deadline, a short default timeout
@@ -108,9 +103,10 @@ func (c *AuthProjectAdminClient) PublishAppRealtimeChanges(
 		ctx, cancel = context.WithTimeout(ctx, AppRealtimePublishDefaultTimeout)
 		defer cancel()
 	}
-	var out AppRealtimePublishResult
-	err := c.admin.requestNonAdmin(ctx, http.MethodPost, appRealtimePath(slug)+"/changes", batch, &out)
-	return &out, err
+	return callFor[AppRealtimePublishResult](ctx, c.admin.client, apiCall{
+		surface: plainSurface, method: http.MethodPost, path: "/api/v1/app-realtime/{slug}/changes",
+		values: []string{slug}, body: batch,
+	})
 }
 
 // CreateAppRealtimeGrant mints a short-lived listen-only grant for up to 16
@@ -119,9 +115,10 @@ func (c *AuthProjectAdminClient) PublishAppRealtimeChanges(
 func (c *AuthProjectAdminClient) CreateAppRealtimeGrant(
 	ctx context.Context, slug string, request AppRealtimeGrantRequest,
 ) (*AppRealtimeGrant, error) {
-	var out AppRealtimeGrant
-	err := c.admin.requestNonAdmin(ctx, http.MethodPost, appRealtimePath(slug)+"/grants", request, &out)
-	return &out, err
+	return callFor[AppRealtimeGrant](ctx, c.admin.client, apiCall{
+		surface: plainSurface, method: http.MethodPost, path: "/api/v1/app-realtime/{slug}/grants",
+		values: []string{slug}, body: request,
+	})
 }
 
 // GetAppRealtimeStatus reads visible realtime live-update state for the app.
@@ -130,12 +127,9 @@ func (c *AuthProjectAdminClient) CreateAppRealtimeGrant(
 func (c *AuthProjectAdminClient) GetAppRealtimeStatus(
 	ctx context.Context, slug string, options ...AuthProjectRequestOptions,
 ) (*AppRealtimeStatus, error) {
-	var headers map[string]string
-	if len(options) > 0 {
-		headers = authProjectHeaders(options[0])
-	}
-	var out AppRealtimeStatus
-	path := c.admin.actingCompanyPath(appRealtimePath(slug) + "/status")
-	err := c.admin.requestNonAdminWithHeaders(ctx, http.MethodGet, path, nil, &out, headers)
-	return &out, err
+	return callFor[AppRealtimeStatus](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/app-realtime/{slug}/status",
+		actingCompany: true,
+		values:        []string{slug}, headers: optional(options).headers(),
+	})
 }

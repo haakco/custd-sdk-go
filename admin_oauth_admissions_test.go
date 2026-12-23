@@ -46,7 +46,7 @@ func TestAdminOAuthClientAdmissionsUseDocumentedContract(t *testing.T) {
 		t.Fatalf("Review returned error: %v", err)
 	}
 	if review.Admission.Revision != 3 || review.Metadata.ClientName != "External App" ||
-		len(review.Metadata.RedirectURIs) != 1 || review.Metadata.ExpiresAt == "" {
+		len(review.Metadata.RedirectURIs) != 1 || review.Metadata.ExpiresAt.IsZero() {
 		t.Fatalf("review = %+v", review)
 	}
 	assertAdmissionRequest(t, doer.requests[1], http.MethodPost,

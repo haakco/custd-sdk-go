@@ -39,12 +39,12 @@ func TestWorkflowTimingsBatchResultFailsClosed(t *testing.T) {
 	result, err := client.Admin.WorkflowTimings.AppendBatch(context.Background(), "acme", []WorkflowTimingObservation{
 		{
 			WorkflowKey: "hosting.reconcile", ExternalRunID: "op-1", IdempotencyKey: "k0",
-			Fact: WorkflowTimingFact{Kind: "run_started", OccurredAt: "2026-09-22T10:00:00Z", Run: &WorkflowTimingRunFact{State: "running"}},
+			Fact: WorkflowTimingFact{Kind: "run_started", OccurredAt: testTime("2026-09-22T10:00:00Z"), Run: &WorkflowTimingRunFact{State: "running"}},
 		},
 		{
 			WorkflowKey: "hosting.reconcile", ExternalRunID: "op-1", IdempotencyKey: "k1",
 			Fact: WorkflowTimingFact{
-				Kind: "step_started", OccurredAt: "2026-09-22T10:00:01Z",
+				Kind: "step_started", OccurredAt: testTime("2026-09-22T10:00:01Z"),
 				Step: &WorkflowTimingStepFact{StepKey: "nope", Attempt: 1, State: "running"},
 			},
 		},

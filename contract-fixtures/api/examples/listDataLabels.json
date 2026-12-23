@@ -12,8 +12,8 @@
         "enabled": true,
         "intendedUse": "example",
         "key": "example",
-        "propagationPolicy": "example",
-        "sensitivity": "example",
+        "propagationPolicy": "none",
+        "sensitivity": "public",
         "synonyms": [
           "example"
         ],

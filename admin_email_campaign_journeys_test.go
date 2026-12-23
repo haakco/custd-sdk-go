@@ -57,7 +57,7 @@ func TestCampaignJourneysUseCompanyRoutesAndKeepSteps(t *testing.T) {
 	}
 	for i, want := range wantRequests {
 		got := doer.requests[i]
-		if got.Method != want.method || got.URL != want.url || string(got.Body) != want.body {
+		if got.Method != want.method || got.URL != want.url || !sameJSON(string(got.Body), want.body) {
 			t.Errorf("request %d: got %s %s %s, want %+v", i, got.Method, got.URL, got.Body, want)
 		}
 	}

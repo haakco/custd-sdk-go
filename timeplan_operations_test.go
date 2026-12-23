@@ -125,7 +125,7 @@ func TestTimePlanOperationMutationsUseTenantScopedRoutes(t *testing.T) {
 			name: "replay outbox",
 			call: func() error {
 				_, _, err := client.Admin.TimePlans.ReplayTimePlanOutbox(
-					context.Background(), "acme", TimePlanOutboxReplayRequest{Limit: 25},
+					context.Background(), "acme", TimePlanOutboxReplayRequest{Limit: new(int64(25))},
 				)
 				return err
 			},
@@ -210,7 +210,7 @@ func TestTimePlanProjectionLossAndOutboxReplayDecodeCounters(t *testing.T) {
 
 	doer.body = `{"requeued":4,"requested":5,"replayedAt":"2026-09-02T12:05:00Z"}`
 	replay, _, err := client.Admin.TimePlans.ReplayTimePlanOutbox(
-		context.Background(), "acme", TimePlanOutboxReplayRequest{Limit: 5},
+		context.Background(), "acme", TimePlanOutboxReplayRequest{Limit: new(int64(5))},
 	)
 	if err != nil {
 		t.Fatalf("ReplayTimePlanOutbox error: %v", err)

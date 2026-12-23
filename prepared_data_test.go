@@ -117,7 +117,7 @@ func TestPreparedDataSubmitClientBootstrap(t *testing.T) {
 				Proofs: []PreparedDataBootstrapProof{{
 					Kind:       PreparedDataBootstrapProofKindDNSTXT,
 					Value:      "custd-verify=abc",
-					ObservedAt: "2026-07-18T12:00:00Z",
+					ObservedAt: testTime("2026-07-18T12:00:00Z"),
 				}},
 			},
 			wantBody: `{"contactEmail":"ops@acme.test","proofs":[{"kind":"dns_txt","value":"custd-verify=abc",` +

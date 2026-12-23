@@ -27,7 +27,7 @@ func TestSiteDomainOperationsSendTheirRoutesWithActingCompany(t *testing.T) {
 	if _, err := domains.Create(ctx, AdminSiteDomainCreate{SiteUUID: "s-1", Host: "www.example.com"}); err != nil {
 		t.Fatal(err)
 	}
-	if got := string(doer.requests[0].Body); got != `{"siteUuid":"s-1","host":"www.example.com"}` {
+	if got := string(doer.requests[0].Body); !sameJSON(got, `{"siteUuid":"s-1","host":"www.example.com"}`) {
 		t.Fatalf("create body = %s", got)
 	}
 	calls := []func() error{
@@ -37,7 +37,7 @@ func TestSiteDomainOperationsSendTheirRoutesWithActingCompany(t *testing.T) {
 		func() error {
 			watch := AdminSiteDomainWatchUptime
 			kind := AdminSiteDomainAddressKindTemporary
-			_, err := domains.UpdateSettings(ctx, "d-1", AdminSiteDomainSettings{Watch: &watch, AddressKind: &kind})
+			_, err := domains.UpdateSettings(ctx, "d-1", AdminSiteDomainSettings{Watch: watch, AddressKind: kind})
 			return err
 		},
 		func() error { _, err := domains.RequestAudit(ctx, "d-1"); return err },

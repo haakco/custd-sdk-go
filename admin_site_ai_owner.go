@@ -10,43 +10,10 @@ import (
 )
 
 const (
-	siteAIOwnerHandoffPath   = siteDomainsPath + "/ai-owner-handoffs"
 	siteAIOwnerBrowserPath   = "/api/v1/site-ai-owner"
 	siteAIOwnerCookieName    = "__Host-custd-site-ai-owner"
 	siteAIOwnerBindingHeader = "X-Custd-Site-AI-Session"
 )
-
-// SiteAIOwnerHandoffRequest asks for a one-time handoff that lets one owner of
-// a data space the calling broker manages change that tenant's AI settings.
-type SiteAIOwnerHandoffRequest struct {
-	TenantSlug   string `json:"tenantSlug"`
-	OwnerSubject string `json:"ownerSubject"`
-}
-
-// SiteAIOwnerHandoff is the single-use code (valid for one minute) and the
-// address it is redeemed at.
-type SiteAIOwnerHandoff struct {
-	Code      string `json:"code"`
-	RedeemURL string `json:"redeemUrl"`
-}
-
-// SiteAIOwnerSettings is the owner session's tenant, its write binding and the
-// tenant's current AI settings.
-type SiteAIOwnerSettings struct {
-	TenantSlug     string         `json:"tenantSlug"`
-	SessionBinding string         `json:"sessionBinding"`
-	Settings       SiteAISettings `json:"settings"`
-}
-
-// CreateAIOwnerHandoff issues a handoff for an approved data-space broker. The
-// tenant comes from the request body, so no acting company is sent.
-func (c *SiteDomainAdminClient) CreateAIOwnerHandoff(
-	ctx context.Context, body SiteAIOwnerHandoffRequest,
-) (*SiteAIOwnerHandoff, error) {
-	var out SiteAIOwnerHandoff
-	err := c.admin.requestNonAdmin(ctx, http.MethodPost, siteAIOwnerHandoffPath, body, &out)
-	return &out, err
-}
 
 // SiteAIOwnerSession is a signed-in AI settings session opened by redeeming a
 // handoff. It carries the session cookie and write binding itself; it never

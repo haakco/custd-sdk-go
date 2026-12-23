@@ -1,0 +1,1282 @@
+{
+  "paths": {
+    "/api/v1/parsers": {
+      "get": {
+        "operationId": "listParsers",
+        "summary": "List log parsers",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParserResponse"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createParser",
+        "summary": "Create a log parser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/parsers/presets": {
+      "get": {
+        "operationId": "listParserPresets",
+        "summary": "List built-in parser presets",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserPresetListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/parsers/{uuid}": {
+      "delete": {
+        "operationId": "deleteParser",
+        "summary": "Delete a log parser",
+        "parameters": [
+          {
+            "description": "Parser UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "description": "Parser UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateParser",
+        "summary": "Replace a log parser",
+        "parameters": [
+          {
+            "description": "Parser UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "description": "Parser UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas": {
+      "get": {
+        "operationId": "listEventSchemas",
+        "summary": "List event types that have schemas",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventTypeResponse"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "registerEventSchema",
+        "summary": "Register an event schema version",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterSchemaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventTypeResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas/dry-run": {
+      "post": {
+        "operationId": "dryRunEventSchema",
+        "summary": "Report what registering a schema would change",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DryRunSchemaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaValidationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas/infer": {
+      "post": {
+        "operationId": "inferEventSchema",
+        "summary": "Infer a schema from sample payloads",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InferSchemaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaInferenceResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas/validate": {
+      "post": {
+        "operationId": "validateEventSchema",
+        "summary": "Validate a schema and example payloads",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateSchemaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaValidationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas/{eventType}": {
+      "delete": {
+        "operationId": "disableEventSchemaType",
+        "summary": "Disable an event type",
+        "parameters": [
+          {
+            "description": "Event type slug.",
+            "in": "path",
+            "name": "eventType",
+            "required": true,
+            "schema": {
+              "description": "Event type slug.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaStateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas/{eventType}/versions": {
+      "get": {
+        "operationId": "listEventSchemaVersions",
+        "summary": "List the schema versions of an event type",
+        "parameters": [
+          {
+            "description": "Event type slug.",
+            "in": "path",
+            "name": "eventType",
+            "required": true,
+            "schema": {
+              "description": "Event type slug.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventSchemaResponse"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas/{eventType}/{version}": {
+      "get": {
+        "operationId": "getEventSchema",
+        "summary": "Get one schema version as its JSON Schema document",
+        "parameters": [
+          {
+            "description": "Event type slug.",
+            "in": "path",
+            "name": "eventType",
+            "required": true,
+            "schema": {
+              "description": "Event type slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Schema version.",
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "description": "Schema version.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "description": "A JSON Schema document; its keys are JSON Schema's own.",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas/{eventType}/{version}/active": {
+      "post": {
+        "operationId": "activateEventSchemaVersion",
+        "summary": "Make a schema version the active one",
+        "parameters": [
+          {
+            "description": "Event type slug.",
+            "in": "path",
+            "name": "eventType",
+            "required": true,
+            "schema": {
+              "description": "Event type slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Schema version.",
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "description": "Schema version.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaStateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schemas/{eventType}/{version}/enabled": {
+      "delete": {
+        "operationId": "disableEventSchemaVersion",
+        "summary": "Disable a schema version",
+        "parameters": [
+          {
+            "description": "Event type slug.",
+            "in": "path",
+            "name": "eventType",
+            "required": true,
+            "schema": {
+              "description": "Event type slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Schema version.",
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "description": "Schema version.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaStateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "enableEventSchemaVersion",
+        "summary": "Enable a schema version",
+        "parameters": [
+          {
+            "description": "Event type slug.",
+            "in": "path",
+            "name": "eventType",
+            "required": true,
+            "schema": {
+              "description": "Event type slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Schema version.",
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "description": "Schema version.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaStateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "DryRunSchemaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "examples": {
+            "description": "Payloads to check against the schema.",
+            "items": {},
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "jsonSchema": {
+            "description": "The JSON Schema document, encoded as a string.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jsonSchema",
+          "slug",
+          "name",
+          "version"
+        ],
+        "type": "object"
+      },
+      "EventSchemaResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "jsonSchema": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "jsonSchema",
+          "isActive",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "EventTypeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "ExampleValidationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "issueCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceValidationIssueResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "index",
+          "valid",
+          "issueCodes",
+          "issues"
+        ],
+        "type": "object"
+      },
+      "GeneratedFieldConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "namespace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "InferSchemaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "samples": {
+            "description": "Payloads to infer the schema from.",
+            "items": {},
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "samples"
+        ],
+        "type": "object"
+      },
+      "ParserFraming": {
+        "additionalProperties": false,
+        "properties": {
+          "maxLines": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxRecordBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "none",
+              "docker-json",
+              "k8s-cri",
+              "php-multiline"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "maxRecordBytes",
+          "maxLines"
+        ],
+        "type": "object"
+      },
+      "ParserFramingRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "maxLines": {
+            "description": "Omitted means the default bound.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxRecordBytes": {
+            "description": "Omitted means the default bound.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "description": "Omitted means none.",
+            "enum": [
+              "none",
+              "docker-json",
+              "k8s-cri",
+              "php-multiline"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ParserPresetListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/ParserPresetResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "presets"
+        ],
+        "type": "object"
+      },
+      "ParserPresetResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "fieldMapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parserType": {
+            "enum": [
+              "regex",
+              "json",
+              "xml",
+              "csv",
+              "syslog"
+            ],
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "string"
+          },
+          "timestampFormat": {
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "family",
+          "description",
+          "parserType",
+          "pattern",
+          "timestampFormat",
+          "fieldMapping",
+          "sample",
+          "variants"
+        ],
+        "type": "object"
+      },
+      "ParserRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Omitted means enabled.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "fieldMapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "framing": {
+            "$ref": "#/components/schemas/ParserFramingRequest",
+            "description": "Transport wrapper to remove first; omitted means none."
+          },
+          "name": {
+            "type": "string"
+          },
+          "parserType": {
+            "enum": [
+              "regex",
+              "json",
+              "xml",
+              "csv",
+              "syslog"
+            ],
+            "type": "string"
+          },
+          "pattern": {
+            "description": "Required when parserType is regex.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestampFormat": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "parserType",
+          "fieldMapping"
+        ],
+        "type": "object"
+      },
+      "ParserResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "fieldMapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "framing": {
+            "$ref": "#/components/schemas/ParserFraming"
+          },
+          "generatedFields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/GeneratedFieldConfig"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "parserType": {
+            "enum": [
+              "regex",
+              "json",
+              "xml",
+              "csv",
+              "syslog"
+            ],
+            "type": "string"
+          },
+          "pattern": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "timestampFormat": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "code",
+          "name",
+          "parserType",
+          "pattern",
+          "timestampFormat",
+          "fieldMapping",
+          "generatedFields",
+          "enabled",
+          "revision",
+          "framing"
+        ],
+        "type": "object"
+      },
+      "RegisterSchemaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "Omitted means false.",
+            "type": "boolean"
+          },
+          "isActive": {
+            "description": "Omitted means false.",
+            "type": "boolean"
+          },
+          "jsonSchema": {
+            "description": "The JSON Schema document, encoded as a string.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "version",
+          "jsonSchema"
+        ],
+        "type": "object"
+      },
+      "SchemaConflictResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SchemaInferenceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateSchema": {
+            "type": "string"
+          },
+          "inferenceWarnings": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceValidationIssueResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceValidationIssueResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "schemaChecksum": {
+            "type": "string"
+          },
+          "schemaDialect": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "validatorEngine": {
+            "type": "string"
+          },
+          "validatorVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid",
+          "issues",
+          "inferenceWarnings",
+          "candidateSchema",
+          "validatorEngine",
+          "validatorVersion",
+          "schemaChecksum",
+          "schemaDialect"
+        ],
+        "type": "object"
+      },
+      "SchemaStateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "updated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "updated"
+        ],
+        "type": "object"
+      },
+      "SchemaValidationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "type": "string"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/SchemaConflictResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "dialect": {
+            "type": "string"
+          },
+          "exampleResults": {
+            "items": {
+              "$ref": "#/components/schemas/ExampleValidationResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceValidationIssueResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "normalizedSchema": {
+            "type": "string"
+          },
+          "schemaChecksum": {
+            "type": "string"
+          },
+          "schemaDialect": {
+            "type": "string"
+          },
+          "schemaValid": {
+            "type": "boolean"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "validatorEngine": {
+            "type": "string"
+          },
+          "validatorVersion": {
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceValidationIssueResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "wouldCreateEventType": {
+            "type": "boolean"
+          },
+          "wouldCreateVersion": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "schemaValid",
+          "issues",
+          "warnings",
+          "exampleResults",
+          "normalizedSchema",
+          "dialect",
+          "checksum",
+          "wouldCreateEventType",
+          "wouldCreateVersion",
+          "conflicts",
+          "validatorEngine",
+          "validatorVersion",
+          "schemaChecksum",
+          "schemaDialect"
+        ],
+        "type": "object"
+      },
+      "ServiceValidationIssueResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "instanceLocation": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "schemaLocation": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "keyword",
+          "message",
+          "schemaLocation",
+          "instanceLocation",
+          "severity"
+        ],
+        "type": "object"
+      },
+      "ValidateSchemaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "examples": {
+            "description": "Payloads to check against the schema.",
+            "items": {},
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "jsonSchema": {
+            "description": "The JSON Schema document, encoded as a string.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jsonSchema"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

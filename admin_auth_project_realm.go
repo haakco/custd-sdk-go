@@ -182,3 +182,12 @@ func requireAuthProjectRealmBaseKey(options AuthProjectRequestOptions) (string, 
 	}
 	return base, nil
 }
+
+// checkDirectoryAction refuses an action the server has no route for.
+func checkDirectoryAction(action AuthProjectDirectoryAction) error {
+	switch action {
+	case AuthProjectDirectoryEnable, AuthProjectDirectoryPause, AuthProjectDirectoryResume, AuthProjectDirectoryRelease:
+		return nil
+	}
+	return validationErrorf("custd: auth-project directory action %q is not one of enable, pause, resume or release", action)
+}

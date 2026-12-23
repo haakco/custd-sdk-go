@@ -22,7 +22,7 @@ func TestSchemaRegistryDecodesServerShapes(t *testing.T) {
 	}
 	doer.body = `{"type":"object"}`
 	document, err := client.Schemas.Get(context.Background(), "order.created", "1.0.0")
-	if err != nil || string(document.Schema) != `{"type":"object"}` {
+	if err != nil || len(document.Schema) != 1 || document.Schema["type"] != "object" {
 		t.Fatalf("document = %s, %v", document.Schema, err)
 	}
 }

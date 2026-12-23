@@ -54,7 +54,7 @@ func TestCurrentAppProfileUsesOnlyApplicationGrant(t *testing.T) {
 	ctx, token := t.Context(), "application-token"
 
 	profile, err := client.GetCurrentAppProfile(ctx, token)
-	if err != nil || !profile.ManagedPhoto || profile.Fields[0].Value != "Canvas Person" ||
+	if err != nil || !*profile.ManagedPhoto || profile.Fields[0].Value != "Canvas Person" ||
 		profile.Address == nil || profile.Address.Formatted != "Cape Town\nZA" || profile.PhoneNumberVerified {
 		t.Fatalf("read profile: %#v, %v", profile, err)
 	}
@@ -75,7 +75,7 @@ func TestCurrentAppProfileUsesOnlyApplicationGrant(t *testing.T) {
 		t.Fatal(err)
 	}
 	withPhoto, err := client.InitializeCurrentAppProfilePhoto(ctx, token, *photo)
-	if err != nil || !withPhoto.Fields[0].Initialized || withPhoto.Fields[0].Present || withPhoto.ManagedPhoto {
+	if err != nil || !withPhoto.Fields[0].Initialized || withPhoto.Fields[0].Present || withPhoto.ManagedPhoto != nil {
 		t.Fatalf("initialize photo must preserve a clear: %#v, %v", withPhoto, err)
 	}
 	if _, err := client.RemoveCurrentAppProfilePhoto(ctx, token); err != nil {
@@ -128,7 +128,7 @@ func TestApplicationProfileValuesRequestClearsWithEmptyValuesAndAddress(t *testi
 	}
 	for name, tc := range cases {
 		encoded, err := json.Marshal(tc.request)
-		if err != nil || string(encoded) != tc.want {
+		if err != nil || !sameJSON(string(encoded), tc.want) {
 			t.Errorf("%s: body = %s, %v; want %s", name, encoded, err, tc.want)
 		}
 	}

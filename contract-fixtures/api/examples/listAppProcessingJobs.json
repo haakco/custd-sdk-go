@@ -12,7 +12,14 @@
         "companyId": "example",
         "completedAt": "2026-11-20T06:00:00Z",
         "confidence": 1.5,
-        "configSummary": {},
+        "configSummary": {
+          "categoriesCount": 1,
+          "categoriesDigest": "example",
+          "monthlyCapMicrosUsd": 1,
+          "preferredModel": "example",
+          "preferredProvider": "example",
+          "visionOptedIn": true
+        },
         "costMicrosUsd": 1,
         "createdAt": "2026-11-20T06:00:00Z",
         "detectedContentType": "example",
@@ -20,13 +27,15 @@
         "environmentId": "example",
         "errorCode": "example",
         "errorMessage": "example",
-        "extractedMetadata": {},
+        "extractedMetadata": {
+          "key": {}
+        },
         "extractedText": "example",
         "fallbackReason": "example",
         "fileId": "example",
         "inputTokens": 1,
         "jobId": "example",
-        "mode": "example",
+        "mode": "deterministic",
         "modelKey": "example",
         "modelUsed": "example",
         "organisationId": "example",

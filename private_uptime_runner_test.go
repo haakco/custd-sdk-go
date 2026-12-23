@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -46,7 +47,7 @@ func TestPrivateUptimeRunnerRetriesAndPolls(t *testing.T) {
 			if observations > 1 {
 				id = "on-demand"
 			}
-			return PrivateUptimeReport{ReportUUID: id, ObservedAt: time.Now().UTC(), StatusCode: 200}, nil
+			return PrivateUptimeReport{ReportUUID: id, ObservedAt: time.Now().UTC(), StatusCode: new(int64(200))}, nil
 		},
 	}
 	ctx := context.Background()
@@ -64,7 +65,7 @@ func TestPrivateUptimeRunnerRetriesAndPolls(t *testing.T) {
 		t.Fatalf("%d uploads, %d observations; want 3 uploads and 2 observations", count, observations)
 	}
 	first, retry, requested := <-reported, <-reported, <-reported
-	if first != retry || requested.ReportUUID != "on-demand" {
+	if !reflect.DeepEqual(first, retry) || requested.ReportUUID != "on-demand" {
 		t.Fatal("failed upload was not replayed exactly before reporting the requested check")
 	}
 }

@@ -46,7 +46,7 @@ var argumentSurfaceRows = []surfaceRow{
 	}},
 	{id: "admin-api POST /api/v1/admin/measurement/predictions/definitions/{definitionUuid}/duration-evaluations", path: "/api/v1/admin/measurement/predictions/definitions/a2/duration-evaluations", call: func(e *surfaceEnv) error {
 		_, _, err := e.client.Admin.Predictions.EvaluateDurationHistory(context.Background(), "a1", "a2",
-			&DurationEvaluationRequest{PlanUUID: "0195f0a0-0000-4000-8000-000000000001", SemanticKey: "a3"})
+			DurationEvaluationRequest{PlanUUID: "0195f0a0-0000-4000-8000-000000000001", SemanticKey: "a3"})
 		return err
 	}},
 	{id: "admin-api POST /api/v1/admin/workflow-timings/observations:batch", path: "/api/v1/admin/workflow-timings/observations:batch",
@@ -162,13 +162,11 @@ var argumentSurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/invitations/revoke", path: "/api/v1/admin/auth-projects/a1/environments/a2/invitations/revoke", call: func(e *surfaceEnv) error {
-		_, _, err := e.client.Admin.AuthProjects.InvitationByID(context.Background(), AuthProjectInvitationByIDTarget{
-			Verb: AuthProjectInvitationVerbRevoke, ProjectID: "a1", EnvironmentID: "a2", InvitationID: "a3"}, surfaceAuthOptions)
+		_, err := e.client.Admin.AuthProjects.RevokeInvitation(context.Background(), "a1", "a2", AuthProjectInvitationRevocationRequest{InvitationID: "a3"}, surfaceAuthOptions)
 		return err
 	}},
 	{id: "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/invitations/redeliver", path: "/api/v1/admin/auth-projects/a1/environments/a2/invitations/redeliver", call: func(e *surfaceEnv) error {
-		_, _, err := e.client.Admin.AuthProjects.InvitationByID(context.Background(), AuthProjectInvitationByIDTarget{
-			Verb: AuthProjectInvitationVerbRedeliver, ProjectID: "a1", EnvironmentID: "a2", InvitationID: "a3"}, surfaceAuthOptions)
+		_, err := e.client.Admin.AuthProjects.RedeliverInvitation(context.Background(), "a1", "a2", AuthProjectInvitationRedeliveryRequest{InvitationID: "a3"}, surfaceAuthOptions)
 		return err
 	}},
 	{id: "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/invitations", path: "/api/v1/admin/auth-projects/a1/environments/a2/invitations", call: func(e *surfaceEnv) error {
@@ -234,11 +232,11 @@ var argumentSurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "admin-api POST /api/v1/admin/users/{userUuid}/soft-delete", path: "/api/v1/admin/users/a1/soft-delete", call: func(e *surfaceEnv) error {
-		_, _, err := e.client.Admin.AdminUsers.Remove(context.Background(), "a1", AdminUserRemovalSoftDelete, "a2", "a3")
+		_, _, err := e.client.Admin.AdminUsers.SoftDelete(context.Background(), "a1", "a2", "a3")
 		return err
 	}},
 	{id: "admin-api POST /api/v1/admin/users/{userUuid}/restore", path: "/api/v1/admin/users/a1/restore", call: func(e *surfaceEnv) error {
-		_, _, err := e.client.Admin.AdminUsers.Remove(context.Background(), "a1", AdminUserRemovalRestore, "a2", "a3")
+		_, _, err := e.client.Admin.AdminUsers.Restore(context.Background(), "a1", "a2", "a3")
 		return err
 	}},
 	{id: "analytics-api POST /api/v1/analytics/query", path: "/api/v1/analytics/query", call: func(e *surfaceEnv) error {
@@ -282,7 +280,7 @@ var argumentSurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "analytics-api POST /api/v1/reporting/insights/subject", path: "/api/v1/reporting/insights/subject", call: func(e *surfaceEnv) error {
-		_, err := e.client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "a1", Subject: "a2", RangeDays: 7})
+		_, err := e.client.Reporting.SubjectInsight(context.Background(), SubjectInsightRequest{Template: "a1", Subject: "a2", RangeDays: new(int64(7))})
 		return err
 	}},
 	{id: "ingest-api ANY /api/v1/errors/api/{project}/envelope/", path: "/api/v1/errors/api/1/envelope/", method: http.MethodPost, call: func(e *surfaceEnv) error {
@@ -313,7 +311,7 @@ var (
 	}
 	surfaceReservationScope = ProducerReservationScope{ParentCompanySlug: "p1"}
 	surfaceUsageQuery       = UsageQuery{
-		MeterSlug: "a1", Start: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC), End: time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC), Limit: 5,
+		MeterSlug: "a1", Start: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano), End: time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC).Format(time.RFC3339Nano), Limit: 5,
 	}
 	surfaceGrant = DataScopeGrant{
 		Principal: DataScopePrincipalRef{Kind: DataScopePrincipalHuman, UserUUID: surfaceUUID},

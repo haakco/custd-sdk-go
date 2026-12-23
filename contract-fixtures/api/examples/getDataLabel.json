@@ -10,8 +10,8 @@
     "enabled": true,
     "intendedUse": "example",
     "key": "example",
-    "propagationPolicy": "example",
-    "sensitivity": "example",
+    "propagationPolicy": "none",
+    "sensitivity": "public",
     "synonyms": [
       "example"
     ],
@@ -38,8 +38,8 @@
     "enabled": true,
     "intendedUse": "example",
     "key": "example",
-    "propagationPolicy": "example",
-    "sensitivity": "example",
+    "propagationPolicy": "none",
+    "sensitivity": "public",
     "synonyms": null,
     "updatedAt": "2026-11-20T06:00:00Z",
     "uuid": "example",

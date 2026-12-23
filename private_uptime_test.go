@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -14,7 +15,7 @@ import (
 func TestPrivateUptimeWorkAndSubmit(t *testing.T) {
 	token := strings.Repeat("a", 64)
 	path := "/api/v1/site-private-uptime-reports/acme/monitor"
-	report := PrivateUptimeReport{ReportUUID: "fixture", ObservedAt: time.Now().UTC(), StatusCode: 200, ResponseMs: 12}
+	report := PrivateUptimeReport{ReportUUID: "fixture", ObservedAt: time.Now().UTC(), StatusCode: new(int64(200)), ResponseMs: 12}
 	var requests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != path || r.Header.Get("Authorization") != "Bearer "+token {
@@ -28,7 +29,7 @@ func TestPrivateUptimeWorkAndSubmit(t *testing.T) {
 			t.Errorf("unexpected method: %s", r.Method)
 		}
 		var got PrivateUptimeReport
-		if err := json.NewDecoder(r.Body).Decode(&got); err != nil || got != report {
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil || !reflect.DeepEqual(got, report) {
 			t.Errorf("unexpected report: %+v, error %v", got, err)
 		}
 		if requests.Add(1) > 1 {

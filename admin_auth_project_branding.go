@@ -8,17 +8,6 @@ import (
 	"net/http"
 )
 
-// AuthProjectBrandLogo is the stored realm image metadata the logo and favicon
-// upload routes return. UpdatedAt is the server's own timestamp; the image bytes are served
-// by the realm and are never part of this answer.
-type AuthProjectBrandLogo struct {
-	ContentType string `json:"contentType"`
-	UpdatedAt   string `json:"updatedAt"`
-	ByteSize    int    `json:"byteSize"`
-	Width       int    `json:"width"`
-	Height      int    `json:"height"`
-}
-
 // SetAuthProjectBrandLogo uploads one realm logo as a multipart form with a
 // single "logo" part. The server validates the real format from the bytes, so
 // the SDK asserts no content type beyond the form boundary.
@@ -68,52 +57,10 @@ func (c *AuthProjectAdminClient) setBrandImage(
 	if err != nil {
 		return nil, ResponseMetadata{}, err
 	}
-	var out AuthProjectBrandLogo
-	metadata, err := sendAuthProjectRawRequest(
-		ctx, c.admin, http.MethodPost,
-		authProjectEnvironmentPath(projectID, environmentID)+"/brand/"+image.field,
-		body, contentType, &out, authProjectHeaders(options),
-	)
-	if err != nil {
-		return nil, metadata, err
-	}
-	return &out, metadata, nil
-}
-
-// ClearAuthProjectBrandLogo removes a realm's stored logo and its object. The
-// answer carries the server's request identifier for the same reason the
-// upload does.
-func (c *AuthProjectAdminClient) ClearAuthProjectBrandLogo(
-	ctx context.Context,
-	projectID string,
-	environmentID string,
-	options AuthProjectRequestOptions,
-) (ResponseMetadata, error) {
-	return c.clearBrandImage(ctx, projectID, environmentID, "logo", options)
-}
-
-// ClearAuthProjectBrandFavicon removes a realm's stored favicon and its object.
-func (c *AuthProjectAdminClient) ClearAuthProjectBrandFavicon(
-	ctx context.Context,
-	projectID string,
-	environmentID string,
-	options AuthProjectRequestOptions,
-) (ResponseMetadata, error) {
-	return c.clearBrandImage(ctx, projectID, environmentID, "favicon", options)
-}
-
-func (c *AuthProjectAdminClient) clearBrandImage(
-	ctx context.Context,
-	projectID string,
-	environmentID string,
-	field string,
-	options AuthProjectRequestOptions,
-) (ResponseMetadata, error) {
-	return sendAuthProjectRawRequest(
-		ctx, c.admin, http.MethodDelete,
-		authProjectEnvironmentPath(projectID, environmentID)+"/brand/"+field,
-		nil, "", nil, authProjectHeaders(options),
-	)
+	return callWithMetadata[AuthProjectBrandLogo](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/brand/{image}",
+		values: []string{projectID, environmentID, image.field}, headers: options.headers(), body: rawBody{contentType, body},
+	})
 }
 
 // form packs the image under its field and returns the body with the
@@ -132,34 +79,4 @@ func (image *brandImage) form() ([]byte, string, error) {
 		return nil, "", fmt.Errorf("custd: build realm %s upload: %w", image.field, err)
 	}
 	return body.Bytes(), writer.FormDataContentType(), nil
-}
-
-// sendAuthProjectRawRequest sends one auth-project request whose body is
-// already encoded, so a multipart upload can carry the bytes the route reads.
-//
-// It behaves like the admin request helpers the other project-auth methods
-// use: the same tenant targeting and audit labels, the same status handling,
-// and the same request identifier in the answer's metadata.
-func sendAuthProjectRawRequest(
-	ctx context.Context,
-	admin *AdminClient,
-	method string,
-	path string,
-	body []byte,
-	contentType string,
-	out any,
-	headers map[string]string,
-) (ResponseMetadata, error) {
-	path = admin.actingCompanyPath(path)
-	merged := admin.withRequestLabels(headers)
-	if contentType != "" {
-		merged["Content-Type"] = contentType
-	}
-	metadata, responseBody, err := admin.client.exchangeChecked(ctx, "admin request", &bufferedRequest{
-		Method: method, URL: admin.endpoint(path), Headers: admin.client.withCredentials(merged), Body: body,
-	})
-	if err != nil {
-		return metadata, err
-	}
-	return metadata, decodeAdminResponse(responseBody, out)
 }

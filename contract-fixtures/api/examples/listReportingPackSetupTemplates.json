@@ -478,7 +478,7 @@
           "version": 1
         },
         "displayName": "example",
-        "kind": "example"
+        "kind": "managed_audit_security"
       }
     ]
   },

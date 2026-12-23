@@ -20,7 +20,7 @@ func TestPublishCapacityOfferPreservesStableOfferAndTypedGrant(t *testing.T) {
 	input := PublishStorefrontCapacityOffer{
 		OfferUUID: offerUUID, Name: "Capacity bundle", BillingInterval: "month",
 		UnitPrice: StorefrontUnitPrice{Currency: "ZAR", Amount: "30.00"}, TaxRate: "0.15", TaxLabel: "VAT",
-		DataSpaceCapacity: StorefrontDataSpaceCapacity{ExtraSpacesPerUnit: 2, ExtraProducersPerSpacePerUnit: 5},
+		DataSpaceCapacity: StorefrontCapacityGrant{ExtraSpacesPerUnit: new(int64(2)), ExtraProducersPerSpacePerUnit: new(int64(5))},
 	}
 
 	for i := range 2 {
@@ -29,12 +29,12 @@ func TestPublishCapacityOfferPreservesStableOfferAndTypedGrant(t *testing.T) {
 			t.Fatal(err)
 		}
 		if result.UUID != offerUUID || result.PriceRevision.Revision != 1 || result.PriceRevision.UnitPrice != input.UnitPrice ||
-			result.DataSpaceCapacity == nil || *result.DataSpaceCapacity != input.DataSpaceCapacity {
+			result.DataSpaceCapacity == nil || *result.DataSpaceCapacity != (StorefrontDataSpaceCapacity{ExtraSpacesPerUnit: 2, ExtraProducersPerSpacePerUnit: 5}) {
 			t.Fatalf("wrong published capacity: %+v", result)
 		}
 		request := doer.requests[i]
 		if request.Method != http.MethodPost || request.URL != origin+"/api/v1/billing/storefronts/shop/capacity-offers" ||
-			request.Headers["Authorization"] != "Bearer fixture-platform-admin" || string(request.Body) != requestBody {
+			request.Headers["Authorization"] != "Bearer fixture-platform-admin" || !sameJSON(string(request.Body), requestBody) {
 			t.Fatalf("publication attempt %d changed the scope, route or exact payload", i+1)
 		}
 	}

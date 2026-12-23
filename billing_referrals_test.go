@@ -23,7 +23,7 @@ func TestPartnerReferralTermsPassSignedVersionAndDateCursor(t *testing.T) {
 	}
 	request := PublishReferralTerms{
 		Code: "PARTNER-1", EffectiveFrom: "2026-12-01", AgreementDate: "2026-11-10", AgreementReference: "agreement-1",
-		SignedAgreementAttested: true, Share: "0.125", Months: 12, HoldDays: 30,
+		SignedAgreementAttested: true, Share: "0.125", Months: 12, HoldDays: new(int64(30)),
 	}
 	published, err := client.Storefronts.PublishPartnerReferralTerms(ctx, "partner", request)
 	if err != nil || len(published.Versions) != 1 || published.Versions[0].EffectiveFrom != request.EffectiveFrom {
@@ -42,7 +42,7 @@ func TestPartnerReferralTermsPassSignedVersionAndDateCursor(t *testing.T) {
 
 func TestReferralReviewPagesAndRetriesRecordedEvidence(t *testing.T) {
 	const origin = "https://billing.example"
-	const path = origin + partnerReferralReviewPath
+	const path = origin + billingPartnersPath + "/referral-reviews"
 	const event = "019b0000-0000-7000-8000-000000000001"
 	doer := newCaptureDoer(http.StatusOK, `{"reviews":[{"attributionUuid":"attribution","eventUuid":"`+event+`",
 		"invoiceUuid":"invoice","eventType":"billing.payment.settled","failureCode":"earlier_payment_unresolved",

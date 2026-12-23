@@ -8,13 +8,6 @@ import (
 // MobileErrorKeyHeader carries a site's mobile error intake key.
 const MobileErrorKeyHeader = "X-Custd-Mobile-Key"
 
-// MobileErrorReceipt acknowledges one mobile error report. EventID is the report's own id, or the
-// server's when it sent none.
-type MobileErrorReceipt struct {
-	EventID  string `json:"eventId"`
-	Accepted bool   `json:"accepted"`
-}
-
 // CaptureMobileError reports one pre-sign-in mobile error with a site's site_mk_ intake key. It
 // carries none of the client's own credentials. The server accepts the javascript, react-native,
 // ios and android platforms and needs at least one frame. It accepts no message, so none is sent.

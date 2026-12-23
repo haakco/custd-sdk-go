@@ -1,0 +1,2589 @@
+{
+  "paths": {
+    "/api/v1/account/me": {
+      "get": {
+        "operationId": "getCurrentAccount",
+        "summary": "Get the signed-in account",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/cleanup/jobs": {
+      "post": {
+        "operationId": "createCleanupJob",
+        "summary": "Start a generated-data cleanup job",
+        "parameters": [
+          {
+            "description": "The company an operator acts for, when not their own.",
+            "in": "header",
+            "name": "X-Custd-Effective-Company",
+            "schema": {
+              "description": "The company an operator acts for, when not their own.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupJob"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/cleanup/jobs/{uuid}": {
+      "get": {
+        "operationId": "getCleanupJob",
+        "summary": "Get a cleanup job",
+        "parameters": [
+          {
+            "description": "The company an operator acts for, when not their own.",
+            "in": "header",
+            "name": "X-Custd-Effective-Company",
+            "schema": {
+              "description": "The company an operator acts for, when not their own.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Cleanup job UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "description": "Cleanup job UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupJob"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/collect/events": {
+      "post": {
+        "operationId": "collectEvent",
+        "summary": "Send one event from a browser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectorEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/collect/events/batch": {
+      "post": {
+        "operationId": "collectEventBatch",
+        "summary": "Send a batch of events from a browser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectorBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {}
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventBatchResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/buffers": {
+      "get": {
+        "operationId": "getBufferDiagnostics",
+        "summary": "Get buffer diagnostics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticsSnapshot"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/database": {
+      "get": {
+        "operationId": "getDatabaseDiagnostics",
+        "summary": "Get database diagnostics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticsSnapshot"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/ingest": {
+      "get": {
+        "operationId": "getIngestDiagnostics",
+        "summary": "Get ingest diagnostics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticsSnapshot"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/reporting": {
+      "get": {
+        "operationId": "getReportingDiagnostics",
+        "summary": "Get reporting diagnostics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticsSnapshot"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/segments": {
+      "get": {
+        "operationId": "getSegmentDiagnostics",
+        "summary": "Get event segment diagnostics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticsSnapshot"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/errors/mobile/intake": {
+      "post": {
+        "operationId": "reportMobileError",
+        "summary": "Report an error from a mobile app before sign-in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileErrorReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "mobileErrorKey": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileErrorIntakeResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "post": {
+        "operationId": "ingestEvent",
+        "summary": "Send one event",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProducerEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/events/batch": {
+      "post": {
+        "operationId": "ingestEventBatch",
+        "summary": "Send a batch of events",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventBatchResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/monitoring/alerts": {
+      "get": {
+        "operationId": "listMonitoringAlerts",
+        "summary": "List the company's ingest alerts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/monitoring/summary": {
+      "get": {
+        "operationId": "getMonitoringSummary",
+        "summary": "Get the company's ingest counters",
+        "parameters": [
+          {
+            "description": "measured counts the records now instead of using recent totals.",
+            "explode": false,
+            "in": "query",
+            "name": "counters",
+            "schema": {
+              "description": "measured counts the records now instead of using recent totals.",
+              "enum": [
+                "measured"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/parser-preview": {
+      "post": {
+        "operationId": "previewParser",
+        "summary": "Try a parser on sample log text",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParserPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/raw": {
+      "post": {
+        "operationId": "ingestRawLogs",
+        "summary": "Send raw log lines",
+        "parameters": [
+          {
+            "description": "The parser that reads the lines.",
+            "in": "header",
+            "name": "X-Parser-UUID",
+            "required": true,
+            "schema": {
+              "description": "The parser that reads the lines.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "<Unix milliseconds>:<UUID v4>. A repeat returns the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "description": "<Unix milliseconds>:<UUID v4>. A repeat returns the first answer.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sub-client code to write to; needs resource.",
+            "explode": false,
+            "in": "query",
+            "name": "subClient",
+            "schema": {
+              "description": "Sub-client code to write to; needs resource.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Resource code to write to; needs subClient.",
+            "explode": false,
+            "in": "query",
+            "name": "resource",
+            "schema": {
+              "description": "Resource code to write to; needs subClient.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RawIngestResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/system/monitoring/summary": {
+      "get": {
+        "operationId": "getSystemMonitoringSummary",
+        "summary": "Get platform-wide ingest totals and busiest companies",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMonitoringSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "companyName": {
+            "type": "string"
+          },
+          "companySlug": {
+            "type": "string"
+          },
+          "effectiveCompanySlug": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "principalKind": {
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "userUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "companySlug",
+          "email",
+          "roles",
+          "permissions"
+        ],
+        "type": "object"
+      },
+      "Alert": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "message"
+        ],
+        "type": "object"
+      },
+      "Approval": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "identity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "identity",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "BufferSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "compaction": {
+            "$ref": "#/components/schemas/WorkerInput"
+          },
+          "jetstream": {
+            "$ref": "#/components/schemas/JetStreamInput"
+          },
+          "rollups": {
+            "$ref": "#/components/schemas/WorkerInput"
+          },
+          "s3": {
+            "$ref": "#/components/schemas/S3Input"
+          },
+          "segments": {
+            "$ref": "#/components/schemas/SegmentInput"
+          }
+        },
+        "required": [
+          "jetstream",
+          "segments",
+          "compaction",
+          "rollups",
+          "s3"
+        ],
+        "type": "object"
+      },
+      "CleanupApproval": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "description": "Must be in the future.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "CleanupJetStream": {
+        "additionalProperties": false,
+        "properties": {
+          "consumers": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "stream": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "stream"
+        ],
+        "type": "object"
+      },
+      "CleanupJob": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/Approval"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "failureReason": {
+            "type": "string"
+          },
+          "holdKind": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupJobItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "jobId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "jobUuid": {
+            "type": "string"
+          },
+          "scopeHash": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "dry_run",
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "tenantSlug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "jobUuid",
+          "status",
+          "tenantSlug",
+          "scopeHash",
+          "holdKind",
+          "approval",
+          "items",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "CleanupJobItem": {
+        "additionalProperties": false,
+        "properties": {
+          "dataClass": {
+            "type": "string"
+          },
+          "deletedCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "failureReason": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "jobId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "objectProgress": {
+            "$ref": "#/components/schemas/CleanupObjectProgress"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "selectedBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "selectedCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "selected",
+              "running",
+              "completed",
+              "failed",
+              "quarantined"
+            ],
+            "type": "string"
+          },
+          "storagePrefix": {
+            "type": "string"
+          },
+          "verifiedCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "jobId",
+          "phase",
+          "dataClass",
+          "storagePrefix",
+          "selectedCount",
+          "selectedBytes",
+          "deletedCount",
+          "verifiedCount",
+          "status"
+        ],
+        "type": "object"
+      },
+      "CleanupJobRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/CleanupApproval"
+          },
+          "approvedS3Prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "jetStream": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupJetStream"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "generated-data"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "tenantSlug": {
+            "description": "Required for a cross-tenant operator.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approvedS3Prefixes",
+          "jetStream",
+          "approval"
+        ],
+        "type": "object"
+      },
+      "CleanupObjectProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "batchNumber": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cursorDirection": {
+            "type": "string"
+          },
+          "cursorId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cursorReceivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastBatchIdentity": {
+            "type": "string"
+          },
+          "lastProgressAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ledgerSelectedCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pendingBatchAttemptCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pendingBatchIdentity": {
+            "type": "string"
+          },
+          "pendingBatchKeyCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pendingBatchTerminal": {
+            "type": "boolean"
+          },
+          "providerAcknowledgedCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "providerFailureCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "providerRequestCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "retryCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "selectedBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceKind": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sourceKind",
+          "cursorDirection",
+          "cursorId",
+          "batchNumber",
+          "ledgerSelectedCount",
+          "providerAcknowledgedCount",
+          "providerRequestCount",
+          "providerFailureCount",
+          "selectedBytes",
+          "retryCount",
+          "pendingBatchKeyCount",
+          "lastProgressAt",
+          "version"
+        ],
+        "type": "object"
+      },
+      "CollectorBatch": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/CollectorEvent"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "writeKey": {
+            "description": "The Site write key, when it is not the bearer token.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "type": "object"
+      },
+      "CollectorEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "anonymousId": {
+            "description": "Derived from the visitor when omitted.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "context": {
+            "additionalProperties": {},
+            "description": "Where the event happened, checked against the event type's schema.",
+            "type": "object"
+          },
+          "eventTypeSlug": {
+            "type": "string"
+          },
+          "eventUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "At most 16 labels.",
+            "type": "object"
+          },
+          "payload": {
+            "additionalProperties": {},
+            "description": "What happened, checked against the event type's schema.",
+            "type": "object"
+          },
+          "schemaVersion": {
+            "description": "A registered version of the event type's schema.",
+            "type": "string"
+          },
+          "sessionId": {
+            "description": "Derived from the visitor when omitted.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "When the event happened, as an RFC 3339 time.",
+            "type": "string"
+          },
+          "userUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventUuid",
+          "eventTypeSlug",
+          "schemaVersion",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DatabasePoolState": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "tableSizes": {
+            "items": {
+              "$ref": "#/components/schemas/TableSize"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "topStatements": {
+            "items": {
+              "$ref": "#/components/schemas/TopStatement"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "waitEvents": {
+            "items": {
+              "$ref": "#/components/schemas/WaitEvent"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "waiting": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "walBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "writeStatements": {
+            "items": {
+              "$ref": "#/components/schemas/TopStatement"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "available",
+          "active",
+          "waiting",
+          "walBytes",
+          "writeStatements"
+        ],
+        "type": "object"
+      },
+      "DatabaseState": {
+        "additionalProperties": false,
+        "properties": {
+          "core": {
+            "$ref": "#/components/schemas/DatabasePoolState"
+          },
+          "raw": {
+            "$ref": "#/components/schemas/DatabasePoolState"
+          }
+        },
+        "required": [
+          "core",
+          "raw"
+        ],
+        "type": "object"
+      },
+      "DiagnosticsSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "buffers": {
+            "$ref": "#/components/schemas/BufferSnapshot"
+          },
+          "database": {
+            "$ref": "#/components/schemas/DatabaseState"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ingest": {
+            "$ref": "#/components/schemas/IngestSnapshot"
+          },
+          "pipeline": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineStage"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reporting": {
+            "$ref": "#/components/schemas/ReportingInput"
+          },
+          "segments": {
+            "$ref": "#/components/schemas/SegmentInput"
+          },
+          "silentDrops": {
+            "$ref": "#/components/schemas/SilentDropsInput"
+          },
+          "status": {
+            "enum": [
+              "healthy",
+              "degraded",
+              "failing",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "generatedAt",
+          "ingest",
+          "buffers",
+          "database",
+          "segments",
+          "reporting",
+          "silentDrops",
+          "pipeline"
+        ],
+        "type": "object"
+      },
+      "EventBatch": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ProducerEvent"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "type": "object"
+      },
+      "EventBatchResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/EventBatchResult"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "results"
+        ],
+        "type": "object"
+      },
+      "EventBatchResult": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Problem"
+          },
+          "eventUuid": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "eventUuid",
+          "success",
+          "status"
+        ],
+        "type": "object"
+      },
+      "FieldError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "Frame": {
+        "additionalProperties": false,
+        "properties": {
+          "colno": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "function": {
+            "type": "string"
+          },
+          "lineno": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "lineno"
+        ],
+        "type": "object"
+      },
+      "Framing": {
+        "additionalProperties": false,
+        "properties": {
+          "maxLines": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxRecordBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "none",
+              "docker-json",
+              "k8s-cri",
+              "php-multiline"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "IngestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "eventUuid": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "eventUuid"
+        ],
+        "type": "object"
+      },
+      "IngestSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "activeRequests": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "p95LatencyMs": {
+            "format": "double",
+            "type": "number"
+          },
+          "requestRatePerSecond": {
+            "format": "double",
+            "type": "number"
+          },
+          "statusCounts": {
+            "$ref": "#/components/schemas/StatusCounts"
+          }
+        },
+        "required": [
+          "available",
+          "requestRatePerSecond",
+          "statusCounts",
+          "p95LatencyMs",
+          "activeRequests"
+        ],
+        "type": "object"
+      },
+      "JetStreamConsumerState": {
+        "additionalProperties": false,
+        "properties": {
+          "ackFloorConsumerSequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ackFloorStreamSequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ackPendingUtilization": {
+            "format": "double",
+            "type": "number"
+          },
+          "deliveredConsumerSequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "deliveredStreamSequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxAckPending": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "numWaiting": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequenceGap": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slowConsumer": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "numWaiting",
+          "maxAckPending",
+          "ackPendingUtilization",
+          "slowConsumer",
+          "deliveredStreamSequence",
+          "deliveredConsumerSequence",
+          "ackFloorStreamSequence",
+          "ackFloorConsumerSequence",
+          "sequenceGap"
+        ],
+        "type": "object"
+      },
+      "JetStreamInput": {
+        "additionalProperties": false,
+        "properties": {
+          "ackPending": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "consumer": {
+            "type": "string"
+          },
+          "consumerActive": {
+            "type": "boolean"
+          },
+          "consumerState": {
+            "$ref": "#/components/schemas/JetStreamConsumerState"
+          },
+          "pending": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "redelivered": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "retentionSecondsLeft": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "stream": {
+            "type": "string"
+          },
+          "streamState": {
+            "$ref": "#/components/schemas/JetStreamStreamState"
+          }
+        },
+        "required": [
+          "available",
+          "pending",
+          "ackPending",
+          "redelivered",
+          "consumerActive",
+          "retentionSecondsLeft",
+          "streamState",
+          "consumerState"
+        ],
+        "type": "object"
+      },
+      "JetStreamStreamCluster": {
+        "additionalProperties": false,
+        "properties": {
+          "allReplicasCurrent": {
+            "type": "boolean"
+          },
+          "leader": {
+            "type": "string"
+          },
+          "replicaCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "replicated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "replicaCount",
+          "replicated",
+          "allReplicasCurrent"
+        ],
+        "type": "object"
+      },
+      "JetStreamStreamState": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cluster": {
+            "$ref": "#/components/schemas/JetStreamStreamCluster"
+          },
+          "messages": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "subjects": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "messages",
+          "bytes",
+          "subjects",
+          "cluster"
+        ],
+        "type": "object"
+      },
+      "MobileErrorIntakeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "eventId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "accepted"
+        ],
+        "type": "object"
+      },
+      "MobileErrorReport": {
+        "additionalProperties": false,
+        "properties": {
+          "correlationId": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "exceptionType": {
+            "type": "string"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/Frame"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "handled",
+              "unhandled"
+            ],
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "javascript",
+              "react-native",
+              "ios",
+              "android"
+            ],
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "userKeyHash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "exceptionType",
+          "frames",
+          "mode",
+          "environment"
+        ],
+        "type": "object"
+      },
+      "MonitoringSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "event_segments_verified_rows_total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ingest_errors_total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ingest_requests_total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "raw_events_landed_total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "raw_landing_s3_upload_failures_total": {
+            "description": "Counted by the answering server for every company.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "raw_storage_s3_total": {
+            "description": "Counted by the answering server for every company.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "event_segments_verified_rows_total",
+          "ingest_errors_total",
+          "ingest_requests_total",
+          "raw_events_landed_total",
+          "raw_landing_s3_upload_failures_total",
+          "raw_storage_s3_total"
+        ],
+        "type": "object"
+      },
+      "ParserPreviewDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "fieldMapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "framing": {
+            "$ref": "#/components/schemas/Framing",
+            "description": "Omitted means no framing."
+          },
+          "name": {
+            "type": "string"
+          },
+          "parserType": {
+            "enum": [
+              "regex",
+              "json",
+              "xml",
+              "csv",
+              "syslog"
+            ],
+            "type": "string"
+          },
+          "pattern": {
+            "description": "Required for a regex parser.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestampFormat": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "parserType"
+        ],
+        "type": "object"
+      },
+      "ParserPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "maxLines": {
+            "description": "Omitted means the default limit.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "parser": {
+            "$ref": "#/components/schemas/ParserPreviewDefinition"
+          },
+          "sample": {
+            "description": "Log text of at most 256 KiB.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parser"
+        ],
+        "type": "object"
+      },
+      "PipelineStage": {
+        "additionalProperties": false,
+        "properties": {
+          "detailKey": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/StageProgress"
+          },
+          "status": {
+            "enum": [
+              "healthy",
+              "degraded",
+              "failing",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "headline",
+          "detailKey"
+        ],
+        "type": "object"
+      },
+      "PreviewResult": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "parsed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "results",
+          "parsed",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "PreviewRow": {
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "additionalProperties": {},
+            "description": "Context the parser read from the line.",
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "eventTypeSlug": {
+            "type": "string"
+          },
+          "framing": {
+            "enum": [
+              "complete",
+              "malformed",
+              "incomplete",
+              "oversize"
+            ],
+            "type": "string"
+          },
+          "line": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "payload": {
+            "additionalProperties": {},
+            "description": "Payload the parser read from the line.",
+            "type": "object"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "ok"
+        ],
+        "type": "object"
+      },
+      "Problem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "machineAccess": {
+            "$ref": "#/components/schemas/ProblemMachineAccess",
+            "description": "The setting that refused a machine caller, with the code machine_access_blocked."
+          },
+          "nextAction": {
+            "$ref": "#/components/schemas/ProblemNextActionHint"
+          },
+          "retryability": {
+            "enum": [
+              "none",
+              "bounded"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "retryability",
+          "nextAction"
+        ],
+        "type": "object"
+      },
+      "ProblemMachineAccess": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "enum": [
+              "sites",
+              "reporting",
+              "privacy_erasure",
+              "destructive_jobs",
+              "users_access",
+              "provisioning_credentials",
+              "ingest_schemas",
+              "usage_billing"
+            ],
+            "type": "string"
+          },
+          "blockedBy": {
+            "enum": [
+              "company",
+              "machine",
+              "support_automation"
+            ],
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "companySlug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "blockedBy",
+          "companySlug",
+          "clientId"
+        ],
+        "type": "object"
+      },
+      "ProblemNextActionHint": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "none",
+              "poll",
+              "retry",
+              "rotate",
+              "escalate"
+            ],
+            "type": "string"
+          },
+          "maxRetries": {
+            "format": "int64",
+            "maximum": 16,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pollAfterSeconds": {
+            "format": "int64",
+            "maximum": 3600,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "ProducerEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "anonymousId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "companySlug": {
+            "description": "Must be the credential's own company when sent.",
+            "type": "string"
+          },
+          "context": {
+            "additionalProperties": {},
+            "description": "Where the event happened, checked against the event type's schema.",
+            "type": "object"
+          },
+          "eventTypeSlug": {
+            "type": "string"
+          },
+          "eventUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "At most 16 labels.",
+            "type": "object"
+          },
+          "payload": {
+            "additionalProperties": {},
+            "description": "What happened, checked against the event type's schema.",
+            "type": "object"
+          },
+          "schemaVersion": {
+            "description": "A registered version of the event type's schema.",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "When the event happened, as an RFC 3339 time.",
+            "type": "string"
+          },
+          "userUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "anonymousId",
+          "context",
+          "payload",
+          "eventUuid",
+          "eventTypeSlug",
+          "schemaVersion",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "RawIngestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "processed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "processed",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "ReportingInput": {
+        "additionalProperties": false,
+        "properties": {
+          "archiveSource": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "freshSource": {
+            "type": "string"
+          },
+          "missingWindows": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available",
+          "freshSource",
+          "archiveSource",
+          "missingWindows"
+        ],
+        "type": "object"
+      },
+      "RollupSchedulerInput": {
+        "additionalProperties": false,
+        "properties": {
+          "claimedJobs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "failedJobs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "failedRuns": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "intervalSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "latestRunStatus": {
+            "type": "string"
+          },
+          "leaderWorkerId": {
+            "type": "string"
+          },
+          "nextRunAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "queuedJobs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "queuedRuns": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "runningRuns": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "intervalSeconds",
+          "nextRunAt",
+          "leaderWorkerId",
+          "queuedRuns",
+          "runningRuns",
+          "failedRuns",
+          "queuedJobs",
+          "claimedJobs",
+          "failedJobs",
+          "latestRunStatus"
+        ],
+        "type": "object"
+      },
+      "S3Input": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptedRawLandingConsolidationEligibleWindows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "acceptedRawLandingConsolidationEstimatedObjectReduction": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "acceptedRawLandingConsolidationSourceObjects": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "acceptedRawLandingDBMetadataDurationMs": {
+            "format": "double",
+            "type": "number"
+          },
+          "acceptedRawLandingFailedObjects": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "acceptedRawLandingObjectGroupSizeAverage": {
+            "format": "double",
+            "type": "number"
+          },
+          "acceptedRawLandingObjectGroupSizeMax": {
+            "format": "double",
+            "type": "number"
+          },
+          "acceptedRawLandingObjectGroupsPerSecond": {
+            "format": "double",
+            "type": "number"
+          },
+          "acceptedRawLandingObjectLimiterSaturation": {
+            "format": "double",
+            "type": "number"
+          },
+          "acceptedRawLandingOldestPendingAgeSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "acceptedRawLandingPending": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "acceptedRawLandingS3UploadFailuresTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "acceptedRawLandingUploadDurationMs": {
+            "format": "double",
+            "type": "number"
+          },
+          "acceptedRawLandingVerificationDurationMs": {
+            "format": "double",
+            "type": "number"
+          },
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "acceptedRawLandingPending",
+          "acceptedRawLandingOldestPendingAgeSeconds",
+          "acceptedRawLandingFailedObjects",
+          "acceptedRawLandingConsolidationEligibleWindows",
+          "acceptedRawLandingConsolidationSourceObjects",
+          "acceptedRawLandingConsolidationEstimatedObjectReduction",
+          "acceptedRawLandingS3UploadFailuresTotal",
+          "acceptedRawLandingObjectGroupsPerSecond",
+          "acceptedRawLandingUploadDurationMs",
+          "acceptedRawLandingVerificationDurationMs",
+          "acceptedRawLandingDBMetadataDurationMs",
+          "acceptedRawLandingObjectGroupSizeAverage",
+          "acceptedRawLandingObjectGroupSizeMax",
+          "acceptedRawLandingObjectLimiterSaturation"
+        ],
+        "type": "object"
+      },
+      "SegmentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "compactedFailed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "compactedVerified": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "compactionEligibleSources": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "compactionEstimatedObjectReduction": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "eventsLastFailureUnix": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "eventsLastVerifiedUnix": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "oldestPendingAgeSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pending": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "rollupFailed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "rollupVerified": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "verified": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available",
+          "pending",
+          "verified",
+          "failed",
+          "oldestPendingAgeSeconds",
+          "compactedVerified",
+          "compactedFailed",
+          "rollupVerified",
+          "rollupFailed",
+          "compactionEligibleSources",
+          "compactionEstimatedObjectReduction",
+          "eventsLastFailureUnix",
+          "eventsLastVerifiedUnix"
+        ],
+        "type": "object"
+      },
+      "SilentDropsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "dropRatePerSecond": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "dropRatePerSecond"
+        ],
+        "type": "object"
+      },
+      "StageProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "classification": {
+            "enum": [
+              "recovering",
+              "growing",
+              "steady",
+              "idle",
+              "disabled",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "depth": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "drainRatePerSecond": {
+            "format": "double",
+            "type": "number"
+          },
+          "etaSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "type": "string"
+          },
+          "retentionExpirySeconds": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "classification",
+          "depth"
+        ],
+        "type": "object"
+      },
+      "StatusCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "2xx": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "4xx": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "5xx": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "2xx",
+          "4xx",
+          "5xx"
+        ],
+        "type": "object"
+      },
+      "SystemMonitoringSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "generatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "topTenants": {
+            "items": {
+              "$ref": "#/components/schemas/SystemMonitoringTenant"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "totals": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "generatedAt",
+          "totals",
+          "topTenants"
+        ],
+        "type": "object"
+      },
+      "SystemMonitoringTenant": {
+        "additionalProperties": false,
+        "properties": {
+          "attributedStorageBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "companySlug": {
+            "type": "string"
+          },
+          "effectiveLimitBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "percentUsed": {
+            "format": "double",
+            "type": "number"
+          },
+          "rankReason": {
+            "enum": [
+              "largest-storage",
+              "most-rejects"
+            ],
+            "type": "string"
+          },
+          "rejectedEvents": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "companySlug",
+          "companyName",
+          "rankReason",
+          "attributedStorageBytes",
+          "effectiveLimitBytes",
+          "percentUsed"
+        ],
+        "type": "object"
+      },
+      "TableSize": {
+        "additionalProperties": false,
+        "properties": {
+          "indexBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "rowEstimate": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tableBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tableName": {
+            "type": "string"
+          },
+          "totalBytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tableName",
+          "rowEstimate",
+          "totalBytes",
+          "tableBytes",
+          "indexBytes"
+        ],
+        "type": "object"
+      },
+      "TopStatement": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "meanExecMs": {
+            "format": "double",
+            "type": "number"
+          },
+          "query": {
+            "type": "string"
+          },
+          "rowsReturned": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalExecMs": {
+            "format": "double",
+            "type": "number"
+          },
+          "walBytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query",
+          "calls",
+          "totalExecMs",
+          "meanExecMs",
+          "rowsReturned",
+          "walBytes"
+        ],
+        "type": "object"
+      },
+      "WaitEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "event": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "event",
+          "count"
+        ],
+        "type": "object"
+      },
+      "WorkerInput": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "backlog": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lagSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastFailureReason": {
+            "type": "string"
+          },
+          "lastFailureUnix": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastSuccessUnix": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "scheduler": {
+            "$ref": "#/components/schemas/RollupSchedulerInput"
+          }
+        },
+        "required": [
+          "available",
+          "enabled",
+          "backlog",
+          "lagSeconds",
+          "failed",
+          "lastSuccessUnix",
+          "lastFailureUnix",
+          "lastFailureReason"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

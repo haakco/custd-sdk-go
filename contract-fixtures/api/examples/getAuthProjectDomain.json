@@ -14,7 +14,7 @@
       "override": {
         "actorKind": "example",
         "actorSubject": "example",
-        "component": "example",
+        "component": "gateway",
         "endedAt": "2026-11-20T06:00:00Z",
         "endedBy": "example",
         "expiresAt": "2026-11-20T06:00:00Z",
@@ -22,7 +22,7 @@
         "incidentReference": "example",
         "receiptId": "example",
         "setAt": "2026-11-20T06:00:00Z",
-        "state": "example"
+        "state": "active"
       },
       "running": {
         "gateway": "example",

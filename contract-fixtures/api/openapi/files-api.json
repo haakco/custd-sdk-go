@@ -1,0 +1,1776 @@
+{
+  "paths": {
+    "/api/v1/files/downloads/{grantToken}": {
+      "get": {
+        "operationId": "downloadFileByGrant",
+        "summary": "Download a file with a signed grant token",
+        "parameters": [
+          {
+            "description": "Signed download grant token.",
+            "in": "path",
+            "name": "grantToken",
+            "required": true,
+            "schema": {
+              "description": "Signed download grant token.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional organisation UUID assertion.",
+            "explode": false,
+            "in": "query",
+            "name": "organisationId",
+            "schema": {
+              "description": "Optional organisation UUID assertion.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional environment UUID assertion.",
+            "explode": false,
+            "in": "query",
+            "name": "environmentId",
+            "schema": {
+              "description": "Optional environment UUID assertion.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/buckets": {
+      "get": {
+        "operationId": "listEnvironmentBuckets",
+        "summary": "List client S3 buckets for an environment",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBucketsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createEnvironmentBucket",
+        "summary": "Create a client S3 bucket",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBucketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BucketResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/buckets/{bucketId}": {
+      "delete": {
+        "operationId": "deleteEnvironmentBucket",
+        "summary": "Retire a client S3 bucket",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket UUID.",
+            "in": "path",
+            "name": "bucketId",
+            "required": true,
+            "schema": {
+              "description": "Bucket UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getEnvironmentBucket",
+        "summary": "Get a client S3 bucket",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket UUID.",
+            "in": "path",
+            "name": "bucketId",
+            "required": true,
+            "schema": {
+              "description": "Bucket UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BucketResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/buckets/{bucketId}/credentials": {
+      "get": {
+        "operationId": "listEnvironmentBucketCredentials",
+        "summary": "List credentials for a client S3 bucket",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket UUID.",
+            "in": "path",
+            "name": "bucketId",
+            "required": true,
+            "schema": {
+              "description": "Bucket UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCredentialsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "issueEnvironmentBucketCredential",
+        "summary": "Issue an access key credential for a client S3 bucket",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket UUID.",
+            "in": "path",
+            "name": "bucketId",
+            "required": true,
+            "schema": {
+              "description": "Bucket UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedCredentialResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/buckets/{bucketId}/credentials/{credentialId}": {
+      "delete": {
+        "operationId": "revokeEnvironmentBucketCredential",
+        "summary": "Revoke a client S3 bucket credential",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket UUID.",
+            "in": "path",
+            "name": "bucketId",
+            "required": true,
+            "schema": {
+              "description": "Bucket UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket credential UUID.",
+            "in": "path",
+            "name": "credentialId",
+            "required": true,
+            "schema": {
+              "description": "Bucket credential UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/buckets/{bucketId}/restore": {
+      "post": {
+        "operationId": "restoreEnvironmentBucketObject",
+        "summary": "Restore a historical object version",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket UUID.",
+            "in": "path",
+            "name": "bucketId",
+            "required": true,
+            "schema": {
+              "description": "Bucket UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreBucketObjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectRestoreResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/buckets/{bucketId}/versioning": {
+      "put": {
+        "operationId": "updateEnvironmentBucketVersioning",
+        "summary": "Update client S3 bucket versioning",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket UUID.",
+            "in": "path",
+            "name": "bucketId",
+            "required": true,
+            "schema": {
+              "description": "Bucket UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBucketVersioningRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BucketResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/buckets/{bucketId}/versions": {
+      "get": {
+        "operationId": "listEnvironmentBucketVersions",
+        "summary": "List object versions in a client S3 bucket",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bucket UUID.",
+            "in": "path",
+            "name": "bucketId",
+            "required": true,
+            "schema": {
+              "description": "Bucket UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional object key prefix filter.",
+            "explode": false,
+            "in": "query",
+            "name": "prefix",
+            "schema": {
+              "description": "Optional object key prefix filter.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pagination key marker.",
+            "explode": false,
+            "in": "query",
+            "name": "keyMarker",
+            "schema": {
+              "description": "Pagination key marker.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pagination version ID marker (requires keyMarker).",
+            "explode": false,
+            "in": "query",
+            "name": "versionIdMarker",
+            "schema": {
+              "description": "Pagination version ID marker (requires keyMarker).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum versions returned (1-1000).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum versions returned (1-1000).",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectVersionPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/organisations/{orgId}/export": {
+      "get": {
+        "operationId": "exportOrganisationFiles",
+        "summary": "Export organisation files as a deterministic tar.gz archive",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/gzip": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/organisations/{orgId}/files": {
+      "get": {
+        "operationId": "listOrganisationFiles",
+        "summary": "List private files for an organisation",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional file profile filter.",
+            "explode": false,
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "description": "Optional file profile filter.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum files returned.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum files returned.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Result pagination offset.",
+            "explode": false,
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "description": "Result pagination offset.",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListFilesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "uploadOrganisationFile",
+        "summary": "Upload a private file",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional file profile hint (document, photo, artifact, general).",
+            "explode": false,
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "description": "Optional file profile hint (document, photo, artifact, general).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional original filename hint.",
+            "explode": false,
+            "in": "query",
+            "name": "filename",
+            "schema": {
+              "description": "Optional original filename hint.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional declared MIME content type.",
+            "explode": false,
+            "in": "query",
+            "name": "declaredContentType",
+            "schema": {
+              "description": "Optional declared MIME content type.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional 1-256 printable ASCII key for idempotent upload retries.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "description": "Optional 1-256 printable ASCII key for idempotent upload retries.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional 64-character hex SHA-256 digest verification header.",
+            "in": "header",
+            "name": "X-Content-SHA256",
+            "schema": {
+              "description": "Optional 64-character hex SHA-256 digest verification header.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRecord"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/files/organisations/{orgId}/files/lookup-idempotency": {
+      "post": {
+        "operationId": "lookupOrganisationFileIdempotencyKeys",
+        "summary": "Lookup active files by idempotency keys",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupIdempotencyKeysRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupIdempotencyKeysResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/organisations/{orgId}/files/{fileId}": {
+      "delete": {
+        "operationId": "deleteOrganisationFile",
+        "summary": "Delete a private file",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "File UUID.",
+            "in": "path",
+            "name": "fileId",
+            "required": true,
+            "schema": {
+              "description": "File UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getOrganisationFile",
+        "summary": "Get private file metadata",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "File UUID.",
+            "in": "path",
+            "name": "fileId",
+            "required": true,
+            "schema": {
+              "description": "File UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRecord"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/organisations/{orgId}/files/{fileId}/content": {
+      "put": {
+        "operationId": "replaceOrganisationFileContent",
+        "summary": "Replace a private file's content",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "File UUID.",
+            "in": "path",
+            "name": "fileId",
+            "required": true,
+            "schema": {
+              "description": "File UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional replacement filename.",
+            "explode": false,
+            "in": "query",
+            "name": "filename",
+            "schema": {
+              "description": "Optional replacement filename.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional declared MIME content type.",
+            "explode": false,
+            "in": "query",
+            "name": "declaredContentType",
+            "schema": {
+              "description": "Optional declared MIME content type.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional 64-character hex SHA-256 digest verification header.",
+            "in": "header",
+            "name": "X-Content-SHA256",
+            "schema": {
+              "description": "Optional 64-character hex SHA-256 digest verification header.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRecord"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/organisations/{orgId}/files/{fileId}/grants": {
+      "post": {
+        "operationId": "createFileDownloadGrant",
+        "summary": "Create a signed download grant",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "File UUID.",
+            "in": "path",
+            "name": "fileId",
+            "required": true,
+            "schema": {
+              "description": "File UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/files/organisations/{orgId}/quota": {
+      "put": {
+        "operationId": "setOrganisationFileQuota",
+        "summary": "Set organisation storage quota within package bounds",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetQuotaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageRecord"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/organisations/{orgId}/usage": {
+      "get": {
+        "operationId": "getOrganisationFileUsage",
+        "summary": "Get organisation storage usage and package limits",
+        "parameters": [
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageRecord"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BucketConnection": {
+        "additionalProperties": false,
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "pathStyle": {
+            "type": "boolean"
+          },
+          "region": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "bucket",
+          "region",
+          "pathStyle"
+        ],
+        "type": "object"
+      },
+      "BucketResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "accessKeyHint": {
+            "type": "string"
+          },
+          "bucketId": {
+            "type": "string"
+          },
+          "bucketName": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "connection": {
+            "$ref": "#/components/schemas/BucketConnection"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBySubject": {
+            "type": "string"
+          },
+          "encryption": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "maximumBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusMessage": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/BucketUsage"
+          },
+          "versioning": {
+            "$ref": "#/components/schemas/BucketVersioning"
+          }
+        },
+        "required": [
+          "bucketId",
+          "companyId",
+          "projectId",
+          "environmentId",
+          "name",
+          "status",
+          "encryption",
+          "createdBySubject",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "BucketUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "observedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observedBytes": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "observedObjectCount": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "observedBytes",
+          "observedObjectCount",
+          "observedAt",
+          "stale"
+        ],
+        "type": "object"
+      },
+      "BucketVersioning": {
+        "additionalProperties": false,
+        "properties": {
+          "appliedAt": {
+            "type": "string"
+          },
+          "appliedMode": {
+            "type": "string"
+          },
+          "appliedRetentionDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "noncurrentRetentionDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "state"
+        ],
+        "type": "object"
+      },
+      "CreateBucketRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "encryption": {
+            "type": "string"
+          },
+          "maximumBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "noncurrentRetentionDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "versioning": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateGrantRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "disposition": {
+            "type": "string"
+          },
+          "ttlSeconds": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "disposition",
+          "ttlSeconds"
+        ],
+        "type": "object"
+      },
+      "CredentialSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "accessKeyHint": {
+            "type": "string"
+          },
+          "activatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "accessKeyHint",
+          "state",
+          "createdAt",
+          "activatedAt",
+          "revokedAt"
+        ],
+        "type": "object"
+      },
+      "FileRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "byteSize": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBySubject": {
+            "type": "string"
+          },
+          "currentVersionId": {
+            "type": "string"
+          },
+          "declaredContentType": {
+            "type": "string"
+          },
+          "detectedContentType": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "originalFilename": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "sha256Hex": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "currentVersionId",
+          "profile",
+          "createdBySubject",
+          "createdAt",
+          "updatedAt",
+          "companyId",
+          "projectId",
+          "environmentId",
+          "organisationId",
+          "originalFilename",
+          "byteSize",
+          "sha256Hex",
+          "declaredContentType",
+          "detectedContentType"
+        ],
+        "type": "object"
+      },
+      "GrantResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "disposition": {
+            "type": "string"
+          },
+          "downloadUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "grantToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "grantToken",
+          "downloadUrl",
+          "disposition",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "IdempotencyFileMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/FileRecord"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "file"
+        ],
+        "type": "object"
+      },
+      "IssuedCredentialResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "accessKeyHint": {
+            "type": "string"
+          },
+          "accessKeyId": {
+            "type": "string"
+          },
+          "connection": {
+            "$ref": "#/components/schemas/BucketConnection"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "credentialId": {
+            "type": "string"
+          },
+          "secretAccessKey": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "credentialId",
+          "accessKeyId",
+          "secretAccessKey",
+          "accessKeyHint",
+          "state",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "ListBucketsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/BucketResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "buckets"
+        ],
+        "type": "object"
+      },
+      "ListCredentialsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "credentials": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialSummary"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "credentials"
+        ],
+        "type": "object"
+      },
+      "ListFilesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileRecord"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "files",
+          "total"
+        ],
+        "type": "object"
+      },
+      "LookupIdempotencyKeysRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "type": "object"
+      },
+      "LookupIdempotencyKeysResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/IdempotencyFileMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "type": "object"
+      },
+      "ObjectRestoreResult": {
+        "additionalProperties": false,
+        "properties": {
+          "etag": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "restoredAt": {
+            "type": "string"
+          },
+          "restoredVersionId": {
+            "type": "string"
+          },
+          "sourceVersionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "sourceVersionId",
+          "restoredAt"
+        ],
+        "type": "object"
+      },
+      "ObjectVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "etag": {
+            "type": "string"
+          },
+          "isDeleteMarker": {
+            "type": "boolean"
+          },
+          "isLatest": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "lastModified": {
+            "type": "string"
+          },
+          "size": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "versionId",
+          "isLatest",
+          "isDeleteMarker",
+          "size"
+        ],
+        "type": "object"
+      },
+      "ObjectVersionPage": {
+        "additionalProperties": false,
+        "properties": {
+          "nextKeyMarker": {
+            "type": "string"
+          },
+          "nextVersionIdMarker": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectVersion"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "versions",
+          "truncated"
+        ],
+        "type": "object"
+      },
+      "RestoreBucketObjectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "versionId",
+          "confirm"
+        ],
+        "type": "object"
+      },
+      "SetQuotaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "maxBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxFiles": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxBytes",
+          "maxFiles"
+        ],
+        "type": "object"
+      },
+      "UpdateBucketVersioningRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "noncurrentRetentionDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "versioning": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "versioning"
+        ],
+        "type": "object"
+      },
+      "UsageRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "companyId": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "fileCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxFiles": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "packageMaxBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "packageMaxFiles": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "usedBytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "companyId",
+          "environmentId",
+          "organisationId",
+          "usedBytes",
+          "fileCount",
+          "maxBytes",
+          "maxFiles",
+          "packageMaxBytes",
+          "packageMaxFiles"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

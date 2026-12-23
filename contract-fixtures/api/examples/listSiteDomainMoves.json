@@ -135,7 +135,7 @@
               "example"
             ],
             "host": "example",
-            "recordType": "example"
+            "recordType": "A"
           }
         ],
         "direction": "move_in",

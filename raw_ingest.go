@@ -123,17 +123,6 @@ func NewRawIngestRequest(input RawIngestInput) RawIngestRequest {
 	}
 }
 
-// RawIngestResult is the POST /api/v1/raw acceptance body. The route always
-// answers 202 Accepted, so the HTTP status alone is not per-record success:
-// read Processed and Failed. A 202 with Failed > 0 is a partial failure. A body
-// that is not an object carrying a boolean success and non-negative integer
-// Processed and Failed is rejected rather than defaulted.
-type RawIngestResult struct {
-	Success   bool `json:"success"`
-	Processed int  `json:"processed"`
-	Failed    int  `json:"failed"`
-}
-
 // RawAcceptanceUnknownError reports that a raw upload's acceptance could not be
 // determined: the connection failed before a response arrived, the 202
 // acceptance body was missing or malformed, or the response carried a status
@@ -301,7 +290,7 @@ func decodeRawIngestResult(data []byte) (*RawIngestResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &RawIngestResult{Success: success, Processed: processed, Failed: failed}, nil
+	return &RawIngestResult{Success: success, Processed: int64(processed), Failed: int64(failed)}, nil
 }
 
 // requireJSONBoolean decodes a required boolean field. A missing or null field,

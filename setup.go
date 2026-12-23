@@ -222,9 +222,9 @@ func decodeSchemaRegistration(raw []byte) (AdminSchemaRegister, error) {
 		sum := sha256.Sum256([]byte(schemaJSON))
 		checksum = hex.EncodeToString(sum[:])
 	}
-	enabled := true
-	if file.Enabled != nil {
-		enabled = *file.Enabled
+	enabled := file.Enabled
+	if enabled == nil {
+		enabled = new(true)
 	}
 	return AdminSchemaRegister{
 		EventTypeSlug: file.EventTypeSlug,
@@ -238,7 +238,7 @@ func decodeSchemaRegistration(raw []byte) (AdminSchemaRegister, error) {
 
 func RegisterSchemas(ctx context.Context, admin *CustdClient, schemas []AdminSchemaRegister) error {
 	for _, schema := range schemas {
-		if _, err := admin.Admin.Schemas.Register(ctx, schema.TenantSlug, schema.EventTypeSlug, schema); err != nil {
+		if err := admin.Admin.Schemas.Register(ctx, schema.TenantSlug, schema.EventTypeSlug, schema); err != nil {
 			return fmt.Errorf("custd: register schema %s: %w", schema.EventTypeSlug, err)
 		}
 	}

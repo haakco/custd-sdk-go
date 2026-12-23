@@ -1,0 +1,6406 @@
+{
+  "paths": {
+    "/api/v1/billing/accounting-export": {
+      "get": {
+        "operationId": "exportBillingAccounting",
+        "summary": "Export a month of accounting records",
+        "parameters": [
+          {
+            "description": "Month to export, YYYY-MM.",
+            "explode": false,
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "description": "Month to export, YYYY-MM.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "IANA time zone of the seller's business day.",
+            "explode": false,
+            "in": "query",
+            "name": "businessTimeZone",
+            "required": true,
+            "schema": {
+              "description": "IANA time zone of the seller's business day.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextAfter from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "nextAfter from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingExport"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/merchant": {
+      "delete": {
+        "operationId": "revokeMerchantAccount",
+        "summary": "Revoke your merchant account",
+        "parameters": [
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getMerchantAccount",
+        "summary": "Get your merchant account",
+        "parameters": [
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "configureMerchantAccount",
+        "summary": "Configure your merchant account",
+        "parameters": [
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/merchant/test": {
+      "post": {
+        "operationId": "testMerchantAccount",
+        "summary": "Verify merchant credentials against a settled invoice",
+        "parameters": [
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerchantTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantTestResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners": {
+      "get": {
+        "operationId": "listBillingPartners",
+        "summary": "List your billing partners",
+        "parameters": [
+          {
+            "description": "nextAfter from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "nextAfter from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/invitations": {
+      "post": {
+        "operationId": "createPartnerInvitation",
+        "summary": "Invite a billing partner",
+        "parameters": [
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerInvitation"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/invitations/accept": {
+      "post": {
+        "operationId": "acceptPartnerInvitation",
+        "summary": "Accept a partner invitation",
+        "parameters": [
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptPartnerInvitation"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedPartnerInvitation"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/referral-reviews": {
+      "get": {
+        "operationId": "listReferralReviews",
+        "summary": "List referrals that need review",
+        "parameters": [
+          {
+            "description": "nextBefore from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "description": "nextBefore from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferralReviewPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/referral-reviews/{attribution}/retry": {
+      "post": {
+        "operationId": "retryReferralReview",
+        "summary": "Retry a referral that needs review",
+        "parameters": [
+          {
+            "description": "Referral attribution UUID.",
+            "in": "path",
+            "name": "attribution",
+            "required": true,
+            "schema": {
+              "description": "Referral attribution UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferralReviewRetry"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/sellers": {
+      "get": {
+        "operationId": "listPartnerSellers",
+        "summary": "List the sellers you partner with",
+        "parameters": [
+          {
+            "description": "nextAfter from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "nextAfter from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerSellerPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/sellers/{seller}/settlement-preference": {
+      "get": {
+        "operationId": "getSellerSettlementPreference",
+        "summary": "Get how a seller settles your fees",
+        "parameters": [
+          {
+            "description": "Seller company UUID.",
+            "in": "path",
+            "name": "seller",
+            "required": true,
+            "schema": {
+              "description": "Seller company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerSettlementSelection"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "recordSellerSettlementPreference",
+        "summary": "Choose how a seller settles your fees",
+        "parameters": [
+          {
+            "description": "Seller company UUID.",
+            "in": "path",
+            "name": "seller",
+            "required": true,
+            "schema": {
+              "description": "Seller company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPartnerSettlementPreference"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerSettlementPreference"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/sellers/{seller}/tax-disclosure": {
+      "get": {
+        "operationId": "getSellerTaxDisclosure",
+        "summary": "Get the tax status you disclosed to a seller",
+        "parameters": [
+          {
+            "description": "Seller company UUID.",
+            "in": "path",
+            "name": "seller",
+            "required": true,
+            "schema": {
+              "description": "Seller company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerTaxDisclosureSelection"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "recordSellerTaxDisclosure",
+        "summary": "Disclose your tax status to a seller",
+        "parameters": [
+          {
+            "description": "Seller company UUID.",
+            "in": "path",
+            "name": "seller",
+            "required": true,
+            "schema": {
+              "description": "Seller company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPartnerTaxDisclosure"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerTaxDisclosure"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/{partner}/fee-balance": {
+      "get": {
+        "operationId": "getPartnerFeeBalance",
+        "summary": "Get the fee balance of a partner",
+        "parameters": [
+          {
+            "description": "Partner company UUID.",
+            "in": "path",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "description": "Partner company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Balance date, YYYY-MM-DD.",
+            "explode": false,
+            "in": "query",
+            "name": "asOf",
+            "required": true,
+            "schema": {
+              "description": "Balance date, YYYY-MM-DD.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerBalance"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/{partner}/payouts": {
+      "get": {
+        "operationId": "listPartnerPayouts",
+        "summary": "List payouts to a partner",
+        "parameters": [
+          {
+            "description": "Partner company UUID.",
+            "in": "path",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "description": "Partner company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextBefore from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "description": "nextBefore from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerPayoutPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "recordPartnerPayout",
+        "summary": "Record a payout to a partner",
+        "parameters": [
+          {
+            "description": "Partner company UUID.",
+            "in": "path",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "description": "Partner company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPartnerPayout"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerPayout"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/{partner}/referral-terms": {
+      "get": {
+        "operationId": "listPartnerReferralTerms",
+        "summary": "List the referral terms of a partner",
+        "parameters": [
+          {
+            "description": "Partner company UUID.",
+            "in": "path",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "description": "Partner company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextBefore from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "description": "nextBefore from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferralCodeTerms"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishPartnerReferralTerms",
+        "summary": "Publish referral terms for a partner",
+        "parameters": [
+          {
+            "description": "Partner company UUID.",
+            "in": "path",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "description": "Partner company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishReferralTerms"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferralCodeTerms"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/{partner}/settlement-preference": {
+      "get": {
+        "operationId": "getPartnerSettlementPreference",
+        "summary": "Get how a partner wants fees settled",
+        "parameters": [
+          {
+            "description": "Partner company UUID.",
+            "in": "path",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "description": "Partner company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerSettlementSelection"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/partners/{partner}/tax-disclosure": {
+      "get": {
+        "operationId": "getPartnerTaxDisclosure",
+        "summary": "Get the tax status a partner disclosed",
+        "parameters": [
+          {
+            "description": "Partner company UUID.",
+            "in": "path",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "description": "Partner company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerTaxDisclosureSelection"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts": {
+      "get": {
+        "operationId": "listOwnedStorefronts",
+        "summary": "List your storefronts",
+        "parameters": [
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnedStorefronts"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "bindStorefront",
+        "summary": "Bind a storefront slug to an app",
+        "parameters": [
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Binding"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/analytics-destination": {
+      "delete": {
+        "operationId": "disableStorefrontAnalyticsDestination",
+        "summary": "Stop a storefront reporting to a site",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsDestination"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getStorefrontAnalyticsDestination",
+        "summary": "Get the site a storefront reports to",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsDestination"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "selectStorefrontAnalyticsDestination",
+        "summary": "Select the site a storefront reports to",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectAnalyticsDestination"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsDestination"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/capacity-offers": {
+      "post": {
+        "operationId": "publishCapacityOffer",
+        "summary": "Publish an offer that sells data-space capacity",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishCapacityOffer"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/invoices": {
+      "get": {
+        "operationId": "listSellerInvoices",
+        "summary": "List the invoices a storefront issued",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextBefore from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "description": "nextBefore from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerInvoiceList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/offers/{offer}/partner-terms": {
+      "get": {
+        "operationId": "listOfferPartnerTerms",
+        "summary": "List the partner terms of an offer",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Offer UUID.",
+            "in": "path",
+            "name": "offer",
+            "required": true,
+            "schema": {
+              "description": "Offer UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextBefore from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "description": "nextBefore from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductTermsPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishOfferPartnerTerms",
+        "summary": "Publish partner terms for an offer",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Offer UUID.",
+            "in": "path",
+            "name": "offer",
+            "required": true,
+            "schema": {
+              "description": "Offer UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishProductTerms"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductTermsVersion"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/partners/{partner}/statement": {
+      "get": {
+        "operationId": "getPartnerStatement",
+        "summary": "Get the monthly fee statement of a partner",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partner company UUID.",
+            "in": "path",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "description": "Partner company UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Statement month, YYYY-MM.",
+            "explode": false,
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "description": "Statement month, YYYY-MM.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextCursor from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "nextCursor from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Statement"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/purchase-handoffs": {
+      "post": {
+        "operationId": "createPurchaseHandoff",
+        "summary": "Create a purchase handoff",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePurchaseHandoffBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseHandoffView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/purchase-handoffs/{handoff}": {
+      "get": {
+        "operationId": "getPurchaseHandoff",
+        "summary": "Get a purchase handoff",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Purchase handoff UUID.",
+            "in": "path",
+            "name": "handoff",
+            "required": true,
+            "schema": {
+              "description": "Purchase handoff UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseHandoffView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/purchase-handoffs/{handoff}/cancel": {
+      "post": {
+        "operationId": "cancelPurchaseHandoff",
+        "summary": "Cancel a purchase handoff",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Purchase handoff UUID.",
+            "in": "path",
+            "name": "handoff",
+            "required": true,
+            "schema": {
+              "description": "Purchase handoff UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseHandoffView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/storefronts/{storefront}/receipt-template": {
+      "get": {
+        "operationId": "getStorefrontReceiptTemplate",
+        "summary": "Get the receipt template of a storefront",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptTemplateSelection"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "selectStorefrontReceiptTemplate",
+        "summary": "Select the receipt template of a storefront",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectReceiptTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptTemplateSelection"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/carts": {
+      "post": {
+        "operationId": "createStorefrontCart",
+        "summary": "Open a cart",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/carts/{cart}": {
+      "get": {
+        "operationId": "getStorefrontCart",
+        "summary": "Get a cart",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Cart UUID.",
+            "in": "path",
+            "name": "cart",
+            "required": true,
+            "schema": {
+              "description": "Cart UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/carts/{cart}/lines/{offer}": {
+      "put": {
+        "operationId": "setStorefrontCartLine",
+        "summary": "Set the quantity of an offer in a cart",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Cart UUID.",
+            "in": "path",
+            "name": "cart",
+            "required": true,
+            "schema": {
+              "description": "Cart UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Offer UUID.",
+            "in": "path",
+            "name": "offer",
+            "required": true,
+            "schema": {
+              "description": "Offer UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetQuantityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/carts/{cart}/quotes": {
+      "post": {
+        "operationId": "createStorefrontQuote",
+        "summary": "Quote a cart",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Cart UUID.",
+            "in": "path",
+            "name": "cart",
+            "required": true,
+            "schema": {
+              "description": "Cart UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/invoices/{invoice}/credit-note": {
+      "post": {
+        "operationId": "issueInvoiceCreditNote",
+        "summary": "Issue a credit note for an invoice",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invoice UUID.",
+            "in": "path",
+            "name": "invoice",
+            "required": true,
+            "schema": {
+              "description": "Invoice UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueCreditNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditNote"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/invoices/{invoice}/refund": {
+      "post": {
+        "operationId": "requestInvoiceRefund",
+        "summary": "Refund a settled invoice",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invoice UUID.",
+            "in": "path",
+            "name": "invoice",
+            "required": true,
+            "schema": {
+              "description": "Invoice UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestRefund"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/invoices/{invoice}/refund/reconcile": {
+      "post": {
+        "operationId": "reconcileInvoiceRefund",
+        "summary": "Refresh a refund from the payment provider",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invoice UUID.",
+            "in": "path",
+            "name": "invoice",
+            "required": true,
+            "schema": {
+              "description": "Invoice UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/offers": {
+      "get": {
+        "operationId": "listStorefrontOffers",
+        "summary": "List the offers on a storefront",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogueView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishStorefrontOffer",
+        "summary": "Publish an offer or a new price for it",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishOffer"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/purchase-handoffs/{handoff}/redeem": {
+      "post": {
+        "operationId": "redeemPurchaseHandoff",
+        "summary": "Redeem a purchase handoff for a quote",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Purchase handoff UUID.",
+            "in": "path",
+            "name": "handoff",
+            "required": true,
+            "schema": {
+              "description": "Purchase handoff UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/purchases/{invoice}": {
+      "get": {
+        "operationId": "getStorefrontPurchase",
+        "summary": "Get a purchase",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invoice UUID.",
+            "in": "path",
+            "name": "invoice",
+            "required": true,
+            "schema": {
+              "description": "Invoice UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/purchases/{invoice}/payment": {
+      "post": {
+        "operationId": "startStorefrontPayment",
+        "summary": "Start the payment of an invoice",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invoice UUID.",
+            "in": "path",
+            "name": "invoice",
+            "required": true,
+            "schema": {
+              "description": "Invoice UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/purchases/{invoice}/set-off": {
+      "get": {
+        "operationId": "getInvoiceSetOffEligibility",
+        "summary": "Report whether partner fees can settle an invoice",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invoice UUID.",
+            "in": "path",
+            "name": "invoice",
+            "required": true,
+            "schema": {
+              "description": "Invoice UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceSetOffEligibility"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "applyInvoiceSetOff",
+        "summary": "Settle an invoice with partner fees",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invoice UUID.",
+            "in": "path",
+            "name": "invoice",
+            "required": true,
+            "schema": {
+              "description": "Invoice UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceSetOff"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/quotes/{quote}": {
+      "get": {
+        "operationId": "getStorefrontQuote",
+        "summary": "Get a quote",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quote UUID.",
+            "in": "path",
+            "name": "quote",
+            "required": true,
+            "schema": {
+              "description": "Quote UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/quotes/{quote}/checkout": {
+      "post": {
+        "operationId": "checkoutStorefrontQuote",
+        "summary": "Issue an invoice for a quote and start its payment",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quote UUID.",
+            "in": "path",
+            "name": "quote",
+            "required": true,
+            "schema": {
+              "description": "Quote UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueForCompany"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/quotes/{quote}/invoice": {
+      "post": {
+        "operationId": "invoiceStorefrontQuote",
+        "summary": "Issue an invoice for a quote without starting a payment",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quote UUID.",
+            "in": "path",
+            "name": "quote",
+            "required": true,
+            "schema": {
+              "description": "Quote UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueForCompany"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/usage-enrollments": {
+      "get": {
+        "operationId": "listUsageEnrollments",
+        "summary": "List usage enrollments",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextBefore from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "description": "nextBefore from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageEnrollmentPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createUsageEnrollment",
+        "summary": "Enroll a month of usage",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollUsage"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enrollment"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/usage-enrollments/{enrollment}/issue": {
+      "post": {
+        "operationId": "issueUsageInvoice",
+        "summary": "Issue the invoice of a usage enrollment",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Usage enrollment UUID.",
+            "in": "path",
+            "name": "enrollment",
+            "required": true,
+            "schema": {
+              "description": "Usage enrollment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueForCompany"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueUsageResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/usage-enrollments/{enrollment}/scheduled-issuance": {
+      "delete": {
+        "operationId": "cancelUsageSchedule",
+        "summary": "Cancel the scheduled issuance of a usage enrollment",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Usage enrollment UUID.",
+            "in": "path",
+            "name": "enrollment",
+            "required": true,
+            "schema": {
+              "description": "Usage enrollment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSchedule"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getUsageSchedule",
+        "summary": "Get the scheduled issuance of a usage enrollment",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Usage enrollment UUID.",
+            "in": "path",
+            "name": "enrollment",
+            "required": true,
+            "schema": {
+              "description": "Usage enrollment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSchedule"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "scheduleUsageInvoice",
+        "summary": "Schedule the invoice of a usage enrollment",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Usage enrollment UUID.",
+            "in": "path",
+            "name": "enrollment",
+            "required": true,
+            "schema": {
+              "description": "Usage enrollment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageInvoiceOptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSchedule"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/usage-tariffs": {
+      "get": {
+        "operationId": "listUsageTariffs",
+        "summary": "List usage tariff revisions",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextBefore from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "description": "nextBefore from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageTariffPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishUsageTariff",
+        "summary": "Publish a usage tariff revision",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishUsageTariff"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffRevision"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/storefronts/{storefront}/usage-tariffs/{revision}": {
+      "get": {
+        "operationId": "getUsageTariff",
+        "summary": "Get a usage tariff revision",
+        "parameters": [
+          {
+            "description": "Storefront slug.",
+            "in": "path",
+            "name": "storefront",
+            "required": true,
+            "schema": {
+              "description": "Storefront slug.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tariff revision UUID.",
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "description": "Tariff revision UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "For Custd platform staff only: the slug of the company to act for. Anyone else must omit it and acts for their own company. A slug that differs from the support view answers 400 `support_view_company_mismatch`.",
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffRevision"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcceptPartnerInvitation": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "AcceptedPartnerInvitation": {
+        "additionalProperties": false,
+        "properties": {
+          "sellerCompanyName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerCompanyName"
+        ],
+        "type": "object"
+      },
+      "Account": {
+        "additionalProperties": false,
+        "properties": {
+          "accountUuid": {
+            "type": "string"
+          },
+          "businessTimeZone": {
+            "type": "string"
+          },
+          "merchantId": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "live",
+              "test"
+            ],
+            "type": "string"
+          },
+          "refundsEnabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "revoked"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountUuid",
+          "sellerCompanyUuid",
+          "merchantId",
+          "mode",
+          "revision",
+          "status",
+          "refundsEnabled",
+          "businessTimeZone",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "AccountingDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "required": [
+          "number",
+          "issuedAt",
+          "lines",
+          "totals"
+        ],
+        "type": "object"
+      },
+      "AccountingEarningAllocation": {
+        "additionalProperties": false,
+        "properties": {
+          "amountMinor": {
+            "type": "string"
+          },
+          "earningMovementUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "earningMovementUuid",
+          "amountMinor"
+        ],
+        "type": "object"
+      },
+      "AccountingExport": {
+        "additionalProperties": false,
+        "properties": {
+          "businessTimeZone": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string"
+          },
+          "nextAfter": {
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/AccountingRecord"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          },
+          "sourceGaps": {
+            "items": {
+              "enum": [
+                "provider_fee_evidence_missing",
+                "provider_net_deposit_evidence_missing",
+                "provider_settlement_batch_reference_missing"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "month",
+          "businessTimeZone",
+          "records",
+          "sourceGaps"
+        ],
+        "type": "object"
+      },
+      "AccountingMovement": {
+        "additionalProperties": false,
+        "properties": {
+          "availableOn": {
+            "type": "string"
+          },
+          "feeKind": {
+            "enum": [
+              "product_fee",
+              "referral_fee"
+            ],
+            "type": "string"
+          },
+          "lineNumber": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "originalMovementUuid": {
+            "type": "string"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "partnerDelta": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "paymentUuid": {
+            "type": "string"
+          },
+          "sellerCutDelta": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "termsUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "feeKind",
+          "partnerCompanyUuid",
+          "paymentUuid",
+          "termsUuid",
+          "lineNumber",
+          "availableOn",
+          "partnerDelta",
+          "sellerCutDelta"
+        ],
+        "type": "object"
+      },
+      "AccountingPayment": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "postingBasis": {
+            "enum": [
+              "provider_received_at",
+              "recorded_received_date",
+              "verification_date"
+            ],
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "providerAccountUuid": {
+            "type": "string"
+          },
+          "providerReceivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "providerReference": {
+            "type": "string"
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "verifiedAt",
+          "provider",
+          "providerReference",
+          "postingBasis"
+        ],
+        "type": "object"
+      },
+      "AccountingPayout": {
+        "additionalProperties": false,
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AccountingEarningAllocation"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "externalReference": {
+            "type": "string"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "preferenceUuid": {
+            "type": "string"
+          },
+          "taxDisclosureUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerCompanyUuid",
+          "amount",
+          "externalReference",
+          "paidAt",
+          "preferenceUuid",
+          "taxDisclosureUuid",
+          "allocations"
+        ],
+        "type": "object"
+      },
+      "AccountingProjectionGap": {
+        "additionalProperties": false,
+        "properties": {
+          "failureCode": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "AccountingRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "appUuid": {
+            "type": "string"
+          },
+          "buyerCompanyUuid": {
+            "type": "string"
+          },
+          "document": {
+            "$ref": "#/components/schemas/AccountingDocument"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "invoice",
+              "credit_note",
+              "payment_allocation",
+              "refund",
+              "partner_movement",
+              "partner_payout",
+              "partner_setoff",
+              "partner_setoff_reversal",
+              "partner_product_projection_gap",
+              "partner_referral_projection_gap"
+            ],
+            "type": "string"
+          },
+          "partnerMovement": {
+            "$ref": "#/components/schemas/AccountingMovement"
+          },
+          "partnerPayout": {
+            "$ref": "#/components/schemas/AccountingPayout"
+          },
+          "partnerProjectionGap": {
+            "$ref": "#/components/schemas/AccountingProjectionGap"
+          },
+          "partnerSetOff": {
+            "$ref": "#/components/schemas/AccountingSetOff"
+          },
+          "paymentAllocation": {
+            "$ref": "#/components/schemas/AccountingPayment"
+          },
+          "postedOn": {
+            "type": "string"
+          },
+          "recordUuid": {
+            "type": "string"
+          },
+          "refund": {
+            "$ref": "#/components/schemas/AccountingRefund"
+          }
+        },
+        "required": [
+          "kind",
+          "recordUuid",
+          "postedOn"
+        ],
+        "type": "object"
+      },
+      "AccountingRefund": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "paymentUuid": {
+            "type": "string"
+          },
+          "processedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "providerAccountUuid": {
+            "type": "string"
+          },
+          "providerReference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "paymentUuid",
+          "processedAt",
+          "provider",
+          "providerReference"
+        ],
+        "type": "object"
+      },
+      "AccountingSetOff": {
+        "additionalProperties": false,
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AccountingEarningAllocation"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "creditNoteUuid": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "preferenceUuid": {
+            "type": "string"
+          },
+          "setOffUuid": {
+            "type": "string"
+          },
+          "taxDisclosureUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "setOffUuid",
+          "partnerCompanyUuid",
+          "amount",
+          "occurredAt",
+          "preferenceUuid",
+          "taxDisclosureUuid",
+          "allocations"
+        ],
+        "type": "object"
+      },
+      "AnalyticsDestination": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "siteUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "Balance": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "held": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "negative": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "held",
+          "available",
+          "negative"
+        ],
+        "type": "object"
+      },
+      "BillingContact": {
+        "additionalProperties": false,
+        "properties": {
+          "companyUuid": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyUuid",
+          "name",
+          "email"
+        ],
+        "type": "object"
+      },
+      "BindRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "appUuid": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "appUuid"
+        ],
+        "type": "object"
+      },
+      "Binding": {
+        "additionalProperties": false,
+        "properties": {
+          "appUuid": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "sellerCompanyUuid",
+          "appUuid",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "CapacityGrant": {
+        "additionalProperties": false,
+        "properties": {
+          "extraProducersPerSpacePerUnit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "extraSpacesPerUnit": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "Cart": {
+        "additionalProperties": false,
+        "properties": {
+          "cartUuid": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CartLine"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "checked_out"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "cartUuid",
+          "revision",
+          "status",
+          "currency",
+          "createdAt",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "CartLine": {
+        "additionalProperties": false,
+        "properties": {
+          "offerUuid": {
+            "type": "string"
+          },
+          "priceRevisionUuid": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offerUuid",
+          "priceRevisionUuid",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "CatalogueView": {
+        "additionalProperties": false,
+        "properties": {
+          "canPublish": {
+            "type": "boolean"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "canPublish",
+          "offers"
+        ],
+        "type": "object"
+      },
+      "Certificate": {
+        "additionalProperties": false,
+        "properties": {
+          "closedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enrollmentUuid": {
+            "type": "string"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PricedLine"
+          }
+        },
+        "required": [
+          "enrollmentUuid",
+          "closedAt",
+          "line"
+        ],
+        "type": "object"
+      },
+      "ConfigureRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "businessTimeZone": {
+            "type": "string"
+          },
+          "checkoutSecretKey": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "description": "Revision being replaced; omitted for the first configuration.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "merchantId": {
+            "type": "string"
+          },
+          "paymentsReadToken": {
+            "type": "string"
+          },
+          "refundsEnabled": {
+            "description": "Omitted means false.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "merchantId",
+          "businessTimeZone",
+          "checkoutSecretKey",
+          "paymentsReadToken"
+        ],
+        "type": "object"
+      },
+      "CreatePurchaseHandoffBody": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "offerUuid": {
+            "type": "string"
+          },
+          "orderReference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderReference",
+          "offerUuid",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "CreditNote": {
+        "additionalProperties": false,
+        "properties": {
+          "billTo": {
+            "$ref": "#/components/schemas/BillingContact"
+          },
+          "creditNoteNumber": {
+            "type": "string"
+          },
+          "creditNoteUuid": {
+            "type": "string"
+          },
+          "invoiceIssuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "sellerName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "required": [
+          "creditNoteUuid",
+          "creditNoteNumber",
+          "status",
+          "issuedAt",
+          "reason",
+          "lines",
+          "totals",
+          "invoiceUuid",
+          "invoiceNumber",
+          "invoiceIssuedAt",
+          "billTo",
+          "sellerName"
+        ],
+        "type": "object"
+      },
+      "CreditNoteView": {
+        "additionalProperties": false,
+        "properties": {
+          "creditNoteNumber": {
+            "type": "string"
+          },
+          "creditNoteUuid": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "required": [
+          "creditNoteUuid",
+          "creditNoteNumber",
+          "totals"
+        ],
+        "type": "object"
+      },
+      "DataSpaceCapacity": {
+        "additionalProperties": false,
+        "properties": {
+          "extraProducersPerSpacePerUnit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "extraSpacesPerUnit": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "extraSpacesPerUnit",
+          "extraProducersPerSpacePerUnit"
+        ],
+        "type": "object"
+      },
+      "EnrollUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "closeNotBefore": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dataSpaceCompanyUuid": {
+            "type": "string"
+          },
+          "periodStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tariffRevisionUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tariffRevisionUuid",
+          "periodStart",
+          "closeNotBefore"
+        ],
+        "type": "object"
+      },
+      "Enrollment": {
+        "additionalProperties": false,
+        "properties": {
+          "enrollmentUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enrollmentUuid"
+        ],
+        "type": "object"
+      },
+      "Invoice": {
+        "additionalProperties": false,
+        "properties": {
+          "billTo": {
+            "$ref": "#/components/schemas/BillingContact"
+          },
+          "businessTimeZone": {
+            "type": "string"
+          },
+          "buyerClientId": {
+            "type": "string"
+          },
+          "buyerUserUuid": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "quoteUuid": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sellerName": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "paid"
+            ],
+            "type": "string"
+          },
+          "storefrontSlug": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Certificate"
+          }
+        },
+        "required": [
+          "invoiceUuid",
+          "invoiceNumber",
+          "status",
+          "issuedAt",
+          "businessTimeZone",
+          "lines",
+          "totals",
+          "scope",
+          "billTo",
+          "sellerName"
+        ],
+        "type": "object"
+      },
+      "InvoiceNotice": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "enum": [
+              "invalid_document",
+              "payload_mismatch"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "queued",
+              "sent",
+              "failed",
+              "unknown",
+              "seller_unavailable",
+              "review_required"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "InvoiceSetOff": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "appliedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "appliedOn": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "preferenceUuid": {
+            "type": "string"
+          },
+          "reversal": {
+            "$ref": "#/components/schemas/InvoiceSetOffReversal"
+          },
+          "setOffUuid": {
+            "type": "string"
+          },
+          "taxDisclosureUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "setOffUuid",
+          "invoiceUuid",
+          "amount",
+          "appliedAt",
+          "appliedOn",
+          "preferenceUuid",
+          "taxDisclosureUuid"
+        ],
+        "type": "object"
+      },
+      "InvoiceSetOffEligibility": {
+        "additionalProperties": false,
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "eligible"
+        ],
+        "type": "object"
+      },
+      "InvoiceSetOffReversal": {
+        "additionalProperties": false,
+        "properties": {
+          "creditNoteUuid": {
+            "type": "string"
+          },
+          "reversedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "creditNoteUuid",
+          "reversedAt"
+        ],
+        "type": "object"
+      },
+      "IssueCreditNoteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "IssueForCompany": {
+        "additionalProperties": false,
+        "properties": {
+          "buyerEmail": {
+            "description": "Address to bill. Custd platform staff must send it; members omit it.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "IssueUsageResult": {
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          },
+          "status": {
+            "enum": [
+              "invoice_issued",
+              "no_amount_due"
+            ],
+            "type": "string"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Certificate"
+          }
+        },
+        "required": [
+          "status",
+          "usage"
+        ],
+        "type": "object"
+      },
+      "MerchantTestRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "appUuid": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appUuid",
+          "invoiceUuid"
+        ],
+        "type": "object"
+      },
+      "MerchantTestResult": {
+        "additionalProperties": false,
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "verified"
+        ],
+        "type": "object"
+      },
+      "MerchantView": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Account"
+          }
+        },
+        "type": "object"
+      },
+      "Meter": {
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "version",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "Money": {
+        "additionalProperties": false,
+        "properties": {
+          "amountMinor": {
+            "description": "Whole number sent as a string.",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amountMinor"
+        ],
+        "type": "object"
+      },
+      "Offer": {
+        "additionalProperties": false,
+        "properties": {
+          "billingInterval": {
+            "type": "string"
+          },
+          "complementaryForOfferUuid": {
+            "type": "string"
+          },
+          "dataSpaceCapacity": {
+            "$ref": "#/components/schemas/DataSpaceCapacity"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offerUuid": {
+            "type": "string"
+          },
+          "priceRevision": {
+            "$ref": "#/components/schemas/PriceRevision"
+          }
+        },
+        "required": [
+          "offerUuid",
+          "name",
+          "billingInterval",
+          "priceRevision"
+        ],
+        "type": "object"
+      },
+      "OwnedStorefronts": {
+        "additionalProperties": false,
+        "properties": {
+          "sellerCompanyUuid": {
+            "type": "string"
+          },
+          "storefronts": {
+            "items": {
+              "$ref": "#/components/schemas/Binding"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "storefronts"
+        ],
+        "type": "object"
+      },
+      "PartnerBalance": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/Balance"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "partnerCompanyUuid",
+          "asOf",
+          "currencies"
+        ],
+        "type": "object"
+      },
+      "PartnerInvitation": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "PartnerPage": {
+        "additionalProperties": false,
+        "properties": {
+          "nextAfter": {
+            "type": "string"
+          },
+          "partners": {
+            "items": {
+              "$ref": "#/components/schemas/RegisteredPartner"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "partners"
+        ],
+        "type": "object"
+      },
+      "PartnerPayout": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "externalReference": {
+            "type": "string"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paidOn": {
+            "type": "string"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "payoutUuid": {
+            "type": "string"
+          },
+          "preferenceUuid": {
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "taxDisclosureUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "payoutUuid",
+          "partnerCompanyUuid",
+          "externalReference",
+          "amount",
+          "paidAt",
+          "paidOn",
+          "recordedAt",
+          "preferenceUuid",
+          "taxDisclosureUuid"
+        ],
+        "type": "object"
+      },
+      "PartnerPayoutPage": {
+        "additionalProperties": false,
+        "properties": {
+          "nextBefore": {
+            "type": "string"
+          },
+          "payouts": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerPayout"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "payouts"
+        ],
+        "type": "object"
+      },
+      "PartnerSeller": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "name",
+          "active"
+        ],
+        "type": "object"
+      },
+      "PartnerSellerPage": {
+        "additionalProperties": false,
+        "properties": {
+          "nextAfter": {
+            "type": "string"
+          },
+          "sellers": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerSeller"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sellers"
+        ],
+        "type": "object"
+      },
+      "PartnerSettlementPreference": {
+        "additionalProperties": false,
+        "properties": {
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "payout",
+              "set_off"
+            ],
+            "type": "string"
+          },
+          "preferenceUuid": {
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "preferenceUuid",
+          "mode",
+          "effectiveFrom",
+          "recordedAt"
+        ],
+        "type": "object"
+      },
+      "PartnerSettlementSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/PartnerSettlementPreference"
+          },
+          "next": {
+            "$ref": "#/components/schemas/PartnerSettlementPreference"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "partnerCompanyUuid"
+        ],
+        "type": "object"
+      },
+      "PartnerTaxDisclosure": {
+        "additionalProperties": false,
+        "properties": {
+          "disclosureUuid": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "registered",
+              "not_registered"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "disclosureUuid",
+          "status",
+          "jurisdiction",
+          "effectiveFrom",
+          "recordedAt"
+        ],
+        "type": "object"
+      },
+      "PartnerTaxDisclosureSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/PartnerTaxDisclosure"
+          },
+          "next": {
+            "$ref": "#/components/schemas/PartnerTaxDisclosure"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "partnerCompanyUuid"
+        ],
+        "type": "object"
+      },
+      "Period": {
+        "additionalProperties": false,
+        "properties": {
+          "endExclusive": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "endExclusive"
+        ],
+        "type": "object"
+      },
+      "PriceRevision": {
+        "additionalProperties": false,
+        "properties": {
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "priceRevisionUuid": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "taxLabel": {
+            "type": "string"
+          },
+          "taxRate": {
+            "type": "string"
+          },
+          "taxTreatment": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/UnitPrice"
+          }
+        },
+        "required": [
+          "priceRevisionUuid",
+          "revision",
+          "unitPrice",
+          "taxTreatment",
+          "effectiveFrom",
+          "taxRate",
+          "taxLabel"
+        ],
+        "type": "object"
+      },
+      "PricedLine": {
+        "additionalProperties": false,
+        "properties": {
+          "grossAmount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "netAmount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "quantity": {
+            "description": "Whole number sent as a string.",
+            "type": "string"
+          },
+          "rounding": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/UsageScope"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "tariff": {
+            "$ref": "#/components/schemas/TariffRevision"
+          },
+          "taxAmount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/WindowEvidence"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scope",
+          "period",
+          "source",
+          "tariff",
+          "quantity",
+          "rounding",
+          "windows",
+          "netAmount",
+          "taxAmount",
+          "grossAmount"
+        ],
+        "type": "object"
+      },
+      "ProductTermsPage": {
+        "additionalProperties": false,
+        "properties": {
+          "nextBefore": {
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ProductTermsVersion"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "versions"
+        ],
+        "type": "object"
+      },
+      "ProductTermsVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "agreementDate": {
+            "type": "string"
+          },
+          "agreementReference": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string"
+          },
+          "holdDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "recordedByClientId": {
+            "type": "string"
+          },
+          "recordedByUserUuid": {
+            "type": "string"
+          },
+          "sellerCut": {
+            "type": "string"
+          },
+          "signedAgreementAttested": {
+            "type": "boolean"
+          },
+          "termsUuid": {
+            "type": "string"
+          },
+          "unitCost": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "termsUuid",
+          "partnerCompanyUuid",
+          "effectiveFrom",
+          "currency",
+          "unitCost",
+          "sellerCut",
+          "holdDays",
+          "signedAgreementAttested",
+          "agreementDate",
+          "agreementReference"
+        ],
+        "type": "object"
+      },
+      "PublishCapacityOffer": {
+        "additionalProperties": false,
+        "properties": {
+          "billingInterval": {
+            "description": "Omitted means no interval.",
+            "enum": [
+              "",
+              "month"
+            ],
+            "type": "string"
+          },
+          "dataSpaceCapacity": {
+            "$ref": "#/components/schemas/CapacityGrant"
+          },
+          "effectiveFrom": {
+            "description": "Omitted means now.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offerUuid": {
+            "type": "string"
+          },
+          "taxLabel": {
+            "type": "string"
+          },
+          "taxRate": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/UnitPrice"
+          }
+        },
+        "required": [
+          "offerUuid",
+          "name",
+          "unitPrice",
+          "taxRate",
+          "taxLabel",
+          "dataSpaceCapacity"
+        ],
+        "type": "object"
+      },
+      "PublishOffer": {
+        "additionalProperties": false,
+        "properties": {
+          "billingInterval": {
+            "description": "Omitted means no interval.",
+            "enum": [
+              "",
+              "month"
+            ],
+            "type": "string"
+          },
+          "complementaryForOfferUuid": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "description": "Omitted means now.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offerUuid": {
+            "type": "string"
+          },
+          "taxLabel": {
+            "type": "string"
+          },
+          "taxRate": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/UnitPrice"
+          }
+        },
+        "required": [
+          "name",
+          "unitPrice",
+          "taxRate",
+          "taxLabel"
+        ],
+        "type": "object"
+      },
+      "PublishProductTerms": {
+        "additionalProperties": false,
+        "properties": {
+          "agreementDate": {
+            "type": "string"
+          },
+          "agreementReference": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "sellerCut": {
+            "type": "string"
+          },
+          "signedAgreementAttested": {
+            "type": "boolean"
+          },
+          "unitCost": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerCompanyUuid",
+          "effectiveFrom",
+          "agreementDate",
+          "agreementReference",
+          "signedAgreementAttested",
+          "unitCost",
+          "sellerCut"
+        ],
+        "type": "object"
+      },
+      "PublishReferralTerms": {
+        "additionalProperties": false,
+        "properties": {
+          "agreementDate": {
+            "type": "string"
+          },
+          "agreementReference": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string"
+          },
+          "holdDays": {
+            "description": "Omitted means the default hold.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "months": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "share": {
+            "type": "string"
+          },
+          "signedAgreementAttested": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "effectiveFrom",
+          "agreementDate",
+          "agreementReference",
+          "signedAgreementAttested",
+          "share",
+          "months"
+        ],
+        "type": "object"
+      },
+      "PublishUsageTariff": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "effectiveTo": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "meter": {
+            "$ref": "#/components/schemas/Meter"
+          },
+          "productUuid": {
+            "type": "string"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "tariffRevisionUuid": {
+            "type": "string"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/TaxRate"
+          }
+        },
+        "required": [
+          "tariffRevisionUuid",
+          "productUuid",
+          "description",
+          "meter",
+          "effectiveFrom",
+          "rate",
+          "tax"
+        ],
+        "type": "object"
+      },
+      "PurchaseHandoffView": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "checkoutPath": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "handoffUuid": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "offerUuid": {
+            "type": "string"
+          },
+          "orderReference": {
+            "type": "string"
+          },
+          "settled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "checkoutPath",
+          "handoffUuid",
+          "orderReference",
+          "offerUuid",
+          "amount",
+          "expiresAt",
+          "settled",
+          "cancelled"
+        ],
+        "type": "object"
+      },
+      "PurchaseView": {
+        "additionalProperties": false,
+        "properties": {
+          "activationStatus": {
+            "enum": [
+              "pending",
+              "applied",
+              "review_required"
+            ],
+            "type": "string"
+          },
+          "checkoutState": {
+            "enum": [
+              "creating",
+              "ready",
+              "review_required"
+            ],
+            "type": "string"
+          },
+          "creditNote": {
+            "$ref": "#/components/schemas/CreditNoteView"
+          },
+          "invoiceNotice": {
+            "$ref": "#/components/schemas/InvoiceNotice"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "paymentStatus": {
+            "enum": [
+              "pending",
+              "settled",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "paymentUrl": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "refund": {
+            "$ref": "#/components/schemas/Refund"
+          },
+          "setOff": {
+            "$ref": "#/components/schemas/InvoiceSetOff"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "paid"
+            ],
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Certificate"
+          }
+        },
+        "required": [
+          "invoiceUuid",
+          "invoiceNumber",
+          "status",
+          "totals"
+        ],
+        "type": "object"
+      },
+      "Quote": {
+        "additionalProperties": false,
+        "properties": {
+          "cartRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cartUuid": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "quoteUuid": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "required": [
+          "quoteUuid",
+          "cartUuid",
+          "cartRevision",
+          "issuedAt",
+          "expiresAt",
+          "lines",
+          "totals"
+        ],
+        "type": "object"
+      },
+      "QuoteLine": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "extensionRounding": {
+            "type": "string"
+          },
+          "grossAmount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "lineNumber": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "netAmount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "offerUuid": {
+            "type": "string"
+          },
+          "priceRevisionUuid": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "servicePeriod": {
+            "$ref": "#/components/schemas/ServicePeriod"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/Tax"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/UnitPrice"
+          }
+        },
+        "required": [
+          "lineNumber",
+          "offerUuid",
+          "priceRevisionUuid",
+          "description",
+          "quantity",
+          "unitPrice",
+          "extensionRounding",
+          "servicePeriod",
+          "netAmount",
+          "tax",
+          "grossAmount"
+        ],
+        "type": "object"
+      },
+      "Rate": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "majorAmount": {
+            "type": "string"
+          },
+          "perUnits": {
+            "description": "Whole number sent as a string.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "majorAmount",
+          "perUnits"
+        ],
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "amountReceived": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/ReceiptDelivery"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paymentUuid": {
+            "type": "string"
+          },
+          "receiptNumber": {
+            "type": "string"
+          },
+          "receiptUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptUuid",
+          "receiptNumber",
+          "invoiceUuid",
+          "paymentUuid",
+          "issuedAt",
+          "amountReceived",
+          "delivery"
+        ],
+        "type": "object"
+      },
+      "ReceiptDelivery": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "notificationSourceKey": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "notificationSourceKey",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ReceiptTemplateSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "selectedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RecordPartnerPayout": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "externalReference": {
+            "type": "string"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalReference",
+          "amount",
+          "paidAt"
+        ],
+        "type": "object"
+      },
+      "RecordPartnerSettlementPreference": {
+        "additionalProperties": false,
+        "properties": {
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "payout",
+              "set_off"
+            ],
+            "type": "string"
+          },
+          "preferenceUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "preferenceUuid",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "RecordPartnerTaxDisclosure": {
+        "additionalProperties": false,
+        "properties": {
+          "disclosureUuid": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "registered",
+              "not_registered"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "disclosureUuid",
+          "status",
+          "jurisdiction"
+        ],
+        "type": "object"
+      },
+      "ReferralCodeTerms": {
+        "additionalProperties": false,
+        "properties": {
+          "businessTimeZone": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "nextBefore": {
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ReferralTermsVersion"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "versions"
+        ],
+        "type": "object"
+      },
+      "ReferralReviewItem": {
+        "additionalProperties": false,
+        "properties": {
+          "attributionUuid": {
+            "type": "string"
+          },
+          "buyerCompanyUuid": {
+            "type": "string"
+          },
+          "eventType": {
+            "enum": [
+              "billing.invoice.issued",
+              "billing.invoice.set_off",
+              "billing.invoice.set_off_reversed",
+              "billing.payment.settled",
+              "billing.payment.refunded",
+              "billing.receipt.issued",
+              "billing.credit_note.issued"
+            ],
+            "type": "string"
+          },
+          "eventUuid": {
+            "type": "string"
+          },
+          "failureCode": {
+            "type": "string"
+          },
+          "firstReceivedOn": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "retryEligible": {
+            "type": "boolean"
+          },
+          "reviewedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributionUuid",
+          "eventUuid",
+          "buyerCompanyUuid",
+          "partnerCompanyUuid",
+          "invoiceUuid",
+          "eventType",
+          "failureCode",
+          "reviewedAt",
+          "retryEligible"
+        ],
+        "type": "object"
+      },
+      "ReferralReviewPage": {
+        "additionalProperties": false,
+        "properties": {
+          "nextBefore": {
+            "type": "string"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/ReferralReviewItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "reviews"
+        ],
+        "type": "object"
+      },
+      "ReferralReviewRetry": {
+        "additionalProperties": false,
+        "properties": {
+          "attributionUuid": {
+            "type": "string"
+          },
+          "failureCode": {
+            "type": "string"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "requeuedCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "blocked",
+              "requeued",
+              "no_review_to_retry"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributionUuid",
+          "status",
+          "requeuedCount",
+          "hasMore"
+        ],
+        "type": "object"
+      },
+      "ReferralTermsVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "agreementDate": {
+            "type": "string"
+          },
+          "agreementReference": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string"
+          },
+          "holdDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "months": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "recordedByClientId": {
+            "type": "string"
+          },
+          "recordedByUserUuid": {
+            "type": "string"
+          },
+          "share": {
+            "type": "string"
+          },
+          "termsUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "termsUuid",
+          "effectiveFrom",
+          "agreementDate",
+          "agreementReference",
+          "share",
+          "months",
+          "holdDays"
+        ],
+        "type": "object"
+      },
+      "Refund": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "paymentUuid": {
+            "type": "string"
+          },
+          "processedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "refundUuid": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "submitting",
+              "pending",
+              "succeeded",
+              "review_required"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "refundUuid",
+          "invoiceUuid",
+          "paymentUuid",
+          "status",
+          "amount",
+          "requestedAt"
+        ],
+        "type": "object"
+      },
+      "RegisteredPartner": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerCompanyUuid",
+          "name",
+          "active"
+        ],
+        "type": "object"
+      },
+      "RequestRefund": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "RevokeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "Scope": {
+        "additionalProperties": false,
+        "properties": {
+          "appUuid": {
+            "type": "string"
+          },
+          "buyerCompanyUuid": {
+            "type": "string"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "appUuid",
+          "buyerCompanyUuid"
+        ],
+        "type": "object"
+      },
+      "SelectAnalyticsDestination": {
+        "additionalProperties": false,
+        "properties": {
+          "siteUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteUuid"
+        ],
+        "type": "object"
+      },
+      "SelectReceiptTemplateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "type": "object"
+      },
+      "SellerInvoiceItem": {
+        "additionalProperties": false,
+        "properties": {
+          "checkoutState": {
+            "enum": [
+              "creating",
+              "ready",
+              "review_required"
+            ],
+            "type": "string"
+          },
+          "creditNoteUuid": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paymentStatus": {
+            "enum": [
+              "pending",
+              "settled",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "refundStatus": {
+            "enum": [
+              "submitting",
+              "pending",
+              "succeeded",
+              "review_required"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "paid"
+            ],
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "required": [
+          "invoiceUuid",
+          "invoiceNumber",
+          "issuedAt",
+          "totals",
+          "status"
+        ],
+        "type": "object"
+      },
+      "SellerInvoiceList": {
+        "additionalProperties": false,
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/SellerInvoiceItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "nextBefore": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoices"
+        ],
+        "type": "object"
+      },
+      "ServicePeriod": {
+        "additionalProperties": false,
+        "properties": {
+          "endExclusive": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "endExclusive"
+        ],
+        "type": "object"
+      },
+      "SetQuantityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "quantity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "Source": {
+        "additionalProperties": false,
+        "properties": {
+          "accountCompanyUuid": {
+            "type": "string"
+          },
+          "dataSpaceCompanyUuid": {
+            "type": "string"
+          },
+          "meter": {
+            "$ref": "#/components/schemas/Meter"
+          }
+        },
+        "required": [
+          "accountCompanyUuid",
+          "meter"
+        ],
+        "type": "object"
+      },
+      "Statement": {
+        "additionalProperties": false,
+        "properties": {
+          "appUuid": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string"
+          },
+          "movements": {
+            "items": {
+              "$ref": "#/components/schemas/StatementItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "partnerCompanyUuid": {
+            "type": "string"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "appUuid",
+          "partnerCompanyUuid",
+          "month",
+          "movements"
+        ],
+        "type": "object"
+      },
+      "StatementEarning": {
+        "additionalProperties": false,
+        "properties": {
+          "costToProvide": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "gross": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "remainder": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "gross",
+          "tax",
+          "net"
+        ],
+        "type": "object"
+      },
+      "StatementItem": {
+        "additionalProperties": false,
+        "properties": {
+          "availableOn": {
+            "type": "string"
+          },
+          "buyerCompanyUuid": {
+            "type": "string"
+          },
+          "earning": {
+            "$ref": "#/components/schemas/StatementEarning"
+          },
+          "feeKind": {
+            "enum": [
+              "product_fee",
+              "referral_fee"
+            ],
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "accrual",
+              "reversal"
+            ],
+            "type": "string"
+          },
+          "lineNumber": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "movementUuid": {
+            "type": "string"
+          },
+          "originalMovementUuid": {
+            "type": "string"
+          },
+          "partnerDelta": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "paymentUuid": {
+            "type": "string"
+          },
+          "postedOn": {
+            "type": "string"
+          },
+          "sellerCutDelta": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "termsUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "movementUuid",
+          "kind",
+          "feeKind",
+          "postedOn",
+          "availableOn",
+          "partnerDelta",
+          "sellerCutDelta",
+          "termsUuid",
+          "buyerCompanyUuid",
+          "invoiceUuid",
+          "paymentUuid",
+          "lineNumber"
+        ],
+        "type": "object"
+      },
+      "TariffRevision": {
+        "additionalProperties": false,
+        "properties": {
+          "appUuid": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "effectiveTo": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "meter": {
+            "$ref": "#/components/schemas/Meter"
+          },
+          "productUuid": {
+            "type": "string"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          },
+          "tariffRevisionUuid": {
+            "type": "string"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/TaxRate"
+          }
+        },
+        "required": [
+          "tariffRevisionUuid",
+          "sellerCompanyUuid",
+          "appUuid",
+          "meter",
+          "effectiveFrom",
+          "rate",
+          "tax",
+          "productUuid",
+          "description"
+        ],
+        "type": "object"
+      },
+      "Tax": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "label": {
+            "type": "string"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "rounding": {
+            "type": "string"
+          },
+          "roundingPoint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "rate",
+          "rounding",
+          "roundingPoint",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "TaxRate": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "rate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "rate"
+        ],
+        "type": "object"
+      },
+      "Totals": {
+        "additionalProperties": false,
+        "properties": {
+          "grossTotal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "netTotal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "taxTotal": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "netTotal",
+          "taxTotal",
+          "grossTotal"
+        ],
+        "type": "object"
+      },
+      "UnitPrice": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "UsageEnrollmentItem": {
+        "additionalProperties": false,
+        "properties": {
+          "closeNotBefore": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dataSpaceCompanyUuid": {
+            "type": "string"
+          },
+          "dataSpaceName": {
+            "type": "string"
+          },
+          "enrollmentUuid": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "periodStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "awaiting_cutoff",
+              "awaiting_closure",
+              "certified",
+              "invoice_issued"
+            ],
+            "type": "string"
+          },
+          "tariffDescription": {
+            "type": "string"
+          },
+          "tariffRevisionUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enrollmentUuid",
+          "tariffDescription",
+          "tariffRevisionUuid",
+          "periodStart",
+          "closeNotBefore",
+          "status"
+        ],
+        "type": "object"
+      },
+      "UsageEnrollmentPage": {
+        "additionalProperties": false,
+        "properties": {
+          "canSchedule": {
+            "type": "boolean"
+          },
+          "enrollments": {
+            "items": {
+              "$ref": "#/components/schemas/UsageEnrollmentItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "nextBefore": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "canSchedule",
+          "enrollments"
+        ],
+        "type": "object"
+      },
+      "UsageInvoiceOptIn": {
+        "additionalProperties": false,
+        "properties": {
+          "buyerEmail": {
+            "description": "Address to bill. Custd platform staff must send it; members omit it.",
+            "type": "string"
+          },
+          "invoiceOnlyAttested": {
+            "description": "Must be true: the explicit consent to scheduled issuance.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "invoiceOnlyAttested"
+        ],
+        "type": "object"
+      },
+      "UsageSchedule": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "consentBasis": {
+            "enum": [
+              "company_member",
+              "superadmin",
+              "platform_operator"
+            ],
+            "type": "string"
+          },
+          "consentedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "consentedByClientId": {
+            "description": "The machine that agreed; absent when a person did.",
+            "type": "string"
+          },
+          "consentedByUserUuid": {
+            "description": "The person who agreed; absent when a machine did.",
+            "type": "string"
+          },
+          "enrollmentUuid": {
+            "type": "string"
+          },
+          "invoiceNotice": {
+            "$ref": "#/components/schemas/InvoiceNotice"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "coverage_pending",
+              "billing_unavailable",
+              "contact_unavailable",
+              "support_automation_off"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "scheduled",
+              "cancelled",
+              "invoice_issued",
+              "no_amount_due",
+              "review_required"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "enrollmentUuid",
+          "state",
+          "consentedAt",
+          "attempts",
+          "consentBasis"
+        ],
+        "type": "object"
+      },
+      "UsageScope": {
+        "additionalProperties": false,
+        "properties": {
+          "appUuid": {
+            "type": "string"
+          },
+          "buyerCompanyUuid": {
+            "type": "string"
+          },
+          "sellerCompanyUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerCompanyUuid",
+          "appUuid",
+          "buyerCompanyUuid"
+        ],
+        "type": "object"
+      },
+      "UsageTariffPage": {
+        "additionalProperties": false,
+        "properties": {
+          "nextBefore": {
+            "type": "string"
+          },
+          "tariffs": {
+            "items": {
+              "$ref": "#/components/schemas/TariffRevision"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "tariffs"
+        ],
+        "type": "object"
+      },
+      "WindowEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "calculationVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "correctionGeneration": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "quantity": {
+            "description": "Whole number sent as a string.",
+            "type": "string"
+          },
+          "sourceWatermark": {
+            "description": "Whole number sent as a string.",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "final",
+              "corrected",
+              "certified"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "quantity",
+          "state",
+          "sourceWatermark",
+          "correctionGeneration",
+          "calculationVersion"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

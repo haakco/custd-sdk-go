@@ -37,9 +37,9 @@ func TestTelemetryLogContextSendsWindowInNanoseconds(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, `{}`)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 	if _, err := client.Analytics.TelemetryLogContext(context.Background(), TelemetryLogContextRequest{
-		ServiceName: "web", Anchor: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), Window: 2 * time.Second, Limit: 10,
+		ServiceName: "web", Anchor: new(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)), Window: new(int64(2 * time.Second)), Limit: new(int64(10)),
 	}); err != nil {
 		t.Fatal(err)
 	}
-	assertSentJSON(t, doer, `{"serviceName":"web","traceId":"","anchor":"2026-12-01T00:00:00Z","window":2000000000,"limit":10}`)
+	assertSentJSON(t, doer, `{"serviceName":"web","anchor":"2026-12-01T00:00:00Z","window":2000000000,"limit":10}`)
 }

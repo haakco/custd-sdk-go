@@ -71,7 +71,7 @@ func TestErrorCaptureSanitizesAndValidatesRelay(t *testing.T) {
 }
 
 func TestErrorCaptureFrameBounds(t *testing.T) {
-	event := ErrorCaptureEvent{Platform: ErrorPlatformJavaScript, ExceptionType: "Error", Mode: ErrorCaptureHandled, Environment: "test", Frames: []ErrorCaptureFrame{{Filename: "index.android.bundle", Lineno: 1, Colno: 2147483647}}}
+	event := ErrorCaptureEvent{Platform: ErrorPlatformJavaScript, ExceptionType: "Error", Mode: ErrorCaptureHandled, Environment: "test", Frames: []ErrorCaptureFrame{{Filename: "index.android.bundle", Lineno: 1, Colno: new(int64(2147483647))}}}
 	if !validErrorCaptureEvent(event) {
 		t.Fatal("maximum signed-32-bit column rejected")
 	}
@@ -81,7 +81,7 @@ func TestErrorCaptureFrameBounds(t *testing.T) {
 	}
 	event.Frames[0].Lineno = 1
 	outsideColumn := int64(2147483648)
-	event.Frames[0].Colno = int(outsideColumn)
+	event.Frames[0].Colno = new(int64(int(outsideColumn)))
 	if validErrorCaptureEvent(event) {
 		t.Fatal("column beyond signed-32-bit bound accepted")
 	}

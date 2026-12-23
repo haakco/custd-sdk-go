@@ -34,7 +34,7 @@ func TestAnalyticsQueryUsesTheTenantRoute(t *testing.T) {
 	response, err := client.Analytics.Query(context.Background(), AnalyticsEventQueryRequest{
 		Date:      "2026-09-14",
 		EventType: "page_view",
-		Limit:     50,
+		Limit:     new(int64(50)),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -103,7 +103,7 @@ func TestAnalyticsQueryRangeUsesTheRangeRoute(t *testing.T) {
 		From:      "2026-09-14",
 		To:        "2026-09-15",
 		EventType: "page_view",
-		Limit:     10000,
+		Limit:     new(int64(10000)),
 		Source:    AnalyticsSourceAuto,
 		GroupBy:   AnalyticsRangeGroupByDay,
 	})
@@ -118,7 +118,7 @@ func TestAnalyticsQueryRangeUsesTheRangeRoute(t *testing.T) {
 	if len(response.Buckets) != 2 || response.Buckets[0].Date != "2026-09-14" || !response.Buckets[0].Complete {
 		t.Fatalf("buckets = %+v", response.Buckets)
 	}
-	if response.Buckets[0].Source != AnalyticsResultSourceDuckDB || response.Buckets[0].ParquetURICount != 2 {
+	if response.Buckets[0].Source != AnalyticsResultSourceDuckDB || *response.Buckets[0].ParquetURICount != 2 {
 		t.Fatalf("bucket source = %+v", response.Buckets[0])
 	}
 	if response.Count != 3 || response.Timing.QueryDurationMs != 9 {

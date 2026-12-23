@@ -33,6 +33,7 @@
       "redistributionMode": "example",
       "thresholdCues": [
         {
+          "remainingFractionBps": 1,
           "remainingMs": 1,
           "severity": "info"
         }

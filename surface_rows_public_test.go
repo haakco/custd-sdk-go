@@ -78,7 +78,7 @@ var publicReadSurfaceRows = []surfaceRow{
 			return SubmitPrivateUptime(context.Background(),
 				PrivateUptimeDestination(surfaceHeartbeatDestination(e, privateUptimeReportPrefix)),
 				PrivateUptimeReport{
-					ReportUUID: "r1", ObservedAt: time.Date(2026, 11, 20, 6, 0, 0, 0, time.UTC), StatusCode: 200, ResponseMs: 12,
+					ReportUUID: "r1", ObservedAt: time.Date(2026, 11, 20, 6, 0, 0, 0, time.UTC), StatusCode: new(int64(200)), ResponseMs: 12,
 				})
 		},
 	},

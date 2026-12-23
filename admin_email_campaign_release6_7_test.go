@@ -35,7 +35,7 @@ func TestCampaignRelease6OperationsEncodePathsBodiesAndQueries(t *testing.T) {
 		Domain:           "reply.example.test",
 		EmitContactEvent: &emit,
 		DeliverWebhook:   &deliver,
-		RetentionDays:    14,
+		RetentionDays:    new(int64(14)),
 	})
 	if err != nil || createdDomain.UUID != "dom/1" {
 		t.Fatalf("create inbound domain: %+v, %v", createdDomain, err)
@@ -66,11 +66,11 @@ func TestCampaignRelease6OperationsEncodePathsBodiesAndQueries(t *testing.T) {
 		t.Fatalf("get tracking settings: %+v, %v", settings, err)
 	}
 	updatedSettings, err := client.UpdateTrackingSettings(ctx, company, CampaignTrackingSettingsRequest{
-		TrackingEnabled:      true,
-		OpenTrackingEnabled:  true,
-		ClickTrackingEnabled: false,
+		TrackingEnabled:      new(true),
+		OpenTrackingEnabled:  new(true),
+		ClickTrackingEnabled: new(false),
 		BrandedBaseURL:       "https://track.example.test",
-		ArchiveEnabled:       true,
+		ArchiveEnabled:       new(true),
 		ArchiveRetentionDays: 30,
 	})
 	if err != nil || updatedSettings.ArchiveRetentionDays != 30 {
@@ -153,7 +153,7 @@ func TestCampaignRelease7OperationsAndJourneyFields(t *testing.T) {
 		TriggerKind:   CampaignLeadScoreTriggerEvent,
 		EventName:     "trial.started",
 		Points:        15,
-		MaxPerContact: &maxPerContact,
+		MaxPerContact: new(int64(maxPerContact)),
 	}
 	doer.status, doer.body = http.StatusCreated, ruleJSON
 	createdRule, err := client.CreateLeadScoreRule(ctx, company, ruleReq)
@@ -253,9 +253,9 @@ func TestCampaignRelease7OperationsAndJourneyFields(t *testing.T) {
 	draft := CampaignJourneyDraft{
 		Name: "Qualified leads",
 		Definition: CampaignJourneyDefinition{
-			Entry: CampaignJourneyEntry{Kind: CampaignJourneyScore, MinScore: &minEntry},
+			Entry: CampaignJourneyEntry{Kind: CampaignJourneyScore, MinScore: new(int64(minEntry))},
 			Steps: []CampaignJourneyStep{
-				{ID: "check", Kind: CampaignJourneyCondition, MinScore: &minStep, Otherwise: "done"},
+				{ID: "check", Kind: CampaignJourneyCondition, MinScore: new(int64(minStep)), Otherwise: "done"},
 				{ID: "slack", Kind: CampaignJourneyNotifySlack, MessageTitle: "Hot lead", MessageBody: "Reached score threshold"},
 				{ID: "hook", Kind: CampaignJourneyNotifyWebhook, WebhookEvent: "lead.qualified"},
 				{ID: "crm", Kind: CampaignJourneySyncCRM, ConnectorID: "0193dcde-33e0-710a-a507-55fc9a4c142b"},
@@ -286,7 +286,7 @@ func assertCapturedRequests(t *testing.T, got []*fakeRequest, want []struct{ met
 	}
 	for i, expected := range want {
 		actual := got[i]
-		if actual.Method != expected.method || actual.URL != expected.url || string(actual.Body) != expected.body {
+		if actual.Method != expected.method || actual.URL != expected.url || !sameJSON(string(actual.Body), expected.body) {
 			t.Errorf("request %d: got %s %s %s, want %s %s %s",
 				i, actual.Method, actual.URL, actual.Body, expected.method, expected.url, expected.body)
 		}

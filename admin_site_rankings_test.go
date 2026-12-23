@@ -59,11 +59,11 @@ func TestSiteTrackedKeywordRoutesAndProblems(t *testing.T) {
 		t.Fatalf("tracked = %+v, %v", tracked, err)
 	}
 	doer.status, doer.body = http.StatusOK, siteRankingsFixture(t, "updatedTrackedKeyword")
-	updated, err := domains.UpdateTrackedKeyword(ctx, "d-1", "k-1", AdminSiteTrackedKeywordUpdate{NotifyPosition: 5})
+	updated, err := domains.UpdateTrackedKeyword(ctx, "d-1", "k-1", AdminSiteTrackedKeywordUpdate{NotifyPosition: new(int64(5)), Paused: new(false)})
 	if err != nil || updated.NotifyPosition != 5 {
 		t.Fatalf("updated = %+v, %v", updated, err)
 	}
-	if _, err := domains.UpdateTrackedKeyword(ctx, "d-1", "k-1", AdminSiteTrackedKeywordUpdate{Paused: true}); err != nil {
+	if _, err := domains.UpdateTrackedKeyword(ctx, "d-1", "k-1", AdminSiteTrackedKeywordUpdate{Paused: new(true)}); err != nil {
 		t.Fatal(err)
 	}
 	doer.status, doer.body = http.StatusNoContent, ""

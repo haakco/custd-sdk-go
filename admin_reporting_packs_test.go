@@ -92,7 +92,7 @@ func TestReportingPacksAdminClientLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Restart error: %v", err)
 	}
-	if restart.ID != 43 || restart.Revision != 3 || restart.UpdatedAt != "2026-07-23T12:05:00Z" {
+	if restart.ID != 43 || restart.Revision != 3 || !restart.UpdatedAt.Equal(testTime("2026-07-23T12:05:00Z")) {
 		t.Fatalf("restart = %+v", restart)
 	}
 
@@ -207,7 +207,7 @@ func TestReportingPacksAdminClientSetupTemplates(t *testing.T) {
 
 	doer.body = `{"kind":"log_observability","definition":` + definition + `}`
 	bound, err := client.Admin.ReportingPacks.BindSetupTemplate(context.Background(), "log_observability", ReportingPackSetupTemplateBindRequest{
-		Bindings: LogObservabilityBindings{EventType: "client.log", SeverityField: "level", ResourceField: "host"},
+		Bindings: &LogObservabilityBindings{EventType: "client.log", SeverityField: "level", ResourceField: "host"},
 	})
 	if err != nil {
 		t.Fatalf("BindSetupTemplate error: %v", err)

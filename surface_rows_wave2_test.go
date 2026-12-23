@@ -25,7 +25,7 @@ var wave2SurfaceRows = []surfaceRow{
 				context.Background(), "proj-1", "env-1",
 				AuthProjectAccountWebhookUpsertRequest{
 					EndpointURL: "https://app.example.com/webhooks/account",
-					Enabled:     true,
+					Enabled:     new(true),
 					EventTypes:  []string{"principal.suspended"},
 				},
 				AuthProjectRequestOptions{OwningUserUUID: "owner-1"},

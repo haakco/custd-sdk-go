@@ -23,7 +23,7 @@ func TestSiteRegistrationHistoryAndDNSHealth(t *testing.T) {
 		"health":{"distinctNetworks":2,"dsMatchesDnskey":true,"dnssecAlgorithms":"DQ==","caaIssuers":["letsencrypt.org"]}}}`)
 	dnsDomains := newAdminTestClient(t, dnsDoer, "http://localhost:8080").Admin.SiteDomains
 	check, err := dnsDomains.DNSCheck(context.Background(), "d-1")
-	if err != nil || check.Snapshot == nil || check.Snapshot.Health == nil || check.Snapshot.Health.DistinctNetworks != 2 {
+	if err != nil || check.Snapshot == nil || check.Snapshot.Health == nil || *check.Snapshot.Health.DistinctNetworks != 2 {
 		t.Fatalf("check = %+v, %v", check, err)
 	}
 	if len(check.Snapshot.Health.DNSSECAlgorithms) != 1 || check.Snapshot.Health.DNSSECAlgorithms[0] != 13 {
@@ -48,9 +48,9 @@ func TestSiteDomainMovesLifecycle(t *testing.T) {
 	req := AdminStartDomainMoveRequest{
 		Direction: AdminMoveDirectionIn,
 		ExpectedRecords: []AdminDNSExpectation{
-			{Host: "example.com", RecordType: AdminDNSRecordTypeA, Match: AdminDNSMatchExact, Values: []string{"203.0.113.1"}},
+			{Host: "example.com", RecordType: AdminDNSExpectationRecordType(AdminDNSRecordTypeA), Match: AdminDNSMatchExact, Values: []string{"203.0.113.1"}},
 		},
-		DurationHours: 72,
+		DurationHours: new(int64(72)),
 	}
 	if _, err := domains.StartDomainMove(ctx, "d-1", req); err != nil {
 		t.Fatal(err)

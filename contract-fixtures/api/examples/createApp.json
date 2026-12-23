@@ -7,7 +7,7 @@
       "host": "example",
       "name": "example",
       "reason": {
-        "code": "example",
+        "code": "site_registration_incomplete",
         "message": "example"
       },
       "servingSince": "2026-11-20T06:00:00Z",
@@ -18,7 +18,7 @@
       "url": "example"
     },
     "replayed": true,
-    "trafficReporting": "example"
+    "trafficReporting": "ready"
   },
   "minimal": {
     "app": {
@@ -32,6 +32,6 @@
       "url": "example"
     },
     "replayed": true,
-    "trafficReporting": "example"
+    "trafficReporting": "ready"
   }
 }

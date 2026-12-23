@@ -15,7 +15,7 @@ func TestSiteInsightsExportAndSearchMetricPages(t *testing.T) {
 
 	export, err := domains.ExportSiteInsights(ctx, "d-1")
 	if err != nil || export.Schema != AdminSiteInsightsExportSchema || export.Domain.Host == "" ||
-		export.Monitoring.FindingRows != len(export.Monitoring.Findings.Findings) || len(export.Monitoring.Lighthouse) != 1 ||
+		export.Monitoring.FindingRows != int64(len(export.Monitoring.Findings.Findings)) || len(export.Monitoring.Lighthouse) != 1 ||
 		len(export.Search.Rankings.Keywords) == 0 || export.Search.MetricRows != 2 || len(export.Reports.SavedReports) != 1 ||
 		len(export.Reports.CampaignLinks.Links) == 0 || len(export.Site.KeywordLists.Lists) == 0 {
 		t.Fatalf("export = %+v, %v", export, err)

@@ -49,13 +49,13 @@
       "displayNameSource": "",
       "hosting": {
         "capabilities": [
-          "example"
+          "tracking"
         ],
         "ingestTarget": {
           "resourceUuid": "example",
           "scopeUuid": "example"
         },
-        "mode": "example",
+        "mode": "disabled",
         "nativeSignIn": {
           "customScheme": "example",
           "enabled": true

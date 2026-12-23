@@ -150,19 +150,6 @@ type SupportActorUser struct {
 	EmailVerified bool   `json:"emailVerified,omitempty"`
 }
 
-// SupportTicketLink represents an external https link attached to a ticket.
-type SupportTicketLink struct {
-	LinkUUID           string    `json:"linkUuid,omitempty"`
-	Kind               string    `json:"kind"`
-	ID                 string    `json:"id"`
-	Label              string    `json:"label,omitempty"`
-	URL                string    `json:"url,omitempty"`
-	AppEnvironmentUUID string    `json:"appEnvironmentUuid,omitempty"`
-	ConsolePath        string    `json:"consolePath,omitempty"`
-	StaffOnly          bool      `json:"staffOnly,omitempty"`
-	CreatedAt          time.Time `json:"createdAt,omitempty"`
-}
-
 // OpenSupportTicketRequest opens a support ticket from a client's server.
 type OpenSupportTicketRequest struct {
 	Account         SupportAccount      `json:"account"`
@@ -174,41 +161,6 @@ type OpenSupportTicketRequest struct {
 	AttachmentUUIDs []string            `json:"attachmentUuids,omitempty"`
 }
 
-// OpenSupportTicketResponse summarizes a newly opened or idempotently replayed ticket.
-type OpenSupportTicketResponse struct {
-	TicketUUID   string    `json:"ticketUuid"`
-	Number       int64     `json:"number"`
-	StatusSlug   string    `json:"statusSlug"`
-	Subject      string    `json:"subject"`
-	OpenedAt     time.Time `json:"openedAt"`
-	LastSequence int       `json:"lastSequence"`
-	MessageUUID  string    `json:"messageUuid,omitempty"`
-}
-
-// SupportRequester represents one ticket participant returned to client servers.
-type SupportRequester struct {
-	RequesterUUID string    `json:"requesterUuid"`
-	UserID        string    `json:"userId,omitempty"`
-	Name          string    `json:"name"`
-	Email         string    `json:"email,omitempty"`
-	EmailVerified bool      `json:"emailVerified,omitempty"`
-	CreatedAt     time.Time `json:"createdAt"`
-}
-
-// SupportPublicTicketSummary summarizes one account-scoped ticket without staff-only fields.
-type SupportPublicTicketSummary struct {
-	TicketUUID    string     `json:"ticketUuid"`
-	Number        int64      `json:"number"`
-	StatusSlug    string     `json:"statusSlug"`
-	Subject       string     `json:"subject"`
-	AccountID     string     `json:"accountId"`
-	OpenedAt      time.Time  `json:"openedAt"`
-	LastMessageAt time.Time  `json:"lastMessageAt"`
-	ResolvedAt    *time.Time `json:"resolvedAt,omitempty"`
-	LastSequence  int        `json:"lastSequence"`
-	UnreadCount   int        `json:"unreadCount"`
-}
-
 // ListSupportTicketsOptions filters client-server ticket listing for one account.
 type ListSupportTicketsOptions struct {
 	AccountID string
@@ -218,32 +170,11 @@ type ListSupportTicketsOptions struct {
 	Cursor    string
 }
 
-// ListSupportTicketsResponse is a cursor-paginated list of public tickets for one account.
-type ListSupportTicketsResponse struct {
-	Items      []SupportPublicTicketSummary `json:"items"`
-	TotalCount int                          `json:"totalCount"`
-	NextCursor string                       `json:"nextCursor,omitempty"`
-}
-
 // SupportPublicTicketDetail returns one public ticket, its participants, and public links.
 type SupportPublicTicketDetail struct {
 	Ticket       SupportPublicTicketSummary `json:"ticket"`
 	Participants []SupportRequester         `json:"participants"`
 	Links        []SupportTicketLink        `json:"links"`
-}
-
-// SupportPublicMessage is one public ticket message returned to client servers.
-type SupportPublicMessage struct {
-	MessageUUID      string              `json:"messageUuid"`
-	TicketUUID       string              `json:"ticketUuid"`
-	Sequence         int                 `json:"sequence"`
-	AuthorKind       string              `json:"authorKind"`
-	AuthorExternalID string              `json:"authorExternalId,omitempty"`
-	AuthorName       string              `json:"authorName"`
-	SourceSlug       string              `json:"sourceSlug"`
-	Text             string              `json:"text"`
-	Attachments      []SupportAttachment `json:"attachments,omitempty"`
-	CreatedAt        time.Time           `json:"createdAt"`
 }
 
 // ListSupportMessagesResponse lists public messages on a ticket ordered oldest first.
@@ -680,4 +611,31 @@ func buildSupportError(resp *bufferedResponse) *SupportError {
 		}
 	}
 	return sErr
+}
+
+// SupportTicketLink represents an external https link attached to a ticket.
+type SupportTicketLink struct {
+	LinkUUID           string    `json:"linkUuid,omitempty"`
+	Kind               string    `json:"kind"`
+	ID                 string    `json:"id"`
+	Label              string    `json:"label,omitempty"`
+	URL                string    `json:"url,omitempty"`
+	AppEnvironmentUUID string    `json:"appEnvironmentUuid,omitempty"`
+	ConsolePath        string    `json:"consolePath,omitempty"`
+	StaffOnly          bool      `json:"staffOnly,omitempty"`
+	CreatedAt          time.Time `json:"createdAt,omitempty"`
+}
+
+// SupportPublicMessage is one public ticket message returned to client servers.
+type SupportPublicMessage struct {
+	MessageUUID      string              `json:"messageUuid"`
+	TicketUUID       string              `json:"ticketUuid"`
+	Sequence         int                 `json:"sequence"`
+	AuthorKind       string              `json:"authorKind"`
+	AuthorExternalID string              `json:"authorExternalId,omitempty"`
+	AuthorName       string              `json:"authorName"`
+	SourceSlug       string              `json:"sourceSlug"`
+	Text             string              `json:"text"`
+	Attachments      []SupportAttachment `json:"attachments,omitempty"`
+	CreatedAt        time.Time           `json:"createdAt"`
 }

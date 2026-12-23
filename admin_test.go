@@ -122,7 +122,7 @@ func TestAdminSitesCarryTheTypedIngestTarget(t *testing.T) {
 		IdentityMode:   "cookieless",
 		Environment:    "prod",
 		AllowedOrigins: []string{"https://example.com"},
-		IngestTarget: &AdminSiteIngestTarget{
+		IngestTarget: AdminSiteIngestTarget{
 			ScopeUUID:    scopeUUID,
 			ResourceUUID: resourceUUID,
 		},
@@ -201,7 +201,7 @@ func TestAdminSchemasRegister(t *testing.T) {
 	doer := newCaptureDoer(http.StatusCreated, `{"eventTypeSlug":"courib.delivery.created","version":"1.0.0","jsonSchema":{"type":"object"}}`)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 
-	registered, err := client.Admin.Schemas.Register(
+	err := client.Admin.Schemas.Register(
 		context.Background(), "acme", "courib.delivery.created", AdminSchemaRegister{
 			TenantSlug:    "acme",
 			EventTypeSlug: "courib.delivery.created",
@@ -209,14 +209,11 @@ func TestAdminSchemasRegister(t *testing.T) {
 			SchemaJSON:    `{"type":"object"}`,
 			Dialect:       "jsonschema",
 			Checksum:      strings.Repeat("a", 64),
-			Enabled:       true,
+			Enabled:       new(true),
 		},
 	)
 	if err != nil {
 		t.Fatalf("Register returned error: %v", err)
-	}
-	if registered.Version != "1.0.0" {
-		t.Fatalf("registered=%+v", registered)
 	}
 	assertSiteRequests(t, doer.requests, []string{
 		"POST http://localhost:8080/api/v1/admin/schema/acme/courib.delivery.created/register",
@@ -323,11 +320,11 @@ func TestErrorIssueAppFieldsAndFilter(t *testing.T) {
 		t.Fatalf("got %d issues, want 2", len(resp.Issues))
 	}
 	first := resp.Issues[0]
-	if first.AppEnvironmentID != "env-123" || first.AppName != "Meridian" || first.EnvironmentName != "production" || first.AffectedUsers != 42 {
+	if first.AppEnvironmentID != "env-123" || first.AppName != "Meridian" || first.EnvironmentName != "production" || *first.AffectedUsers != 42 {
 		t.Fatalf("unexpected first issue app fields: %+v", first)
 	}
 	second := resp.Issues[1]
-	if second.AppEnvironmentID != "" || second.AppName != "" || second.EnvironmentName != "" || second.AffectedUsers != 0 {
+	if second.AppEnvironmentID != "" || second.AppName != "" || second.EnvironmentName != "" || second.AffectedUsers != nil {
 		t.Fatalf("unexpected second issue defaults: %+v", second)
 	}
 }

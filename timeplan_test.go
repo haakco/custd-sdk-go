@@ -15,7 +15,7 @@ func TestTimePlanRequestValidationCases(t *testing.T) {
 	}{
 		{name: "run requires plan", validate: func() error { return (TimePlanRunRequest{}).Validate() }},
 		{name: "run requires schedule pair", validate: func() error {
-			return (TimePlanRunRequest{PlanUUID: "plan-1", ScheduledStartsAt: "2026-09-06T10:00:00Z"}).Validate()
+			return (TimePlanRunRequest{PlanUUID: "plan-1", ScheduledStartsAt: new(testTime("2026-09-06T10:00:00Z"))}).Validate()
 		}},
 		{name: "command requires UUID", validate: func() error {
 			return (TimePlanCommandRequest{IdempotencyKey: "key", Type: "start_run"}).Validate()
@@ -98,7 +98,7 @@ func TestTimePlanAdminLifecycleUsesTenantScopedRoutes(t *testing.T) {
 	if len(plans.Plans) != 1 || plans.Plans[0].UUID != "plan-1" {
 		t.Fatalf("plans = %+v", plans)
 	}
-	if got := plans.Plans[0].Definition; got.RedistributionMode != TimePlanRedistributionProportionalCurrent || got.AutoAdvance {
+	if got := plans.Plans[0].Definition; got.RedistributionMode != TimePlanRedistributionProportionalCurrent || got.AutoAdvance != nil {
 		t.Fatalf("definition defaults = %+v", got)
 	}
 	if got := doer.requests[0].URL; got != "http://localhost:8080/api/v1/admin/time-plans?companySlug=acme&limit=25" {
@@ -172,7 +172,7 @@ func TestTimePlanValidationAcceptsCanonicalCorrectionAndAnnotation(t *testing.T)
 	command := TimePlanCommandRequest{
 		CommandID: "018f4a10-2f0d-7000-8000-000000000001", IdempotencyKey: "correction-1",
 		ExpectedVersion: 1, Type: "append_correction", SupersedesTransitionUUID: "018f4a10-2f0d-7000-8000-000000000002",
-		Corrected: &TimePlanCorrectedCommand{Type: "cancel_run", EffectiveAt: "2026-09-06T10:00:00Z"},
+		Corrected: &TimePlanCorrectedCommand{Type: "cancel_run", EffectiveAt: testTime("2026-09-06T10:00:00Z")},
 	}
 	if err := command.Validate(); err != nil {
 		t.Fatalf("canonical correction rejected: %v", err)

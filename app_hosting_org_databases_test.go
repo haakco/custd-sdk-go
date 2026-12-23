@@ -27,7 +27,7 @@ func TestAppHostingOrgDatabasesAndStorageFixture(t *testing.T) {
 	if err := json.Unmarshal(raw, &fixture); err != nil {
 		t.Fatal(err)
 	}
-	if fixture.Declaration.Database == nil || !fixture.Declaration.Database.PerOrganisation || len(fixture.Declaration.Storage) != 1 {
+	if fixture.Declaration.Database == nil || !*fixture.Declaration.Database.PerOrganisation || len(fixture.Declaration.Storage) != 1 {
 		t.Fatalf("declaration = %+v", fixture.Declaration)
 	}
 	assertDatabaseStorageGib(t, fixture.Declaration.Database)

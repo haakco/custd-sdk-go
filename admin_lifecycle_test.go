@@ -66,7 +66,7 @@ func TestSubjectExport_SendsBodyLimitAndScope(t *testing.T) {
 	}
 	doer.status, doer.body = http.StatusOK, lifecycleExample(t, "listSubjectExports", "minimal")
 	for _, limit := range []int{25, 0} {
-		if _, err := client.Admin.SubjectExports.List(ctx, limit); err != nil {
+		if _, err := client.Admin.SubjectExports.List(ctx, int64(limit)); err != nil {
 			t.Fatalf("List(%d): %v", limit, err)
 		}
 	}

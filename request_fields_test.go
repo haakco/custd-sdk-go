@@ -41,13 +41,13 @@ func TestOptionalRequestFieldsOnTheWire(t *testing.T) {
 		"measurement project company": {func(c *CustdClient) error {
 			_, err := c.Admin.Measurement.Projects.Create(ctx, MeasurementProjectCreate{CompanySlug: "acme"})
 			return err
-		}, `{"companySlug":"acme","projectCode":"","name":"","kind":"","series":null,"target":{"targetCode":"","name":"","targetValue":0,"state":""}}`},
+		}, `{"companySlug":"acme","projectCode":"","name":"","kind":"","series":[],"target":{"targetCode":"","name":"","state":""}}`},
 		"unnamed mobile error key": {func(c *CustdClient) error {
 			_, err := c.Admin.Sites.CreateMobileErrorKey(ctx, "acme", "site-1", CreateMobileErrorKeyRequest{})
 			return err
 		}, `{}`},
 		"cleanup plan without optional filters": {func(c *CustdClient) error {
-			_, err := c.Admin.Ingest.CreateCleanupPlan(ctx, CleanupPlanCreateRequest{Mode: "generated-data", DryRun: true, ApprovedS3Prefixes: []string{"p/"}})
+			_, err := c.Admin.Ingest.CreateCleanupPlan(ctx, CleanupPlanCreateRequest{Mode: "generated-data", DryRun: true, Execute: new(false), ApprovedS3Prefixes: []string{"p/"}})
 			return err
 		}, `{"mode":"generated-data","dryRun":true,"execute":false,"approvedS3Prefixes":["p/"]}`},
 		"prediction resume reason": {func(c *CustdClient) error {

@@ -18,6 +18,7 @@
         "storageGib": 1
       },
       "server": {
+        "branch": "example",
         "buildCommand": [
           "example"
         ],

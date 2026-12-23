@@ -56,8 +56,8 @@ func run() error {
 	end := time.Now().UTC()
 	windowed, err := client.Admin.Usage.Get(ctx, custd.UsageQuery{
 		MeterSlug: "events.ingested",
-		Start:     end.AddDate(0, 0, -7),
-		End:       end,
+		Start:     end.AddDate(0, 0, -7).Format(time.RFC3339),
+		End:       end.Format(time.RFC3339),
 		Limit:     200,
 	})
 	if err != nil {

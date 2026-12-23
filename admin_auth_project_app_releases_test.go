@@ -36,7 +36,7 @@ func TestAppReleaseOperationsSendTheirRoutes(t *testing.T) {
 			call: func(c *AuthProjectAdminClient) error {
 				_, err := c.CreateAppRelease(context.Background(), "project-1", "environment-1", AppReleaseCreateRequest{
 					Files:   []AppReleaseFile{{Path: "index.html", Size: 4, SHA256: "ab", ContentType: "text/html"}},
-					Routing: AppReleaseRouting{SPAFallbacks: []AppReleaseSPAFallback{{Prefix: "/", File: "index.html"}}},
+					Routing: &AppReleaseRouting{SPAFallbacks: []AppReleaseSPAFallback{{Prefix: "/", File: "index.html"}}},
 				}, options)
 				return err
 			},
@@ -110,7 +110,7 @@ func TestAppReleaseUploadSendsTheRawBytes(t *testing.T) {
 func TestAppReleaseCreateRequestUsesTheManifestJSONNames(t *testing.T) {
 	encoded, err := json.Marshal(AppReleaseCreateRequest{
 		Files: []AppReleaseFile{{Path: "index.html", Size: 4, SHA256: "ab", ContentType: "text/html"}},
-		Routing: AppReleaseRouting{
+		Routing: &AppReleaseRouting{
 			Headers: []AppReleaseHeaderRule{{Route: "/", Framing: AppReleaseFramingDeny}},
 			Cache:   []AppReleaseCacheRule{{Match: "assets/*", Mode: AppReleaseCacheImmutable}},
 		},
@@ -120,7 +120,7 @@ func TestAppReleaseCreateRequestUsesTheManifestJSONNames(t *testing.T) {
 	}
 	want := `{"files":[{"path":"index.html","size":4,"sha256":"ab","contentType":"text/html"}],` +
 		`"routing":{"headers":[{"route":"/","framing":"deny"}],"cache":[{"match":"assets/*","mode":"immutable"}]}}`
-	if string(encoded) != want {
+	if !sameJSON(string(encoded), want) {
 		t.Fatalf("body = %s\nwant  %s", encoded, want)
 	}
 }
