@@ -1,0 +1,49 @@
+{
+  "events": [
+    {
+      "eventId": "0198a3b2-0000-7000-8000-000000000001",
+      "tenantSlug": "acme",
+      "actorKind": "machine",
+      "actorReference": "actor-0123456789ab",
+      "actorDisplayName": "Platform operator",
+      "resourceType": "invoice",
+      "createdAt": "2026-12-01T09:00:00Z",
+      "action": "storefront.invoice.read",
+      "outcome": "viewed",
+      "correlationId": "request-1",
+      "service": "billing",
+      "method": "GET",
+      "path": "/api/v1/billing/storefronts/{storefront}/invoices",
+      "permission": "billing.storefronts.manage"
+    },
+    {
+      "eventId": "0198a3b2-0000-7000-8000-000000000002",
+      "tenantSlug": "acme",
+      "actorKind": "machine",
+      "actorReference": "actor-0123456789ab",
+      "actorDisplayName": "Platform operator",
+      "resourceType": "invoice",
+      "createdAt": "2026-12-01T09:00:00Z",
+      "action": "storefront.invoice.issue",
+      "outcome": "not_recorded",
+      "correlationId": "request-2",
+      "operationId": "operation-2",
+      "service": "billing",
+      "method": "POST",
+      "path": "/api/v1/storefronts/{storefront}/quotes/{quote}/invoice",
+      "permission": "billing.purchases.manage"
+    },
+    {
+      "eventId": "0198a3b2-0000-7000-8000-000000000003",
+      "tenantSlug": "acme",
+      "actorKind": "human",
+      "actorReference": "actor-0123456789ab",
+      "actorDisplayName": "Platform operator",
+      "resourceType": "invoice",
+      "createdAt": "2026-12-01T09:00:00Z",
+      "action": "tenant.update",
+      "outcome": "success"
+    }
+  ],
+  "nextCursor": {}
+}

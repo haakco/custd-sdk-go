@@ -132,6 +132,8 @@ const (
 	UsageNoAmountDue   UsageIssuanceStatus = "no_amount_due"
 )
 
+// UsageIssuedInvoice is an invoice for certified usage. Exactly one of BuyerUserUUID and
+// BuyerClientID names the person or machine that issued it for the buyer.
 type UsageIssuedInvoice struct {
 	UUID     string                  `json:"invoiceUuid"`
 	Number   string                  `json:"invoiceNumber"`
@@ -139,6 +141,9 @@ type UsageIssuedInvoice struct {
 	IssuedAt time.Time               `json:"issuedAt"`
 	Totals   StorefrontTotals        `json:"totals"`
 	Lines    []StorefrontQuoteLine   `json:"lines"`
+
+	BuyerUserUUID string `json:"buyerUserUuid,omitempty"`
+	BuyerClientID string `json:"buyerClientId,omitempty"`
 }
 
 type IssueUsageResult struct {
@@ -181,6 +186,17 @@ type InvoiceNotice struct {
 	Reason InvoiceNoticeReason `json:"reason,omitempty"`
 }
 
+// UsageConsentBasis is the authority under which a company was opted in to scheduled issuance.
+type UsageConsentBasis string
+
+const (
+	UsageConsentCompanyMember    UsageConsentBasis = "company_member"
+	UsageConsentSuperadmin       UsageConsentBasis = "superadmin"
+	UsageConsentPlatformOperator UsageConsentBasis = "platform_operator"
+)
+
+// UsageSchedule is an enrollment's scheduled issuance. Exactly one of ConsentedByUserUUID and
+// ConsentedByClientID names who opted the company in.
 type UsageSchedule struct {
 	InvoiceNotice  *InvoiceNotice     `json:"invoiceNotice,omitempty"`
 	EnrollmentUUID string             `json:"enrollmentUuid"`
@@ -191,10 +207,17 @@ type UsageSchedule struct {
 	CompletedAt    *time.Time         `json:"completedAt,omitempty"`
 	InvoiceUUID    string             `json:"invoiceUuid,omitempty"`
 	Reason         string             `json:"reason,omitempty"`
+
+	ConsentBasis        UsageConsentBasis `json:"consentBasis,omitempty"`
+	ConsentedByUserUUID string            `json:"consentedByUserUuid,omitempty"`
+	ConsentedByClientID string            `json:"consentedByClientId,omitempty"`
 }
 
+// UsageInvoiceOptIn agrees to scheduled issuance. Platform staff acting for a company must set
+// BuyerEmail, the company's address to bill; a company's own members must leave it empty.
 type UsageInvoiceOptIn struct {
-	InvoiceOnlyAttested bool `json:"invoiceOnlyAttested"`
+	InvoiceOnlyAttested bool   `json:"invoiceOnlyAttested"`
+	BuyerEmail          string `json:"buyerEmail,omitempty"`
 }
 
 func (s *StorefrontClient) GetUsageTariff(ctx context.Context, storefront, revisionUUID string) (*UsageTariffRevision, error) {
@@ -230,6 +253,11 @@ func (s *StorefrontClient) EnrollUsage(ctx context.Context, storefront string, i
 
 func (s *StorefrontClient) IssueUsageInvoice(ctx context.Context, storefront, enrollmentUUID string) (*IssueUsageResult, error) {
 	return storefrontRequest[IssueUsageResult](ctx, s, http.MethodPost, nil, storefront, "usage-enrollments", enrollmentUUID, "issue")
+}
+
+// IssueUsageInvoiceWithBuyer is IssueUsageInvoice for platform staff acting for a company.
+func (s *StorefrontClient) IssueUsageInvoiceWithBuyer(ctx context.Context, storefront, enrollmentUUID string, buyer StorefrontInvoiceBuyer) (*IssueUsageResult, error) {
+	return storefrontRequest[IssueUsageResult](ctx, s, http.MethodPost, buyer, storefront, "usage-enrollments", enrollmentUUID, "issue")
 }
 
 func (s *StorefrontClient) GetUsageSchedule(ctx context.Context, storefront, enrollmentUUID string) (*UsageSchedule, error) {

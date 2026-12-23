@@ -30,7 +30,9 @@ type ReferralTermsVersion struct {
 	EffectiveFrom      string `json:"effectiveFrom"`
 	AgreementDate      string `json:"agreementDate"`
 	AgreementReference string `json:"agreementReference"`
-	RecordedByUserUUID string `json:"recordedByUserUuid"`
+	// Exactly one of RecordedByUserUUID and RecordedByClientID names who recorded the terms.
+	RecordedByUserUUID string `json:"recordedByUserUuid,omitempty"`
+	RecordedByClientID string `json:"recordedByClientId,omitempty"`
 	Share              string `json:"share"`
 	Months             int    `json:"months"`
 	HoldDays           int    `json:"holdDays"`

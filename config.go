@@ -18,8 +18,8 @@ type RetryConfig struct {
 type ClientConfig struct {
 	BaseURL string
 
-	// ActingCompanySlug names the client company a system administrator's admin requests
-	// target, sent as the `companySlug` query parameter the admin routes read and
+	// ActingCompanySlug names the client company a system administrator's admin and billing
+	// requests target, sent as the `companySlug` query parameter those routes read and
 	// validate. It is ordinary tenant selection: it never asks to act for another
 	// company, so a caller using it still needs only the authority it already has.
 	// Ordinary tenant commands leave it empty and the server uses the credential's own

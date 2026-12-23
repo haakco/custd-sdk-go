@@ -763,6 +763,10 @@ const (
 	AuditOutcomeDenied    AuditOutcome = "denied"
 	AuditOutcomePending   AuditOutcome = "pending"
 	AuditOutcomeUnknown   AuditOutcome = "unknown"
+	// AuditOutcomeViewed is a read by platform staff, which has no separate outcome.
+	AuditOutcomeViewed AuditOutcome = "viewed"
+	// AuditOutcomeNotRecorded is an attempted change whose outcome was never recorded.
+	AuditOutcomeNotRecorded AuditOutcome = "not_recorded"
 )
 
 type AuditDisclosureState string
@@ -811,6 +815,12 @@ type AuditEvent struct {
 	Details          map[string]any          `json:"details,omitempty"`
 	Network          *AuditNetworkDisclosure `json:"network,omitempty"`
 	DomainHistory    *AuditDomainHistory     `json:"domainHistory,omitempty"`
+	// Service, Method, Path (the route pattern) and Permission describe a request platform staff
+	// made for the company. Other events leave them empty.
+	Service    string `json:"service,omitempty"`
+	Method     string `json:"method,omitempty"`
+	Path       string `json:"path,omitempty"`
+	Permission string `json:"permission,omitempty"`
 }
 
 // AuditDomainHistory is the domain-history record an audit event links to.

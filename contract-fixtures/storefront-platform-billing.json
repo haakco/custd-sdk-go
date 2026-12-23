@@ -1,0 +1,154 @@
+{
+  "companySlug": "acme",
+  "buyerEmail": "accounts@example.com",
+  "partnerProductTerms": {
+    "versions": [
+      {
+        "partnerCompanyUuid": "0198a3b2-0000-7000-8000-000000000010",
+        "effectiveFrom": "2026-12-01",
+        "agreementDate": "2026-11-30",
+        "agreementReference": "agreement-1",
+        "signedAgreementAttested": true,
+        "unitCost": "1.00",
+        "sellerCut": "0.20",
+        "currency": "ZAR",
+        "holdDays": 30,
+        "termsUuid": "0198a3b2-0000-7000-8000-000000000012",
+        "recordedByClientId": "platform-operator"
+      },
+      {
+        "partnerCompanyUuid": "0198a3b2-0000-7000-8000-000000000010",
+        "effectiveFrom": "2026-12-01",
+        "agreementDate": "2026-11-30",
+        "agreementReference": "agreement-1",
+        "signedAgreementAttested": true,
+        "unitCost": "1.00",
+        "sellerCut": "0.20",
+        "currency": "ZAR",
+        "holdDays": 30,
+        "termsUuid": "0198a3b2-0000-7000-8000-000000000013",
+        "recordedByUserUuid": "0198a3b2-0000-7000-8000-000000000011"
+      }
+    ]
+  },
+  "referralTerms": {
+    "code": "ACME-10",
+    "businessTimeZone": "UTC",
+    "versions": [
+      {
+        "effectiveFrom": "2026-12-01",
+        "agreementDate": "2026-11-30",
+        "agreementReference": "agreement-1",
+        "share": "0.125",
+        "months": 12,
+        "holdDays": 30,
+        "termsUuid": "0198a3b2-0000-7000-8000-000000000014",
+        "recordedByClientId": "platform-operator"
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "agreementDate": "2026-11-30",
+        "agreementReference": "agreement-1",
+        "share": "0.125",
+        "months": 12,
+        "holdDays": 30,
+        "termsUuid": "0198a3b2-0000-7000-8000-000000000015",
+        "recordedByUserUuid": "0198a3b2-0000-7000-8000-000000000011"
+      }
+    ]
+  },
+  "usageSchedule": {
+    "enrollmentUuid": "0198a3b2-0000-7000-8000-000000000016",
+    "consentBasis": "platform_operator",
+    "consentedByClientId": "platform-operator",
+    "state": "review_required",
+    "consentedAt": "2026-12-01T09:00:00Z",
+    "attempts": 1,
+    "reason": "support_automation_off"
+  },
+  "issuedUsage": {
+    "status": "invoice_issued",
+    "invoice": {
+      "invoiceUuid": "0198a3b2-0000-7000-8000-000000000017",
+      "invoiceNumber": "CUSTD-INV-000002",
+      "status": "open",
+      "issuedAt": "2026-12-01T09:00:00Z",
+      "buyerClientId": "platform-operator",
+      "totals": {
+        "netTotal": {
+          "currency": "ZAR",
+          "amountMinor": "1000"
+        },
+        "taxTotal": {
+          "currency": "ZAR",
+          "amountMinor": "150"
+        },
+        "grossTotal": {
+          "currency": "ZAR",
+          "amountMinor": "1150"
+        }
+      },
+      "lines": []
+    },
+    "usage": {
+      "enrollmentUuid": "0198a3b2-0000-7000-8000-000000000016",
+      "closedAt": "2026-12-01T08:00:00Z",
+      "line": {
+        "scope": {
+          "sellerCompanyUuid": "0198a3b2-0000-7000-8000-000000000018",
+          "appUuid": "0198a3b2-0000-7000-8000-000000000019",
+          "buyerCompanyUuid": "0198a3b2-0000-7000-8000-000000000010"
+        },
+        "period": {
+          "start": "2026-11-01T00:00:00Z",
+          "endExclusive": "2026-12-01T00:00:00Z"
+        },
+        "source": {
+          "accountCompanyUuid": "0198a3b2-0000-7000-8000-000000000010",
+          "meter": {
+            "slug": "events.accepted",
+            "version": 1,
+            "unit": "event"
+          }
+        },
+        "tariff": {
+          "tariffRevisionUuid": "0198a3b2-0000-7000-8000-000000000020",
+          "productUuid": "0198a3b2-0000-7000-8000-000000000021",
+          "description": "Metered events",
+          "meter": {
+            "slug": "events.accepted",
+            "version": 1,
+            "unit": "event"
+          },
+          "effectiveFrom": "2026-11-01T00:00:00Z",
+          "rate": {
+            "currency": "ZAR",
+            "majorAmount": "10.00",
+            "perUnits": "1000"
+          },
+          "tax": {
+            "label": "VAT",
+            "rate": "0.15"
+          },
+          "sellerCompanyUuid": "0198a3b2-0000-7000-8000-000000000018",
+          "appUuid": "0198a3b2-0000-7000-8000-000000000019"
+        },
+        "quantity": "1000",
+        "rounding": "half_even",
+        "windows": [],
+        "netAmount": {
+          "currency": "ZAR",
+          "amountMinor": "1000"
+        },
+        "taxAmount": {
+          "currency": "ZAR",
+          "amountMinor": "150"
+        },
+        "grossAmount": {
+          "currency": "ZAR",
+          "amountMinor": "1150"
+        }
+      }
+    }
+  }
+}

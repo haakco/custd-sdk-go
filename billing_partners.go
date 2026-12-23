@@ -49,8 +49,10 @@ type PublishPartnerProductTermsRequest struct {
 
 type PartnerProductTermsVersion struct {
 	PublishPartnerProductTermsRequest
-	TermsUUID          string `json:"termsUuid"`
-	RecordedByUserUUID string `json:"recordedByUserUuid"`
+	TermsUUID string `json:"termsUuid"`
+	// Exactly one of RecordedByUserUUID and RecordedByClientID names who recorded the terms.
+	RecordedByUserUUID string `json:"recordedByUserUuid,omitempty"`
+	RecordedByClientID string `json:"recordedByClientId,omitempty"`
 	Currency           string `json:"currency"`
 	HoldDays           int    `json:"holdDays"`
 }

@@ -32,6 +32,7 @@
       "streamVersion": 1
     },
     "eventId": "0198a3b2-0000-7000-8000-000000000001",
+    "method": "example",
     "network": {
       "ipAddress": "example",
       "ipAddressState": "available",
@@ -40,8 +41,11 @@
     },
     "operationId": "example",
     "outcome": "attempted",
+    "path": "example",
+    "permission": "example",
     "resourceId": "example",
     "resourceType": "example",
+    "service": "example",
     "tenantSlug": "example"
   },
   "minimal": {

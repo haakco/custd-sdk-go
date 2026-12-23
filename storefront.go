@@ -302,6 +302,12 @@ func (s *StorefrontClient) GetQuote(ctx context.Context, storefront, quoteUUID s
 	return storefrontRequest[StorefrontQuote](ctx, s, http.MethodGet, nil, storefront, "quotes", quoteUUID)
 }
 
+// StorefrontInvoiceBuyer names the company address an invoice is billed to. Platform staff acting
+// for a company must name it; a company's own invoices are billed to the signed-in person.
+type StorefrontInvoiceBuyer struct {
+	BuyerEmail string `json:"buyerEmail"`
+}
+
 // Checkout starts or resumes the purchase for an accepted quote.
 func (s *StorefrontClient) Checkout(ctx context.Context, storefront, quoteUUID string) (*StorefrontPurchase, error) {
 	return storefrontRequest[StorefrontPurchase](ctx, s, http.MethodPost, nil, storefront, "quotes", quoteUUID, "checkout")
@@ -309,6 +315,16 @@ func (s *StorefrontClient) Checkout(ctx context.Context, storefront, quoteUUID s
 
 func (s *StorefrontClient) IssueStorefrontInvoice(ctx context.Context, storefront, quoteUUID string) (*StorefrontPurchase, error) {
 	return storefrontRequest[StorefrontPurchase](ctx, s, http.MethodPost, nil, storefront, "quotes", quoteUUID, "invoice")
+}
+
+// CheckoutWithBuyer is Checkout for platform staff acting for a company.
+func (s *StorefrontClient) CheckoutWithBuyer(ctx context.Context, storefront, quoteUUID string, buyer StorefrontInvoiceBuyer) (*StorefrontPurchase, error) {
+	return storefrontRequest[StorefrontPurchase](ctx, s, http.MethodPost, buyer, storefront, "quotes", quoteUUID, "checkout")
+}
+
+// IssueStorefrontInvoiceWithBuyer is IssueStorefrontInvoice for platform staff acting for a company.
+func (s *StorefrontClient) IssueStorefrontInvoiceWithBuyer(ctx context.Context, storefront, quoteUUID string, buyer StorefrontInvoiceBuyer) (*StorefrontPurchase, error) {
+	return storefrontRequest[StorefrontPurchase](ctx, s, http.MethodPost, buyer, storefront, "quotes", quoteUUID, "invoice")
 }
 
 func (s *StorefrontClient) GetStorefrontSetOffEligibility(ctx context.Context, storefront, invoiceUUID string) (*StorefrontSetOffEligibility, error) {
@@ -371,7 +387,7 @@ func billingRequest[T any](ctx context.Context, s *StorefrontClient, method, pat
 		return nil, err
 	}
 	response, err := s.client.exchange(ctx, &bufferedRequest{
-		Method: method, URL: strings.TrimRight(s.client.config.BaseURL, "/") + path,
+		Method: method, URL: strings.TrimRight(s.client.config.BaseURL, "/") + s.client.Admin.actingCompanyPath(path),
 		Headers: s.client.headers(false), Body: body,
 	})
 	if err != nil {
