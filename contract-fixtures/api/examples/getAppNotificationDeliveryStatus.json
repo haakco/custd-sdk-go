@@ -2,13 +2,27 @@
   "maximal": {
     "appSlug": "example",
     "attemptCount": 1,
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "attemptedAt": "2026-11-20T06:00:00Z",
+        "durationMs": 1,
+        "errorClass": "example",
+        "outcome": "example",
+        "providerStatus": 1
+      }
+    ],
+    "bouncedAt": "2026-11-20T06:00:00Z",
     "cancelledAt": "2026-11-20T06:00:00Z",
     "channel": "example",
     "createdAt": "2026-11-20T06:00:00Z",
     "deliveryUuid": "example",
     "failureReason": "example",
     "lastErrorClass": "example",
+    "lastProviderStatus": 1,
     "messageUuid": "example",
+    "nextAction": "example",
+    "providerDeliveryStatus": "example",
     "providerMessageId": "example",
     "providerReceiptAt": "2026-11-20T06:00:00Z",
     "scheduledAt": "2026-11-20T06:00:00Z",

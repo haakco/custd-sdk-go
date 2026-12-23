@@ -32,18 +32,21 @@ const (
 	ProblemCodeAppAuditReplayChanged = "app_audit_replay_changed"
 )
 
-// AppServerCredential is a credential the app's own server uses to record
-// its audit events and usage. The secret is in this response only.
+// AppServerCredential is a credential the app's own server uses to reach its
+// chosen Custd services. The secret is in this response only.
 type AppServerCredential struct {
-	ClientID     string `json:"clientId"`
-	ClientSecret string `json:"clientSecret"`
-	App          string `json:"app"`
-	Scope        string `json:"scope"`
+	ClientID      string   `json:"clientId"`
+	ClientSecret  string   `json:"clientSecret"`
+	App           string   `json:"app,omitempty"`
+	EnvironmentID string   `json:"environmentId,omitempty"`
+	Scope         string   `json:"scope"`
+	Scopes        []string `json:"scopes,omitempty"`
+	Services      []string `json:"services,omitempty"`
 }
 
 // AppServerCredentialList is the metadata of an app's active server credentials.
 type AppServerCredentialList struct {
-	Credentials []AppDeployCredentialSummary `json:"credentials"`
+	Credentials []EnvironmentServerCredentialSummary `json:"credentials"`
 }
 
 // AppAuditEvent is one finished action the app records. EventID is the app's
@@ -100,14 +103,60 @@ func (c *AuthProjectAdminClient) ListAppServerCredentials(
 	return &out, err
 }
 
-// CreateAppServerCredential creates a client-credentials OAuth client holding
-// apps.audit.write, apps.usage.write and apps.authority.read that reaches only
-// this app's audit and usage writes and its principal authority check.
+// CreateAppServerCredential creates a client-credentials OAuth client for the app's own server,
+// holding only the chosen Custd services. The server refuses a request that selects none.
 func (c *AuthProjectAdminClient) CreateAppServerCredential(
-	ctx context.Context, slug string, options AuthProjectRequestOptions,
+	ctx context.Context, slug string, req CreateEnvironmentServerCredentialRequest, options AuthProjectRequestOptions,
 ) (*AppServerCredential, error) {
 	var out AppServerCredential
-	err := c.admin.requestWithHeaders(ctx, http.MethodPost, appServerCredentialsPath(slug), nil, &out, authProjectHeaders(options))
+	err := c.admin.requestWithHeaders(ctx, http.MethodPost, appServerCredentialsPath(slug), req, &out, authProjectHeaders(options))
+	return &out, err
+}
+
+// UpdateAppServerCredential replaces the selected services and scopes on an app server
+// credential.
+func (c *AuthProjectAdminClient) UpdateAppServerCredential(
+	ctx context.Context, slug, clientID string, req UpdateEnvironmentServerCredentialRequest,
+	options AuthProjectRequestOptions,
+) (*EnvironmentServerCredentialSummary, error) {
+	if strings.TrimSpace(slug) == "" {
+		return nil, validationErrorf("custd: app slug is required")
+	}
+	if strings.TrimSpace(clientID) == "" {
+		return nil, validationErrorf("custd: clientId is required")
+	}
+	path := appServerCredentialsPath(strings.TrimSpace(slug)) + "/" + url.PathEscape(strings.TrimSpace(clientID))
+	var out EnvironmentServerCredentialSummary
+	err := c.admin.requestWithHeaders(ctx, http.MethodPatch, path, req, &out, authProjectHeaders(options))
+	return &out, err
+}
+
+// AppServerCredentialScopeProblem is one live app server credential whose scopes are empty or
+// unreadable.
+type AppServerCredentialScopeProblem struct {
+	CompanySlug   string   `json:"companySlug"`
+	ClientID      string   `json:"clientId"`
+	ProjectID     string   `json:"projectId"`
+	EnvironmentID string   `json:"environmentId"`
+	AppSlug       string   `json:"appSlug"`
+	Scopes        []string `json:"scopes"`
+	Issue         string   `json:"issue"`
+}
+
+// AppServerCredentialScopeAudit reports the app server credentials checked across every company.
+type AppServerCredentialScopeAudit struct {
+	TotalChecked int                               `json:"totalChecked"`
+	ProblemCount int                               `json:"problemCount"`
+	Problems     []AppServerCredentialScopeProblem `json:"problems"`
+}
+
+// AuditAppServerCredentialScopes checks every company's live app server credentials. It changes
+// nothing and needs system-admin access or the platform operator.
+func (c *AuthProjectAdminClient) AuditAppServerCredentialScopes(
+	ctx context.Context,
+) (*AppServerCredentialScopeAudit, error) {
+	var out AppServerCredentialScopeAudit
+	err := c.admin.request(ctx, http.MethodGet, "/platform/app-server-credentials/scope-audit", nil, &out)
 	return &out, err
 }
 

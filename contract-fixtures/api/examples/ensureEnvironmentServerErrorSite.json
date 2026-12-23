@@ -29,6 +29,7 @@
       "sendDefaultPii": true,
       "siteUuid": "example"
     },
+    "synced": true,
     "writeKey": "example"
   },
   "minimal": {
@@ -47,6 +48,7 @@
       "retentionDays": 1,
       "sendDefaultPii": true,
       "siteUuid": "example"
-    }
+    },
+    "synced": true
   }
 }

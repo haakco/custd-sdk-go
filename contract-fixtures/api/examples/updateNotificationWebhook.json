@@ -1,8 +1,13 @@
 {
   "maximal": {
+    "appSlug": "example",
     "createdAt": "2026-11-20T06:00:00Z",
     "enabled": true,
     "endpoint": "example",
+    "environmentId": "example",
+    "eventTypes": [
+      "example"
+    ],
     "kind": "webhook",
     "name": "example",
     "updatedAt": "2026-11-20T06:00:00Z",

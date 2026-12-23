@@ -150,23 +150,28 @@ type AppNotificationCancelResult struct {
 
 // AppNotificationDeliveryStatus describes delivery state and timestamps for one sourceKey.
 type AppNotificationDeliveryStatus struct {
-	MessageUUID       string     `json:"messageUuid"`
-	DeliveryUUID      string     `json:"deliveryUuid"`
-	SourceKey         string     `json:"sourceKey"`
-	AppSlug           string     `json:"appSlug"`
-	Channel           string     `json:"channel"`
-	State             string     `json:"state"`
-	AttemptCount      int64      `json:"attemptCount"`
-	LastErrorClass    string     `json:"lastErrorClass,omitempty"`
-	FailureReason     string     `json:"failureReason,omitempty"`
-	ProviderMessageID string     `json:"providerMessageId,omitempty"`
-	ScheduledAt       *time.Time `json:"scheduledAt,omitempty"`
-	SentAt            *time.Time `json:"sentAt,omitempty"`
-	ProviderReceiptAt *time.Time `json:"providerReceiptAt,omitempty"`
-	CancelledAt       *time.Time `json:"cancelledAt,omitempty"`
-	TerminalAt        *time.Time `json:"terminalAt,omitempty"`
-	CreatedAt         time.Time  `json:"createdAt"`
-	UpdatedAt         time.Time  `json:"updatedAt"`
+	MessageUUID            string                        `json:"messageUuid"`
+	DeliveryUUID           string                        `json:"deliveryUuid"`
+	SourceKey              string                        `json:"sourceKey"`
+	AppSlug                string                        `json:"appSlug"`
+	Channel                string                        `json:"channel"`
+	State                  string                        `json:"state"`
+	AttemptCount           int64                         `json:"attemptCount"`
+	LastErrorClass         string                        `json:"lastErrorClass,omitempty"`
+	FailureReason          string                        `json:"failureReason,omitempty"`
+	NextAction             string                        `json:"nextAction,omitempty"`
+	ProviderMessageID      string                        `json:"providerMessageId,omitempty"`
+	ProviderDeliveryStatus string                        `json:"providerDeliveryStatus,omitempty"`
+	LastProviderStatus     int                           `json:"lastProviderStatus,omitempty"`
+	Attempts               []NotificationDeliveryAttempt `json:"attempts,omitempty"`
+	ScheduledAt            *time.Time                    `json:"scheduledAt,omitempty"`
+	SentAt                 *time.Time                    `json:"sentAt,omitempty"`
+	ProviderReceiptAt      *time.Time                    `json:"providerReceiptAt,omitempty"`
+	BouncedAt              *time.Time                    `json:"bouncedAt,omitempty"`
+	CancelledAt            *time.Time                    `json:"cancelledAt,omitempty"`
+	TerminalAt             *time.Time                    `json:"terminalAt,omitempty"`
+	CreatedAt              time.Time                     `json:"createdAt"`
+	UpdatedAt              time.Time                     `json:"updatedAt"`
 }
 
 // CreateAppNotificationTemplate creates a new immutable template version for an app.

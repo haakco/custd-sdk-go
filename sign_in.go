@@ -485,7 +485,7 @@ func (s *NativeSignIn) signInBrowser(ctx context.Context, announce func(authoriz
 		_, _ = io.WriteString(w, "Signed in. You can close this tab.")
 	})}
 	go func() { _ = server.Serve(listener) }()
-	defer server.Close()
+	defer finishCallbackPage(server)
 	if announce != nil {
 		announce(authorizationURL)
 	}
@@ -512,6 +512,16 @@ func (s *NativeSignIn) signInBrowser(ctx context.Context, announce func(authoriz
 		return "", err
 	}
 	return s.storeToken(&token)
+}
+
+// finishCallbackPage lets the browser receive the page it is being sent before the callback server closes, but never
+// waits long for a connection the browser opened and left unused.
+func finishCallbackPage(server *http.Server) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if server.Shutdown(ctx) != nil {
+		_ = server.Close()
+	}
 }
 
 func randomBase64URL(bytesOfRand int) (string, error) {

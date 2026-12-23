@@ -2,7 +2,11 @@
   "maximal": {
     "companyName": "example",
     "issue": {
+      "affectedUsers": 1,
+      "appEnvironmentId": "example",
+      "appName": "example",
       "culprit": "example",
+      "environmentName": "example",
       "environments": [
         "example"
       ],
@@ -24,6 +28,24 @@
       "uuid": "example"
     },
     "latestEvent": {
+      "breadcrumbs": [
+        {
+          "category": "example",
+          "data": {
+            "key": {}
+          },
+          "level": "example",
+          "message": "example",
+          "timestamp": "example",
+          "type": "example"
+        }
+      ],
+      "commit": "example",
+      "contexts": {
+        "key": {
+          "key": {}
+        }
+      },
       "correlationId": "example",
       "environment": "example",
       "exceptions": [
@@ -43,7 +65,10 @@
               ],
               "preContext": [
                 "example"
-              ]
+              ],
+              "vars": {
+                "key": "example"
+              }
             }
           ],
           "framesOmitted": 1,
@@ -53,18 +78,77 @@
           "value": "example"
         }
       ],
+      "extra": {
+        "key": {}
+      },
       "fingerprint": "example",
       "level": "example",
+      "logger": "example",
+      "message": "example",
       "platform": "example",
       "release": "example",
+      "request": {
+        "headers": {
+          "key": "example"
+        },
+        "method": "example",
+        "query": {
+          "key": "example"
+        },
+        "route": "example",
+        "statusCode": 1,
+        "url": "example"
+      },
       "runtimeName": "example",
       "runtimeVersion": "example",
       "sdkName": "example",
       "sdkVersion": "example",
+      "serverName": "example",
       "siteUuid": "example",
-      "truncated": true
+      "spanId": "example",
+      "tags": {
+        "key": "example"
+      },
+      "threads": [
+        {
+          "crashed": true,
+          "current": true,
+          "frames": [
+            {
+              "column": 1,
+              "contextLine": "example",
+              "filename": "example",
+              "function": "example",
+              "inApp": true,
+              "line": 1,
+              "module": "example",
+              "postContext": [
+                "example"
+              ],
+              "preContext": [
+                "example"
+              ],
+              "vars": {
+                "key": "example"
+              }
+            }
+          ],
+          "id": "example",
+          "name": "example"
+        }
+      ],
+      "traceId": "example",
+      "transaction": "example",
+      "truncated": true,
+      "user": {
+        "email": "example",
+        "id": "example",
+        "ipAddress": "example",
+        "username": "example"
+      }
     },
-    "latestEventUuid": "example"
+    "latestEventUuid": "example",
+    "symbolicationStatus": "example"
   },
   "minimal": {
     "companyName": "example",
@@ -86,7 +170,6 @@
       "uuid": "example"
     },
     "latestEvent": {
-      "exceptions": null,
       "fingerprint": "example"
     },
     "latestEventUuid": "example"

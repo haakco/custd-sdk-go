@@ -507,4 +507,59 @@ var operationsSurfaceRows = []surfaceRow{
 			return err
 		},
 	},
+	{
+		id:   "admin-api GET /api/v1/account/help/tickets",
+		path: "/api/v1/account/help/tickets",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ListAccountHelpTickets(context.Background(), ListAccountHelpTicketsOptions{Status: "resolved", Limit: 5, Cursor: "c1"})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/account/help/tickets",
+		path: "/api/v1/account/help/tickets",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.OpenAccountHelpTicket(context.Background(), OpenAccountHelpTicketRequest{}, "")
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/account/help/tickets/{ticketUuid}",
+		path: "/api/v1/account/help/tickets/t1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.GetAccountHelpTicket(context.Background(), "t1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/account/help/tickets/{ticketUuid}/messages",
+		path: "/api/v1/account/help/tickets/t1/messages",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ReplyAccountHelpTicket(context.Background(), "t1", ReplyAccountHelpTicketRequest{}, "")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/account/help/tickets/{ticketUuid}/resolve",
+		path: "/api/v1/account/help/tickets/t1/resolve",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ResolveAccountHelpTicket(context.Background(), "t1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/account/help/tickets/{ticketUuid}/read",
+		path: "/api/v1/account/help/tickets/t1/read",
+		call: func(e *surfaceEnv) error {
+			return e.client.Admin.MarkAccountHelpTicketRead(context.Background(), "t1", MarkAccountHelpTicketReadRequest{})
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/releases/retention-horizon",
+		path: "/api/v1/releases/retention-horizon",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.ErrorIssues.GetReleaseRetentionHorizon(context.Background(), "acme")
+			return err
+		},
+	},
 }

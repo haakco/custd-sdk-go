@@ -1,8 +1,10 @@
 {
   "maximal": {
+    "synced": true,
     "writeKey": "example"
   },
   "minimal": {
+    "synced": true,
     "writeKey": "example"
   }
 }

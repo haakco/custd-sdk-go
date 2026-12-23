@@ -3,6 +3,7 @@
     "clientId": "example",
     "clientSecret": "example",
     "companySlug": "example",
+    "displayName": "example",
     "loginSetup": {
       "apiUrl": "example",
       "audience": "example",

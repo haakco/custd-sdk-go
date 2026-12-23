@@ -10,9 +10,11 @@
         "siteUuid": "example",
         "uuid": "example"
       }
-    ]
+    ],
+    "truncated": true
   },
   "minimal": {
-    "sourceMaps": null
+    "sourceMaps": null,
+    "truncated": true
   }
 }

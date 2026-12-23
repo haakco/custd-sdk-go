@@ -9,6 +9,7 @@
           "alertSubscriptions": 1,
           "alertWebhooks": 1,
           "collectionEntries": 1,
+          "errorIssues": 1,
           "items": 1,
           "links": 1,
           "measurementProjects": 1,

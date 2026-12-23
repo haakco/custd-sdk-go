@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -93,7 +94,9 @@ func TestNativeSignInBrowserLoopbackFlow(t *testing.T) {
 	session := NewNativeSignIn(nativeRegistration(server.URL), store)
 	announcedCh := make(chan string, 1)
 	var once sync.Once
+	page := make(chan string, 1)
 	go func() {
+		defer close(page)
 		announced := <-announcedCh
 		parsed, err := url.Parse(announced)
 		if err != nil {
@@ -104,13 +107,14 @@ func TestNativeSignInBrowserLoopbackFlow(t *testing.T) {
 			t.Errorf("authorization URL has no PKCE challenge: %s", announced)
 		}
 		callback := parsed.Query().Get("redirect_uri") + "?code=code-1&state=" + parsed.Query().Get("state")
-		response, err := http.Get(callback) //nolint:bodyclose // test callback, drained below
+		response, err := http.Get(callback)
 		if err != nil {
 			t.Errorf("callback get: %v", err)
 			return
 		}
-		_, _ = io.Copy(io.Discard, response.Body)
-		response.Body.Close()
+		defer response.Body.Close()
+		body, _ := io.ReadAll(response.Body)
+		page <- string(body)
 	}()
 	access, err := session.SignIn(context.Background(), func(authorizationURL string) {
 		once.Do(func() {
@@ -119,6 +123,9 @@ func TestNativeSignInBrowserLoopbackFlow(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatalf("browser sign in: %v", err)
+	}
+	if got := <-page; !strings.Contains(got, "Signed in") {
+		t.Fatalf("browser page = %q, want the signed-in page", got)
 	}
 	if access != "at-authorization_code" {
 		t.Fatalf("access = %q", access)

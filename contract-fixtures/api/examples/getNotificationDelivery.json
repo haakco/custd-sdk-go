@@ -1,6 +1,18 @@
 {
   "maximal": {
     "attemptCount": 1,
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "attemptedAt": "2026-11-20T06:00:00Z",
+        "durationMs": 1,
+        "errorClass": "example",
+        "outcome": "example",
+        "providerStatus": 1
+      }
+    ],
+    "bouncedAt": "2026-11-20T06:00:00Z",
+    "cancelledAt": "2026-11-20T06:00:00Z",
     "channel": "example",
     "createdAt": "2026-11-20T06:00:00Z",
     "deliveryUuid": "example",
@@ -13,9 +25,13 @@
       ]
     },
     "lastErrorClass": "example",
+    "lastProviderStatus": 1,
     "messageUuid": "example",
     "nextAction": "example",
+    "nextAttemptAt": "2026-11-20T06:00:00Z",
+    "providerDeliveryStatus": "example",
     "providerMessageId": "example",
+    "providerReceiptAt": "2026-11-20T06:00:00Z",
     "sentAt": "2026-11-20T06:00:00Z",
     "state": "example",
     "templateId": "example",

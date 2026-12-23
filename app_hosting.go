@@ -362,9 +362,11 @@ type AppHostingBucketStatus struct {
 }
 
 // AppHostingGitHubConnect is the Custd GitHub App install URL to open in a browser, and its expiry.
+// AuthorizeURL, when present, connects an installation that already exists.
 type AppHostingGitHubConnect struct {
-	ExpiresAt  time.Time `json:"expiresAt"`
-	InstallURL string    `json:"installUrl"`
+	ExpiresAt    time.Time `json:"expiresAt"`
+	InstallURL   string    `json:"installUrl"`
+	AuthorizeURL string    `json:"authorizeUrl,omitempty"`
 }
 
 // AppHostingGitHubCallbackRequest is what GitHub's redirect gave the callback page.
@@ -375,7 +377,17 @@ type AppHostingGitHubCallbackRequest struct {
 }
 
 // AppHostingGitHubCallback is the verified installation and the repositories the company may select.
+// Installations, when present, lists each installation the callback connected.
 type AppHostingGitHubCallback struct {
+	AccountLogin   string                                 `json:"accountLogin"`
+	Repositories   []AppHostingGitHubRepository           `json:"repositories"`
+	Installations  []AppHostingGitHubCallbackInstallation `json:"installations,omitempty"`
+	InstallationID int64                                  `json:"installationId"`
+}
+
+// AppHostingGitHubCallbackInstallation is one connected installation and its selectable
+// repositories.
+type AppHostingGitHubCallbackInstallation struct {
 	AccountLogin   string                       `json:"accountLogin"`
 	Repositories   []AppHostingGitHubRepository `json:"repositories"`
 	InstallationID int64                        `json:"installationId"`
@@ -541,6 +553,44 @@ func (h *AppHostingClient) SetEnvironmentLimit(ctx context.Context, companySlug 
 		return nil, err
 	}
 	return appHostingCall[AppHostingEnvironmentLimit](ctx, h, http.MethodPut, path, request)
+}
+
+// AppHostingDatabaseBackupSource is one retained native database capture that can be prepared for
+// restore.
+type AppHostingDatabaseBackupSource struct {
+	CapturedAt  *time.Time `json:"capturedAt,omitempty"`
+	ExpiresAt   *time.Time `json:"expiresAt,omitempty"`
+	ID          string     `json:"id"`
+	Label       string     `json:"label"`
+	Format      string     `json:"format"`
+	RestoreTool string     `json:"restoreTool"`
+	ScopeLabel  string     `json:"scopeLabel"`
+}
+
+// AppHostingDatabaseBackupSourceList is the app's discovered native backups and the state of that
+// discovery.
+type AppHostingDatabaseBackupSourceList struct {
+	Status        string                           `json:"status"`
+	FailureReason string                           `json:"failureReason,omitempty"`
+	Sources       []AppHostingDatabaseBackupSource `json:"sources"`
+}
+
+// DatabaseBackupSources lists the app's discovered native database backups.
+func (h *AppHostingClient) DatabaseBackupSources(
+	ctx context.Context, env AppHostingEnvironment,
+) (*AppHostingDatabaseBackupSourceList, error) {
+	return appHostingRequest[AppHostingDatabaseBackupSourceList](
+		ctx, h, http.MethodGet, env, "/database-backup-sources", nil,
+	)
+}
+
+// RefreshDatabaseBackupSources discovers the app's native database backups again.
+func (h *AppHostingClient) RefreshDatabaseBackupSources(
+	ctx context.Context, env AppHostingEnvironment,
+) (*AppHostingDatabaseBackupSourceList, error) {
+	return appHostingRequest[AppHostingDatabaseBackupSourceList](
+		ctx, h, http.MethodPost, env, "/database-backup-sources/refresh", nil,
+	)
 }
 
 // RequestDatabaseExport asks for an export of the app's live database, as the owner does before

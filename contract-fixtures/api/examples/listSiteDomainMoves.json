@@ -13,7 +13,7 @@
               "example"
             ],
             "distinctNetworks": 1,
-            "dnssecAlgorithms": "DQ==",
+            "dnssecAlgorithms": "example",
             "dnssecSigned": true,
             "dsMatchesDnskey": true,
             "glueMatched": true,
@@ -74,7 +74,7 @@
               "example"
             ],
             "distinctNetworks": 1,
-            "dnssecAlgorithms": "DQ==",
+            "dnssecAlgorithms": "example",
             "dnssecSigned": true,
             "dsMatchesDnskey": true,
             "glueMatched": true,

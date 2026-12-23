@@ -173,4 +173,12 @@ var ingestSurfaceRows = []surfaceRow{
 			return err
 		},
 	},
+	{
+		id:   "ingest-api POST /api/v1/errors/mobile/intake",
+		path: "/api/v1/errors/mobile/intake",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.CaptureMobileError(context.Background(), "site_mk_test", ErrorCaptureEvent{})
+			return err
+		},
+	},
 }

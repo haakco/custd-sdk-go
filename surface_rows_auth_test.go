@@ -291,4 +291,169 @@ var authProjectSurfaceRows = []surfaceRow{
 			return err
 		},
 	},
+	{
+		id:   "admin-api DELETE /api/v1/admin/apps/{slug}/hosting",
+		path: "/api/v1/admin/apps/a1/hosting",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.RemoveHostedAppOnly(context.Background(), "a1", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/apps/{slug}/native-sign-in",
+		path: "/api/v1/admin/apps/a1/native-sign-in",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.SetAppNativeSignIn(context.Background(), "a1", AppNativeSignInRequest{}, AuthProjectRequestOptions{IdempotencyKey: "native-sign-in-1"})
+			return err
+		},
+	},
+	{
+		id:   "admin-api PATCH /api/v1/admin/apps/{slug}/server-credentials/{clientId}",
+		path: "/api/v1/admin/apps/a1/server-credentials/c1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.UpdateAppServerCredential(context.Background(), "a1", "c1", UpdateEnvironmentServerCredentialRequest{}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/admin/platform/app-server-credentials/scope-audit",
+		path: "/api/v1/admin/platform/app-server-credentials/scope-audit",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.AuditAppServerCredentialScopes(context.Background())
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/admin/environments/{environmentId}/server-credentials",
+		path: "/api/v1/admin/environments/a1/server-credentials",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.ListEnvironmentServerCredentials(context.Background(), "a1", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/server-credentials",
+		path: "/api/v1/admin/environments/a1/server-credentials",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.CreateEnvironmentServerCredential(context.Background(), "a1", CreateEnvironmentServerCredentialRequest{}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api PATCH /api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
+		path: "/api/v1/admin/environments/a1/server-credentials/c1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.UpdateEnvironmentServerCredential(context.Background(), "a1", "c1", UpdateEnvironmentServerCredentialRequest{}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
+		path: "/api/v1/admin/environments/a1/server-credentials/c1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Admin.AuthProjects.DeleteEnvironmentServerCredential(context.Background(), "a1", "c1", AuthProjectRequestOptions{})
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/permissions",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.ListAuthProjectPermissions(context.Background(), "a1", "a2", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions/{permissionSlug}",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/permissions/p1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.UpsertAuthProjectPermission(context.Background(), "a1", "a2", "p1", AuthProjectPermissionUpsertRequest{}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions/{permissionSlug}",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/permissions/p1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Admin.AuthProjects.DeleteAuthProjectPermission(context.Background(), "a1", "a2", "p1", AuthProjectRequestOptions{})
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/roles",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.ListAuthProjectRoles(context.Background(), "a1", "a2", "o1", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/roles",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.CreateAuthProjectRole(context.Background(), "a1", "a2", AuthProjectRoleCreateRequest{}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles/{roleId}",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/roles/r1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.UpdateAuthProjectRole(context.Background(), "a1", "a2", "r1", AuthProjectRoleUpdateRequest{}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles/{roleId}",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/roles/r1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Admin.AuthProjects.DeleteAuthProjectRole(context.Background(), "a1", "a2", "r1", AuthProjectRequestOptions{})
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/memberships/{membershipId}/roles",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/memberships/m1/roles",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.SetAuthProjectMembershipRoles(context.Background(), "a1", "a2", "m1", AuthProjectMembershipRolesRequest{}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/client-releases",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.ListClientReleases(context.Background(), "a1", "a2", 5, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/client-releases",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.CreateClientRelease(context.Background(), "a1", "a2", CreateClientReleaseRequest{}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/files/{os}/{arch}/{name}",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/client-releases/r1/files/linux/amd64/app",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.UploadClientReleaseFile(context.Background(), "a1", "a2", "r1", "linux", "amd64", "app", nil, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/verify",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/client-releases/r1/verify",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.VerifyClientRelease(context.Background(), "a1", "a2", "r1", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases/{releaseId}/withdraw",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/client-releases/r1/withdraw",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.WithdrawClientRelease(context.Background(), "a1", "a2", "r1", AuthProjectRequestOptions{})
+			return err
+		},
+	},
 }

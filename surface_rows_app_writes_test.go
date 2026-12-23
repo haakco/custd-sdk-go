@@ -8,7 +8,7 @@ var appWriteSurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "admin-api POST /api/v1/admin/apps/{slug}/server-credentials", path: "/api/v1/admin/apps/a1/server-credentials", call: func(e *surfaceEnv) error {
-		_, err := e.client.Admin.AuthProjects.CreateAppServerCredential(context.Background(), "a1", AuthProjectRequestOptions{})
+		_, err := e.client.Admin.AuthProjects.CreateAppServerCredential(context.Background(), "a1", CreateEnvironmentServerCredentialRequest{Services: []string{"files"}}, AuthProjectRequestOptions{})
 		return err
 	}},
 	{id: "admin-api DELETE /api/v1/admin/apps/{slug}/server-credentials/{clientId}", path: "/api/v1/admin/apps/a1/server-credentials/c1", call: func(e *surfaceEnv) error {

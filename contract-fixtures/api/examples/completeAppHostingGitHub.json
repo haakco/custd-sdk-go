@@ -2,6 +2,20 @@
   "maximal": {
     "accountLogin": "example",
     "installationId": 1,
+    "installations": [
+      {
+        "accountLogin": "example",
+        "installationId": 1,
+        "repositories": [
+          {
+            "defaultBranch": "example",
+            "fullName": "example",
+            "id": 1,
+            "private": true
+          }
+        ]
+      }
+    ],
     "repositories": [
       {
         "defaultBranch": "example",

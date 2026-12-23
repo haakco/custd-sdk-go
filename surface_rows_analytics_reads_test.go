@@ -52,4 +52,83 @@ var analyticsReadSurfaceRows = []surfaceRow{
 			return err
 		},
 	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/dependencies",
+		path: "/api/v1/telemetry/dependencies",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.TelemetryDependencies(context.Background(), TelemetryDependenciesOptions{})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/health",
+		path: "/api/v1/telemetry/health",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.TelemetryRuntimeHealth(context.Background(), TelemetryRuntimeHealthOptions{})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/saved-queries",
+		path: "/api/v1/telemetry/saved-queries",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.ListTelemetrySavedQueries(context.Background())
+			return err
+		},
+	},
+	{
+		id:   "analytics-api POST /api/v1/telemetry/saved-queries",
+		path: "/api/v1/telemetry/saved-queries",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.UpsertTelemetrySavedQuery(context.Background(), TelemetrySavedQuery{})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api DELETE /api/v1/telemetry/saved-queries/{queryUuid}",
+		path: "/api/v1/telemetry/saved-queries/q1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Analytics.DeleteTelemetrySavedQuery(context.Background(), "q1")
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/traces/{traceId}",
+		path: "/api/v1/telemetry/traces/t1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.TelemetryTrace(context.Background(), "t1")
+			return err
+		},
+	},
+	{
+		id:   "analytics-api POST /api/v1/telemetry/traces/search",
+		path: "/api/v1/telemetry/traces/search",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.SearchTelemetryTraces(context.Background(), TelemetryTraceFilter{})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api POST /api/v1/telemetry/logs/search",
+		path: "/api/v1/telemetry/logs/search",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.SearchTelemetryLogs(context.Background(), TelemetryLogFilter{})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api POST /api/v1/telemetry/logs/context",
+		path: "/api/v1/telemetry/logs/context",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.TelemetryLogContext(context.Background(), TelemetryLogContextRequest{})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api POST /api/v1/telemetry/incidents",
+		path: "/api/v1/telemetry/incidents",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.TelemetryIncidentContext(context.Background(), TelemetryIncidentRequest{})
+			return err
+		},
+	},
 }

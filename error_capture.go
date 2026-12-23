@@ -30,6 +30,10 @@ type ErrorPlatform string
 const (
 	ErrorPlatformJavaScript ErrorPlatform = "javascript"
 	ErrorPlatformGo         ErrorPlatform = "go"
+	// The mobile platforms are accepted only by CaptureMobileError.
+	ErrorPlatformReactNative ErrorPlatform = "react-native"
+	ErrorPlatformIOS         ErrorPlatform = "ios"
+	ErrorPlatformAndroid     ErrorPlatform = "android"
 )
 
 type ErrorCaptureOutcome string

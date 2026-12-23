@@ -4,6 +4,7 @@ import "time"
 
 type AdminOAuthClientCreate struct {
 	ClientID    string   `json:"clientId"`
+	DisplayName string   `json:"displayName,omitempty"`
 	CompanySlug string   `json:"companySlug"`
 	Scopes      []string `json:"scopes"`
 	// PurposeProfile lets Custd derive the least-privilege scope set and the
@@ -31,6 +32,7 @@ const PurposeProtectedDomains = "protected_domains"
 
 type AdminOAuthClient struct {
 	ClientID       string   `json:"clientId"`
+	DisplayName    string   `json:"displayName,omitempty"`
 	CompanySlug    string   `json:"companySlug"`
 	Environment    string   `json:"environment,omitempty"`
 	Scopes         []string `json:"scopes"`
@@ -62,6 +64,7 @@ type OAuthClientLoginSetup struct {
 
 type AdminOAuthClientCreateResponse struct {
 	ClientID       string   `json:"clientId"`
+	DisplayName    string   `json:"displayName,omitempty"`
 	CompanySlug    string   `json:"companySlug"`
 	Scopes         []string `json:"scopes"`
 	Profile        string   `json:"profile"`

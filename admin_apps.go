@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"strings"
 )
 
 // An app is a hosted application served at <slug>.<apps domain>: an auth
@@ -94,6 +95,16 @@ type AppOverview struct {
 	ShareLinks    int                `json:"shareLinks"`
 }
 
+// HostedAppRemoval is what removing only an app's hosting took away and what it kept.
+type HostedAppRemoval struct {
+	EnvironmentID   string `json:"environmentId"`
+	SiteRemoved     bool   `json:"siteRemoved"`
+	ReleasesPurged  int    `json:"releasesPurged"`
+	FilesKept       bool   `json:"filesKept"`
+	EnvironmentKept bool   `json:"environmentKept"`
+	CredentialsKept bool   `json:"credentialsKept"`
+}
+
 // AppDeployCredential is a CI credential that can deploy only this app. The
 // secret is in this response only; hand it to the caller's secret store.
 type AppDeployCredential struct {
@@ -170,6 +181,20 @@ func (c *AuthProjectAdminClient) DeleteAppDeployCredential(
 ) error {
 	path := appPath(slug) + "/deploy-credentials/" + url.PathEscape(clientID)
 	return c.admin.requestWithHeaders(ctx, http.MethodDelete, path, nil, nil, authProjectHeaders(options))
+}
+
+// RemoveHostedAppOnly stops an app's hosting and removes its server apps, releases, items and
+// hosted Site. It keeps the environment, its logins, files, project secrets and other services.
+func (c *AuthProjectAdminClient) RemoveHostedAppOnly(
+	ctx context.Context, slug string, options AuthProjectRequestOptions,
+) (*HostedAppRemoval, error) {
+	if strings.TrimSpace(slug) == "" {
+		return nil, validationErrorf("custd: app slug is required")
+	}
+	var out HostedAppRemoval
+	path := appPath(strings.TrimSpace(slug)) + "/hosting"
+	err := c.admin.requestWithHeaders(ctx, http.MethodDelete, path, nil, &out, authProjectHeaders(options))
+	return &out, err
 }
 
 func appPath(slug string) string {

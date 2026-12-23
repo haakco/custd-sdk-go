@@ -1,5 +1,6 @@
 {
   "maximal": {
+    "authorizeUrl": "https://example.com/",
     "expiresAt": "2026-11-20T06:00:00Z",
     "installUrl": "https://example.com/"
   },

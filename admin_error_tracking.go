@@ -47,9 +47,18 @@ type ErrorMessageCaptureRequest struct {
 // EnvironmentServerErrorSite describes the managed server error site for an app environment.
 // WriteKey is returned only when newly created.
 type EnvironmentServerErrorSite struct {
-	Created  bool      `json:"created"`
+	Created bool `json:"created"`
+	// Synced reports whether the app received the returned WriteKey. If not, set it there yourself.
+	Synced   bool      `json:"synced"`
 	Site     AdminSite `json:"site"`
 	WriteKey string    `json:"writeKey,omitempty"`
+}
+
+// ServerErrorSiteKeyResponse is a managed server error site's new write key. Synced reports whether
+// the app received it; if not, set it there yourself.
+type ServerErrorSiteKeyResponse struct {
+	WriteKey string `json:"writeKey"`
+	Synced   bool   `json:"synced"`
 }
 
 // ServerErrorSiteEnabledRequest enables or disables an environment's managed server error site.
@@ -94,6 +103,8 @@ type ErrorSourceMapSummary struct {
 // ErrorSourceMapListResponse wraps stored source map summaries.
 type ErrorSourceMapListResponse struct {
 	SourceMaps []ErrorSourceMapSummary `json:"sourceMaps"`
+	// Truncated is true when more maps match than the newest 200 listed.
+	Truncated bool `json:"truncated"`
 }
 
 // ErrorSourceMapUploadRequest uploads a source map artifact for a site release.
@@ -131,6 +142,11 @@ type ReleaseCommitSummary struct {
 	ReleaseName string     `json:"releaseName"`
 	Repository  string     `json:"repository"`
 	UpdatedAt   time.Time  `json:"updatedAt"`
+}
+
+// ReleaseRetentionHorizon is every active release whose commit index must be retained.
+type ReleaseRetentionHorizon struct {
+	Releases []ReleaseCommitSummary `json:"releases"`
 }
 
 // ErrorIssueExportFormat selects the output format for an error issue export.
@@ -242,12 +258,12 @@ func (c *ErrorIssueAdminClient) EnsureEnvironmentServerErrorSite(
 // RotateEnvironmentServerErrorSiteKey rotates the write key of an environment's managed server error site.
 func (c *ErrorIssueAdminClient) RotateEnvironmentServerErrorSiteKey(
 	ctx context.Context, companySlug, environmentID string,
-) (*AdminSiteWriteKeyResponse, error) {
+) (*ServerErrorSiteKeyResponse, error) {
 	path, err := errorEnvAdminPath(environmentID, "/server-error-site/rotate-key", companySlug)
 	if err != nil {
 		return nil, err
 	}
-	var out AdminSiteWriteKeyResponse
+	var out ServerErrorSiteKeyResponse
 	err = c.admin.request(ctx, http.MethodPost, c.admin.actingCompanyPath(path), nil, &out)
 	return &out, err
 }
@@ -363,6 +379,16 @@ func (c *ErrorIssueAdminClient) UpsertReleaseCommit(
 	var out ReleaseCommitSummary
 	path := siteQueryPath("/releases/commits", url.Values{companySlugQueryParameter: {companySlug}})
 	err := c.admin.requestNonAdmin(ctx, http.MethodPost, c.admin.actingCompanyPath(path), req, &out)
+	return &out, err
+}
+
+// GetReleaseRetentionHorizon lists the active releases whose commit indexes must be retained.
+func (c *ErrorIssueAdminClient) GetReleaseRetentionHorizon(
+	ctx context.Context, companySlug string,
+) (*ReleaseRetentionHorizon, error) {
+	var out ReleaseRetentionHorizon
+	path := siteQueryPath("/releases/retention-horizon", url.Values{companySlugQueryParameter: {companySlug}})
+	err := c.admin.requestNonAdmin(ctx, http.MethodGet, c.admin.actingCompanyPath(path), nil, &out)
 	return &out, err
 }
 

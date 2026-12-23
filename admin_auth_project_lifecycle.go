@@ -185,6 +185,7 @@ type AuthEnvironmentHostingRemoval struct {
 	ReleaseObjects      int `json:"releaseObjects"`
 	ShareCardObjects    int `json:"shareCardObjects"`
 	Sites               int `json:"sites"`
+	ErrorIssues         int `json:"errorIssues"`
 	RequestSummaries    int `json:"requestSummaries"`
 	Items               int `json:"items"`
 	Links               int `json:"links"`

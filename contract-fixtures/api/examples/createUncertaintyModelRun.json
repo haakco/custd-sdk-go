@@ -62,11 +62,6 @@
         }
       }
     ],
-    "queuedRunFailure": {
-      "attempts": 1,
-      "error": "example",
-      "failedAt": "2026-11-20T06:00:00Z"
-    },
     "runUuid": "example",
     "sampleCount": 1,
     "seed": 1,

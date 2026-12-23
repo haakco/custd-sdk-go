@@ -8,15 +8,15 @@ import (
 	"time"
 )
 
-// CreateEnvironmentServerCredentialRequest selects which Custd services a new environment server
-// credential may reach (works with or without a hosted app).
+// CreateEnvironmentServerCredentialRequest selects which Custd services a new environment or app
+// server credential may reach.
 type CreateEnvironmentServerCredentialRequest struct {
 	Services          []string `json:"services,omitempty"`
 	AllowSupportErase bool     `json:"allowSupportErase,omitempty"`
 }
 
 // UpdateEnvironmentServerCredentialRequest replaces the selected services and scopes on an
-// existing environment server credential.
+// existing environment or app server credential.
 type UpdateEnvironmentServerCredentialRequest struct {
 	Services          []string `json:"services"`
 	AllowSupportErase bool     `json:"allowSupportErase,omitempty"`

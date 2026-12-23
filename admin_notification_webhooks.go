@@ -30,13 +30,17 @@ const (
 
 // NotificationWebhookSubscription is one tenant's webhook or Slack endpoint.
 type NotificationWebhookSubscription struct {
-	UUID      string                  `json:"uuid"`
-	Name      string                  `json:"name"`
-	Kind      NotificationWebhookKind `json:"kind"`
-	Endpoint  string                  `json:"endpoint"`
-	Enabled   bool                    `json:"enabled"`
-	CreatedAt string                  `json:"createdAt"`
-	UpdatedAt string                  `json:"updatedAt"`
+	UUID     string                  `json:"uuid"`
+	Name     string                  `json:"name"`
+	Kind     NotificationWebhookKind `json:"kind"`
+	Endpoint string                  `json:"endpoint"`
+	Enabled  bool                    `json:"enabled"`
+	// AppSlug, EnvironmentID and EventTypes narrow what the subscription receives.
+	AppSlug       string   `json:"appSlug,omitempty"`
+	EnvironmentID string   `json:"environmentId,omitempty"`
+	EventTypes    []string `json:"eventTypes,omitempty"`
+	CreatedAt     string   `json:"createdAt"`
+	UpdatedAt     string   `json:"updatedAt"`
 }
 
 // NotificationWebhookListResponse lists a tenant's subscriptions.
@@ -62,6 +66,10 @@ type NotificationWebhookCreateRequest struct {
 	Kind        NotificationWebhookKind `json:"kind,omitempty"`
 	Endpoint    string                  `json:"endpoint"`
 	Enabled     bool                    `json:"enabled"`
+	// AppSlug, EnvironmentID and EventTypes narrow what the subscription receives.
+	AppSlug       string   `json:"appSlug,omitempty"`
+	EnvironmentID string   `json:"environmentId,omitempty"`
+	EventTypes    []string `json:"eventTypes,omitempty"`
 }
 
 // NotificationHostingAcceptance identifies a Hosting submission accepted for delivery.
@@ -69,6 +77,16 @@ type NotificationHostingAcceptance struct {
 	MessageID    string    `json:"messageId"`
 	AcceptedAt   time.Time `json:"acceptedAt"`
 	RecipientIDs []string  `json:"recipientIds"`
+}
+
+// NotificationDeliveryAttempt is one outbound try of a delivery, without raw provider text.
+type NotificationDeliveryAttempt struct {
+	AttemptNumber  int       `json:"attemptNumber"`
+	Outcome        string    `json:"outcome"`
+	ErrorClass     string    `json:"errorClass,omitempty"`
+	ProviderStatus int       `json:"providerStatus,omitempty"`
+	DurationMS     int64     `json:"durationMs"`
+	AttemptedAt    time.Time `json:"attemptedAt"`
 }
 
 // NotificationDeliveryStatus is one delivery attempt's state.
@@ -87,11 +105,18 @@ type NotificationDeliveryStatus struct {
 	FailureReason  string `json:"failureReason,omitempty"`
 	NextAction     string `json:"nextAction,omitempty"`
 	// ProviderMessageID is the email or webhook provider's id once sent.
-	ProviderMessageID string `json:"providerMessageId,omitempty"`
-	CreatedAt         string `json:"createdAt"`
-	UpdatedAt         string `json:"updatedAt"`
-	SentAt            string `json:"sentAt,omitempty"`
-	TerminalAt        string `json:"terminalAt,omitempty"`
+	ProviderMessageID      string                        `json:"providerMessageId,omitempty"`
+	ProviderDeliveryStatus string                        `json:"providerDeliveryStatus,omitempty"`
+	LastProviderStatus     int                           `json:"lastProviderStatus,omitempty"`
+	NextAttemptAt          string                        `json:"nextAttemptAt,omitempty"`
+	CreatedAt              string                        `json:"createdAt"`
+	UpdatedAt              string                        `json:"updatedAt"`
+	SentAt                 string                        `json:"sentAt,omitempty"`
+	CancelledAt            string                        `json:"cancelledAt,omitempty"`
+	ProviderReceiptAt      string                        `json:"providerReceiptAt,omitempty"`
+	BouncedAt              string                        `json:"bouncedAt,omitempty"`
+	TerminalAt             string                        `json:"terminalAt,omitempty"`
+	Attempts               []NotificationDeliveryAttempt `json:"attempts,omitempty"`
 
 	// HostingAcceptance records a submission acceptance. Remote outcomes are reported separately.
 	HostingAcceptance *NotificationHostingAcceptance `json:"hostingAcceptance,omitempty"`

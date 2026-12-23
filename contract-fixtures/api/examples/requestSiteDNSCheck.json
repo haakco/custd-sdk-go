@@ -4,6 +4,34 @@
     "lastFailure": "example",
     "snapshot": {
       "checkedAt": "2026-11-20T06:00:00Z",
+      "health": {
+        "authoritativeAll": true,
+        "caaIssuers": [
+          "example"
+        ],
+        "danglingCnames": [
+          "example"
+        ],
+        "distinctNetworks": 1,
+        "dnssecAlgorithms": "example",
+        "dnssecSigned": true,
+        "dsMatchesDnskey": true,
+        "glueMatched": true,
+        "openAxfr": [
+          "example"
+        ],
+        "openRecursion": [
+          "example"
+        ],
+        "parentNameservers": [
+          "example"
+        ],
+        "rrsigEarliestExpiry": "2026-11-20T06:00:00Z",
+        "soaAgreed": true,
+        "zoneNameservers": [
+          "example"
+        ]
+      },
       "lookups": [
         {
           "agreed": true,
@@ -33,35 +61,7 @@
             }
           ]
         }
-      ],
-      "health": {
-        "authoritativeAll": true,
-        "caaIssuers": [
-          "example"
-        ],
-        "danglingCnames": [
-          "example"
-        ],
-        "distinctNetworks": 1,
-        "dnssecAlgorithms": "DQ==",
-        "dnssecSigned": true,
-        "dsMatchesDnskey": true,
-        "glueMatched": true,
-        "openAxfr": [
-          "example"
-        ],
-        "openRecursion": [
-          "example"
-        ],
-        "parentNameservers": [
-          "example"
-        ],
-        "rrsigEarliestExpiry": "2026-11-20T06:00:00Z",
-        "soaAgreed": true,
-        "zoneNameservers": [
-          "example"
-        ]
-      }
+      ]
     },
     "state": "queued"
   },

@@ -465,16 +465,25 @@ func (c *CustdClient) collect(ctx context.Context, site SiteCollectorConfig, pat
 	if !strings.HasPrefix(site.WriteKey, "site_pk_") || strings.TrimSpace(site.Origin) == "" {
 		return fmt.Errorf("custd: collector requires a site_pk_ write key and an allowed origin")
 	}
+	headers := map[string]string{"Authorization": "Bearer " + site.WriteKey, "Origin": site.Origin}
+	return c.postWithSiteKey(ctx, path, headers, payload, out)
+}
+
+// postWithSiteKey posts JSON whose only authority is the site key in headers, never the client's
+// own credentials.
+func (c *CustdClient) postWithSiteKey(
+	ctx context.Context, path string, headers map[string]string, payload, out any,
+) error {
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("custd: encode collector request: %w", err)
 	}
+	request := map[string]string{"Content-Type": "application/json", "X-Custd-Sdk": sdkIdentity}
+	for name, value := range headers {
+		request[name] = value
+	}
 	response, err := c.requestApplication(ctx, &bufferedRequest{
-		Method: http.MethodPost, URL: strings.TrimRight(c.config.BaseURL, "/") + path, Body: body,
-		Headers: map[string]string{
-			"Authorization": "Bearer " + site.WriteKey, "Origin": site.Origin,
-			"Content-Type": "application/json", "X-Custd-Sdk": sdkIdentity,
-		},
+		Method: http.MethodPost, URL: strings.TrimRight(c.config.BaseURL, "/") + path, Body: body, Headers: request,
 	})
 	if err != nil {
 		return err
