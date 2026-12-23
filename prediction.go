@@ -111,6 +111,7 @@ type PredictionActivateRequest struct {
 	Reason      string `json:"reason,omitempty"`
 }
 
+// PredictionPauseRequest carries the optional audit note of a pause, resume or archive.
 type PredictionPauseRequest struct {
 	Reason string `json:"reason,omitempty"`
 }
@@ -251,12 +252,16 @@ func (c *PredictionAdminClient) PauseDefinition(
 	return c.admin.request(ctx, http.MethodPost, predictionResourcePath(companySlug, "/definitions/"+url.PathEscape(definitionUUID)+"/pause"), req, nil)
 }
 
-func (c *PredictionAdminClient) ResumeDefinition(ctx context.Context, companySlug, definitionUUID string) error {
-	return c.admin.request(ctx, http.MethodPost, predictionResourcePath(companySlug, "/definitions/"+url.PathEscape(definitionUUID)+"/resume"), nil, nil)
+func (c *PredictionAdminClient) ResumeDefinition(
+	ctx context.Context, companySlug, definitionUUID string, req PredictionPauseRequest,
+) error {
+	return c.admin.request(ctx, http.MethodPost, predictionResourcePath(companySlug, "/definitions/"+url.PathEscape(definitionUUID)+"/resume"), req, nil)
 }
 
-func (c *PredictionAdminClient) ArchiveDefinition(ctx context.Context, companySlug, definitionUUID string) error {
-	return c.admin.request(ctx, http.MethodPost, predictionResourcePath(companySlug, "/definitions/"+url.PathEscape(definitionUUID)+"/archive"), nil, nil)
+func (c *PredictionAdminClient) ArchiveDefinition(
+	ctx context.Context, companySlug, definitionUUID string, req PredictionPauseRequest,
+) error {
+	return c.admin.request(ctx, http.MethodPost, predictionResourcePath(companySlug, "/definitions/"+url.PathEscape(definitionUUID)+"/archive"), req, nil)
 }
 
 func (c *PredictionAdminClient) RunNow(

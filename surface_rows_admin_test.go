@@ -322,7 +322,7 @@ var adminSurfaceRows = []surfaceRow{
 		id:   "admin-api POST /api/v1/admin/measurement/predictions/definitions/{definitionUuid}/archive",
 		path: "/api/v1/admin/measurement/predictions/definitions/a2/archive",
 		call: func(e *surfaceEnv) error {
-			return e.client.Admin.Predictions.ArchiveDefinition(context.Background(), "a1", "a2")
+			return e.client.Admin.Predictions.ArchiveDefinition(context.Background(), "a1", "a2", PredictionPauseRequest{})
 		},
 	},
 	{
@@ -439,7 +439,7 @@ var adminSurfaceRows = []surfaceRow{
 		id:   "admin-api POST /api/v1/admin/measurement/predictions/definitions/{definitionUuid}/resume",
 		path: "/api/v1/admin/measurement/predictions/definitions/a2/resume",
 		call: func(e *surfaceEnv) error {
-			return e.client.Admin.Predictions.ResumeDefinition(context.Background(), "a1", "a2")
+			return e.client.Admin.Predictions.ResumeDefinition(context.Background(), "a1", "a2", PredictionPauseRequest{})
 		},
 	},
 	{

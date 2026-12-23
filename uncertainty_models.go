@@ -300,21 +300,20 @@ type UncertaintySensitivity struct {
 }
 
 type UncertaintyRunDetail struct {
-	BoundInputs           []UncertaintyBoundInput      `json:"boundInputs"`
-	CreatedAt             time.Time                    `json:"createdAt"`
-	Decision              *UncertaintyDecision         `json:"decision,omitempty"`
-	Information           *UncertaintyInformation      `json:"information,omitempty"`
-	ModelUUID             string                       `json:"modelUuid"`
-	Quantities            []UncertaintyQuantityResult  `json:"quantities"`
-	QueuedRunFailure      *UncertaintyQueuedRunFailure `json:"queuedRunFailure,omitempty"`
-	RunUUID               string                       `json:"runUuid"`
-	SampleCount           int64                        `json:"sampleCount"`
-	Seed                  int64                        `json:"seed"`
-	Sensitivity           *UncertaintySensitivity      `json:"sensitivity,omitempty"`
-	SensitivityOutput     string                       `json:"sensitivityOutput,omitempty"`
-	SourceForecastRunUUID string                       `json:"sourceForecastRunUuid,omitempty"`
-	Trigger               UncertaintyRunTrigger        `json:"trigger"`
-	VersionNumber         int64                        `json:"versionNumber"`
+	BoundInputs           []UncertaintyBoundInput     `json:"boundInputs"`
+	CreatedAt             time.Time                   `json:"createdAt"`
+	Decision              *UncertaintyDecision        `json:"decision,omitempty"`
+	Information           *UncertaintyInformation     `json:"information,omitempty"`
+	ModelUUID             string                      `json:"modelUuid"`
+	Quantities            []UncertaintyQuantityResult `json:"quantities"`
+	RunUUID               string                      `json:"runUuid"`
+	SampleCount           int64                       `json:"sampleCount"`
+	Seed                  int64                       `json:"seed"`
+	Sensitivity           *UncertaintySensitivity     `json:"sensitivity,omitempty"`
+	SensitivityOutput     string                      `json:"sensitivityOutput,omitempty"`
+	SourceForecastRunUUID string                      `json:"sourceForecastRunUuid,omitempty"`
+	Trigger               UncertaintyRunTrigger       `json:"trigger"`
+	VersionNumber         int64                       `json:"versionNumber"`
 }
 
 // List lists the tenant's uncertainty models.

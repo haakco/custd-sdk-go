@@ -31,6 +31,8 @@ type MeasurementProjectClient struct {
 }
 
 type MeasurementProjectCreate struct {
+	// CompanySlug must match the authenticated company when it is set.
+	CompanySlug string                    `json:"companySlug,omitempty"`
 	ProjectCode string                    `json:"projectCode"`
 	Name        string                    `json:"name"`
 	Kind        string                    `json:"kind"`

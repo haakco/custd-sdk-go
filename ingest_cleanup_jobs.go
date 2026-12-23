@@ -25,15 +25,15 @@ type CleanupJetStreamSelection struct {
 // CleanupPlanCreateRequest asks for a generated-data cleanup plan. Times are RFC 3339.
 type CleanupPlanCreateRequest struct {
 	Mode               string                      `json:"mode"`
-	Reason             string                      `json:"reason"`
+	Reason             string                      `json:"reason,omitempty"`
 	DryRun             bool                        `json:"dryRun"`
 	Execute            bool                        `json:"execute"`
-	ApprovedBy         string                      `json:"approvedBy"`
+	ApprovedBy         string                      `json:"approvedBy,omitempty"`
 	ApprovedS3Prefixes []string                    `json:"approvedS3Prefixes"`
-	EventTypeSlug      string                      `json:"eventTypeSlug"`
-	StartedAt          string                      `json:"startedAt"`
-	EndedAt            string                      `json:"endedAt"`
-	JetStream          []CleanupJetStreamSelection `json:"jetStream"`
+	EventTypeSlug      string                      `json:"eventTypeSlug,omitempty"`
+	StartedAt          string                      `json:"startedAt,omitempty"`
+	EndedAt            string                      `json:"endedAt,omitempty"`
+	JetStream          []CleanupJetStreamSelection `json:"jetStream,omitempty"`
 }
 
 // CleanupPlanScope is the frozen scope a plan was computed for.

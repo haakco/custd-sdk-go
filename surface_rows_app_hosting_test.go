@@ -74,7 +74,7 @@ var appHostingSurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports", path: appHostingSurfacePath + "/database-exports", call: func(e *surfaceEnv) error {
-		_, err := e.client.AppHosting.RequestDatabaseExport(context.Background(), appHostingSurfaceEnv)
+		_, err := e.client.AppHosting.RequestDatabaseExport(context.Background(), appHostingSurfaceEnv, AppHostingDatabaseExportRequest{})
 		return err
 	}},
 	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports", path: appHostingSurfacePath + "/database-exports", call: func(e *surfaceEnv) error {

@@ -29,7 +29,7 @@ type MobileErrorKeyListResponse struct {
 
 // CreateMobileErrorKeyRequest creates a named mobile error intake key for a site.
 type CreateMobileErrorKeyRequest struct {
-	Name string `json:"name"`
+	Name string `json:"name,omitempty"`
 }
 
 // CreateMobileErrorKeyResponse returns the created key metadata and one-time plaintext secret.

@@ -175,7 +175,6 @@ type ErrorIssueExport struct {
 	ExpiresAt        *time.Time             `json:"expiresAt,omitempty"`
 	Format           ErrorIssueExportFormat `json:"format"`
 	IssueCount       int64                  `json:"issueCount"`
-	ObjectKey        string                 `json:"objectKey,omitempty"`
 	Status           ErrorIssueExportStatus `json:"status"`
 	UUID             string                 `json:"uuid"`
 }

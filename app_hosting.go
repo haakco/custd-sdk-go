@@ -369,11 +369,12 @@ type AppHostingGitHubConnect struct {
 	AuthorizeURL string    `json:"authorizeUrl,omitempty"`
 }
 
-// AppHostingGitHubCallbackRequest is what GitHub's redirect gave the callback page.
+// AppHostingGitHubCallbackRequest is what GitHub's redirect gave the callback page. InstallationID
+// is zero when the redirect named no installation.
 type AppHostingGitHubCallbackRequest struct {
 	State          string `json:"state"`
 	Code           string `json:"code"`
-	InstallationID int64  `json:"installationId"`
+	InstallationID int64  `json:"installationId,omitempty"`
 }
 
 // AppHostingGitHubCallback is the verified installation and the repositories the company may select.
@@ -593,10 +594,22 @@ func (h *AppHostingClient) RefreshDatabaseBackupSources(
 	)
 }
 
+// AppHostingDatabaseExportRequest selects what an export is made from. The zero value dumps the
+// app's live database; SourceID names a native backup from DatabaseBackupSources.
+type AppHostingDatabaseExportRequest struct {
+	SourceID string `json:"sourceId,omitempty"`
+}
+
 // RequestDatabaseExport asks for an export of the app's live database, as the owner does before
-// removal.
-func (h *AppHostingClient) RequestDatabaseExport(ctx context.Context, env AppHostingEnvironment) (*AppHostingDatabaseExport, error) {
-	return appHostingRequest[AppHostingDatabaseExport](ctx, h, http.MethodPost, env, "/database-exports", nil)
+// removal, or of one native backup when req names a source.
+func (h *AppHostingClient) RequestDatabaseExport(
+	ctx context.Context, env AppHostingEnvironment, req AppHostingDatabaseExportRequest,
+) (*AppHostingDatabaseExport, error) {
+	var payload any
+	if req.SourceID != "" {
+		payload = req
+	}
+	return appHostingRequest[AppHostingDatabaseExport](ctx, h, http.MethodPost, env, "/database-exports", payload)
 }
 
 // DatabaseExports lists the app's database exports, without links.

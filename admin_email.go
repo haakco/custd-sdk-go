@@ -151,12 +151,15 @@ type CampaignTestSelection struct {
 }
 
 type CampaignRunScheduleRequest struct {
-	AudienceDigest string                `json:"audienceDigest,omitempty"`
-	AudienceListID string                `json:"audienceListId,omitempty"`
-	Campaign       CampaignTestSelection `json:"campaign"`
-	ID             string                `json:"id"`
-	Recipients     []string              `json:"recipients"`
-	ScheduledAt    time.Time             `json:"scheduledAt"`
+	AudienceDigest string `json:"audienceDigest,omitempty"`
+	AudienceListID string `json:"audienceListId,omitempty"`
+	// AudienceSegmentID runs a saved segment. The segment selects its own list and contacts, so
+	// leave AudienceDigest, AudienceListID and Recipients empty with it.
+	AudienceSegmentID string                `json:"audienceSegmentId,omitempty"`
+	Campaign          CampaignTestSelection `json:"campaign"`
+	ID                string                `json:"id"`
+	Recipients        []string              `json:"recipients,omitempty"`
+	ScheduledAt       time.Time             `json:"scheduledAt"`
 }
 
 type CampaignRunRecipientStatus struct {
