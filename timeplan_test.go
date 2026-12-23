@@ -98,6 +98,9 @@ func TestTimePlanAdminLifecycleUsesTenantScopedRoutes(t *testing.T) {
 	if len(plans.Plans) != 1 || plans.Plans[0].UUID != "plan-1" {
 		t.Fatalf("plans = %+v", plans)
 	}
+	if got := plans.Plans[0].Definition; got.RedistributionMode != TimePlanRedistributionProportionalCurrent || got.AutoAdvance {
+		t.Fatalf("definition defaults = %+v", got)
+	}
 	if got := doer.requests[0].URL; got != "http://localhost:8080/api/v1/admin/time-plans?companySlug=acme&limit=25" {
 		t.Fatalf("List URL = %s", got)
 	}

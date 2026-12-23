@@ -63,10 +63,11 @@ type AppDiscoveryDocument struct {
 
 // AuthDomainMonitoringInventory is the realm hostnames the external checker
 // probes. A host that leaves Hosts without appearing in RetiredHosts was lost,
-// not retired.
+// not retired. PausedHosts are the realm hostnames whose checks are paused.
 type AuthDomainMonitoringInventory struct {
 	Hosts        []string `json:"hosts"`
 	RetiredHosts []string `json:"retiredHosts"`
+	PausedHosts  []string `json:"pausedHosts"`
 }
 
 // GetAppDiscovery reads a hosted app's public discovery document by host. It

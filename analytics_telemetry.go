@@ -61,14 +61,14 @@ type TelemetryTraceDetail struct {
 
 // TelemetryTraceFilter narrows a trace search. A zero field leaves that filter off.
 type TelemetryTraceFilter struct {
-	ServiceName   string    `json:"ServiceName"`
-	HTTPRoute     string    `json:"HTTPRoute"`
-	MinDurationMS int64     `json:"MinDurationMS"`
-	ErrorsOnly    bool      `json:"ErrorsOnly"`
-	From          time.Time `json:"From"`
-	To            time.Time `json:"To"`
-	Limit         int       `json:"Limit"`
-	Cursor        string    `json:"Cursor"`
+	ServiceName   string    `json:"serviceName"`
+	HTTPRoute     string    `json:"httpRoute"`
+	MinDurationMS int64     `json:"minDurationMs"`
+	ErrorsOnly    bool      `json:"errorsOnly"`
+	From          time.Time `json:"from"`
+	To            time.Time `json:"to"`
+	Limit         int       `json:"limit"`
+	Cursor        string    `json:"cursor"`
 }
 
 // TelemetryLogEntry is one scrubbed log record.
@@ -85,25 +85,25 @@ type TelemetryLogEntry struct {
 
 // TelemetryLogFilter narrows a log search. A zero field leaves that filter off.
 type TelemetryLogFilter struct {
-	ServiceName string    `json:"ServiceName"`
-	Severity    string    `json:"Severity"`
-	TraceID     string    `json:"TraceID"`
-	Route       string    `json:"Route"`
-	Contains    string    `json:"Contains"`
-	From        time.Time `json:"From"`
-	To          time.Time `json:"To"`
-	Limit       int       `json:"Limit"`
-	Cursor      string    `json:"Cursor"`
+	ServiceName string    `json:"serviceName"`
+	Severity    string    `json:"severity"`
+	TraceID     string    `json:"traceId"`
+	Route       string    `json:"route"`
+	Contains    string    `json:"contains"`
+	From        time.Time `json:"from"`
+	To          time.Time `json:"to"`
+	Limit       int       `json:"limit"`
+	Cursor      string    `json:"cursor"`
 }
 
 // TelemetryLogContextRequest selects the logs up to Window either side of Anchor. Window is sent
 // as nanoseconds; a zero Anchor or Window takes the server's default.
 type TelemetryLogContextRequest struct {
-	ServiceName string        `json:"ServiceName"`
-	TraceID     string        `json:"TraceID"`
-	Anchor      time.Time     `json:"Anchor"`
-	Window      time.Duration `json:"Window"`
-	Limit       int           `json:"Limit"`
+	ServiceName string        `json:"serviceName"`
+	TraceID     string        `json:"traceId"`
+	Anchor      time.Time     `json:"anchor"`
+	Window      time.Duration `json:"window"`
+	Limit       int           `json:"limit"`
 }
 
 // TelemetryServiceDependency is one caller-to-callee edge with its estimated latency percentiles.
@@ -146,13 +146,13 @@ type TelemetryRuntimeHealth struct {
 
 // TelemetryIncidentRequest names an incident by any one of its anchors.
 type TelemetryIncidentRequest struct {
-	TraceID   string    `json:"TraceID"`
-	IssueUUID string    `json:"IssueUUID"`
-	SiteUUID  string    `json:"SiteUUID"`
-	Service   string    `json:"Service"`
-	Route     string    `json:"Route"`
-	From      time.Time `json:"From"`
-	To        time.Time `json:"To"`
+	TraceID   string    `json:"traceId"`
+	IssueUUID string    `json:"issueUuid"`
+	SiteUUID  string    `json:"siteUuid"`
+	Service   string    `json:"service"`
+	Route     string    `json:"route"`
+	From      time.Time `json:"from"`
+	To        time.Time `json:"to"`
 }
 
 // TelemetryIncidentContext is the trace, logs, health and dependencies correlated with one anchor.

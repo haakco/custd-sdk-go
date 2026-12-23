@@ -41,5 +41,5 @@ func TestTelemetryLogContextSendsWindowInNanoseconds(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	assertSentJSON(t, doer, `{"ServiceName":"web","TraceID":"","Anchor":"2026-12-01T00:00:00Z","Window":2000000000,"Limit":10}`)
+	assertSentJSON(t, doer, `{"serviceName":"web","traceId":"","anchor":"2026-12-01T00:00:00Z","window":2000000000,"limit":10}`)
 }

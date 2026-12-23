@@ -91,7 +91,10 @@
     "uuid": "019a5a00-0000-7000-8000-000000000301",
     "databaseUuid": "hdb-101",
     "status": "queued",
-    "recoveryTargetTime": "2026-12-15T17:55:00Z"
+    "phase": "queued",
+    "failureReason": null,
+    "requestedAt": "2026-12-15T18:00:00Z",
+    "completedAt": null
   },
   "retireRequest": {
     "retainDays": 7,

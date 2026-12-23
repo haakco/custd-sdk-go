@@ -1,6 +1,9 @@
 package custd
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 var analyticsReadSurfaceRows = []surfaceRow{
 	{
@@ -56,7 +59,9 @@ var analyticsReadSurfaceRows = []surfaceRow{
 		id:   "analytics-api GET /api/v1/telemetry/dependencies",
 		path: "/api/v1/telemetry/dependencies",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Analytics.TelemetryDependencies(context.Background(), TelemetryDependenciesOptions{})
+			_, err := e.client.Analytics.TelemetryDependencies(context.Background(), TelemetryDependenciesOptions{
+				From: time.Date(2026, 11, 20, 6, 0, 0, 0, time.UTC), To: time.Date(2026, 11, 21, 6, 0, 0, 0, time.UTC),
+			})
 			return err
 		},
 	},
@@ -64,7 +69,9 @@ var analyticsReadSurfaceRows = []surfaceRow{
 		id:   "analytics-api GET /api/v1/telemetry/health",
 		path: "/api/v1/telemetry/health",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Analytics.TelemetryRuntimeHealth(context.Background(), TelemetryRuntimeHealthOptions{})
+			_, err := e.client.Analytics.TelemetryRuntimeHealth(context.Background(), TelemetryRuntimeHealthOptions{
+				Service: "web", Route: "/orders", WindowHours: 48,
+			})
 			return err
 		},
 	},

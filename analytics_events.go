@@ -29,26 +29,23 @@ const AnalyticsMaxRangeDays = 120
 // request that omits groupBy is accepted and means the same thing.
 const AnalyticsRangeGroupByDay = "day"
 
-// AnalyticsQuerySource names a source the server may answer a query from.
+// AnalyticsQuerySource is the read path a query may ask for. Unset means auto.
 type AnalyticsQuerySource string
 
 const (
-	AnalyticsSourceAuto         AnalyticsQuerySource = "auto"
-	AnalyticsSourcePostgres     AnalyticsQuerySource = "postgres"
-	AnalyticsSourceDuckDB       AnalyticsQuerySource = "duckdb"
-	AnalyticsSourceRollup       AnalyticsQuerySource = "rollup"
-	AnalyticsSourceMaterialized AnalyticsQuerySource = "materialized"
+	AnalyticsSourceAuto   AnalyticsQuerySource = "auto"
+	AnalyticsSourceDuckDB AnalyticsQuerySource = "duckdb"
 )
 
-// AnalyticsRangeQuerySource names a source a range query may select. The range
-// API accepts only omitted/empty, auto, or duckdb; the single-day query's
-// retired postgres, rollup, and materialized sources are not part of the range
-// contract, so they are rejected before a request is sent.
-type AnalyticsRangeQuerySource string
+// AnalyticsResultSource names the source that answered a query.
+type AnalyticsResultSource string
 
 const (
-	AnalyticsRangeSourceAuto   AnalyticsRangeQuerySource = "auto"
-	AnalyticsRangeSourceDuckDB AnalyticsRangeQuerySource = "duckdb"
+	AnalyticsResultSourceAuto         AnalyticsResultSource = "auto"
+	AnalyticsResultSourcePostgres     AnalyticsResultSource = "postgres"
+	AnalyticsResultSourceDuckDB       AnalyticsResultSource = "duckdb"
+	AnalyticsResultSourceRollup       AnalyticsResultSource = "rollup"
+	AnalyticsResultSourceMaterialized AnalyticsResultSource = "materialized"
 )
 
 // AnalyticsLabelFilter is one exact tenant-vocabulary key/value filter.
@@ -95,14 +92,14 @@ type AnalyticsEventRow map[string]any
 // authority for how far a result may be trusted; the SDK must not substitute its own
 // heuristic.
 type AnalyticsEventSourceSummary struct {
-	Name            AnalyticsQuerySource `json:"name"`
-	Count           int                  `json:"count"`
-	ParquetURICount int                  `json:"parquetUriCount,omitempty"`
-	Complete        bool                 `json:"complete"`
-	Fresh           bool                 `json:"fresh"`
-	QueryDurationMs int64                `json:"queryDurationMs"`
-	FreshnessLagMs  int64                `json:"freshnessLagMs"`
-	Message         string               `json:"message,omitempty"`
+	Name            AnalyticsResultSource `json:"name"`
+	Count           int                   `json:"count"`
+	ParquetURICount int                   `json:"parquetUriCount,omitempty"`
+	Complete        bool                  `json:"complete"`
+	Fresh           bool                  `json:"fresh"`
+	QueryDurationMs int64                 `json:"queryDurationMs"`
+	FreshnessLagMs  int64                 `json:"freshnessLagMs"`
+	Message         string                `json:"message,omitempty"`
 }
 
 // AnalyticsEventTiming is the server-measured lag and coverage for a query.
@@ -137,8 +134,8 @@ type AnalyticsEventRangeQueryRequest struct {
 	EventType string `json:"eventType,omitempty"`
 	// Limit caps returned rows across the whole range. The service clamps it and
 	// reports the applied count.
-	Limit  int                       `json:"limit,omitempty"`
-	Source AnalyticsRangeQuerySource `json:"source,omitempty"`
+	Limit  int                  `json:"limit,omitempty"`
+	Source AnalyticsQuerySource `json:"source,omitempty"`
 	// GroupBy selects the bucket granularity; AnalyticsRangeGroupByDay is the only
 	// accepted value.
 	GroupBy string `json:"groupBy,omitempty"`
@@ -159,13 +156,13 @@ type AnalyticsEventRangeQueryRequest struct {
 // whole request, so it is surfaced unchanged; the SDK must not substitute its own
 // heuristic.
 type AnalyticsEventRangeBucket struct {
-	Date            string               `json:"date"`
-	Count           int                  `json:"count"`
-	Source          AnalyticsQuerySource `json:"source"`
-	Complete        bool                 `json:"complete"`
-	QueryDurationMs int64                `json:"queryDurationMs"`
-	ParquetURICount int                  `json:"parquetUriCount,omitempty"`
-	Message         string               `json:"message,omitempty"`
+	Date            string                `json:"date"`
+	Count           int                   `json:"count"`
+	Source          AnalyticsResultSource `json:"source"`
+	Complete        bool                  `json:"complete"`
+	QueryDurationMs int64                 `json:"queryDurationMs"`
+	ParquetURICount int                   `json:"parquetUriCount,omitempty"`
+	Message         string                `json:"message,omitempty"`
 }
 
 // AnalyticsEventRangeQueryResponse is the range query result, surfaced verbatim.
@@ -263,12 +260,12 @@ func validateAnalyticsEventRangeQuery(req AnalyticsEventRangeQueryRequest) error
 		return fmt.Errorf("custd: analytics range query groupBy must be %q", AnalyticsRangeGroupByDay)
 	}
 	switch req.Source {
-	case "", AnalyticsRangeSourceAuto, AnalyticsRangeSourceDuckDB:
+	case "", AnalyticsSourceAuto, AnalyticsSourceDuckDB:
 	default:
 		return fmt.Errorf(
 			"custd: analytics range query source must be %q or %q",
-			AnalyticsRangeSourceAuto,
-			AnalyticsRangeSourceDuckDB,
+			AnalyticsSourceAuto,
+			AnalyticsSourceDuckDB,
 		)
 	}
 	return nil

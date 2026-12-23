@@ -13,8 +13,7 @@ func TestOAuthUpdateScopesUsesPatchEndpoint(t *testing.T) {
 	client := newAdminTestClient(t, doer, "http://localhost:8080/")
 
 	updated, err := client.Admin.OAuthClients.UpdateScopes(context.Background(), "custd-acme", AdminOAuthClientUpdateScopesRequest{
-		Profile: "standard",
-		Scopes:  []string{"events.write", "events.read"},
+		Scopes: []string{"events.write", "events.read"},
 	})
 	if err != nil {
 		t.Fatalf("UpdateScopes error: %v", err)
@@ -26,6 +25,7 @@ func TestOAuthUpdateScopesUsesPatchEndpoint(t *testing.T) {
 		doer.requests[0].URL != "http://localhost:8080/api/v1/admin/oauth-clients/custd-acme/scopes" {
 		t.Fatalf("UpdateScopes request = %+v", doer.requests[0])
 	}
+	assertSentJSON(t, doer, `{"scopes":["events.write","events.read"]}`)
 }
 
 func TestOAuthClientRolesCreateAndSetRoles(t *testing.T) {

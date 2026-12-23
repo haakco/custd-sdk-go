@@ -31,6 +31,7 @@ func TestAppHostingOrgDatabasesAndStorageFixture(t *testing.T) {
 		t.Fatalf("declaration = %+v", fixture.Declaration)
 	}
 	assertDatabaseStorageGib(t, fixture.Declaration.Database)
+	assertQueuedScopedRestore(t, fixture.ScopedRestore)
 	orgID := fixture.OrgDatabase.OrganisationUUID
 	migID := fixture.FleetMigration.MigrationUUID
 	doer := newCaptureDoer(http.StatusOK, `{"orgDatabases":[],"migrationUuid":"`+migID+`","organisationUuid":"`+orgID+`","uuid":"r-1","status":"completed"}`)
@@ -66,6 +67,15 @@ func TestAppHostingOrgDatabasesAndStorageFixture(t *testing.T) {
 	}
 	if len(doer.requests) != 8 || !strings.HasSuffix(doer.requests[7].URL, "/org-databases/"+orgID+"/retire") {
 		t.Fatalf("unexpected requests: %+v", doer.requests)
+	}
+}
+
+// assertQueuedScopedRestore proves an unfinished restore reads its phase and keeps its null fields nil.
+func assertQueuedScopedRestore(t *testing.T, restore AppHostingScopedDatabaseRestore) {
+	t.Helper()
+	if restore.Phase != "queued" || restore.RequestedAt != "2026-12-15T18:00:00Z" ||
+		restore.FailureReason != nil || restore.CompletedAt != nil {
+		t.Fatalf("scoped restore = %+v", restore)
 	}
 }
 

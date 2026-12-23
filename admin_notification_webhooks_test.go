@@ -2,7 +2,9 @@ package custd
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
+	"reflect"
 	"testing"
 )
 
@@ -11,14 +13,20 @@ func TestNotificationWebhookCreateAddsASlackSubscription(t *testing.T) {
 		`"endpoint":"hooks.slack.com/services/T0/…","enabled":true,"signingSecret":""}`)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
 	created, _, err := client.Admin.Webhooks.Create(context.Background(), NotificationWebhookCreateRequest{
-		Name: "ops", Kind: NotificationWebhookKindSlack, Endpoint: "https://hooks.slack.com/services/T0/B0/x", Enabled: true,
+		CompanySlug: "acme", Name: "ops", Kind: NotificationWebhookKindSlack, Endpoint: "https://hooks.slack.com/services/T0/B0/x", Enabled: true,
 	})
 	if err != nil {
 		t.Fatalf("Create returned error: %v", err)
 	}
-	want := `{"name":"ops","kind":"slack","endpoint":"https://hooks.slack.com/services/T0/B0/x","enabled":true}`
-	if got := string(doer.requests[0].Body); got != want {
-		t.Fatalf("body = %s\nwant  %s", got, want)
+	want := map[string]any{
+		"companySlug": "acme", "name": "ops", "kind": "slack", "endpoint": "https://hooks.slack.com/services/T0/B0/x", "enabled": true,
+	}
+	var got map[string]any
+	if err := json.Unmarshal(doer.requests[0].Body, &got); err != nil {
+		t.Fatalf("decode body: %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("body = %v\nwant  %v", got, want)
 	}
 	if created.UUID != "hook-1" || created.Kind != NotificationWebhookKindSlack {
 		t.Fatalf("created = %+v", created)

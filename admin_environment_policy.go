@@ -2,6 +2,7 @@ package custd
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/url"
 )
@@ -36,9 +37,8 @@ type EnvironmentPolicy struct {
 	Reasons                []EnvironmentPolicyReason `json:"reasons"`
 }
 
-// EnvironmentPolicyUpdateRequest sets automatic environment creation. A nil
-// field leaves the current setting untouched, so a caller can change one
-// behaviour without restating the others.
+// EnvironmentPolicyUpdateRequest sets automatic environment creation. The field
+// is required; it is a pointer so an omitted value is refused instead of switching creation off.
 type EnvironmentPolicyUpdateRequest struct {
 	AutoCreateEnvironments *bool `json:"autoCreateEnvironments"`
 }
@@ -65,6 +65,9 @@ func (c *EnvironmentPolicyAdminClient) Update(
 	companySlug string,
 	req EnvironmentPolicyUpdateRequest,
 ) (*EnvironmentPolicy, ResponseMetadata, error) {
+	if req.AutoCreateEnvironments == nil {
+		return nil, ResponseMetadata{}, errors.New("custd: environment policy update requires autoCreateEnvironments")
+	}
 	var out EnvironmentPolicy
 	metadata, err := c.admin.requestWithMetadata(
 		ctx, http.MethodPatch, environmentPolicyPath+optionalCompanySlug(companySlug), req, &out,

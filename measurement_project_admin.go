@@ -83,10 +83,11 @@ type MeasurementDecisionModelList struct {
 }
 
 type MeasurementDecisionModelUpdateRequest struct {
-	Description string `json:"description,omitempty"`
-	Name        string `json:"name,omitempty"`
-	Objective   string `json:"objective,omitempty"`
-	Status      string `json:"status,omitempty"`
+	// Description and Objective are left unchanged when nil and cleared by "".
+	Description *string `json:"description,omitempty"`
+	Name        string  `json:"name,omitempty"`
+	Objective   *string `json:"objective,omitempty"`
+	Status      string  `json:"status,omitempty"`
 }
 
 // Update updates a measurement project.

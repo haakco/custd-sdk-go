@@ -1,0 +1,40 @@
+{
+  "maximal": {
+    "companyUuid": "example",
+    "completedAt": "2026-11-20T06:00:00Z",
+    "completedCount": 1,
+    "failedCount": 1,
+    "migrationUuid": "example",
+    "projectEnvironmentUuid": "example",
+    "releaseVersion": "example",
+    "startedAt": "2026-11-20T06:00:00Z",
+    "state": "running",
+    "targets": [
+      {
+        "databaseKey": "example",
+        "exitCode": 1,
+        "failureReason": "example",
+        "hostingRunName": "example",
+        "migrationUuid": "example",
+        "organisationUuid": "example",
+        "state": "pending",
+        "updatedAt": "2026-11-20T06:00:00Z"
+      }
+    ],
+    "totalCount": 1,
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "companyUuid": "example",
+    "completedCount": 1,
+    "failedCount": 1,
+    "migrationUuid": "example",
+    "projectEnvironmentUuid": "example",
+    "releaseVersion": "example",
+    "startedAt": "2026-11-20T06:00:00Z",
+    "state": "running",
+    "targets": null,
+    "totalCount": 1,
+    "updatedAt": "2026-11-20T06:00:00Z"
+  }
+}

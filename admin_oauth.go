@@ -88,12 +88,9 @@ type AdminOAuthClientSecretResponse struct {
 	ClientSecret string `json:"clientSecret"`
 }
 
-// AdminOAuthClientUpdateScopesRequest matches Stage 1 contract: scope profile
-// governs the scope set; explicit Scopes overrides when provided.
+// AdminOAuthClientUpdateScopesRequest replaces the client's whole scope set.
 type AdminOAuthClientUpdateScopesRequest struct {
-	CompanySlug string   `json:"companySlug,omitempty"`
-	Profile     string   `json:"profile,omitempty"`
-	Scopes      []string `json:"scopes"`
+	Scopes []string `json:"scopes"`
 }
 
 // AdminOAuthClientRolesRequest replaces the roles a tenant machine credential holds.

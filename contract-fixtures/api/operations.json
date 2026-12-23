@@ -2,8 +2,8 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "6599feeedb463e1b91fab2b5ed267d277a2b708a413b9936ee27ad147e15d67d",
-      "analytics-api.openapi.yaml": "310ab80a9905bed05c1c26729c3873b39378afc96b22de47a1ba4911f5c50d55",
+      "admin-api.openapi.yaml": "417531b81aeb8a97a7e9d68f0bb6ff4d186c8267f4956f131be759db9546357e",
+      "analytics-api.openapi.yaml": "4f3f916e8afe054ad004ca7b6babc977c3bc13a9c8adcfdfbfe785af2e993df4",
       "api-operations.json": "cb93f977d5f119c6e9efab67fb0b8036b8bee8e84aee44c2af12e0c7ae308007",
       "files-api.openapi.yaml": "8c1a0371c365dbfa987395cde1e15bba0df04067f962db4b5be4a72c392ea28b",
       "notification-api.openapi.yaml": "5551cf10e1946e28832ee1a70090bdfa4ce26977a299446842bdcbd264501595",
@@ -285,7 +285,13 @@
       "method": "DELETE",
       "path": "/api/v1/admin/notification-webhooks/{uuid}",
       "sdk": "required",
-      "operationId": "deleteNotificationWebhook"
+      "operationId": "deleteNotificationWebhook",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/admin/oauth-clients/{clientId}",
@@ -324,7 +330,13 @@
       "method": "DELETE",
       "path": "/api/v1/admin/protected-domain-exceptions/{uuid}",
       "sdk": "required",
-      "operationId": "deleteProtectedDomainException"
+      "operationId": "deleteProtectedDomainException",
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/admin/protected-domains/{uuid}",
@@ -332,7 +344,13 @@
       "method": "DELETE",
       "path": "/api/v1/admin/protected-domains/{uuid}",
       "sdk": "required",
-      "operationId": "deleteProtectedDomain"
+      "operationId": "deleteProtectedDomain",
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/admin/retention/policies/{tenantSlug}",
@@ -502,14 +520,26 @@
       "method": "DELETE",
       "path": "/api/v1/protected-domains/{name}",
       "sdk": "required",
-      "operationId": "removeProtectedDomain"
+      "operationId": "removeProtectedDomain",
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "staffReference",
+          "required": true
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/site-ai-owner/keys/{keyUuid}",
       "service": "admin-api",
       "method": "DELETE",
       "path": "/api/v1/site-ai-owner/keys/{keyUuid}",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "removeSiteAIOwnerKey",
+      "example": "examples/removeSiteAIOwnerKey.json"
     },
     {
       "id": "admin-api DELETE /api/v1/site-domains/ai-settings/keys/{keyUuid}",
@@ -3069,7 +3099,9 @@
       "service": "admin-api",
       "method": "GET",
       "path": "/api/v1/auth-domain-monitoring/inventory",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "getAuthDomainMonitoringInventory",
+      "example": "examples/getAuthDomainMonitoringInventory.json"
     },
     {
       "id": "admin-api GET /api/v1/data-spaces",
@@ -3372,7 +3404,9 @@
       "service": "admin-api",
       "method": "GET",
       "path": "/api/v1/public-status-pages/{key}",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "getPublicStatusPage",
+      "example": "examples/getPublicStatusPage.json"
     },
     {
       "id": "admin-api GET /api/v1/releases/retention-horizon",
@@ -3394,14 +3428,18 @@
       "service": "admin-api",
       "method": "GET",
       "path": "/api/v1/shared-site-reports/{token}",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "getSharedSiteReport",
+      "example": "examples/getSharedSiteReport.json"
     },
     {
       "id": "admin-api GET /api/v1/site-ai-owner/settings",
       "service": "admin-api",
       "method": "GET",
       "path": "/api/v1/site-ai-owner/settings",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "getSiteAIOwnerSettings",
+      "example": "examples/getSiteAIOwnerSettings.json"
     },
     {
       "id": "admin-api GET /api/v1/site-domains",
@@ -4569,7 +4607,9 @@
       "service": "admin-api",
       "method": "GET",
       "path": "/api/v1/site-private-uptime-reports/{companySlug}/{monitorUuid}",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "getPrivateUptimeWork",
+      "example": "examples/getPrivateUptimeWork.json"
     },
     {
       "id": "admin-api GET /api/v1/sites/app-link-suggestions",
@@ -4739,6 +4779,16 @@
       "path": "/api/v1/admin/apps/{slug}/server-credentials/{clientId}",
       "sdk": "required",
       "operationId": "updateAppServerCredential",
+      "body": [
+        {
+          "name": "allowSupportErase",
+          "required": false
+        },
+        {
+          "name": "services",
+          "required": true
+        }
+      ],
       "example": "examples/updateAppServerCredential.json"
     },
     {
@@ -4748,6 +4798,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/organisations/{organisationId}",
       "sdk": "required",
       "operationId": "updateAuthProjectOrganisation",
+      "body": [
+        {
+          "name": "mfaRequired",
+          "required": true
+        }
+      ],
       "example": "examples/updateAuthProjectOrganisation.json"
     },
     {
@@ -4763,6 +4819,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "displayName",
+          "required": true
+        }
+      ],
       "example": "examples/updateDataLabelValue.json"
     },
     {
@@ -4775,6 +4841,36 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "allowedScopes",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "displayName",
+          "required": true
+        },
+        {
+          "name": "intendedUse",
+          "required": false
+        },
+        {
+          "name": "propagationPolicy",
+          "required": true
+        },
+        {
+          "name": "sensitivity",
+          "required": true
+        },
+        {
+          "name": "synonyms",
           "required": false
         }
       ],
@@ -4793,6 +4889,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": false
+        }
+      ],
       "example": "examples/updateDataScope.json"
     },
     {
@@ -4805,6 +4911,16 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "status",
           "required": false
         }
       ],
@@ -4823,6 +4939,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "autoCreateEnvironments",
+          "required": true
+        }
+      ],
       "example": "examples/updateEnvironmentPolicy.json"
     },
     {
@@ -4832,6 +4954,16 @@
       "path": "/api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
       "sdk": "required",
       "operationId": "updateEnvironmentServerCredential",
+      "body": [
+        {
+          "name": "allowSupportErase",
+          "required": false
+        },
+        {
+          "name": "services",
+          "required": true
+        }
+      ],
       "example": "examples/updateEnvironmentServerCredential.json"
     },
     {
@@ -4840,7 +4972,21 @@
       "method": "PATCH",
       "path": "/api/v1/admin/event-categories/{slug}",
       "sdk": "required",
-      "operationId": "updateEventCategory"
+      "operationId": "updateEventCategory",
+      "body": [
+        {
+          "name": "isAudit",
+          "required": false
+        },
+        {
+          "name": "retentionDays",
+          "required": false
+        },
+        {
+          "name": "rollupDimensions",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api PATCH /api/v1/admin/event-types/{slug}",
@@ -4848,7 +4994,17 @@
       "method": "PATCH",
       "path": "/api/v1/admin/event-types/{slug}",
       "sdk": "required",
-      "operationId": "updateEventType"
+      "operationId": "updateEventType",
+      "body": [
+        {
+          "name": "retentionDays",
+          "required": false
+        },
+        {
+          "name": "rollupDimensions",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api PATCH /api/v1/admin/measurement/predictions/definitions/{definitionUuid}",
@@ -4863,6 +5019,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "definition_key",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "display_name",
+          "required": false
+        },
+        {
+          "name": "revision",
+          "required": true
+        }
+      ],
       "example": "examples/updatePredictionDefinition.json"
     },
     {
@@ -4875,6 +5049,36 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "definitionOfDone",
+          "required": false
+        },
+        {
+          "name": "deliveryTargetDate",
+          "required": false
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "forecastMethod",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "runSimilar",
+          "required": false
+        },
+        {
+          "name": "status",
           "required": false
         }
       ],
@@ -4893,6 +5097,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "objective",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": false
+        }
+      ],
       "example": "examples/updateMeasurementDecisionModel.json"
     },
     {
@@ -4908,6 +5130,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "enabled",
+          "required": true
+        }
+      ],
       "example": "examples/updateNotificationWebhook.json"
     },
     {
@@ -4917,6 +5145,12 @@
       "path": "/api/v1/admin/oauth-clients/{clientId}/scopes",
       "sdk": "required",
       "operationId": "updateOAuthClientScopes",
+      "body": [
+        {
+          "name": "scopes",
+          "required": true
+        }
+      ],
       "example": "examples/updateOAuthClientScopes.json"
     },
     {
@@ -4926,6 +5160,28 @@
       "path": "/api/v1/admin/sites/{siteUuid}",
       "sdk": "required",
       "operationId": "updateSite",
+      "body": [
+        {
+          "name": "allowedEnvironments",
+          "required": true
+        },
+        {
+          "name": "allowedOrigins",
+          "required": false
+        },
+        {
+          "name": "environment",
+          "required": true
+        },
+        {
+          "name": "identityMode",
+          "required": true
+        },
+        {
+          "name": "ingestTarget",
+          "required": false
+        }
+      ],
       "example": "examples/updateSite.json"
     },
     {
@@ -4941,6 +5197,28 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "expectedRevision",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "planKey",
+          "required": true
+        }
+      ],
       "example": "examples/reviseTimePlan.json"
     },
     {
@@ -4950,6 +5228,16 @@
       "path": "/api/v1/app/profile",
       "sdk": "required",
       "operationId": "updateCurrentAppProfile",
+      "body": [
+        {
+          "name": "address",
+          "required": false
+        },
+        {
+          "name": "values",
+          "required": false
+        }
+      ],
       "example": "examples/updateCurrentAppProfile.json"
     },
     {
@@ -4959,6 +5247,16 @@
       "path": "/api/v1/producer-provisioning/{clientId}/environment",
       "sdk": "required",
       "operationId": "updateProducerEnvironment",
+      "body": [
+        {
+          "name": "allowedEnvironments",
+          "required": false
+        },
+        {
+          "name": "environment",
+          "required": true
+        }
+      ],
       "example": "examples/updateProducerEnvironment.json"
     },
     {
@@ -4968,6 +5266,20 @@
       "path": "/api/v1/account/help/tickets",
       "sdk": "required",
       "operationId": "openAccountHelpTicket",
+      "body": [
+        {
+          "name": "links",
+          "required": false
+        },
+        {
+          "name": "subject",
+          "required": true
+        },
+        {
+          "name": "text",
+          "required": true
+        }
+      ],
       "example": "examples/openAccountHelpTicket.json"
     },
     {
@@ -4977,6 +5289,12 @@
       "path": "/api/v1/account/help/tickets/{ticketUuid}/messages",
       "sdk": "required",
       "operationId": "replyAccountHelpTicket",
+      "body": [
+        {
+          "name": "text",
+          "required": true
+        }
+      ],
       "example": "examples/replyAccountHelpTicket.json"
     },
     {
@@ -4995,6 +5313,12 @@
       "path": "/api/v1/admin/access-log-hours/replay",
       "sdk": "required",
       "operationId": "replayAccessLogHour",
+      "body": [
+        {
+          "name": "hourStart",
+          "required": true
+        }
+      ],
       "example": "examples/replayAccessLogHour.json"
     },
     {
@@ -5004,6 +5328,60 @@
       "path": "/api/v1/admin/accounting/evidence",
       "sdk": "required",
       "operationId": "createAccountingEvidence",
+      "body": [
+        {
+          "name": "auditCorrelationId",
+          "required": true
+        },
+        {
+          "name": "balance",
+          "required": false
+        },
+        {
+          "name": "delta",
+          "required": false
+        },
+        {
+          "name": "effectiveAt",
+          "required": true
+        },
+        {
+          "name": "id",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "required": true
+        },
+        {
+          "name": "observedAt",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "supersedesId",
+          "required": false
+        },
+        {
+          "name": "targetId",
+          "required": false
+        },
+        {
+          "name": "targetKind",
+          "required": false
+        },
+        {
+          "name": "unit",
+          "required": true
+        }
+      ],
       "example": "examples/createAccountingEvidence.json"
     },
     {
@@ -5013,6 +5391,16 @@
       "path": "/api/v1/admin/apps",
       "sdk": "required",
       "operationId": "createApp",
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "signIn",
+          "required": false
+        }
+      ],
       "example": "examples/createApp.json"
     },
     {
@@ -5022,6 +5410,12 @@
       "path": "/api/v1/admin/apps/{slug}/audit-events",
       "sdk": "required",
       "operationId": "recordAppAuditEvents",
+      "body": [
+        {
+          "name": "events",
+          "required": true
+        }
+      ],
       "example": "examples/recordAppAuditEvents.json"
     },
     {
@@ -5040,6 +5434,20 @@
       "path": "/api/v1/admin/apps/{slug}/native-sign-in",
       "sdk": "required",
       "operationId": "setAppNativeSignIn",
+      "body": [
+        {
+          "name": "customScheme",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "expectedRevision",
+          "required": true
+        }
+      ],
       "example": "examples/setAppNativeSignIn.json"
     },
     {
@@ -5058,6 +5466,16 @@
       "path": "/api/v1/admin/apps/{slug}/principal-authority",
       "sdk": "required",
       "operationId": "checkAppPrincipalAuthority",
+      "body": [
+        {
+          "name": "organisationId",
+          "required": true
+        },
+        {
+          "name": "principalId",
+          "required": true
+        }
+      ],
       "example": "examples/checkAppPrincipalAuthority.json"
     },
     {
@@ -5094,6 +5512,16 @@
       "path": "/api/v1/admin/apps/{slug}/server-credentials",
       "sdk": "required",
       "operationId": "createAppServerCredential",
+      "body": [
+        {
+          "name": "allowSupportErase",
+          "required": false
+        },
+        {
+          "name": "services",
+          "required": true
+        }
+      ],
       "example": "examples/createAppServerCredential.json"
     },
     {
@@ -5112,6 +5540,16 @@
       "path": "/api/v1/admin/apps/{slug}/sign-in",
       "sdk": "required",
       "operationId": "setAppSignIn",
+      "body": [
+        {
+          "name": "expectedRevision",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "required": true
+        }
+      ],
       "example": "examples/setAppSignIn.json"
     },
     {
@@ -5121,6 +5559,12 @@
       "path": "/api/v1/admin/apps/{slug}/usage",
       "sdk": "required",
       "operationId": "recordAppUsage",
+      "body": [
+        {
+          "name": "facts",
+          "required": true
+        }
+      ],
       "example": "examples/recordAppUsage.json"
     },
     {
@@ -5130,6 +5574,12 @@
       "path": "/api/v1/admin/auth-directory-stores/{ref}/erase-approval",
       "sdk": "required",
       "operationId": "approveDirectoryStoreErase",
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
       "example": "examples/approveDirectoryStoreErase.json"
     },
     {
@@ -5139,6 +5589,28 @@
       "path": "/api/v1/admin/auth-projects",
       "sdk": "required",
       "operationId": "createAuthProject",
+      "body": [
+        {
+          "name": "audienceEntitlementMode",
+          "required": true
+        },
+        {
+          "name": "environmentSlug",
+          "required": true
+        },
+        {
+          "name": "identityMode",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "slug",
+          "required": true
+        }
+      ],
       "example": "examples/createAuthProject.json"
     },
     {
@@ -5157,6 +5629,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/delete",
       "sdk": "required",
       "operationId": "deleteAuthProject",
+      "body": [
+        {
+          "name": "confirmSlug",
+          "required": true
+        }
+      ],
       "example": "examples/deleteAuthProject.json"
     },
     {
@@ -5166,6 +5644,24 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments",
       "sdk": "required",
       "operationId": "createAuthProjectEnvironment",
+      "body": [
+        {
+          "name": "audienceEntitlementMode",
+          "required": true
+        },
+        {
+          "name": "identityMode",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "slug",
+          "required": true
+        }
+      ],
       "example": "examples/createAuthProjectEnvironment.json"
     },
     {
@@ -5175,6 +5671,16 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/apply",
       "sdk": "required",
       "operationId": "applyAuthProject",
+      "body": [
+        {
+          "name": "desiredState",
+          "required": true
+        },
+        {
+          "name": "expectedRevision",
+          "required": true
+        }
+      ],
       "example": "examples/applyAuthProject.json"
     },
     {
@@ -5202,6 +5708,20 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/client-releases",
       "sdk": "required",
       "operationId": "createAuthProjectClientRelease",
+      "body": [
+        {
+          "name": "files",
+          "required": true
+        },
+        {
+          "name": "minimumVersion",
+          "required": false
+        },
+        {
+          "name": "version",
+          "required": true
+        }
+      ],
       "example": "examples/createAuthProjectClientRelease.json"
     },
     {
@@ -5238,6 +5758,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/clients/reconcile",
       "sdk": "required",
       "operationId": "reconcileAuthProjectClients",
+      "body": [
+        {
+          "name": "expectedRevision",
+          "required": true
+        }
+      ],
       "example": "examples/reconcileAuthProjectClients.json"
     },
     {
@@ -5247,6 +5773,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/delete",
       "sdk": "required",
       "operationId": "deleteAuthProjectEnvironment",
+      "body": [
+        {
+          "name": "confirmSlug",
+          "required": true
+        }
+      ],
       "example": "examples/deleteAuthProjectEnvironment.json"
     },
     {
@@ -5256,6 +5788,16 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{action}",
       "sdk": "required",
       "operationId": "actOnAuthDirectory",
+      "body": [
+        {
+          "name": "expectedRevision",
+          "required": true
+        },
+        {
+          "name": "poolId",
+          "required": true
+        }
+      ],
       "example": "examples/actOnAuthDirectory.json"
     },
     {
@@ -5265,6 +5807,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/erase",
       "sdk": "required",
       "operationId": "eraseApplicationPrincipal",
+      "body": [
+        {
+          "name": "confirm",
+          "required": true
+        }
+      ],
       "example": "examples/eraseApplicationPrincipal.json"
     },
     {
@@ -5274,6 +5822,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/memberships/revoke",
       "sdk": "required",
       "operationId": "revokeApplicationPrincipalMembership",
+      "body": [
+        {
+          "name": "organisationId",
+          "required": true
+        }
+      ],
       "example": "examples/revokeApplicationPrincipalMembership.json"
     },
     {
@@ -5283,6 +5837,16 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/profile",
       "sdk": "required",
       "operationId": "setApplicationPrincipalProfile",
+      "body": [
+        {
+          "name": "address",
+          "required": false
+        },
+        {
+          "name": "values",
+          "required": false
+        }
+      ],
       "example": "examples/setApplicationPrincipalProfile.json"
     },
     {
@@ -5301,6 +5865,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/sessions/revoke",
       "sdk": "required",
       "operationId": "revokeApplicationPrincipalSession",
+      "body": [
+        {
+          "name": "sessionId",
+          "required": true
+        }
+      ],
       "example": "examples/revokeApplicationPrincipalSession.json"
     },
     {
@@ -5310,6 +5880,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/sessions/revoke-all",
       "sdk": "required",
       "operationId": "revokeApplicationPrincipalSessions",
+      "body": [
+        {
+          "name": "confirm",
+          "required": true
+        }
+      ],
       "example": "examples/revokeApplicationPrincipalSessions.json"
     },
     {
@@ -5346,6 +5922,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/domain/mint",
       "sdk": "required",
       "operationId": "mintAuthProjectDomain",
+      "body": [
+        {
+          "name": "label",
+          "required": true
+        }
+      ],
       "example": "examples/mintAuthProjectDomain.json"
     },
     {
@@ -5373,6 +5955,28 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/invitations",
       "sdk": "required",
       "operationId": "issueAuthProjectInvitation",
+      "body": [
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "expiresInSeconds",
+          "required": true
+        },
+        {
+          "name": "membershipRole",
+          "required": true
+        },
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "poolId",
+          "required": true
+        }
+      ],
       "example": "examples/issueAuthProjectInvitation.json"
     },
     {
@@ -5382,6 +5986,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/invitations/redeliver",
       "sdk": "required",
       "operationId": "redeliverAuthProjectInvitation",
+      "body": [
+        {
+          "name": "invitationId",
+          "required": true
+        }
+      ],
       "example": "examples/redeliverAuthProjectInvitation.json"
     },
     {
@@ -5391,6 +6001,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/invitations/revoke",
       "sdk": "required",
       "operationId": "revokeAuthProjectInvitation",
+      "body": [
+        {
+          "name": "invitationId",
+          "required": true
+        }
+      ],
       "example": "examples/revokeAuthProjectInvitation.json"
     },
     {
@@ -5400,6 +6016,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/offboard",
       "sdk": "required",
       "operationId": "offboardAuthProjectEnvironment",
+      "body": [
+        {
+          "name": "confirmSlug",
+          "required": true
+        }
+      ],
       "example": "examples/offboardAuthProjectEnvironment.json"
     },
     {
@@ -5409,6 +6031,16 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/preview",
       "sdk": "required",
       "operationId": "previewAuthProject",
+      "body": [
+        {
+          "name": "desiredState",
+          "required": true
+        },
+        {
+          "name": "expectedRevision",
+          "required": true
+        }
+      ],
       "example": "examples/previewAuthProject.json"
     },
     {
@@ -5418,6 +6050,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/principals/import",
       "sdk": "required",
       "operationId": "importApplicationPrincipals",
+      "body": [
+        {
+          "name": "rows",
+          "required": true
+        }
+      ],
       "example": "examples/importApplicationPrincipals.json"
     },
     {
@@ -5427,6 +6065,20 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/principals/{providerSubject}/audiences/grant",
       "sdk": "required",
       "operationId": "grantPrincipalAudience",
+      "body": [
+        {
+          "name": "audience",
+          "required": true
+        },
+        {
+          "name": "directoryId",
+          "required": true
+        },
+        {
+          "name": "organisationId",
+          "required": true
+        }
+      ],
       "example": "examples/grantPrincipalAudience.json"
     },
     {
@@ -5436,6 +6088,20 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/principals/{providerSubject}/audiences/revoke",
       "sdk": "required",
       "operationId": "revokePrincipalAudience",
+      "body": [
+        {
+          "name": "audience",
+          "required": true
+        },
+        {
+          "name": "directoryId",
+          "required": true
+        },
+        {
+          "name": "organisationId",
+          "required": true
+        }
+      ],
       "example": "examples/revokePrincipalAudience.json"
     },
     {
@@ -5445,6 +6111,20 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/releases",
       "sdk": "required",
       "operationId": "createAuthProjectAppRelease",
+      "body": [
+        {
+          "name": "files",
+          "required": true
+        },
+        {
+          "name": "label",
+          "required": false
+        },
+        {
+          "name": "routing",
+          "required": false
+        }
+      ],
       "example": "examples/createAuthProjectAppRelease.json"
     },
     {
@@ -5487,6 +6167,24 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles",
       "sdk": "required",
       "operationId": "createAuthProjectRole",
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "permissions",
+          "required": false
+        },
+        {
+          "name": "slug",
+          "required": true
+        }
+      ],
       "example": "examples/createAuthProjectRole.json"
     },
     {
@@ -5496,6 +6194,20 @@
       "path": "/api/v1/admin/bootstrap",
       "sdk": "required",
       "operationId": "submitClientBootstrap",
+      "body": [
+        {
+          "name": "contactEmail",
+          "required": false
+        },
+        {
+          "name": "note",
+          "required": false
+        },
+        {
+          "name": "proofs",
+          "required": false
+        }
+      ],
       "example": "examples/submitClientBootstrap.json"
     },
     {
@@ -5509,6 +6221,12 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "email",
+          "required": true
         }
       ],
       "example": "examples/checkCampaignEmailPermission.json"
@@ -5526,6 +6244,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "confirmedAt",
+          "required": true
+        },
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "evidenceRef",
+          "required": true
+        },
+        {
+          "name": "source",
+          "required": true
+        }
+      ],
       "example": "examples/confirmCampaignEmailPermission.json"
     },
     {
@@ -5539,6 +6275,12 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "email",
+          "required": true
         }
       ],
       "example": "examples/withdrawCampaignEmailPermission.json"
@@ -5556,6 +6298,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "artifactJson",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "required": true
+        }
+      ],
       "example": "examples/publishCampaignEmailRevision.json"
     },
     {
@@ -5571,6 +6323,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "slots",
+          "required": true
+        }
+      ],
       "example": "examples/previewCampaignEmailRevision.json"
     },
     {
@@ -5580,6 +6338,12 @@
       "path": "/api/v1/admin/campaign-email-revisions/{revision}/render",
       "sdk": "required",
       "operationId": "renderCampaignEmailRevision",
+      "body": [
+        {
+          "name": "slots",
+          "required": true
+        }
+      ],
       "example": "examples/renderCampaignEmailRevision.json"
     },
     {
@@ -5593,6 +6357,36 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "audienceDigest",
+          "required": false
+        },
+        {
+          "name": "audienceListId",
+          "required": false
+        },
+        {
+          "name": "audienceSegmentId",
+          "required": false
+        },
+        {
+          "name": "campaign",
+          "required": true
+        },
+        {
+          "name": "id",
+          "required": true
+        },
+        {
+          "name": "recipients",
+          "required": false
+        },
+        {
+          "name": "scheduledAt",
+          "required": true
         }
       ],
       "example": "examples/scheduleCampaignEmailRun.json"
@@ -5625,6 +6419,28 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "groups",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "permissions",
+          "required": false
+        },
+        {
+          "name": "slug",
+          "required": true
+        }
+      ],
       "example": "examples/createCompanyRole.json"
     },
     {
@@ -5651,6 +6467,40 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "allowedScopes",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "displayName",
+          "required": true
+        },
+        {
+          "name": "intendedUse",
+          "required": false
+        },
+        {
+          "name": "key",
+          "required": true
+        },
+        {
+          "name": "propagationPolicy",
+          "required": true
+        },
+        {
+          "name": "sensitivity",
+          "required": true
+        },
+        {
+          "name": "synonyms",
           "required": false
         }
       ],
@@ -5683,6 +6533,20 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "displayName",
+          "required": true
+        },
+        {
+          "name": "value",
+          "required": true
+        }
+      ],
       "example": "examples/createDataLabelValue.json"
     },
     {
@@ -5696,6 +6560,20 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "action",
+          "required": true
+        },
+        {
+          "name": "principal",
+          "required": true
+        },
+        {
+          "name": "target",
+          "required": true
         }
       ],
       "example": "examples/createDataScopeGrant.json"
@@ -5712,6 +6590,20 @@
           "name": "companySlug",
           "required": false
         }
+      ],
+      "body": [
+        {
+          "name": "action",
+          "required": true
+        },
+        {
+          "name": "principal",
+          "required": true
+        },
+        {
+          "name": "target",
+          "required": true
+        }
       ]
     },
     {
@@ -5725,6 +6617,16 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "code",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
         }
       ],
       "example": "examples/createDataScope.json"
@@ -5756,6 +6658,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "code",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
       "example": "examples/createDataScopeResource.json"
     },
     {
@@ -5779,6 +6691,20 @@
       "path": "/api/v1/admin/domain-releases",
       "sdk": "required",
       "operationId": "releaseDomain",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
       "example": "examples/releaseDomain.json"
     },
     {
@@ -5788,6 +6714,20 @@
       "path": "/api/v1/admin/email-relay/{tenantSlug}/test-send",
       "sdk": "required",
       "operationId": "testSendEmailRelay",
+      "body": [
+        {
+          "name": "campaign",
+          "required": false
+        },
+        {
+          "name": "receiptRevision",
+          "required": false
+        },
+        {
+          "name": "recipient",
+          "required": true
+        }
+      ],
       "example": "examples/testSendEmailRelay.json"
     },
     {
@@ -5797,6 +6737,16 @@
       "path": "/api/v1/admin/environments/{environmentId}/server-credentials",
       "sdk": "required",
       "operationId": "createEnvironmentServerCredential",
+      "body": [
+        {
+          "name": "allowSupportErase",
+          "required": false
+        },
+        {
+          "name": "services",
+          "required": true
+        }
+      ],
       "example": "examples/createEnvironmentServerCredential.json"
     },
     {
@@ -5845,6 +6795,24 @@
       "path": "/api/v1/admin/impersonation-sessions",
       "sdk": "required",
       "operationId": "startImpersonationSession",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "expiresAt",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "targetUserUuid",
+          "required": true
+        }
+      ],
       "example": "examples/startImpersonationSession.json"
     },
     {
@@ -5881,6 +6849,12 @@
       "path": "/api/v1/admin/ingest/claims/{tenantSlug}/{objectUuid}/terminal",
       "sdk": "required",
       "operationId": "terminalIngestClaim",
+      "body": [
+        {
+          "name": "failureClass",
+          "required": true
+        }
+      ],
       "example": "examples/terminalIngestClaim.json"
     },
     {
@@ -5905,6 +6879,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "definition_key",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "display_name",
+          "required": true
+        },
+        {
+          "name": "project_kind",
+          "required": false
+        }
+      ],
       "example": "examples/createPredictionDefinition.json"
     },
     {
@@ -5920,6 +6912,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "reason",
+          "required": false
+        },
+        {
+          "name": "version_uuid",
+          "required": true
+        }
+      ],
       "example": "examples/activatePredictionVersion.json"
     },
     {
@@ -5932,6 +6934,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "reason",
           "required": false
         }
       ]
@@ -5949,6 +6957,32 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "asOf",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "planUuid",
+          "required": true
+        },
+        {
+          "name": "predictionVersionUuid",
+          "required": false
+        },
+        {
+          "name": "semanticKey",
+          "required": true
+        },
+        {
+          "name": "windowStart",
+          "required": false
+        }
+      ],
       "example": "examples/evaluateDurationHistory.json"
     },
     {
@@ -5963,7 +6997,14 @@
           "name": "companySlug",
           "required": false
         }
-      ]
+      ],
+      "body": [
+        {
+          "name": "reason",
+          "required": false
+        }
+      ],
+      "example": "examples/pausePredictionDefinition.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/measurement/predictions/definitions/{definitionUuid}/publish",
@@ -5976,6 +7017,16 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "created_by",
+          "required": false
+        },
+        {
+          "name": "definition",
+          "required": true
         }
       ],
       "example": "examples/publishPredictionDefinition.json"
@@ -5992,7 +7043,14 @@
           "name": "companySlug",
           "required": false
         }
-      ]
+      ],
+      "body": [
+        {
+          "name": "reason",
+          "required": false
+        }
+      ],
+      "example": "examples/resumePredictionDefinition.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/measurement/predictions/definitions/{definitionUuid}/run-now",
@@ -6006,7 +7064,14 @@
           "name": "companySlug",
           "required": false
         }
-      ]
+      ],
+      "body": [
+        {
+          "name": "worker_id",
+          "required": false
+        }
+      ],
+      "example": "examples/runPredictionNow.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/measurement/predictions/sources",
@@ -6019,6 +7084,32 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "configuration",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "display_name",
+          "required": false
+        },
+        {
+          "name": "poll_interval_seconds",
+          "required": false
+        },
+        {
+          "name": "source_key",
+          "required": true
+        },
+        {
+          "name": "source_mode",
+          "required": true
         }
       ],
       "example": "examples/createPredictionSource.json"
@@ -6035,7 +7126,8 @@
           "name": "companySlug",
           "required": false
         }
-      ]
+      ],
+      "example": "examples/activatePredictionSource.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/measurement/predictions/sources/{sourceUuid}/archive",
@@ -6064,6 +7156,36 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "companySlug",
+          "required": false
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "kind",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "projectCode",
+          "required": true
+        },
+        {
+          "name": "series",
+          "required": true
+        },
+        {
+          "name": "target",
+          "required": true
+        }
+      ],
       "example": "examples/createMeasurementProject.json"
     },
     {
@@ -6076,6 +7198,44 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "actualValue",
+          "required": false
+        },
+        {
+          "name": "confidence",
+          "required": true
+        },
+        {
+          "name": "contained",
+          "required": false
+        },
+        {
+          "name": "lowerBound",
+          "required": false
+        },
+        {
+          "name": "metadata",
+          "required": false
+        },
+        {
+          "name": "priorUuid",
+          "required": false
+        },
+        {
+          "name": "question",
+          "required": true
+        },
+        {
+          "name": "resolvedAt",
+          "required": false
+        },
+        {
+          "name": "upperBound",
           "required": false
         }
       ],
@@ -6109,6 +7269,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "completedAt",
+          "required": true
+        }
+      ],
       "example": "examples/completeMeasurementProject.json"
     },
     {
@@ -6124,6 +7290,36 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "choices",
+          "required": true
+        },
+        {
+          "name": "decisionCode",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "objective",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": true
+        },
+        {
+          "name": "variables",
+          "required": true
+        }
+      ],
       "example": "examples/createMeasurementDecisionModel.json"
     },
     {
@@ -6136,6 +7332,24 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "estimatedAt",
+          "required": false
+        },
+        {
+          "name": "highDate",
+          "required": true
+        },
+        {
+          "name": "lowDate",
+          "required": true
+        },
+        {
+          "name": "note",
           "required": false
         }
       ],
@@ -6154,6 +7368,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "rows",
+          "required": false
+        }
+      ],
       "example": "examples/importMeasurementObservations.json"
     },
     {
@@ -6169,6 +7389,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "csv",
+          "required": true
+        }
+      ],
       "example": "examples/importMeasurementObservationsCSV.json"
     },
     {
@@ -6181,6 +7407,20 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "projectCode",
+          "required": true
+        },
+        {
+          "name": "targetDate",
           "required": false
         }
       ],
@@ -6199,6 +7439,32 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "completionDirection",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "seriesCode",
+          "required": true
+        },
+        {
+          "name": "source",
+          "required": true
+        },
+        {
+          "name": "unitLabel",
+          "required": false
+        },
+        {
+          "name": "unitSlug",
+          "required": true
+        }
+      ],
       "example": "examples/createMeasurementSeries.json"
     },
     {
@@ -6211,6 +7477,28 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "state",
+          "required": true
+        },
+        {
+          "name": "targetCode",
+          "required": true
+        },
+        {
+          "name": "targetDate",
+          "required": false
+        },
+        {
+          "name": "targetValue",
           "required": false
         }
       ],
@@ -6243,6 +7531,12 @@
           "name": "companySlug",
           "required": false
         }
+      ],
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
       ]
     },
     {
@@ -6252,6 +7546,40 @@
       "path": "/api/v1/admin/notification-webhooks",
       "sdk": "required",
       "operationId": "createNotificationWebhook",
+      "body": [
+        {
+          "name": "appSlug",
+          "required": false
+        },
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "required": true
+        },
+        {
+          "name": "endpoint",
+          "required": true
+        },
+        {
+          "name": "environmentId",
+          "required": false
+        },
+        {
+          "name": "eventTypes",
+          "required": false
+        },
+        {
+          "name": "kind",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
       "example": "examples/createNotificationWebhook.json"
     },
     {
@@ -6276,6 +7604,28 @@
       "path": "/api/v1/admin/oauth-client-admissions/{admissionUuid}/approve",
       "sdk": "required",
       "operationId": "approveOAuthClientAdmission",
+      "body": [
+        {
+          "name": "clientId",
+          "required": true
+        },
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "expectedRevision",
+          "required": true
+        },
+        {
+          "name": "grants",
+          "required": true
+        },
+        {
+          "name": "securityRevision",
+          "required": true
+        }
+      ],
       "example": "examples/approveOAuthClientAdmission.json"
     },
     {
@@ -6285,6 +7635,12 @@
       "path": "/api/v1/admin/oauth-client-admissions/{admissionUuid}/review",
       "sdk": "required",
       "operationId": "reviewOAuthClientAdmission",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        }
+      ],
       "example": "examples/reviewOAuthClientAdmission.json"
     },
     {
@@ -6294,6 +7650,16 @@
       "path": "/api/v1/admin/oauth-client-admissions/{admissionUuid}/revoke",
       "sdk": "required",
       "operationId": "revokeOAuthClientAdmission",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "expectedRevision",
+          "required": true
+        }
+      ],
       "example": "examples/revokeOAuthClientAdmission.json"
     },
     {
@@ -6303,6 +7669,48 @@
       "path": "/api/v1/admin/oauth-clients",
       "sdk": "required",
       "operationId": "createOAuthClient",
+      "body": [
+        {
+          "name": "clientId",
+          "required": true
+        },
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "displayName",
+          "required": false
+        },
+        {
+          "name": "environment",
+          "required": false
+        },
+        {
+          "name": "permissions",
+          "required": false
+        },
+        {
+          "name": "profile",
+          "required": false
+        },
+        {
+          "name": "purposeProfile",
+          "required": false
+        },
+        {
+          "name": "roles",
+          "required": false
+        },
+        {
+          "name": "scopes",
+          "required": false
+        },
+        {
+          "name": "siteUuid",
+          "required": false
+        }
+      ],
       "example": "examples/createOAuthClient.json"
     },
     {
@@ -6330,6 +7738,12 @@
       "path": "/api/v1/admin/offboarding",
       "sdk": "required",
       "operationId": "requestOffboarding",
+      "body": [
+        {
+          "name": "confirmation",
+          "required": true
+        }
+      ],
       "example": "examples/requestOffboarding.json"
     },
     {
@@ -6384,6 +7798,28 @@
       "path": "/api/v1/admin/offboarding/schedules",
       "sdk": "required",
       "operationId": "scheduleOffboarding",
+      "body": [
+        {
+          "name": "effectiveAt",
+          "required": true
+        },
+        {
+          "name": "gracePeriodDays",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "tenantSlug",
+          "required": true
+        }
+      ],
       "example": "examples/scheduleOffboarding.json"
     },
     {
@@ -6393,6 +7829,12 @@
       "path": "/api/v1/admin/offboarding/schedules/{tenantSlug}/cancel",
       "sdk": "required",
       "operationId": "cancelOffboarding",
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
       "example": "examples/cancelOffboarding.json"
     },
     {
@@ -6402,6 +7844,12 @@
       "path": "/api/v1/admin/offboarding/{requestUuid}/cancel",
       "sdk": "required",
       "operationId": "cancelOffboardingRequest",
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
       "example": "examples/cancelOffboardingRequest.json"
     },
     {
@@ -6420,6 +7868,32 @@
       "path": "/api/v1/admin/privacy/consent",
       "sdk": "required",
       "operationId": "recordPrivacyConsent",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "expiresAt",
+          "required": false
+        },
+        {
+          "name": "granted",
+          "required": false
+        },
+        {
+          "name": "purpose",
+          "required": true
+        },
+        {
+          "name": "source",
+          "required": true
+        },
+        {
+          "name": "subjectId",
+          "required": true
+        }
+      ],
       "example": "examples/recordPrivacyConsent.json"
     },
     {
@@ -6429,6 +7903,28 @@
       "path": "/api/v1/admin/privacy/erasures",
       "sdk": "required",
       "operationId": "createPrivacyErasure",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "forceNow",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "redactionId",
+          "required": false
+        },
+        {
+          "name": "selector",
+          "required": true
+        }
+      ],
       "example": "examples/createPrivacyErasure.json"
     },
     {
@@ -6453,6 +7949,12 @@
       "path": "/api/v1/admin/privacy/identifiers/{companySlug}/map",
       "sdk": "required",
       "operationId": "mapPrivacyIdentifier",
+      "body": [
+        {
+          "name": "externalId",
+          "required": true
+        }
+      ],
       "example": "examples/mapPrivacyIdentifier.json"
     },
     {
@@ -6462,6 +7964,20 @@
       "path": "/api/v1/admin/protected-domain-exceptions",
       "sdk": "required",
       "operationId": "createProtectedDomainException",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
       "example": "examples/createProtectedDomainException.json"
     },
     {
@@ -6471,6 +7987,16 @@
       "path": "/api/v1/admin/protected-domains",
       "sdk": "required",
       "operationId": "createProtectedDomain",
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
       "example": "examples/createProtectedDomain.json"
     },
     {
@@ -6480,6 +8006,12 @@
       "path": "/api/v1/admin/reporting-packs/drafts",
       "sdk": "required",
       "operationId": "createReportingPackDraft",
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        }
+      ],
       "example": "examples/createReportingPackDraft.json"
     },
     {
@@ -6516,6 +8048,20 @@
       "path": "/api/v1/admin/reporting-packs/preview",
       "sdk": "required",
       "operationId": "previewReportingPack",
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        },
+        {
+          "name": "query",
+          "required": true
+        },
+        {
+          "name": "tenantSlug",
+          "required": true
+        }
+      ],
       "example": "examples/previewReportingPack.json"
     },
     {
@@ -6525,6 +8071,12 @@
       "path": "/api/v1/admin/reporting-packs/setup-templates/{kind}/bind",
       "sdk": "required",
       "operationId": "bindReportingPackSetupTemplate",
+      "body": [
+        {
+          "name": "bindings",
+          "required": false
+        }
+      ],
       "example": "examples/bindReportingPackSetupTemplate.json"
     },
     {
@@ -6534,6 +8086,12 @@
       "path": "/api/v1/admin/reporting-packs/validate",
       "sdk": "required",
       "operationId": "validateReportingPack",
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        }
+      ],
       "example": "examples/validateReportingPack.json"
     },
     {
@@ -6561,6 +8119,20 @@
       "path": "/api/v1/admin/rls/reconciliation-plans",
       "sdk": "required",
       "operationId": "createRLSPlan",
+      "body": [
+        {
+          "name": "expires_in_seconds",
+          "required": false
+        },
+        {
+          "name": "git_commit",
+          "required": true
+        },
+        {
+          "name": "label",
+          "required": true
+        }
+      ],
       "example": "examples/createRLSPlan.json"
     },
     {
@@ -6570,6 +8142,12 @@
       "path": "/api/v1/admin/rls/reconciliation-plans/{planUuid}/execute",
       "sdk": "required",
       "operationId": "executeRLSPlan",
+      "body": [
+        {
+          "name": "force",
+          "required": false
+        }
+      ],
       "example": "examples/executeRLSPlan.json"
     },
     {
@@ -6604,6 +8182,12 @@
       "path": "/api/v1/admin/scheduled-tasks/{taskName}/run",
       "sdk": "required",
       "operationId": "runScheduledTaskNow",
+      "body": [
+        {
+          "name": "force",
+          "required": false
+        }
+      ],
       "example": "examples/runScheduledTaskNow.json"
     },
     {
@@ -6613,6 +8197,24 @@
       "path": "/api/v1/admin/schema/validate",
       "sdk": "required",
       "operationId": "validateSchema",
+      "body": [
+        {
+          "name": "dialect",
+          "required": true
+        },
+        {
+          "name": "eventTypeSlug",
+          "required": true
+        },
+        {
+          "name": "schemaJson",
+          "required": true
+        },
+        {
+          "name": "tenantSlug",
+          "required": true
+        }
+      ],
       "example": "examples/validateSchema.json"
     },
     {
@@ -6622,6 +8224,28 @@
       "path": "/api/v1/admin/schema/{tenantSlug}/{eventType}/dry-run",
       "sdk": "required",
       "operationId": "dryRunSchema",
+      "body": [
+        {
+          "name": "dialect",
+          "required": true
+        },
+        {
+          "name": "eventTypeSlug",
+          "required": true
+        },
+        {
+          "name": "samples",
+          "required": false
+        },
+        {
+          "name": "schemaJson",
+          "required": true
+        },
+        {
+          "name": "tenantSlug",
+          "required": true
+        }
+      ],
       "example": "examples/dryRunSchema.json"
     },
     {
@@ -6630,7 +8254,25 @@
       "method": "POST",
       "path": "/api/v1/admin/schema/{tenantSlug}/{eventType}/enable",
       "sdk": "required",
-      "operationId": "enableSchemaVersion"
+      "operationId": "enableSchemaVersion",
+      "body": [
+        {
+          "name": "enabledAt",
+          "required": false
+        },
+        {
+          "name": "eventTypeSlug",
+          "required": true
+        },
+        {
+          "name": "tenantSlug",
+          "required": true
+        },
+        {
+          "name": "version",
+          "required": true
+        }
+      ]
     },
     {
       "id": "admin-api POST /api/v1/admin/schema/{tenantSlug}/{eventType}/register",
@@ -6638,7 +8280,37 @@
       "method": "POST",
       "path": "/api/v1/admin/schema/{tenantSlug}/{eventType}/register",
       "sdk": "required",
-      "operationId": "registerSchemaVersion"
+      "operationId": "registerSchemaVersion",
+      "body": [
+        {
+          "name": "checksum",
+          "required": true
+        },
+        {
+          "name": "dialect",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "eventTypeSlug",
+          "required": true
+        },
+        {
+          "name": "schemaJson",
+          "required": true
+        },
+        {
+          "name": "tenantSlug",
+          "required": true
+        },
+        {
+          "name": "version",
+          "required": true
+        }
+      ]
     },
     {
       "id": "admin-api POST /api/v1/admin/sites",
@@ -6647,6 +8319,44 @@
       "path": "/api/v1/admin/sites",
       "sdk": "required",
       "operationId": "createSite",
+      "body": [
+        {
+          "name": "allowedEnvironments",
+          "required": false
+        },
+        {
+          "name": "allowedOrigins",
+          "required": false
+        },
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "environment",
+          "required": true
+        },
+        {
+          "name": "identityMode",
+          "required": false
+        },
+        {
+          "name": "ingestTarget",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "rateLimitPerMinute",
+          "required": false
+        },
+        {
+          "name": "retentionDays",
+          "required": false
+        }
+      ],
       "example": "examples/createSite.json"
     },
     {
@@ -6665,6 +8375,20 @@
       "path": "/api/v1/admin/storage/alerts/{tenantSlug}",
       "sdk": "required",
       "operationId": "createStorageAlertRule",
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "metric",
+          "required": true
+        },
+        {
+          "name": "thresholdPercent",
+          "required": true
+        }
+      ],
       "example": "examples/createStorageAlertRule.json"
     },
     {
@@ -6678,6 +8402,20 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "idempotencyKey",
+          "required": true
+        },
+        {
+          "name": "opaqueSubjectId",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "required": true
         }
       ],
       "example": "examples/createSubjectExport.json"
@@ -6719,6 +8457,24 @@
       "path": "/api/v1/admin/tenants",
       "sdk": "required",
       "operationId": "createTenant",
+      "body": [
+        {
+          "name": "companyName",
+          "required": true
+        },
+        {
+          "name": "ownerEmail",
+          "required": false
+        },
+        {
+          "name": "purpose",
+          "required": false
+        },
+        {
+          "name": "slug",
+          "required": true
+        }
+      ],
       "example": "examples/createTenant.json"
     },
     {
@@ -6748,6 +8504,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "planKey",
+          "required": true
+        }
+      ],
       "example": "examples/createTimePlan.json"
     },
     {
@@ -6760,6 +8534,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "limit",
           "required": false
         }
       ],
@@ -6778,6 +8558,40 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "annotationSchema",
+          "required": false
+        },
+        {
+          "name": "autoAdvance",
+          "required": false
+        },
+        {
+          "name": "blocks",
+          "required": true
+        },
+        {
+          "name": "defaultEndsAt",
+          "required": false
+        },
+        {
+          "name": "defaultStartsAt",
+          "required": false
+        },
+        {
+          "name": "horizonMs",
+          "required": true
+        },
+        {
+          "name": "redistributionMode",
+          "required": false
+        },
+        {
+          "name": "thresholdCues",
+          "required": false
+        }
+      ],
       "example": "examples/previewTimePlan.json"
     },
     {
@@ -6790,6 +8604,24 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "planUuid",
+          "required": true
+        },
+        {
+          "name": "scheduledEndsAt",
+          "required": false
+        },
+        {
+          "name": "scheduledStartsAt",
+          "required": false
+        },
+        {
+          "name": "versionUuid",
           "required": false
         }
       ],
@@ -6808,6 +8640,40 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "actionStatus",
+          "required": false
+        },
+        {
+          "name": "assigneeRef",
+          "required": false
+        },
+        {
+          "name": "decisionStatus",
+          "required": false
+        },
+        {
+          "name": "dueDate",
+          "required": false
+        },
+        {
+          "name": "markerLabel",
+          "required": false
+        },
+        {
+          "name": "runBlockUuid",
+          "required": false
+        },
+        {
+          "name": "text",
+          "required": false
+        },
+        {
+          "name": "type",
+          "required": true
+        }
+      ],
       "example": "examples/createTimePlanAnnotation.json"
     },
     {
@@ -6821,6 +8687,40 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "actionStatus",
+          "required": false
+        },
+        {
+          "name": "assigneeRef",
+          "required": false
+        },
+        {
+          "name": "decisionStatus",
+          "required": false
+        },
+        {
+          "name": "dueDate",
+          "required": false
+        },
+        {
+          "name": "markerLabel",
+          "required": false
+        },
+        {
+          "name": "runBlockUuid",
+          "required": false
+        },
+        {
+          "name": "text",
+          "required": false
+        },
+        {
+          "name": "type",
+          "required": true
         }
       ],
       "example": "examples/correctTimePlanAnnotation.json"
@@ -6837,6 +8737,12 @@
           "name": "companySlug",
           "required": false
         }
+      ],
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
       ]
     },
     {
@@ -6850,6 +8756,60 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "blockId",
+          "required": false
+        },
+        {
+          "name": "boundaryEndsAt",
+          "required": false
+        },
+        {
+          "name": "clientOccurredAt",
+          "required": false
+        },
+        {
+          "name": "commandId",
+          "required": true
+        },
+        {
+          "name": "corrected",
+          "required": false
+        },
+        {
+          "name": "expectedVersion",
+          "required": true
+        },
+        {
+          "name": "idempotencyKey",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": false
+        },
+        {
+          "name": "scheduledEndsAt",
+          "required": false
+        },
+        {
+          "name": "scheduledStartsAt",
+          "required": false
+        },
+        {
+          "name": "startPolicy",
+          "required": false
+        },
+        {
+          "name": "supersedesTransitionUuid",
+          "required": false
+        },
+        {
+          "name": "type",
+          "required": true
         }
       ],
       "example": "examples/executeTimePlanCommand.json"
@@ -6897,6 +8857,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "expectedRevision",
+          "required": true
+        }
+      ],
       "example": "examples/publishTimePlan.json"
     },
     {
@@ -6927,6 +8893,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "note",
+          "required": false
+        },
+        {
+          "name": "quantities",
+          "required": false
+        }
+      ],
       "example": "examples/createUncertaintyModel.json"
     },
     {
@@ -6939,6 +8923,16 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "versionNumber",
           "required": false
         }
       ],
@@ -6957,6 +8951,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "note",
+          "required": false
+        },
+        {
+          "name": "quantities",
+          "required": true
+        }
+      ],
       "example": "examples/createUncertaintyModelVersion.json"
     },
     {
@@ -6966,6 +8970,20 @@
       "path": "/api/v1/admin/users",
       "sdk": "required",
       "operationId": "createAdminUser",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "roles",
+          "required": true
+        }
+      ],
       "example": "examples/createAdminUser.json"
     },
     {
@@ -6982,6 +9000,12 @@
         },
         {
           "name": "globalUser",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "reason",
           "required": false
         }
       ]
@@ -7002,6 +9026,12 @@
           "name": "globalUser",
           "required": false
         }
+      ],
+      "body": [
+        {
+          "name": "roles",
+          "required": false
+        }
       ]
     },
     {
@@ -7019,6 +9049,16 @@
       "path": "/api/v1/admin/users/{userUuid}/memberships",
       "sdk": "required",
       "operationId": "addAdminUserMembership",
+      "body": [
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "roles",
+          "required": true
+        }
+      ],
       "example": "examples/addAdminUserMembership.json"
     },
     {
@@ -7046,6 +9086,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": true
+        }
+      ],
+      "body": [
+        {
+          "name": "reason",
           "required": true
         }
       ],
@@ -7078,6 +9124,12 @@
           "required": true
         }
       ],
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
       "example": "examples/softDeleteAdminUser.json"
     },
     {
@@ -7091,6 +9143,12 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "observation",
+          "required": true
         }
       ],
       "example": "examples/correctWorkflowTimingObservation.json"
@@ -7108,6 +9166,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "observation",
+          "required": true
+        }
+      ],
       "example": "examples/appendWorkflowTimingObservation.json"
     },
     {
@@ -7121,6 +9185,12 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "observations",
+          "required": true
         }
       ],
       "example": "examples/appendWorkflowTimingObservations.json"
@@ -7147,6 +9217,16 @@
       "path": "/api/v1/app/profile",
       "sdk": "required",
       "operationId": "initializeCurrentAppProfile",
+      "body": [
+        {
+          "name": "address",
+          "required": false
+        },
+        {
+          "name": "values",
+          "required": false
+        }
+      ],
       "example": "examples/initializeCurrentAppProfile.json"
     },
     {
@@ -7171,6 +9251,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "companyName",
+          "required": true
+        },
+        {
+          "name": "slug",
+          "required": true
+        }
+      ],
       "example": "examples/createDataSpace.json"
     },
     {
@@ -7180,6 +9270,20 @@
       "path": "/api/v1/data-spaces/{slug}/campaign-email-drafts/preview",
       "sdk": "required",
       "operationId": "previewOwnedCampaignEmailDraft",
+      "body": [
+        {
+          "name": "ownerSubject",
+          "required": true
+        },
+        {
+          "name": "source",
+          "required": true
+        },
+        {
+          "name": "values",
+          "required": true
+        }
+      ],
       "example": "examples/previewOwnedCampaignEmailDraft.json"
     },
     {
@@ -7189,6 +9293,20 @@
       "path": "/api/v1/data-spaces/{slug}/campaign-email-revisions",
       "sdk": "required",
       "operationId": "publishOwnedCampaignEmailRevision",
+      "body": [
+        {
+          "name": "artifactJson",
+          "required": true
+        },
+        {
+          "name": "ownerSubject",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "required": true
+        }
+      ],
       "example": "examples/publishOwnedCampaignEmailRevision.json"
     },
     {
@@ -7198,6 +9316,16 @@
       "path": "/api/v1/data-spaces/{slug}/campaign-email-revisions/{revision}/preview",
       "sdk": "required",
       "operationId": "previewOwnedCampaignEmailRevision",
+      "body": [
+        {
+          "name": "ownerSubject",
+          "required": true
+        },
+        {
+          "name": "slots",
+          "required": true
+        }
+      ],
       "example": "examples/previewOwnedCampaignEmailRevision.json"
     },
     {
@@ -7228,6 +9356,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "producerSlug",
+          "required": true
+        },
+        {
+          "name": "ttlSeconds",
+          "required": true
+        }
+      ],
       "example": "examples/reserveProducerReservation.json"
     },
     {
@@ -7241,6 +9379,12 @@
         {
           "name": "parentCompanySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "claimedByClientId",
+          "required": true
         }
       ],
       "example": "examples/claimProducerReservation.json"
@@ -7267,6 +9411,16 @@
       "path": "/api/v1/domains",
       "sdk": "required",
       "operationId": "createCompanyDomain",
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "required": false
+        }
+      ],
       "example": "examples/createCompanyDomain.json"
     },
     {
@@ -7309,6 +9463,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "appEnvironmentId",
+          "required": false
+        },
+        {
+          "name": "format",
+          "required": true
+        }
+      ],
       "example": "examples/createErrorIssueExport.json"
     },
     {
@@ -7322,6 +9486,12 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "state",
+          "required": true
         }
       ],
       "example": "examples/updateErrorIssueState.json"
@@ -7339,6 +9509,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "artifactPath",
+          "required": true
+        },
+        {
+          "name": "content",
+          "required": true
+        },
+        {
+          "name": "releaseName",
+          "required": true
+        },
+        {
+          "name": "siteUuid",
+          "required": true
+        }
+      ],
       "example": "examples/uploadErrorSourceMap.json"
     },
     {
@@ -7347,7 +9535,38 @@
       "method": "POST",
       "path": "/api/v1/managed-audit/provision",
       "sdk": "required",
-      "operationId": "provisionManagedAuditProducer"
+      "operationId": "provisionManagedAuditProducer",
+      "body": [
+        {
+          "name": "allowedEnvironments",
+          "required": false
+        },
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "displayName",
+          "required": false
+        },
+        {
+          "name": "environment",
+          "required": false
+        },
+        {
+          "name": "producerSlug",
+          "required": true
+        },
+        {
+          "name": "scopeTemplate",
+          "required": false
+        },
+        {
+          "name": "scopes",
+          "required": false
+        }
+      ],
+      "example": "examples/provisionManagedAuditProducer.json"
     },
     {
       "id": "admin-api POST /api/v1/producer-provisioning",
@@ -7356,6 +9575,36 @@
       "path": "/api/v1/producer-provisioning",
       "sdk": "required",
       "operationId": "createProducer",
+      "body": [
+        {
+          "name": "allowedEnvironments",
+          "required": false
+        },
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "displayName",
+          "required": false
+        },
+        {
+          "name": "environment",
+          "required": false
+        },
+        {
+          "name": "producerSlug",
+          "required": true
+        },
+        {
+          "name": "scopeTemplate",
+          "required": false
+        },
+        {
+          "name": "scopes",
+          "required": false
+        }
+      ],
       "example": "examples/createProducer.json"
     },
     {
@@ -7374,6 +9623,20 @@
       "path": "/api/v1/protected-domains",
       "sdk": "required",
       "operationId": "addProtectedDomain",
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "staffReference",
+          "required": true
+        }
+      ],
       "example": "examples/addProtectedDomain.json"
     },
     {
@@ -7381,21 +9644,42 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/api/v1/public-status-pages/{key}/confirm-subscription",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "confirmStatusPageSubscription",
+      "body": [
+        {
+          "name": "token",
+          "required": true
+        }
+      ]
     },
     {
       "id": "admin-api POST /api/v1/public-status-pages/{key}/subscribe",
       "service": "admin-api",
       "method": "POST",
       "path": "/api/v1/public-status-pages/{key}/subscribe",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "subscribeToStatusPage",
+      "body": [
+        {
+          "name": "email",
+          "required": true
+        }
+      ]
     },
     {
       "id": "admin-api POST /api/v1/public-status-pages/{key}/unsubscribe",
       "service": "admin-api",
       "method": "POST",
       "path": "/api/v1/public-status-pages/{key}/unsubscribe",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "unsubscribeFromStatusPage",
+      "body": [
+        {
+          "name": "token",
+          "required": true
+        }
+      ]
     },
     {
       "id": "admin-api POST /api/v1/releases/commits",
@@ -7410,6 +9694,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "activeUntil",
+          "required": false
+        },
+        {
+          "name": "commitSha",
+          "required": true
+        },
+        {
+          "name": "releaseName",
+          "required": true
+        },
+        {
+          "name": "repository",
+          "required": true
+        }
+      ],
       "example": "examples/upsertReleaseCommit.json"
     },
     {
@@ -7417,21 +9719,44 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/api/v1/site-ai-owner/keys",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "addSiteAIOwnerKey",
+      "body": [
+        {
+          "name": "activeFrom",
+          "required": false
+        },
+        {
+          "name": "activeUntil",
+          "required": false
+        },
+        {
+          "name": "apiKey",
+          "required": true
+        },
+        {
+          "name": "provider",
+          "required": true
+        }
+      ],
+      "example": "examples/addSiteAIOwnerKey.json"
     },
     {
       "id": "admin-api POST /api/v1/site-ai-owner/keys/{keyUuid}/check",
       "service": "admin-api",
       "method": "POST",
       "path": "/api/v1/site-ai-owner/keys/{keyUuid}/check",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "checkSiteAIOwnerKey",
+      "example": "examples/checkSiteAIOwnerKey.json"
     },
     {
       "id": "admin-api POST /api/v1/site-ai-owner/redeem",
       "service": "admin-api",
       "method": "POST",
       "path": "/api/v1/site-ai-owner/redeem",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "redeemSiteAIOwnerHandoff"
     },
     {
       "id": "admin-api POST /api/v1/site-domains",
@@ -7446,6 +9771,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "addressKind",
+          "required": false
+        },
+        {
+          "name": "host",
+          "required": true
+        },
+        {
+          "name": "siteUuid",
+          "required": false
+        },
+        {
+          "name": "watch",
+          "required": false
+        }
+      ],
       "example": "examples/createSiteDomain.json"
     },
     {
@@ -7455,6 +9798,16 @@
       "path": "/api/v1/site-domains/ai-owner-handoffs",
       "sdk": "required",
       "operationId": "createSiteAIOwnerHandoff",
+      "body": [
+        {
+          "name": "ownerSubject",
+          "required": true
+        },
+        {
+          "name": "tenantSlug",
+          "required": true
+        }
+      ],
       "example": "examples/createSiteAIOwnerHandoff.json"
     },
     {
@@ -7464,6 +9817,24 @@
       "path": "/api/v1/site-domains/ai-settings/keys",
       "sdk": "required",
       "operationId": "addSiteAIKey",
+      "body": [
+        {
+          "name": "activeFrom",
+          "required": false
+        },
+        {
+          "name": "activeUntil",
+          "required": false
+        },
+        {
+          "name": "apiKey",
+          "required": true
+        },
+        {
+          "name": "provider",
+          "required": true
+        }
+      ],
       "example": "examples/addSiteAIKey.json"
     },
     {
@@ -7518,6 +9889,32 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "campaign",
+          "required": true
+        },
+        {
+          "name": "content",
+          "required": false
+        },
+        {
+          "name": "medium",
+          "required": true
+        },
+        {
+          "name": "source",
+          "required": true
+        },
+        {
+          "name": "term",
+          "required": false
+        },
+        {
+          "name": "url",
+          "required": true
+        }
+      ],
       "example": "examples/createSiteCampaignLink.json"
     },
     {
@@ -7546,6 +9943,32 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "periodEnd",
+          "required": true
+        },
+        {
+          "name": "periodStart",
+          "required": true
+        },
+        {
+          "name": "policyDomain",
+          "required": true
+        },
+        {
+          "name": "reportKey",
+          "required": true
+        },
+        {
+          "name": "reporter",
+          "required": true
+        },
+        {
+          "name": "sources",
+          "required": true
         }
       ],
       "example": "examples/addSiteDMARCReport.json"
@@ -7578,6 +10001,20 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "findingUuid",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "required": true
+        }
+      ],
       "example": "examples/dismissSiteFinding.json"
     },
     {
@@ -7591,6 +10028,16 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "schedule",
+          "required": true
         }
       ],
       "example": "examples/createSiteHeartbeat.json"
@@ -7638,6 +10085,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "urls",
+          "required": true
+        }
+      ],
       "example": "examples/submitSiteIndexNow.json"
     },
     {
@@ -7683,6 +10136,28 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "incidents",
+          "required": true
+        },
+        {
+          "name": "provider",
+          "required": true
+        },
+        {
+          "name": "reportKey",
+          "required": true
+        },
+        {
+          "name": "reportedAt",
+          "required": false
+        },
+        {
+          "name": "reportedDomains",
+          "required": false
+        }
+      ],
       "example": "examples/addSiteMailComplaint.json"
     },
     {
@@ -7696,6 +10171,24 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "metricDate",
+          "required": true
+        },
+        {
+          "name": "polledAt",
+          "required": true
+        },
+        {
+          "name": "spamRate",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": true
         }
       ],
       "example": "examples/addSiteMailPostmasterReading.json"
@@ -7713,6 +10206,20 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "endsAt",
+          "required": true
+        },
+        {
+          "name": "startsAt",
+          "required": true
+        },
+        {
+          "name": "windowUuid",
+          "required": true
+        }
+      ],
       "example": "examples/scheduleSiteMaintenance.json"
     },
     {
@@ -7722,6 +10229,24 @@
       "path": "/api/v1/site-domains/{domainUuid}/moves",
       "sdk": "required",
       "operationId": "startSiteDomainMove",
+      "body": [
+        {
+          "name": "direction",
+          "required": true
+        },
+        {
+          "name": "durationHours",
+          "required": false
+        },
+        {
+          "name": "expectedRecords",
+          "required": true
+        },
+        {
+          "name": "requiredMatches",
+          "required": false
+        }
+      ],
       "example": "examples/startSiteDomainMove.json"
     },
     {
@@ -7740,6 +10265,12 @@
       "path": "/api/v1/site-domains/{domainUuid}/moves/{moveUuid}/extend",
       "sdk": "required",
       "operationId": "extendSiteDomainMove",
+      "body": [
+        {
+          "name": "addHours",
+          "required": true
+        }
+      ],
       "example": "examples/extendSiteDomainMove.json"
     },
     {
@@ -7753,6 +10284,28 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "html",
+          "required": true
+        },
+        {
+          "name": "phrase",
+          "required": false
+        },
+        {
+          "name": "previousUrl",
+          "required": false
+        },
+        {
+          "name": "scope",
+          "required": false
+        },
+        {
+          "name": "url",
+          "required": true
         }
       ],
       "example": "examples/checkSitePage.json"
@@ -7770,6 +10323,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "url",
+          "required": true
+        }
+      ],
       "example": "examples/requestSitePageRecheck.json"
     },
     {
@@ -7783,6 +10342,12 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "networkLabel",
+          "required": true
         }
       ],
       "example": "examples/createPrivateUptime.json"
@@ -7830,6 +10395,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "country",
+          "required": false
+        },
+        {
+          "name": "device",
+          "required": false
+        },
+        {
+          "name": "keyword",
+          "required": true
+        },
+        {
+          "name": "notifyPosition",
+          "required": false
+        }
+      ],
       "example": "examples/trackSiteKeyword.json"
     },
     {
@@ -7842,6 +10425,16 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "expiresInDays",
+          "required": false
+        },
+        {
+          "name": "reportUuid",
           "required": false
         }
       ],
@@ -7860,6 +10453,20 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "robotsTxt",
+          "required": false
+        },
+        {
+          "name": "url",
+          "required": true
+        },
+        {
+          "name": "userAgent",
+          "required": true
+        }
+      ],
       "example": "examples/testSiteRobots.json"
     },
     {
@@ -7872,6 +10479,20 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "days",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "template",
           "required": false
         }
       ],
@@ -7888,6 +10509,12 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "url",
+          "required": true
         }
       ],
       "example": "examples/requestSiteSearchInspection.json"
@@ -7935,6 +10562,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "components",
+          "required": true
+        },
+        {
+          "name": "title",
+          "required": true
+        }
+      ],
       "example": "examples/previewSiteStatusPage.json"
     },
     {
@@ -7948,6 +10585,16 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "message",
+          "required": true
+        },
+        {
+          "name": "requestUuid",
+          "required": true
         }
       ],
       "example": "examples/postSiteStatusPageUpdate.json"
@@ -7995,6 +10642,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "first",
+          "required": true
+        },
+        {
+          "name": "second",
+          "required": true
+        }
+      ],
       "example": "examples/compareSiteWording.json"
     },
     {
@@ -8002,14 +10659,49 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/api/v1/site-heartbeat-reports/{companySlug}/{monitorUuid}",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "reportSiteHeartbeat",
+      "body": [
+        {
+          "name": "outcome",
+          "required": true
+        },
+        {
+          "name": "scheduledFor",
+          "required": true
+        }
+      ],
+      "example": "examples/reportSiteHeartbeat.json"
     },
     {
       "id": "admin-api POST /api/v1/site-private-uptime-reports/{companySlug}/{monitorUuid}",
       "service": "admin-api",
       "method": "POST",
       "path": "/api/v1/site-private-uptime-reports/{companySlug}/{monitorUuid}",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "reportPrivateUptime",
+      "body": [
+        {
+          "name": "failure",
+          "required": false
+        },
+        {
+          "name": "observedAt",
+          "required": true
+        },
+        {
+          "name": "reportUuid",
+          "required": true
+        },
+        {
+          "name": "responseMs",
+          "required": true
+        },
+        {
+          "name": "statusCode",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api POST /api/v1/sites/{siteUuid}/mobile-error-keys",
@@ -8021,6 +10713,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "name",
           "required": false
         }
       ],
@@ -8036,6 +10734,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "overlapHours",
           "required": false
         }
       ],
@@ -8400,7 +11104,13 @@
       "method": "PUT",
       "path": "/api/v1/account/help/tickets/{ticketUuid}/read",
       "sdk": "required",
-      "operationId": "markAccountHelpTicketRead"
+      "operationId": "markAccountHelpTicketRead",
+      "body": [
+        {
+          "name": "lastReadSequence",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api PUT /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/account-webhooks",
@@ -8409,6 +11119,20 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/account-webhooks",
       "sdk": "required",
       "operationId": "upsertAuthProjectAccountWebhook",
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "endpointUrl",
+          "required": true
+        },
+        {
+          "name": "eventTypes",
+          "required": true
+        }
+      ],
       "example": "examples/upsertAuthProjectAccountWebhook.json"
     },
     {
@@ -8418,6 +11142,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/domain",
       "sdk": "required",
       "operationId": "bindAuthProjectDomain",
+      "body": [
+        {
+          "name": "host",
+          "required": true
+        }
+      ],
       "example": "examples/bindAuthProjectDomain.json"
     },
     {
@@ -8427,6 +11157,24 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/domain/image-override",
       "sdk": "required",
       "operationId": "setAuthProjectDomainImageOverride",
+      "body": [
+        {
+          "name": "component",
+          "required": true
+        },
+        {
+          "name": "expiresAt",
+          "required": true
+        },
+        {
+          "name": "imageDigest",
+          "required": true
+        },
+        {
+          "name": "incidentReference",
+          "required": true
+        }
+      ],
       "example": "examples/setAuthProjectDomainImageOverride.json"
     },
     {
@@ -8436,6 +11184,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/memberships/{membershipId}/roles",
       "sdk": "required",
       "operationId": "setAuthProjectMembershipRoles",
+      "body": [
+        {
+          "name": "roles",
+          "required": true
+        }
+      ],
       "example": "examples/setAuthProjectMembershipRoles.json"
     },
     {
@@ -8445,6 +11199,20 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions/{permissionSlug}",
       "sdk": "required",
       "operationId": "upsertAuthProjectPermission",
+      "body": [
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "permissionGroup",
+          "required": true
+        }
+      ],
       "example": "examples/upsertAuthProjectPermission.json"
     },
     {
@@ -8454,6 +11222,16 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/roles/{roleId}",
       "sdk": "required",
       "operationId": "updateAuthProjectRole",
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "permissions",
+          "required": false
+        }
+      ],
       "example": "examples/updateAuthProjectRole.json"
     },
     {
@@ -8469,6 +11247,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "groups",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "permissions",
+          "required": false
+        }
+      ],
       "example": "examples/updateCompanyRole.json"
     },
     {
@@ -8478,6 +11274,40 @@
       "path": "/api/v1/admin/email-relay/{tenantSlug}",
       "sdk": "required",
       "operationId": "upsertEmailRelay",
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "fromAddress",
+          "required": true
+        },
+        {
+          "name": "fromDisplayName",
+          "required": false
+        },
+        {
+          "name": "host",
+          "required": true
+        },
+        {
+          "name": "password",
+          "required": true
+        },
+        {
+          "name": "port",
+          "required": true
+        },
+        {
+          "name": "tlsMode",
+          "required": true
+        },
+        {
+          "name": "username",
+          "required": true
+        }
+      ],
       "example": "examples/upsertEmailRelay.json"
     },
     {
@@ -8490,6 +11320,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "memberUuids",
           "required": false
         }
       ],
@@ -8508,6 +11344,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        }
+      ],
       "example": "examples/setEnvironmentErrorMessageCapture.json"
     },
     {
@@ -8520,6 +11362,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "enabled",
           "required": false
         }
       ],
@@ -8537,6 +11385,20 @@
           "name": "companySlug",
           "required": false
         }
+      ],
+      "body": [
+        {
+          "name": "definitionUuid",
+          "required": true
+        },
+        {
+          "name": "fieldPath",
+          "required": true
+        },
+        {
+          "name": "valueUuid",
+          "required": true
+        }
       ]
     },
     {
@@ -8550,6 +11412,12 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "valueUuid",
+          "required": true
         }
       ]
     },
@@ -8566,6 +11434,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "allowSupportAutomation",
+          "required": false
+        },
+        {
+          "name": "areas",
+          "required": false
+        }
+      ],
       "example": "examples/updateMachineAccess.json"
     },
     {
@@ -8575,6 +11453,12 @@
       "path": "/api/v1/admin/machine-access/clients/{clientId}",
       "sdk": "required",
       "operationId": "updateMachineAccessOverride",
+      "body": [
+        {
+          "name": "areas",
+          "required": true
+        }
+      ],
       "example": "examples/updateMachineAccessOverride.json"
     },
     {
@@ -8584,6 +11468,20 @@
       "path": "/api/v1/admin/oauth-clients/{clientId}/roles",
       "sdk": "required",
       "operationId": "setOAuthClientRoles",
+      "body": [
+        {
+          "name": "capabilities",
+          "required": false
+        },
+        {
+          "name": "permissions",
+          "required": false
+        },
+        {
+          "name": "roles",
+          "required": true
+        }
+      ],
       "example": "examples/setOAuthClientRoles.json"
     },
     {
@@ -8593,6 +11491,24 @@
       "path": "/api/v1/admin/privacy/rules",
       "sdk": "required",
       "operationId": "replacePrivacyRules",
+      "body": [
+        {
+          "name": "applyMode",
+          "required": false
+        },
+        {
+          "name": "companySlug",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "required": false
+        }
+      ],
       "example": "examples/replacePrivacyRules.json"
     },
     {
@@ -8602,6 +11518,16 @@
       "path": "/api/v1/admin/reporting-packs/drafts/{draftId}",
       "sdk": "required",
       "operationId": "updateReportingPackDraft",
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        },
+        {
+          "name": "expectedRevision",
+          "required": true
+        }
+      ],
       "example": "examples/updateReportingPackDraft.json"
     },
     {
@@ -8611,6 +11537,44 @@
       "path": "/api/v1/admin/retention/policies/{tenantSlug}",
       "sdk": "required",
       "operationId": "upsertRetentionPolicy",
+      "body": [
+        {
+          "name": "effectiveAt",
+          "required": false
+        },
+        {
+          "name": "expiresAt",
+          "required": false
+        },
+        {
+          "name": "legalHold",
+          "required": false
+        },
+        {
+          "name": "legalHoldReference",
+          "required": false
+        },
+        {
+          "name": "legalHoldUntil",
+          "required": false
+        },
+        {
+          "name": "maxAgeSeconds",
+          "required": true
+        },
+        {
+          "name": "precedence",
+          "required": false
+        },
+        {
+          "name": "retentionClass",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "required": true
+        }
+      ],
       "example": "examples/upsertRetentionPolicy.json"
     },
     {
@@ -8620,6 +11584,16 @@
       "path": "/api/v1/admin/sdk-usage/deprecations/{sdk}/{versionScope}",
       "sdk": "required",
       "operationId": "markSDKVersionDeprecated",
+      "body": [
+        {
+          "name": "note",
+          "required": false
+        },
+        {
+          "name": "recommendedVersion",
+          "required": false
+        }
+      ],
       "example": "examples/markSDKVersionDeprecated.json"
     },
     {
@@ -8638,6 +11612,32 @@
       "path": "/api/v1/admin/tenant-manifest/{tenantSlug}",
       "sdk": "required",
       "operationId": "applyTenantManifest",
+      "body": [
+        {
+          "name": "eventTypeConfigs",
+          "required": false
+        },
+        {
+          "name": "oauthClients",
+          "required": false
+        },
+        {
+          "name": "privacy",
+          "required": false
+        },
+        {
+          "name": "reportingPacks",
+          "required": false
+        },
+        {
+          "name": "retention",
+          "required": false
+        },
+        {
+          "name": "schemas",
+          "required": false
+        }
+      ],
       "example": "examples/applyTenantManifest.json"
     },
     {
@@ -8647,6 +11647,20 @@
       "path": "/api/v1/admin/tenants/{slug}/data-space-entitlement",
       "sdk": "required",
       "operationId": "updateDataSpaceEntitlement",
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "maxActiveDataSpaces",
+          "required": false
+        },
+        {
+          "name": "maxActiveProducersPerDataSpace",
+          "required": false
+        }
+      ],
       "example": "examples/updateDataSpaceEntitlement.json"
     },
     {
@@ -8656,6 +11670,24 @@
       "path": "/api/v1/admin/tenants/{slug}/storage-limit",
       "sdk": "required",
       "operationId": "updateStorageLimit",
+      "body": [
+        {
+          "name": "hardLimitEnabled",
+          "required": false
+        },
+        {
+          "name": "includedStorageBytes",
+          "required": false
+        },
+        {
+          "name": "purchasedStorageBytes",
+          "required": false
+        },
+        {
+          "name": "warnPercent",
+          "required": true
+        }
+      ],
       "example": "examples/updateStorageLimit.json"
     },
     {
@@ -8671,6 +11703,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "roles",
+          "required": true
+        }
+      ],
       "example": "examples/updateAdminUser.json"
     },
     {
@@ -8684,6 +11722,40 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "allowOverlap",
+          "required": false
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "dimensions",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "predictionVersionUuid",
+          "required": false
+        },
+        {
+          "name": "retired",
+          "required": false
+        },
+        {
+          "name": "steps",
+          "required": true
+        },
+        {
+          "name": "workflowKey",
+          "required": true
         }
       ],
       "example": "examples/reconcileWorkflowTimingDefinition.json"
@@ -8710,6 +11782,20 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "channel",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "memberUuids",
+          "required": false
+        }
+      ],
       "example": "examples/putNotificationDestination.json"
     },
     {
@@ -8719,6 +11805,12 @@
       "path": "/api/v1/producer-provisioning/{clientId}/signing-keys",
       "sdk": "required",
       "operationId": "setProducerSigningKeys",
+      "body": [
+        {
+          "name": "publicKeys",
+          "required": true
+        }
+      ],
       "example": "examples/setProducerSigningKeys.json"
     },
     {
@@ -8726,14 +11818,42 @@
       "service": "admin-api",
       "method": "PUT",
       "path": "/api/v1/site-ai-owner/consent",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "setSiteAIOwnerConsent",
+      "body": [
+        {
+          "name": "action",
+          "required": true
+        },
+        {
+          "name": "termsVersion",
+          "required": false
+        }
+      ],
+      "example": "examples/setSiteAIOwnerConsent.json"
     },
     {
       "id": "admin-api PUT /api/v1/site-ai-owner/settings",
       "service": "admin-api",
       "method": "PUT",
       "path": "/api/v1/site-ai-owner/settings",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "setSiteAIOwnerSettings",
+      "body": [
+        {
+          "name": "aiMode",
+          "required": true
+        },
+        {
+          "name": "aiProvider",
+          "required": false
+        },
+        {
+          "name": "monthlyCapUsdMicros",
+          "required": false
+        }
+      ],
+      "example": "examples/setSiteAIOwnerSettings.json"
     },
     {
       "id": "admin-api PUT /api/v1/site-domains/ai-settings",
@@ -8742,6 +11862,20 @@
       "path": "/api/v1/site-domains/ai-settings",
       "sdk": "required",
       "operationId": "setSiteAISettings",
+      "body": [
+        {
+          "name": "aiMode",
+          "required": true
+        },
+        {
+          "name": "aiProvider",
+          "required": false
+        },
+        {
+          "name": "monthlyCapUsdMicros",
+          "required": false
+        }
+      ],
       "example": "examples/setSiteAISettings.json"
     },
     {
@@ -8751,6 +11885,16 @@
       "path": "/api/v1/site-domains/ai-settings/consent",
       "sdk": "required",
       "operationId": "setSiteAIConsent",
+      "body": [
+        {
+          "name": "action",
+          "required": true
+        },
+        {
+          "name": "termsVersion",
+          "required": false
+        }
+      ],
       "example": "examples/setSiteAIConsent.json"
     },
     {
@@ -8767,6 +11911,12 @@
         },
         {
           "name": "siteUuid",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "memberUuids",
           "required": false
         }
       ],
@@ -8789,6 +11939,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "keywords",
+          "required": true
+        },
+        {
+          "name": "marketSampleEnabled",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "seedTerm",
+          "required": false
+        }
+      ],
       "example": "examples/saveSiteKeywordList.json"
     },
     {
@@ -8808,6 +11976,24 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "brandNames",
+          "required": false
+        },
+        {
+          "name": "competitorDomains",
+          "required": false
+        },
+        {
+          "name": "hackerNewsEnabled",
+          "required": false
+        },
+        {
+          "name": "markets",
+          "required": false
+        }
+      ],
       "example": "examples/setSiteProjectContext.json"
     },
     {
@@ -8820,6 +12006,16 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "joined",
+          "required": true
+        },
+        {
+          "name": "termsVersion",
           "required": false
         }
       ],
@@ -8838,6 +12034,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "propertyId",
+          "required": true
+        }
+      ],
       "example": "examples/connectSiteAnalytics.json"
     },
     {
@@ -8847,6 +12049,16 @@
       "path": "/api/v1/site-domains/{domainUuid}/browser-collector",
       "sdk": "required",
       "operationId": "convergeSiteBrowserCollector",
+      "body": [
+        {
+          "name": "environment",
+          "required": false
+        },
+        {
+          "name": "mode",
+          "required": true
+        }
+      ],
       "example": "examples/convergeSiteBrowserCollector.json"
     },
     {
@@ -8860,6 +12072,16 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "httpExpectations",
+          "required": false
+        },
+        {
+          "name": "mode",
+          "required": true
         }
       ],
       "example": "examples/setSiteCheckMode.json"
@@ -8877,6 +12099,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "expectations",
+          "required": false
+        }
+      ],
       "example": "examples/setSiteDNSExpectations.json"
     },
     {
@@ -8890,6 +12118,16 @@
         {
           "name": "companySlug",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "findings",
+          "required": true
+        },
+        {
+          "name": "reporter",
+          "required": true
         }
       ],
       "example": "examples/syncSiteExternalFindings.json"
@@ -8922,6 +12160,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "urls",
+          "required": false
+        }
+      ],
       "example": "examples/setSiteLighthousePages.json"
     },
     {
@@ -8934,6 +12178,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "senders",
           "required": false
         }
       ],
@@ -8952,6 +12202,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "probes",
+          "required": false
+        }
+      ],
       "example": "examples/setSiteProbes.json"
     },
     {
@@ -8964,6 +12220,16 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "notifyPosition",
+          "required": false
+        },
+        {
+          "name": "paused",
           "required": false
         }
       ],
@@ -8982,6 +12248,20 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "days",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "template",
+          "required": false
+        }
+      ],
       "example": "examples/replaceSavedSiteReport.json"
     },
     {
@@ -8997,6 +12277,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "apiKey",
+          "required": false
+        },
+        {
+          "name": "property",
+          "required": true
+        }
+      ],
       "example": "examples/connectSiteSearch.json"
     },
     {
@@ -9009,6 +12299,16 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "addressKind",
+          "required": false
+        },
+        {
+          "name": "watch",
           "required": false
         }
       ],
@@ -9027,6 +12327,16 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "components",
+          "required": true
+        },
+        {
+          "name": "title",
+          "required": true
+        }
+      ],
       "example": "examples/publishSiteStatusPage.json"
     },
     {
@@ -9039,6 +12349,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "environmentId",
           "required": false
         }
       ],
@@ -9057,6 +12373,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        }
+      ],
       "example": "examples/setSiteErrorMessageCapture.json"
     },
     {
@@ -9072,6 +12394,12 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        }
+      ],
       "example": "examples/setSiteMobileErrorIntakeEnabled.json"
     },
     {
@@ -9084,6 +12412,12 @@
       "query": [
         {
           "name": "companySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "enabled",
           "required": false
         }
       ],
@@ -9414,6 +12748,16 @@
       "path": "/api/v1/telemetry/dependencies",
       "sdk": "required",
       "operationId": "getTelemetryDependencies",
+      "query": [
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": false
+        }
+      ],
       "example": "examples/getTelemetryDependencies.json"
     },
     {
@@ -9442,6 +12786,20 @@
       "path": "/api/v1/telemetry/health",
       "sdk": "required",
       "operationId": "getTelemetryRuntimeHealth",
+      "query": [
+        {
+          "name": "service",
+          "required": false
+        },
+        {
+          "name": "route",
+          "required": false
+        },
+        {
+          "name": "windowHours",
+          "required": false
+        }
+      ],
       "example": "examples/getTelemetryRuntimeHealth.json"
     },
     {
@@ -9469,6 +12827,44 @@
       "path": "/api/v1/analytics/query",
       "sdk": "required",
       "operationId": "queryAnalyticsEvents",
+      "body": [
+        {
+          "name": "date",
+          "required": true
+        },
+        {
+          "name": "eventType",
+          "required": false
+        },
+        {
+          "name": "labelFilters",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "resource",
+          "required": false
+        },
+        {
+          "name": "service",
+          "required": false
+        },
+        {
+          "name": "severity",
+          "required": false
+        },
+        {
+          "name": "source",
+          "required": false
+        },
+        {
+          "name": "subClient",
+          "required": false
+        }
+      ],
       "example": "examples/queryAnalyticsEvents.json"
     },
     {
@@ -9478,6 +12874,52 @@
       "path": "/api/v1/analytics/query-range",
       "sdk": "required",
       "operationId": "queryAnalyticsEventRange",
+      "body": [
+        {
+          "name": "eventType",
+          "required": false
+        },
+        {
+          "name": "from",
+          "required": true
+        },
+        {
+          "name": "groupBy",
+          "required": false
+        },
+        {
+          "name": "labelFilters",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "resource",
+          "required": false
+        },
+        {
+          "name": "service",
+          "required": false
+        },
+        {
+          "name": "severity",
+          "required": false
+        },
+        {
+          "name": "source",
+          "required": false
+        },
+        {
+          "name": "subClient",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": true
+        }
+      ],
       "example": "examples/queryAnalyticsEventRange.json"
     },
     {
@@ -9487,6 +12929,16 @@
       "path": "/api/v1/measurement/projects/{projectUuid}/decisions/{decisionUuid}/simulation-runs",
       "sdk": "required",
       "operationId": "createMeasurementSimulationRun",
+      "body": [
+        {
+          "name": "sampleCount",
+          "required": false
+        },
+        {
+          "name": "seed",
+          "required": false
+        }
+      ],
       "example": "examples/createMeasurementSimulationRun.json"
     },
     {
@@ -9496,6 +12948,24 @@
       "path": "/api/v1/measurement/projects/{projectUuid}/forecast-runs",
       "sdk": "required",
       "operationId": "createMeasurementForecastRun",
+      "body": [
+        {
+          "name": "forecastFrom",
+          "required": false
+        },
+        {
+          "name": "method",
+          "required": false
+        },
+        {
+          "name": "sampleCount",
+          "required": false
+        },
+        {
+          "name": "seed",
+          "required": false
+        }
+      ],
       "example": "examples/createMeasurementForecastRun.json"
     },
     {
@@ -9505,6 +12975,28 @@
       "path": "/api/v1/measurement/uncertainty-models/{modelUuid}/runs",
       "sdk": "required",
       "operationId": "createUncertaintyModelRun",
+      "body": [
+        {
+          "name": "decision",
+          "required": false
+        },
+        {
+          "name": "sampleCount",
+          "required": false
+        },
+        {
+          "name": "seed",
+          "required": true
+        },
+        {
+          "name": "sensitivityOutput",
+          "required": false
+        },
+        {
+          "name": "versionNumber",
+          "required": false
+        }
+      ],
       "example": "examples/createUncertaintyModelRun.json"
     },
     {
@@ -9514,6 +13006,16 @@
       "path": "/api/v1/reporting/dashboard-data-generations",
       "sdk": "required",
       "operationId": "createDashboardDataGeneration",
+      "body": [
+        {
+          "name": "dashboardKey",
+          "required": true
+        },
+        {
+          "name": "parameters",
+          "required": true
+        }
+      ],
       "example": "examples/createDashboardDataGeneration.json"
     },
     {
@@ -9523,6 +13025,20 @@
       "path": "/api/v1/reporting/draft-preview",
       "sdk": "required",
       "operationId": "previewReportingDraft",
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        },
+        {
+          "name": "query",
+          "required": true
+        },
+        {
+          "name": "tenantSlug",
+          "required": true
+        }
+      ],
       "example": "examples/previewReportingDraft.json"
     },
     {
@@ -9532,6 +13048,24 @@
       "path": "/api/v1/reporting/exports",
       "sdk": "required",
       "operationId": "createReportExport",
+      "body": [
+        {
+          "name": "dashboardKey",
+          "required": true
+        },
+        {
+          "name": "formats",
+          "required": true
+        },
+        {
+          "name": "idempotencyKey",
+          "required": false
+        },
+        {
+          "name": "parameters",
+          "required": true
+        }
+      ],
       "example": "examples/createReportExport.json"
     },
     {
@@ -9541,6 +13075,20 @@
       "path": "/api/v1/reporting/exports/completed-run",
       "sdk": "required",
       "operationId": "createCompletedRunExport",
+      "body": [
+        {
+          "name": "formats",
+          "required": true
+        },
+        {
+          "name": "idempotencyKey",
+          "required": false
+        },
+        {
+          "name": "source",
+          "required": true
+        }
+      ],
       "example": "examples/createCompletedRunExport.json"
     },
     {
@@ -9550,6 +13098,12 @@
       "path": "/api/v1/reporting/exports/{exportID}/cancel",
       "sdk": "required",
       "operationId": "cancelReportExport",
+      "body": [
+        {
+          "name": "reason",
+          "required": false
+        }
+      ],
       "example": "examples/cancelReportExport.json"
     },
     {
@@ -9559,6 +13113,28 @@
       "path": "/api/v1/reporting/insights/subject",
       "sdk": "required",
       "operationId": "querySubjectInsight",
+      "body": [
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "rangeDays",
+          "required": false
+        },
+        {
+          "name": "subject",
+          "required": true
+        },
+        {
+          "name": "template",
+          "required": true
+        },
+        {
+          "name": "to",
+          "required": false
+        }
+      ],
       "example": "examples/querySubjectInsight.json"
     },
     {
@@ -9568,6 +13144,56 @@
       "path": "/api/v1/reporting/outputs/{outputUuid}/query",
       "sdk": "required",
       "operationId": "queryPreparedDataOutput",
+      "body": [
+        {
+          "name": "comparison",
+          "required": false
+        },
+        {
+          "name": "countOnly",
+          "required": false
+        },
+        {
+          "name": "dashboardKey",
+          "required": false
+        },
+        {
+          "name": "dimensions",
+          "required": false
+        },
+        {
+          "name": "filters",
+          "required": false
+        },
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "maxRows",
+          "required": false
+        },
+        {
+          "name": "metrics",
+          "required": true
+        },
+        {
+          "name": "rangeDays",
+          "required": false
+        },
+        {
+          "name": "template",
+          "required": true
+        },
+        {
+          "name": "to",
+          "required": false
+        },
+        {
+          "name": "widgetKey",
+          "required": false
+        }
+      ],
       "example": "examples/queryPreparedDataOutput.json"
     },
     {
@@ -9577,6 +13203,56 @@
       "path": "/api/v1/reporting/query",
       "sdk": "required",
       "operationId": "queryReporting",
+      "body": [
+        {
+          "name": "comparison",
+          "required": false
+        },
+        {
+          "name": "countOnly",
+          "required": false
+        },
+        {
+          "name": "dashboardKey",
+          "required": false
+        },
+        {
+          "name": "dimensions",
+          "required": false
+        },
+        {
+          "name": "filters",
+          "required": false
+        },
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "maxRows",
+          "required": false
+        },
+        {
+          "name": "metrics",
+          "required": true
+        },
+        {
+          "name": "rangeDays",
+          "required": false
+        },
+        {
+          "name": "template",
+          "required": true
+        },
+        {
+          "name": "to",
+          "required": false
+        },
+        {
+          "name": "widgetKey",
+          "required": false
+        }
+      ],
       "example": "examples/queryReporting.json"
     },
     {
@@ -9586,6 +13262,36 @@
       "path": "/api/v1/telemetry/incidents",
       "sdk": "required",
       "operationId": "getTelemetryIncidentContext",
+      "body": [
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "issueUuid",
+          "required": false
+        },
+        {
+          "name": "route",
+          "required": false
+        },
+        {
+          "name": "service",
+          "required": false
+        },
+        {
+          "name": "siteUuid",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": false
+        },
+        {
+          "name": "traceId",
+          "required": false
+        }
+      ],
       "example": "examples/getTelemetryIncidentContext.json"
     },
     {
@@ -9595,6 +13301,28 @@
       "path": "/api/v1/telemetry/logs/context",
       "sdk": "required",
       "operationId": "getTelemetryLogContext",
+      "body": [
+        {
+          "name": "anchor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "serviceName",
+          "required": false
+        },
+        {
+          "name": "traceId",
+          "required": false
+        },
+        {
+          "name": "window",
+          "required": false
+        }
+      ],
       "example": "examples/getTelemetryLogContext.json"
     },
     {
@@ -9604,6 +13332,44 @@
       "path": "/api/v1/telemetry/logs/search",
       "sdk": "required",
       "operationId": "searchTelemetryLogs",
+      "body": [
+        {
+          "name": "contains",
+          "required": false
+        },
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "route",
+          "required": false
+        },
+        {
+          "name": "serviceName",
+          "required": false
+        },
+        {
+          "name": "severity",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": false
+        },
+        {
+          "name": "traceId",
+          "required": false
+        }
+      ],
       "example": "examples/searchTelemetryLogs.json"
     },
     {
@@ -9613,6 +13379,32 @@
       "path": "/api/v1/telemetry/saved-queries",
       "sdk": "required",
       "operationId": "upsertTelemetrySavedQuery",
+      "body": [
+        {
+          "name": "createdAt",
+          "required": false
+        },
+        {
+          "name": "filter",
+          "required": false
+        },
+        {
+          "name": "queryName",
+          "required": true
+        },
+        {
+          "name": "queryUuid",
+          "required": false
+        },
+        {
+          "name": "signalKind",
+          "required": true
+        },
+        {
+          "name": "updatedAt",
+          "required": false
+        }
+      ],
       "example": "examples/upsertTelemetrySavedQuery.json"
     },
     {
@@ -9622,6 +13414,40 @@
       "path": "/api/v1/telemetry/traces/search",
       "sdk": "required",
       "operationId": "searchTelemetryTraces",
+      "body": [
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "errorsOnly",
+          "required": false
+        },
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "httpRoute",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "minDurationMs",
+          "required": false
+        },
+        {
+          "name": "serviceName",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": false
+        }
+      ],
       "example": "examples/searchTelemetryTraces.json"
     },
     {
@@ -9800,21 +13626,27 @@
       "service": "app-delivery",
       "method": "GET",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "listAppHostingOrgDatabases",
+      "example": "examples/listAppHostingOrgDatabases.json"
     },
     {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrations/{migrationUuid}",
       "service": "app-delivery",
       "method": "GET",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrations/{migrationUuid}",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "getAppHostingFleetMigration",
+      "example": "examples/getAppHostingFleetMigration.json"
     },
     {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}",
       "service": "app-delivery",
       "method": "GET",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "getAppHostingOrgDatabase",
+      "example": "examples/getAppHostingOrgDatabase.json"
     },
     {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/resources",
@@ -9891,6 +13723,20 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/bucket/restore",
       "sdk": "required",
       "operationId": "restoreAppHostingBucketObject",
+      "body": [
+        {
+          "name": "confirm",
+          "required": true
+        },
+        {
+          "name": "key",
+          "required": true
+        },
+        {
+          "name": "versionId",
+          "required": true
+        }
+      ],
       "example": "examples/restoreAppHostingBucketObject.json"
     },
     {
@@ -9909,6 +13755,12 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-exports",
       "sdk": "required",
       "operationId": "requestAppHostingDatabaseExport",
+      "body": [
+        {
+          "name": "sourceId",
+          "required": false
+        }
+      ],
       "example": "examples/requestAppHostingDatabaseExport.json"
     },
     {
@@ -9927,6 +13779,16 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-restores",
       "sdk": "required",
       "operationId": "requestAppHostingDatabaseRestore",
+      "body": [
+        {
+          "name": "confirm",
+          "required": true
+        },
+        {
+          "name": "exportId",
+          "required": true
+        }
+      ],
       "example": "examples/requestAppHostingDatabaseRestore.json"
     },
     {
@@ -9945,6 +13807,16 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/domains",
       "sdk": "required",
       "operationId": "addAppHostingDomain",
+      "body": [
+        {
+          "name": "hostname",
+          "required": true
+        },
+        {
+          "name": "target",
+          "required": true
+        }
+      ],
       "example": "examples/addAppHostingDomain.json"
     },
     {
@@ -9972,6 +13844,20 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/callback",
       "sdk": "required",
       "operationId": "completeAppHostingGitHub",
+      "body": [
+        {
+          "name": "code",
+          "required": true
+        },
+        {
+          "name": "installationId",
+          "required": false
+        },
+        {
+          "name": "state",
+          "required": true
+        }
+      ],
       "example": "examples/completeAppHostingGitHub.json"
     },
     {
@@ -9990,6 +13876,16 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/github/repository",
       "sdk": "required",
       "operationId": "selectAppHostingRepository",
+      "body": [
+        {
+          "name": "installationId",
+          "required": true
+        },
+        {
+          "name": "repositoryId",
+          "required": true
+        }
+      ],
       "example": "examples/selectAppHostingRepository.json"
     },
     {
@@ -9997,35 +13893,77 @@
       "service": "app-delivery",
       "method": "POST",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "ensureAppHostingOrgDatabase",
+      "body": [
+        {
+          "name": "organisationUuid",
+          "required": true
+        }
+      ],
+      "example": "examples/ensureAppHostingOrgDatabase.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrate",
       "service": "app-delivery",
       "method": "POST",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrate",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "startAppHostingFleetMigration",
+      "body": [
+        {
+          "name": "releaseVersion",
+          "required": false
+        }
+      ],
+      "example": "examples/startAppHostingFleetMigration.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrations/{migrationUuid}/retry",
       "service": "app-delivery",
       "method": "POST",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/migrations/{migrationUuid}/retry",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "retryAppHostingFleetMigration",
+      "example": "examples/retryAppHostingFleetMigration.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}/restore",
       "service": "app-delivery",
       "method": "POST",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}/restore",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "restoreAppHostingOrgDatabase",
+      "body": [
+        {
+          "name": "confirm",
+          "required": true
+        },
+        {
+          "name": "recoveryTargetTime",
+          "required": false
+        }
+      ],
+      "example": "examples/restoreAppHostingOrgDatabase.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}/retire",
       "service": "app-delivery",
       "method": "POST",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/org-databases/{organisationUuid}/retire",
-      "sdk": "required"
+      "sdk": "required",
+      "operationId": "retireAppHostingOrgDatabase",
+      "body": [
+        {
+          "name": "confirm",
+          "required": true
+        },
+        {
+          "name": "retainDays",
+          "required": false
+        }
+      ],
+      "example": "examples/retireAppHostingOrgDatabase.json"
     },
     {
       "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/schedules/{key}/pause",
@@ -10107,6 +14045,12 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environment-limit",
       "sdk": "required",
       "operationId": "setAppHostingEnvironmentLimit",
+      "body": [
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
       "example": "examples/setAppHostingEnvironmentLimit.json"
     },
     {
@@ -10116,6 +14060,24 @@
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/declaration",
       "sdk": "required",
       "operationId": "declareAppHosting",
+      "body": [
+        {
+          "name": "bucket",
+          "required": false
+        },
+        {
+          "name": "database",
+          "required": false
+        },
+        {
+          "name": "server",
+          "required": true
+        },
+        {
+          "name": "storage",
+          "required": false
+        }
+      ],
       "example": "examples/declareAppHosting.json"
     },
     {
@@ -10124,7 +14086,13 @@
       "method": "PUT",
       "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/secrets/{name}",
       "sdk": "required",
-      "operationId": "setAppHostingSecret"
+      "operationId": "setAppHostingSecret",
+      "body": [
+        {
+          "name": "value",
+          "required": true
+        }
+      ]
     },
     {
       "id": "billing DELETE /api/v1/billing/merchant",
@@ -10801,6 +14769,28 @@
       "path": "/api/v1/files/environments/{envId}/buckets",
       "sdk": "required",
       "operationId": "createEnvironmentBucket",
+      "body": [
+        {
+          "name": "encryption",
+          "required": false
+        },
+        {
+          "name": "maximumBytes",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "noncurrentRetentionDays",
+          "required": false
+        },
+        {
+          "name": "versioning",
+          "required": false
+        }
+      ],
       "example": "examples/createEnvironmentBucket.json"
     },
     {
@@ -10819,6 +14809,20 @@
       "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}/restore",
       "sdk": "required",
       "operationId": "restoreEnvironmentBucketObject",
+      "body": [
+        {
+          "name": "confirm",
+          "required": true
+        },
+        {
+          "name": "key",
+          "required": true
+        },
+        {
+          "name": "versionId",
+          "required": true
+        }
+      ],
       "example": "examples/restoreEnvironmentBucketObject.json"
     },
     {
@@ -10851,6 +14855,12 @@
       "path": "/api/v1/files/organisations/{orgId}/files/lookup-idempotency",
       "sdk": "required",
       "operationId": "lookupOrganisationFileIdempotencyKeys",
+      "body": [
+        {
+          "name": "keys",
+          "required": true
+        }
+      ],
       "example": "examples/lookupOrganisationFileIdempotencyKeys.json"
     },
     {
@@ -10860,6 +14870,16 @@
       "path": "/api/v1/files/organisations/{orgId}/files/{fileId}/grants",
       "sdk": "required",
       "operationId": "createFileDownloadGrant",
+      "body": [
+        {
+          "name": "disposition",
+          "required": true
+        },
+        {
+          "name": "ttlSeconds",
+          "required": true
+        }
+      ],
       "example": "examples/createFileDownloadGrant.json"
     },
     {
@@ -10885,6 +14905,16 @@
       "path": "/api/v1/files/environments/{envId}/buckets/{bucketId}/versioning",
       "sdk": "required",
       "operationId": "updateEnvironmentBucketVersioning",
+      "body": [
+        {
+          "name": "noncurrentRetentionDays",
+          "required": false
+        },
+        {
+          "name": "versioning",
+          "required": true
+        }
+      ],
       "example": "examples/updateEnvironmentBucketVersioning.json"
     },
     {
@@ -10913,6 +14943,16 @@
       "path": "/api/v1/files/organisations/{orgId}/quota",
       "sdk": "required",
       "operationId": "setOrganisationFileQuota",
+      "body": [
+        {
+          "name": "maxBytes",
+          "required": true
+        },
+        {
+          "name": "maxFiles",
+          "required": true
+        }
+      ],
       "example": "examples/setOrganisationFileQuota.json"
     },
     {
@@ -11504,6 +15544,12 @@
       "path": "/api/v1/campaign-email/address-checks/{companySlug}",
       "sdk": "required",
       "operationId": "checkCampaignEmailAddresses",
+      "body": [
+        {
+          "name": "addresses",
+          "required": true
+        }
+      ],
       "example": "examples/checkCampaignEmailAddresses.json"
     },
     {
@@ -11513,6 +15559,16 @@
       "path": "/api/v1/campaign-email/archives/{companySlug}/erase",
       "sdk": "required",
       "operationId": "eraseCampaignMessageArchives",
+      "body": [
+        {
+          "name": "deliveryUuid",
+          "required": false
+        },
+        {
+          "name": "recipientEmail",
+          "required": false
+        }
+      ],
       "example": "examples/eraseCampaignMessageArchives.json"
     },
     {
@@ -11521,7 +15577,14 @@
       "method": "POST",
       "path": "/api/v1/campaign-email/audience-lists/{companySlug}",
       "sdk": "required",
-      "operationId": "createCampaignEmailAudienceList"
+      "operationId": "createCampaignEmailAudienceList",
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "example": "examples/createCampaignEmailAudienceList.json"
     },
     {
       "id": "notification-api POST /api/v1/campaign-email/contacts/{companySlug}/events",
@@ -11530,6 +15593,24 @@
       "path": "/api/v1/campaign-email/contacts/{companySlug}/events",
       "sdk": "required",
       "operationId": "recordCampaignContactEvent",
+      "body": [
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "id",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "occurredAt",
+          "required": true
+        }
+      ],
       "example": "examples/recordCampaignContactEvent.json"
     },
     {
@@ -11539,6 +15620,20 @@
       "path": "/api/v1/campaign-email/contacts/{companySlug}/fields",
       "sdk": "required",
       "operationId": "createCampaignEmailContactField",
+      "body": [
+        {
+          "name": "key",
+          "required": true
+        },
+        {
+          "name": "label",
+          "required": true
+        },
+        {
+          "name": "type",
+          "required": true
+        }
+      ],
       "example": "examples/createCampaignEmailContactField.json"
     },
     {
@@ -11557,6 +15652,20 @@
       "path": "/api/v1/campaign-email/contacts/{companySlug}/segments",
       "sdk": "required",
       "operationId": "createCampaignEmailAudienceSegment",
+      "body": [
+        {
+          "name": "audienceListId",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "predicates",
+          "required": true
+        }
+      ],
       "example": "examples/createCampaignEmailAudienceSegment.json"
     },
     {
@@ -11566,6 +15675,36 @@
       "path": "/api/v1/campaign-email/crm-connectors/{companySlug}",
       "sdk": "required",
       "operationId": "createCampaignCRMConnector",
+      "body": [
+        {
+          "name": "authHeaderName",
+          "required": false
+        },
+        {
+          "name": "clearCredential",
+          "required": false
+        },
+        {
+          "name": "credential",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "endpointUrl",
+          "required": true
+        },
+        {
+          "name": "fieldMapping",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
       "example": "examples/createCampaignCRMConnector.json"
     },
     {
@@ -11584,6 +15723,16 @@
       "path": "/api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}/sync",
       "sdk": "required",
       "operationId": "queueCampaignCRMSync",
+      "body": [
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "idempotencyKey",
+          "required": false
+        }
+      ],
       "example": "examples/queueCampaignCRMSync.json"
     },
     {
@@ -11593,6 +15742,24 @@
       "path": "/api/v1/campaign-email/inbound-domains/{companySlug}",
       "sdk": "required",
       "operationId": "createCampaignInboundEmailDomain",
+      "body": [
+        {
+          "name": "deliverWebhook",
+          "required": false
+        },
+        {
+          "name": "domain",
+          "required": true
+        },
+        {
+          "name": "emitContactEvent",
+          "required": false
+        },
+        {
+          "name": "retentionDays",
+          "required": false
+        }
+      ],
       "example": "examples/createCampaignInboundEmailDomain.json"
     },
     {
@@ -11611,6 +15778,16 @@
       "path": "/api/v1/campaign-email/inbound-messages/{companySlug}/erase",
       "sdk": "required",
       "operationId": "eraseCampaignInboundEmailMessages",
+      "body": [
+        {
+          "name": "email",
+          "required": false
+        },
+        {
+          "name": "messageUuid",
+          "required": false
+        }
+      ],
       "example": "examples/eraseCampaignInboundEmailMessages.json"
     },
     {
@@ -11620,6 +15797,16 @@
       "path": "/api/v1/campaign-email/journeys/{companySlug}",
       "sdk": "required",
       "operationId": "createCampaignJourney",
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
       "example": "examples/createCampaignJourney.json"
     },
     {
@@ -11629,6 +15816,56 @@
       "path": "/api/v1/campaign-email/lead-scoring/rules/{companySlug}",
       "sdk": "required",
       "operationId": "createCampaignLeadScoreRule",
+      "body": [
+        {
+          "name": "booleanValue",
+          "required": false
+        },
+        {
+          "name": "dateValue",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "eventName",
+          "required": false
+        },
+        {
+          "name": "fieldKey",
+          "required": false
+        },
+        {
+          "name": "fieldType",
+          "required": false
+        },
+        {
+          "name": "integerValue",
+          "required": false
+        },
+        {
+          "name": "maxPerContact",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "points",
+          "required": true
+        },
+        {
+          "name": "textValue",
+          "required": false
+        },
+        {
+          "name": "triggerKind",
+          "required": true
+        }
+      ],
       "example": "examples/createCampaignLeadScoreRule.json"
     },
     {
@@ -11638,6 +15875,28 @@
       "path": "/api/v1/campaign-email/newsletters/{companySlug}",
       "sdk": "required",
       "operationId": "scheduleCampaignNewsletter",
+      "body": [
+        {
+          "name": "audienceListId",
+          "required": false
+        },
+        {
+          "name": "audienceSegmentId",
+          "required": false
+        },
+        {
+          "name": "campaign",
+          "required": true
+        },
+        {
+          "name": "id",
+          "required": true
+        },
+        {
+          "name": "scheduledAt",
+          "required": true
+        }
+      ],
       "example": "examples/scheduleCampaignNewsletter.json"
     },
     {
@@ -11656,6 +15915,12 @@
       "path": "/v1/app-notifications/{slug}/cancel",
       "sdk": "required",
       "operationId": "cancelAppNotification",
+      "body": [
+        {
+          "name": "sourceKey",
+          "required": true
+        }
+      ],
       "example": "examples/cancelAppNotification.json"
     },
     {
@@ -11665,6 +15930,20 @@
       "path": "/v1/app-notifications/{slug}/preview",
       "sdk": "required",
       "operationId": "previewAppNotificationTemplate",
+      "body": [
+        {
+          "name": "templateKey",
+          "required": false
+        },
+        {
+          "name": "variables",
+          "required": false
+        },
+        {
+          "name": "version",
+          "required": false
+        }
+      ],
       "example": "examples/previewAppNotificationTemplate.json"
     },
     {
@@ -11674,6 +15953,36 @@
       "path": "/v1/app-notifications/{slug}/send",
       "sdk": "required",
       "operationId": "sendAppNotification",
+      "body": [
+        {
+          "name": "recipientEmail",
+          "required": false
+        },
+        {
+          "name": "recipientPhone",
+          "required": false
+        },
+        {
+          "name": "scheduledAt",
+          "required": false
+        },
+        {
+          "name": "sourceKey",
+          "required": true
+        },
+        {
+          "name": "templateKey",
+          "required": true
+        },
+        {
+          "name": "variables",
+          "required": false
+        },
+        {
+          "name": "version",
+          "required": false
+        }
+      ],
       "example": "examples/sendAppNotification.json"
     },
     {
@@ -11683,6 +15992,32 @@
       "path": "/v1/app-notifications/{slug}/templates",
       "sdk": "required",
       "operationId": "createAppNotificationTemplate",
+      "body": [
+        {
+          "name": "bodyTemplate",
+          "required": true
+        },
+        {
+          "name": "channel",
+          "required": true
+        },
+        {
+          "name": "declaredVariables",
+          "required": true
+        },
+        {
+          "name": "htmlTemplate",
+          "required": false
+        },
+        {
+          "name": "subjectTemplate",
+          "required": false
+        },
+        {
+          "name": "templateKey",
+          "required": true
+        }
+      ],
       "example": "examples/createAppNotificationTemplate.json"
     },
     {
@@ -11692,6 +16027,20 @@
       "path": "/v1/app-notifications/{slug}/templates/{templateKey}/preview",
       "sdk": "required",
       "operationId": "previewAppNotificationTemplateByKey",
+      "body": [
+        {
+          "name": "templateKey",
+          "required": false
+        },
+        {
+          "name": "variables",
+          "required": false
+        },
+        {
+          "name": "version",
+          "required": false
+        }
+      ],
       "example": "examples/previewAppNotificationTemplateByKey.json"
     },
     {
@@ -11710,6 +16059,16 @@
       "path": "/api/v1/campaign-email/contacts/{companySlug}",
       "sdk": "required",
       "operationId": "upsertCampaignEmailContactProfile",
+      "body": [
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "values",
+          "required": false
+        }
+      ],
       "example": "examples/upsertCampaignEmailContactProfile.json"
     },
     {
@@ -11719,6 +16078,36 @@
       "path": "/api/v1/campaign-email/crm-connectors/{companySlug}/{connectorId}",
       "sdk": "required",
       "operationId": "updateCampaignCRMConnector",
+      "body": [
+        {
+          "name": "authHeaderName",
+          "required": false
+        },
+        {
+          "name": "clearCredential",
+          "required": false
+        },
+        {
+          "name": "credential",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "endpointUrl",
+          "required": true
+        },
+        {
+          "name": "fieldMapping",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
       "example": "examples/updateCampaignCRMConnector.json"
     },
     {
@@ -11728,6 +16117,16 @@
       "path": "/api/v1/campaign-email/journeys/{companySlug}/{journeyId}",
       "sdk": "required",
       "operationId": "saveCampaignJourney",
+      "body": [
+        {
+          "name": "definition",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
       "example": "examples/saveCampaignJourney.json"
     },
     {
@@ -11737,6 +16136,12 @@
       "path": "/api/v1/campaign-email/journeys/{companySlug}/{journeyId}/running",
       "sdk": "required",
       "operationId": "runCampaignJourney",
+      "body": [
+        {
+          "name": "running",
+          "required": true
+        }
+      ],
       "example": "examples/runCampaignJourney.json"
     },
     {
@@ -11746,6 +16151,56 @@
       "path": "/api/v1/campaign-email/lead-scoring/rules/{companySlug}/{ruleId}",
       "sdk": "required",
       "operationId": "updateCampaignLeadScoreRule",
+      "body": [
+        {
+          "name": "booleanValue",
+          "required": false
+        },
+        {
+          "name": "dateValue",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "eventName",
+          "required": false
+        },
+        {
+          "name": "fieldKey",
+          "required": false
+        },
+        {
+          "name": "fieldType",
+          "required": false
+        },
+        {
+          "name": "integerValue",
+          "required": false
+        },
+        {
+          "name": "maxPerContact",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "points",
+          "required": true
+        },
+        {
+          "name": "textValue",
+          "required": false
+        },
+        {
+          "name": "triggerKind",
+          "required": true
+        }
+      ],
       "example": "examples/updateCampaignLeadScoreRule.json"
     },
     {
@@ -11754,7 +16209,17 @@
       "method": "PUT",
       "path": "/api/v1/campaign-email/sending-connections/{companySlug}/{stream}",
       "sdk": "required",
-      "operationId": "setOwnedSendingConnection"
+      "operationId": "setOwnedSendingConnection",
+      "body": [
+        {
+          "name": "from",
+          "required": true
+        },
+        {
+          "name": "token",
+          "required": true
+        }
+      ]
     },
     {
       "id": "notification-api PUT /api/v1/campaign-email/signup-forms/{companySlug}",
@@ -11763,6 +16228,12 @@
       "path": "/api/v1/campaign-email/signup-forms/{companySlug}",
       "sdk": "required",
       "operationId": "setCampaignSignupForm",
+      "body": [
+        {
+          "name": "enabled",
+          "required": true
+        }
+      ],
       "example": "examples/setCampaignSignupForm.json"
     },
     {
@@ -11772,6 +16243,32 @@
       "path": "/api/v1/campaign-email/tracking-settings/{companySlug}",
       "sdk": "required",
       "operationId": "updateCampaignTrackingSettings",
+      "body": [
+        {
+          "name": "archiveEnabled",
+          "required": false
+        },
+        {
+          "name": "archiveRetentionDays",
+          "required": true
+        },
+        {
+          "name": "brandedBaseUrl",
+          "required": false
+        },
+        {
+          "name": "clickTrackingEnabled",
+          "required": false
+        },
+        {
+          "name": "openTrackingEnabled",
+          "required": false
+        },
+        {
+          "name": "trackingEnabled",
+          "required": false
+        }
+      ],
       "example": "examples/updateCampaignTrackingSettings.json"
     },
     {
@@ -11781,6 +16278,40 @@
       "path": "/v1/app-notifications/{slug}/sms-provider",
       "sdk": "required",
       "operationId": "upsertAppSMSProvider",
+      "body": [
+        {
+          "name": "apiBaseUrl",
+          "required": false
+        },
+        {
+          "name": "dailyCap",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "providerSlug",
+          "required": true
+        },
+        {
+          "name": "rateLimitPerMinute",
+          "required": false
+        },
+        {
+          "name": "rotateCallback",
+          "required": false
+        },
+        {
+          "name": "secretId",
+          "required": true
+        },
+        {
+          "name": "senderId",
+          "required": false
+        }
+      ],
       "example": "examples/upsertAppSMSProvider.json"
     },
     {
@@ -11905,6 +16436,32 @@
       "path": "/api/v1/app-processing/{slug}/candidates/merge",
       "sdk": "required",
       "operationId": "mergeAppProcessingCandidates",
+      "body": [
+        {
+          "name": "descriptionCandidateId",
+          "required": false
+        },
+        {
+          "name": "descriptionOverride",
+          "required": false
+        },
+        {
+          "name": "organisationId",
+          "required": true
+        },
+        {
+          "name": "sourceResultUuids",
+          "required": true
+        },
+        {
+          "name": "textCandidateId",
+          "required": false
+        },
+        {
+          "name": "textOverride",
+          "required": false
+        }
+      ],
       "example": "examples/mergeAppProcessingCandidates.json"
     },
     {
@@ -11914,6 +16471,32 @@
       "path": "/api/v1/app-processing/{slug}/jobs",
       "sdk": "required",
       "operationId": "createAppProcessingJob",
+      "body": [
+        {
+          "name": "fileId",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "required": false
+        },
+        {
+          "name": "modelKey",
+          "required": false
+        },
+        {
+          "name": "organisationId",
+          "required": true
+        },
+        {
+          "name": "pipelineVersion",
+          "required": false
+        },
+        {
+          "name": "promptVersion",
+          "required": false
+        }
+      ],
       "example": "examples/createAppProcessingJob.json"
     },
     {
@@ -11939,6 +16522,28 @@
       "path": "/api/v1/app-processing/{slug}/config",
       "sdk": "required",
       "operationId": "updateAppProcessingConfig",
+      "body": [
+        {
+          "name": "categories",
+          "required": true
+        },
+        {
+          "name": "monthlyCapMicrosUsd",
+          "required": true
+        },
+        {
+          "name": "preferredModel",
+          "required": false
+        },
+        {
+          "name": "preferredProvider",
+          "required": false
+        },
+        {
+          "name": "visionOptedIn",
+          "required": true
+        }
+      ],
       "example": "examples/updateAppProcessingConfig.json"
     },
     {
@@ -12031,6 +16636,20 @@
           "required": false
         }
       ],
+      "body": [
+        {
+          "name": "companyId",
+          "required": false
+        },
+        {
+          "name": "consumerService",
+          "required": true
+        },
+        {
+          "name": "scopeRef",
+          "required": true
+        }
+      ],
       "example": "examples/createProjectSecretBinding.json"
     },
     {
@@ -12060,6 +16679,24 @@
         {
           "name": "companyId",
           "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "companyId",
+          "required": false
+        },
+        {
+          "name": "createdBySubject",
+          "required": false
+        },
+        {
+          "name": "purpose",
+          "required": true
+        },
+        {
+          "name": "value",
+          "required": true
         }
       ],
       "example": "examples/putProjectSecret.json"

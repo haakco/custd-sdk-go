@@ -2,6 +2,7 @@ package custd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -60,7 +61,8 @@ type PrincipalImportResponse struct {
 	Results       []PrincipalImportRowResult `json:"results"`
 }
 
-// AuthProjectOrganisationUpdateRequest updates per-organisation authentication policies.
+// AuthProjectOrganisationUpdateRequest updates per-organisation authentication policies. The field
+// is required; it is a pointer so an omitted value is refused instead of switching MFA off.
 type AuthProjectOrganisationUpdateRequest struct {
 	MFARequired *bool `json:"mfaRequired"`
 }
@@ -129,6 +131,9 @@ func (c *AuthProjectAdminClient) UpdateAuthProjectOrganisation(
 	req AuthProjectOrganisationUpdateRequest,
 	options AuthProjectRequestOptions,
 ) (*AuthProjectEnvironmentOrganisation, error) {
+	if req.MFARequired == nil {
+		return nil, errors.New("custd: auth-project organisation update requires mfaRequired")
+	}
 	var out AuthProjectEnvironmentOrganisation
 	path := authProjectEnvironmentPath(projectID, environmentID) + "/organisations/" + url.PathEscape(organisationID)
 	if err := c.admin.requestWithHeaders(

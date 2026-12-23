@@ -51,7 +51,7 @@ func SubmitSiteHeartbeat(ctx context.Context, destination SiteHeartbeatDestinati
 	if len(raw) > receiptLimit {
 		return receipt, fmt.Errorf("custd: heartbeat receipt exceeds %d bytes", receiptLimit)
 	}
-	if err := json.Unmarshal(raw, &receipt); err != nil {
+	if err := unmarshalResponse(raw, &receipt); err != nil {
 		return receipt, fmt.Errorf("custd: decode heartbeat receipt: %w", err)
 	}
 	if receipt.ReceivedAt.IsZero() || !receipt.Report.ScheduledFor.Equal(report.ScheduledFor) || receipt.Report.Outcome != report.Outcome {

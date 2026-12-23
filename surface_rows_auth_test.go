@@ -335,7 +335,7 @@ var authProjectSurfaceRows = []surfaceRow{
 		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/server-credentials",
 		path: "/api/v1/admin/environments/a1/server-credentials",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.CreateEnvironmentServerCredential(context.Background(), "a1", CreateEnvironmentServerCredentialRequest{}, AuthProjectRequestOptions{})
+			_, err := e.client.Admin.AuthProjects.CreateEnvironmentServerCredential(context.Background(), "a1", CreateEnvironmentServerCredentialRequest{Services: []string{"files"}}, AuthProjectRequestOptions{})
 			return err
 		},
 	},

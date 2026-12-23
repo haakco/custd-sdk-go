@@ -59,7 +59,8 @@ type ProducerReservationListResponse struct {
 
 type ProducerReservationCreateRequest struct {
 	ProducerSlug string `json:"producerSlug"`
-	TTLSeconds   int64  `json:"ttlSeconds,omitempty"`
+	// TTLSeconds must be positive.
+	TTLSeconds int64 `json:"ttlSeconds"`
 }
 
 type ProducerReservationClaimRequest struct {

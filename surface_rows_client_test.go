@@ -299,7 +299,7 @@ var clientSurfaceRows = []surfaceRow{
 		id:   "admin-api POST /api/v1/data-spaces/{slug}/producer-reservations",
 		path: "/api/v1/data-spaces/a1/producer-reservations",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Provisioning.Reservations.Reserve(context.Background(), "a1", ProducerReservationCreateRequest{}, surfaceReservationScope)
+			_, err := e.client.Provisioning.Reservations.Reserve(context.Background(), "a1", ProducerReservationCreateRequest{TTLSeconds: 60}, surfaceReservationScope)
 			return err
 		},
 	},

@@ -1,0 +1,20 @@
+{
+  "maximal": {
+    "completedAt": "example",
+    "databaseUuid": "example",
+    "failureReason": "example",
+    "phase": "example",
+    "requestedAt": "example",
+    "status": "example",
+    "uuid": "example"
+  },
+  "minimal": {
+    "completedAt": "example",
+    "databaseUuid": "example",
+    "failureReason": "example",
+    "phase": "example",
+    "requestedAt": "example",
+    "status": "example",
+    "uuid": "example"
+  }
+}

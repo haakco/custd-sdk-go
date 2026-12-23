@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "hosts": [
+      "example"
+    ],
+    "pausedHosts": [
+      "example"
+    ],
+    "retiredHosts": [
+      "example"
+    ]
+  },
+  "minimal": {
+    "hosts": null,
+    "pausedHosts": null,
+    "retiredHosts": null
+  }
+}

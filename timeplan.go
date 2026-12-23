@@ -38,6 +38,9 @@ const (
 	TimePlanThresholdCritical TimePlanThresholdCueSeverity = "critical"
 )
 
+// TimePlanRedistributionProportionalCurrent is the mode a definition uses when it names none.
+const TimePlanRedistributionProportionalCurrent = "proportional_current"
+
 type TimePlanDefinition struct {
 	HorizonMS          int64                     `json:"horizonMs"`
 	DefaultStartsAt    string                    `json:"defaultStartsAt,omitempty"`
@@ -47,6 +50,17 @@ type TimePlanDefinition struct {
 	AnnotationSchema   *TimePlanAnnotationSchema `json:"annotationSchema,omitempty"`
 	ThresholdCues      []TimePlanThresholdCue    `json:"thresholdCues,omitempty"`
 	Blocks             []TimePlanBlock           `json:"blocks"`
+}
+
+// UnmarshalJSON reads a definition stored without a redistribution mode as proportional_current.
+func (d *TimePlanDefinition) UnmarshalJSON(data []byte) error {
+	type timePlanDefinitionAlias TimePlanDefinition
+	decoded := timePlanDefinitionAlias{RedistributionMode: TimePlanRedistributionProportionalCurrent}
+	if err := unmarshalResponse(data, &decoded); err != nil {
+		return err
+	}
+	*d = TimePlanDefinition(decoded)
+	return nil
 }
 
 type TimePlanAnnotationSchema struct {

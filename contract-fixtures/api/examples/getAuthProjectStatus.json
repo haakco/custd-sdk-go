@@ -129,8 +129,6 @@
     "companyUuid": "0198a3b2-0000-7000-8000-000000000001",
     "desired": {
       "audiences": null,
-      "displayName": "example",
-      "displayNameSource": "",
       "identityMode": "isolated",
       "registrationPolicy": "invite_only"
     },

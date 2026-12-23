@@ -24,6 +24,8 @@ const (
 	effectiveCompanyHeader = "X-Custd-Effective-Company"
 )
 
+const companySlugQueryParameter = "companySlug"
+
 // actingCompanyPath adds the tenant query parameter the admin routes actually read.
 //
 // Admin routes resolve the tenant from `?companySlug=` and validate it, so a system
@@ -330,7 +332,7 @@ func (c *OAuthClientAdminClient) RotateSecret(
 	return &secret, err
 }
 
-// UpdateScopes replaces the scope profile on an existing OAuth client. Tenant
+// UpdateScopes replaces the scopes on an existing OAuth client. Tenant
 // administrators are limited to OAuth clients owned by their tenant; the wrong
 // path returns 404 under Stage 1 contract.
 func (c *OAuthClientAdminClient) UpdateScopes(

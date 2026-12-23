@@ -18,7 +18,7 @@ import (
 // surfaceRow proves one public SDK call sends one Custd operation. The id is
 // the operation in contract-fixtures/api/operations.json; method is set only
 // for ANY operations, where the row pins the method the SDK actually sends.
-// skipExample names the server example ("minimal", "maximal" or "both") a
+// skipExample names the server example ("minimal", "zeroed minimal", "maximal" or "both") a
 // row cannot replay, with skipReason saying why; the reason is logged.
 type surfaceRow struct {
 	id          string
@@ -47,7 +47,13 @@ type surfaceOperation struct {
 	SDK     string                  `json:"sdk"`
 	Example string                  `json:"example"`
 	Query   []surfaceQueryParameter `json:"query"`
+	Body    []surfaceBodyField      `json:"body"`
 	pattern *regexp.Regexp
+}
+
+type surfaceBodyField struct {
+	Name     string `json:"name"`
+	Required bool   `json:"required"`
 }
 
 type surfaceQueryParameter struct {
@@ -153,10 +159,38 @@ func assertSurfaceRoute(t *testing.T, row surfaceRow, operation surfaceOperation
 	if resolved := resolveSurfaceOperation(operations, request.Method, row.path); resolved != row.id {
 		t.Fatalf("%s %s resolves to %q, want %q", request.Method, row.path, resolved, row.id)
 	}
+	assertSurfaceBody(t, operation, request.Body)
 	for _, parameter := range operation.Query {
 		if parameter.Required && !parsed.Query().Has(parameter.Name) &&
 			surfaceRequiredByActingCompany[row.id+" ?"+parameter.Name] == "" {
 			t.Errorf("required query parameter %q is not sent", parameter.Name)
+		}
+	}
+}
+
+// assertSurfaceBody proves the call sends every body field the operation requires and none it does not
+// know.
+func assertSurfaceBody(t *testing.T, operation surfaceOperation, body []byte) {
+	t.Helper()
+	if len(operation.Body) == 0 {
+		return
+	}
+	sent := map[string]json.RawMessage{}
+	if len(body) > 0 {
+		if err := json.Unmarshal(body, &sent); err != nil {
+			t.Fatalf("body is not a JSON object: %v", err)
+		}
+	}
+	known := map[string]bool{}
+	for _, field := range operation.Body {
+		known[field.Name] = true
+		if _, ok := sent[field.Name]; field.Required && !ok {
+			t.Errorf("required body field %q is not sent", field.Name)
+		}
+	}
+	for name := range sent {
+		if !known[name] {
+			t.Errorf("body field %q is not in the API description", name)
 		}
 	}
 }
@@ -401,8 +435,11 @@ func newSurfaceEnv(t *testing.T, body string) *surfaceEnv {
 // take a base URL and their own *http.Client.
 func (e *surfaceEnv) serverURL() string {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.Copy(io.Discard, r.Body)
-		e.doer.requests = append(e.doer.requests, &fakeRequest{Method: r.Method, URL: r.URL.String()})
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			e.t.Errorf("read request body: %v", err)
+		}
+		e.doer.requests = append(e.doer.requests, &fakeRequest{Method: r.Method, URL: r.URL.String(), Body: body})
 		w.WriteHeader(e.status)
 		_, _ = io.WriteString(w, e.body)
 	}))

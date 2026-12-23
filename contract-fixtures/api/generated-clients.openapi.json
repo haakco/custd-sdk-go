@@ -1,0 +1,733 @@
+{
+  "paths": {
+    "/api/v1/admin/notification-deliveries/{uuid}": {
+      "get": {
+        "operationId": "getNotificationDelivery",
+        "summary": "Get notification delivery",
+        "parameters": [
+          {
+            "description": "Notification delivery UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "description": "Notification delivery UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeliveryStatus"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/notification-deliveries/{uuid}/replay": {
+      "post": {
+        "operationId": "replayNotificationDelivery",
+        "summary": "Replay notification delivery",
+        "parameters": [
+          {
+            "description": "Notification delivery UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "description": "Notification delivery UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationDeliveryReplayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/notification-webhooks": {
+      "get": {
+        "operationId": "listNotificationWebhooks",
+        "summary": "List notification webhooks",
+        "parameters": [
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationWebhookListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createNotificationWebhook",
+        "summary": "Create notification webhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationWebhookCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationWebhookSecret"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/notification-webhooks/{uuid}": {
+      "delete": {
+        "operationId": "deleteNotificationWebhook",
+        "summary": "Delete notification webhook",
+        "parameters": [
+          {
+            "description": "Notification webhook UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "description": "Notification webhook UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Optional tenant override for system administrators.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateNotificationWebhook",
+        "summary": "Update notification webhook",
+        "parameters": [
+          {
+            "description": "Notification webhook UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "description": "Notification webhook UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Optional tenant override for system administrators.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationWebhookEnabledRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationWebhookSubscription"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/notification-webhooks/{uuid}/rotate-secret": {
+      "post": {
+        "operationId": "rotateNotificationWebhookSecret",
+        "summary": "Rotate notification webhook secret",
+        "parameters": [
+          {
+            "description": "Notification webhook UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "description": "Notification webhook UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Optional tenant override for system administrators.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationWebhookSecret"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NotificationDeliveryAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "attemptNumber": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "attemptedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "errorClass": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "providerStatus": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attemptNumber",
+          "outcome",
+          "durationMs",
+          "attemptedAt"
+        ],
+        "type": "object"
+      },
+      "NotificationDeliveryReplayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/NotificationDeliveryReplayRequest.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the delivery is replayed; recorded in the audit log.",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "NotificationDeliveryStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/NotificationDeliveryStatus.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "attemptCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationDeliveryAttempt"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "bouncedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deliveryUuid": {
+            "type": "string"
+          },
+          "failureReason": {
+            "type": "string"
+          },
+          "hostingAcceptance": {
+            "$ref": "#/components/schemas/NotificationHostingAcceptance",
+            "description": "Hosting submission acceptance. Remote outcomes appear in the email delivery report."
+          },
+          "lastErrorClass": {
+            "type": "string"
+          },
+          "lastProviderStatus": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "messageUuid": {
+            "type": "string"
+          },
+          "nextAction": {
+            "type": "string"
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "providerDeliveryStatus": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "providerReceiptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "terminalAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageUuid",
+          "deliveryUuid",
+          "templateId",
+          "channel",
+          "state",
+          "attemptCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "NotificationHostingAcceptance": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "messageId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recipientIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "messageId",
+          "acceptedAt",
+          "recipientIds"
+        ],
+        "type": "object"
+      },
+      "NotificationWebhookCreateRequest": {
+        "additionalProperties": false,
+        "description": "Adds a webhook subscription to a company.",
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/NotificationWebhookCreateRequest.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "appSlug": {
+            "description": "App whose events are sent; needs eventTypes and kind webhook.",
+            "type": "string"
+          },
+          "companySlug": {
+            "description": "Company that owns the subscription.",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Whether to send events from the start.",
+            "type": "boolean"
+          },
+          "endpoint": {
+            "description": "HTTPS address to send to; for slack, the Slack incoming-webhook URL.",
+            "type": "string"
+          },
+          "environmentId": {
+            "description": "Environment UUID whose events are sent; needs eventTypes and kind webhook.",
+            "type": "string"
+          },
+          "eventTypes": {
+            "description": "Event types to send; required with appSlug or environmentId, refused without.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationWebhookKind",
+            "description": "Defaults to webhook."
+          },
+          "name": {
+            "description": "Name shown to administrators, at most 120 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companySlug",
+          "name",
+          "endpoint",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "NotificationWebhookEnabledRequest": {
+        "additionalProperties": false,
+        "description": "Turns a webhook subscription on or off.",
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/NotificationWebhookEnabledRequest.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "enabled": {
+            "description": "True sends events; false stops them and keeps the subscription.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "NotificationWebhookKind": {
+        "description": "How a subscription is delivered: webhook posts signed JSON, slack posts to a Slack incoming webhook.",
+        "enum": [
+          "webhook",
+          "slack"
+        ],
+        "type": "string"
+      },
+      "NotificationWebhookListResponse": {
+        "additionalProperties": false,
+        "description": "The webhook subscriptions of a company.",
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/NotificationWebhookListResponse.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "subscriptions": {
+            "description": "The company's webhook subscriptions.",
+            "items": {
+              "$ref": "#/components/schemas/NotificationWebhookSubscription"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "subscriptions"
+        ],
+        "type": "object"
+      },
+      "NotificationWebhookSecret": {
+        "additionalProperties": false,
+        "description": "A webhook subscription with its new signing secret, which is not shown again.",
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/NotificationWebhookSecret.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "appSlug": {
+            "description": "App whose events are sent; needs eventTypes and kind webhook.",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "When the subscription was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Whether events are sent.",
+            "type": "boolean"
+          },
+          "endpoint": {
+            "description": "HTTPS address events are sent to; only a hint of it for slack.",
+            "type": "string"
+          },
+          "environmentId": {
+            "description": "Environment UUID whose events are sent; needs eventTypes and kind webhook.",
+            "type": "string"
+          },
+          "eventTypes": {
+            "description": "Event types to send; required with appSlug or environmentId, refused without.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationWebhookKind",
+            "description": "How the subscription is delivered."
+          },
+          "name": {
+            "description": "Name shown to administrators.",
+            "type": "string"
+          },
+          "signingSecret": {
+            "description": "Shown once; empty for a Slack subscription, whose URL is its secret.",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When the subscription last changed.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "uuid": {
+            "description": "Subscription UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signingSecret",
+          "uuid",
+          "name",
+          "kind",
+          "endpoint",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "NotificationWebhookSubscription": {
+        "additionalProperties": false,
+        "description": "One webhook subscription of a company.",
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/NotificationWebhookSubscription.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "appSlug": {
+            "description": "App whose events are sent; needs eventTypes and kind webhook.",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "When the subscription was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Whether events are sent.",
+            "type": "boolean"
+          },
+          "endpoint": {
+            "description": "HTTPS address events are sent to; only a hint of it for slack.",
+            "type": "string"
+          },
+          "environmentId": {
+            "description": "Environment UUID whose events are sent; needs eventTypes and kind webhook.",
+            "type": "string"
+          },
+          "eventTypes": {
+            "description": "Event types to send; required with appSlug or environmentId, refused without.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationWebhookKind",
+            "description": "How the subscription is delivered."
+          },
+          "name": {
+            "description": "Name shown to administrators.",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When the subscription last changed.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "uuid": {
+            "description": "Subscription UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "kind",
+          "endpoint",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

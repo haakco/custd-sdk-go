@@ -77,7 +77,7 @@ func GetPrivateUptimeWork(ctx context.Context, destination PrivateUptimeDestinat
 	if len(body) > 1024 {
 		return work, fmt.Errorf("custd: uptime work exceeds 1024 bytes")
 	}
-	if err := json.Unmarshal(body, &work); err != nil {
+	if err := unmarshalResponse(body, &work); err != nil {
 		return work, fmt.Errorf("custd: decode uptime work: %w", err)
 	}
 	return work, nil

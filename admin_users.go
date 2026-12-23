@@ -69,19 +69,19 @@ type AdminUser struct {
 // system administrator names one.
 type AdminUserCreateRequest struct {
 	Email       string       `json:"email"`
-	CompanySlug string       `json:"companySlug,omitempty"`
-	Roles       []TenantRole `json:"roles,omitempty"`
+	CompanySlug string       `json:"companySlug"`
+	Roles       []TenantRole `json:"roles"`
 }
 
 // AdminUserUpdateRequest changes a user's roles; the server accepts no other field.
 type AdminUserUpdateRequest struct {
-	Roles []TenantRole `json:"roles,omitempty"`
+	Roles []TenantRole `json:"roles"`
 }
 
 // AdminUserMembershipCreateRequest adds a user to a company.
 type AdminUserMembershipCreateRequest struct {
 	CompanySlug string       `json:"companySlug"`
-	Roles       []TenantRole `json:"roles,omitempty"`
+	Roles       []TenantRole `json:"roles"`
 }
 
 // AdminUserPasswordReset is the notification a reset queued — not a password. The

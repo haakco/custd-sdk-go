@@ -61,11 +61,13 @@ var publicReadSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api POST /api/v1/site-heartbeat-reports/{companySlug}/{monitorUuid}",
-		path: "/api/v1/site-heartbeat-reports/a1/a2",
+		id:          "admin-api POST /api/v1/site-heartbeat-reports/{companySlug}/{monitorUuid}",
+		path:        "/api/v1/site-heartbeat-reports/a1/a2",
+		skipExample: "zeroed minimal",
+		skipReason:  "a receipt with a blank outcome cannot echo the submitted report; the SDK rejects the mismatch by design",
 		call: func(e *surfaceEnv) error {
 			_, err := SubmitSiteHeartbeat(context.Background(), surfaceHeartbeatDestination(e, heartbeatReportPrefix),
-				SiteHeartbeatReport{ScheduledFor: time.Date(2026, 11, 26, 0, 0, 0, 0, time.UTC), Outcome: SiteHeartbeatSucceeded})
+				SiteHeartbeatReport{ScheduledFor: time.Date(2026, 11, 20, 6, 0, 0, 0, time.UTC), Outcome: SiteHeartbeatSucceeded})
 			return err
 		},
 	},
@@ -74,7 +76,10 @@ var publicReadSurfaceRows = []surfaceRow{
 		path: "/api/v1/site-private-uptime-reports/a1/a2",
 		call: func(e *surfaceEnv) error {
 			return SubmitPrivateUptime(context.Background(),
-				PrivateUptimeDestination(surfaceHeartbeatDestination(e, privateUptimeReportPrefix)), PrivateUptimeReport{})
+				PrivateUptimeDestination(surfaceHeartbeatDestination(e, privateUptimeReportPrefix)),
+				PrivateUptimeReport{
+					ReportUUID: "r1", ObservedAt: time.Date(2026, 11, 20, 6, 0, 0, 0, time.UTC), StatusCode: 200, ResponseMs: 12,
+				})
 		},
 	},
 	{

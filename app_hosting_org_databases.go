@@ -69,10 +69,13 @@ type AppHostingOrgDatabaseRestoreRequest struct {
 
 // AppHostingScopedDatabaseRestore is the Hosting scoped restore receipt for one organisation DB.
 type AppHostingScopedDatabaseRestore struct {
-	UUID               string `json:"uuid"`
-	DatabaseUUID       string `json:"databaseUuid"`
-	Status             string `json:"status"`
-	RecoveryTargetTime string `json:"recoveryTargetTime,omitempty"`
+	UUID          string  `json:"uuid"`
+	DatabaseUUID  string  `json:"databaseUuid"`
+	Status        string  `json:"status"`
+	Phase         string  `json:"phase"`
+	FailureReason *string `json:"failureReason"`
+	RequestedAt   string  `json:"requestedAt"`
+	CompletedAt   *string `json:"completedAt"`
 }
 
 // AppHostingOrgDatabaseRetireRequest retires one organisation database with retention days.

@@ -9,9 +9,9 @@ import (
 )
 
 // CreateEnvironmentServerCredentialRequest selects which Custd services a new environment or app
-// server credential may reach.
+// server credential may reach. Services is required.
 type CreateEnvironmentServerCredentialRequest struct {
-	Services          []string `json:"services,omitempty"`
+	Services          []string `json:"services"`
 	AllowSupportErase bool     `json:"allowSupportErase,omitempty"`
 }
 

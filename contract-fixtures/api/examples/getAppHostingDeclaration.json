@@ -69,7 +69,14 @@
         "systemPackages": [
           "example"
         ]
-      }
+      },
+      "storage": [
+        {
+          "key": "example",
+          "mountPath": "example",
+          "sizeMib": 1
+        }
+      ]
     },
     "revision": 1
   },

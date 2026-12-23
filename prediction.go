@@ -3,6 +3,7 @@ package custd
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -31,6 +32,8 @@ const (
 	ProjectKindEventProbability ProjectKind = "event_probability"
 )
 
+// PredictionDefinition is one signal prediction definition. Revision is the value the next
+// UpdateDefinition must send back.
 type PredictionDefinition struct {
 	UUID                  string      `json:"uuid"`
 	ProjectKind           ProjectKind `json:"project_kind"`
@@ -41,6 +44,7 @@ type PredictionDefinition struct {
 	ScheduleKind          string      `json:"schedule_kind"`
 	DefaultHorizonSeconds int         `json:"default_horizon_seconds,omitempty"`
 	IsPaused              bool        `json:"is_paused"`
+	Revision              int64       `json:"revision"`
 	ActiveVersionUUID     string      `json:"active_version_uuid,omitempty"`
 	CandidateVersionUUID  string      `json:"candidate_version_uuid,omitempty"`
 	CandidateVersionCount int         `json:"candidate_version_count,omitempty"`
@@ -233,6 +237,9 @@ func (c *PredictionAdminClient) GetVersion(
 func (c *PredictionAdminClient) PublishVersion(
 	ctx context.Context, companySlug, definitionUUID string, req PredictionVersionPublishRequest,
 ) (*PredictionVersion, error) {
+	if len(req.Definition) == 0 {
+		return nil, errors.New("custd: prediction version publish requires a definition")
+	}
 	var out PredictionVersion
 	err := c.admin.request(ctx, http.MethodPost, predictionResourcePath(companySlug, "/definitions/"+url.PathEscape(definitionUUID)+"/publish"), req, &out)
 	return &out, err
@@ -321,6 +328,9 @@ func (c *PredictionAdminClient) GetSignalSource(
 func (c *PredictionAdminClient) CreateSignalSource(
 	ctx context.Context, companySlug string, req PredictionSignalSourceCreateRequest,
 ) (*PredictionSignalSource, error) {
+	if len(req.Configuration) == 0 {
+		return nil, errors.New("custd: prediction signal source create requires a configuration")
+	}
 	var out PredictionSignalSource
 	err := c.admin.request(ctx, http.MethodPost, predictionPath(companySlug, "/sources", 0, ""), req, &out)
 	return &out, err

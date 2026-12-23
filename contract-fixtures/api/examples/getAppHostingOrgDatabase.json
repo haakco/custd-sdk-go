@@ -1,0 +1,32 @@
+{
+  "maximal": {
+    "companyUuid": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "currentRelease": "example",
+    "databaseKey": "example",
+    "dropAfter": "2026-11-20T06:00:00Z",
+    "failureReason": "example",
+    "hostingDatabaseUuid": "example",
+    "lastMigrationExitCode": 1,
+    "lastMigrationRunName": "example",
+    "organisationUuid": "example",
+    "projectEnvironmentUuid": "example",
+    "readyForTraffic": true,
+    "retiredAt": "2026-11-20T06:00:00Z",
+    "state": "provisioning",
+    "targetRelease": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "companyUuid": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "currentRelease": "example",
+    "databaseKey": "example",
+    "organisationUuid": "example",
+    "projectEnvironmentUuid": "example",
+    "readyForTraffic": true,
+    "state": "provisioning",
+    "targetRelease": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  }
+}
