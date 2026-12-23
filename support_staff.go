@@ -180,6 +180,24 @@ type SupportDeskStatus struct {
 	LastInboundReplyAt   *time.Time `json:"lastInboundReplyAt,omitempty"`
 }
 
+// SupportTicketEmailStaffMember is one person who can get ticket emails and whether they do.
+type SupportTicketEmailStaffMember struct {
+	UserUUID string `json:"userUuid"`
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Enabled  bool   `json:"enabled"`
+}
+
+// SupportTicketEmailStaff lists everyone in the company who can get ticket emails.
+type SupportTicketEmailStaff struct {
+	Items             []SupportTicketEmailStaffMember `json:"items"`
+	EveryoneTurnedOff bool                            `json:"everyoneTurnedOff"`
+}
+
+type updateTicketEmailStaffRequest struct {
+	Enabled bool `json:"enabled"`
+}
+
 // ListSupportMailboxesResponse lists all live mailboxes on a desk.
 type ListSupportMailboxesResponse struct {
 	Items []SupportMailbox `json:"items"`
@@ -497,6 +515,25 @@ func (s *SupportClient) GetDeskStatus(ctx context.Context, deskUUID string) (*Su
 		return nil, err
 	}
 	return supportJSONCall[SupportDeskStatus](ctx, s.client, http.MethodGet, base+"/status", nil, "")
+}
+
+// ListTicketEmailStaff lists who can get emails about new and unassigned tickets, and whether each person does.
+func (s *SupportClient) ListTicketEmailStaff(ctx context.Context) (*SupportTicketEmailStaff, error) {
+	return supportJSONCall[SupportTicketEmailStaff](
+		ctx, s.client, http.MethodGet, supportAPIBasePath+"/ticket-emails/staff", nil, "")
+}
+
+// SetTicketEmailStaff turns emails about new and unassigned tickets on or off for one person.
+func (s *SupportClient) SetTicketEmailStaff(
+	ctx context.Context, userUUID string, enabled bool,
+) (*SupportTicketEmailStaff, error) {
+	userUUID = strings.TrimSpace(userUUID)
+	if userUUID == "" {
+		return nil, fmt.Errorf("custd support: userUuid is required")
+	}
+	return supportJSONCall[SupportTicketEmailStaff](
+		ctx, s.client, http.MethodPut, supportAPIBasePath+"/ticket-emails/staff/"+url.PathEscape(userUUID),
+		updateTicketEmailStaffRequest{Enabled: enabled}, "")
 }
 
 // ListMailboxes lists all live mailboxes and their intake sources on a desk.

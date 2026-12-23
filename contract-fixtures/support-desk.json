@@ -335,6 +335,17 @@
       "failedDeliveryCount": 1,
       "lastInboundReplyAt": "2026-12-19T14:59:00Z"
     },
+    "ticketEmailStaffResponse": {
+      "items": [
+        {
+          "userUuid": "01950000-0000-7000-8000-000000000901",
+          "name": "Priya Shah",
+          "email": "priya@example.com",
+          "enabled": false
+        }
+      ],
+      "everyoneTurnedOff": true
+    },
     "listMailboxesResponse": {
       "items": [
         {
