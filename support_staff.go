@@ -301,6 +301,8 @@ type SupportStaffQueueItem struct {
 	MailboxName       string             `json:"mailboxName"`
 	UnreadCount       int                `json:"unreadCount"`
 	HasFailedDelivery bool               `json:"hasFailedDelivery,omitempty"`
+	// ColleagueViewing reports that another member of staff has the ticket open.
+	ColleagueViewing bool `json:"colleagueViewing,omitempty"`
 }
 
 // ListSupportQueueResponse is a cursor-paginated company-wide staff Inbox list.
@@ -394,6 +396,8 @@ type SupportStaffTicketDetail struct {
 	Deliveries    []SupportDelivery         `json:"deliveries"`
 	Attachments   []SupportAttachment       `json:"attachments"`
 	UnreadCount   int                       `json:"unreadCount"`
+	Viewers       []SupportTicketViewer     `json:"viewers,omitempty"`
+	ReplyRules    *SupportReplyRules        `json:"replyRules,omitempty"`
 }
 
 // ReplySupportStaffTicketRequest posts a public staff or autonomous-assistant reply to a ticket.
@@ -615,14 +619,10 @@ func (s *SupportClient) OpenStaffTicket(
 func (s *SupportClient) GetStaffTicket(
 	ctx context.Context, deskUUID, ticketUUID string,
 ) (*SupportStaffTicketDetail, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID))
 	return supportJSONCall[SupportStaffTicketDetail](ctx, s.client, http.MethodGet, path, nil, "")
 }
 
@@ -630,14 +630,11 @@ func (s *SupportClient) GetStaffTicket(
 func (s *SupportClient) ReplyStaffTicket(
 	ctx context.Context, deskUUID, ticketUUID string, req ReplySupportStaffTicketRequest, idempotencyKey string,
 ) (*SupportStaffMessage, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/replies"
+	path += "/replies"
 	return supportJSONCall[SupportStaffMessage](ctx, s.client, http.MethodPost, path, req, idempotencyKey)
 }
 
@@ -645,14 +642,11 @@ func (s *SupportClient) ReplyStaffTicket(
 func (s *SupportClient) AddStaffNote(
 	ctx context.Context, deskUUID, ticketUUID string, req AddSupportStaffNoteRequest, idempotencyKey string,
 ) (*SupportStaffMessage, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/notes"
+	path += "/notes"
 	return supportJSONCall[SupportStaffMessage](ctx, s.client, http.MethodPost, path, req, idempotencyKey)
 }
 
@@ -660,14 +654,11 @@ func (s *SupportClient) AddStaffNote(
 func (s *SupportClient) AssignTicket(
 	ctx context.Context, deskUUID, ticketUUID string, req AssignSupportTicketRequest,
 ) (*SupportStaffTicket, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/assignee"
+	path += "/assignee"
 	return supportJSONCall[SupportStaffTicket](ctx, s.client, http.MethodPut, path, req, "")
 }
 
@@ -675,14 +666,11 @@ func (s *SupportClient) AssignTicket(
 func (s *SupportClient) ResolveStaffTicket(
 	ctx context.Context, deskUUID, ticketUUID string,
 ) (*SupportStaffTicket, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/resolve"
+	path += "/resolve"
 	return supportJSONCall[SupportStaffTicket](ctx, s.client, http.MethodPost, path, nil, "")
 }
 
@@ -690,27 +678,21 @@ func (s *SupportClient) ResolveStaffTicket(
 func (s *SupportClient) SaveDraft(
 	ctx context.Context, deskUUID, ticketUUID string, req SaveSupportDraftRequest,
 ) (*SupportStaffDraft, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/draft"
+	path += "/draft"
 	return supportJSONCall[SupportStaffDraft](ctx, s.client, http.MethodPut, path, req, "")
 }
 
 // DeleteDraft discards the caller's draft of the given kind ("public" or "note") on a ticket.
 func (s *SupportClient) DeleteDraft(ctx context.Context, deskUUID, ticketUUID, kind string) error {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/draft"
+	path += "/draft"
 	if trimmed := strings.TrimSpace(kind); trimmed != "" {
 		path += "?kind=" + url.QueryEscape(trimmed)
 	}
@@ -882,14 +864,11 @@ func (s *SupportClient) OpenHeldMailboxMail(
 func (s *SupportClient) AddTicketLink(
 	ctx context.Context, deskUUID, ticketUUID string, req CreateSupportTicketLinkRequest,
 ) (*SupportTicketLink, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/links"
+	path += "/links"
 	return supportJSONCall[SupportTicketLink](ctx, s.client, http.MethodPost, path, req, "")
 }
 
@@ -912,14 +891,11 @@ func (s *SupportClient) DeleteTicketLink(
 func (s *SupportClient) MoveTicketMailbox(
 	ctx context.Context, deskUUID, ticketUUID string, req MoveSupportTicketMailboxRequest,
 ) (*SupportStaffTicket, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/mailbox"
+	path += "/mailbox"
 	return supportJSONCall[SupportStaffTicket](ctx, s.client, http.MethodPut, path, req, "")
 }
 
@@ -927,14 +903,11 @@ func (s *SupportClient) MoveTicketMailbox(
 func (s *SupportClient) LinkTicketAccount(
 	ctx context.Context, deskUUID, ticketUUID string, req LinkSupportTicketAccountRequest,
 ) (*SupportStaffTicket, error) {
-	base, err := deskBasePath(deskUUID)
+	path, err := staffTicketPath(deskUUID, ticketUUID)
 	if err != nil {
 		return nil, err
 	}
-	if strings.TrimSpace(ticketUUID) == "" {
-		return nil, validationErrorf("custd support: ticketUuid is required")
-	}
-	path := base + "/staff/tickets/" + url.PathEscape(strings.TrimSpace(ticketUUID)) + "/account"
+	path += "/account"
 	return supportJSONCall[SupportStaffTicket](ctx, s.client, http.MethodPut, path, req, "")
 }
 

@@ -292,7 +292,8 @@
           },
           "deskName": "Support",
           "mailboxName": "General",
-          "unreadCount": 1
+          "unreadCount": 1,
+          "colleagueViewing": true
         }
       ],
       "totalCount": 1,
@@ -566,7 +567,21 @@
           "createdAt": "2026-12-19T14:51:00Z"
         }
       ],
-      "unreadCount": 1
+      "unreadCount": 1,
+      "viewers": [
+        {
+          "staffUserUuid": "user-2",
+          "name": "Sam Lee",
+          "seenAt": "2026-12-19T15:00:00Z"
+        }
+      ],
+      "replyRules": {
+        "channelSlug": "email",
+        "maxTextChars": 20000,
+        "maxFiles": 10,
+        "maxFileBytes": 10485760,
+        "stayAfterSend": false
+      }
     },
     "replyStaffTicketRequest": {
       "text": "Checking your backup schedule now.",
@@ -672,6 +687,36 @@
       },
       "createdAt": "2026-12-19T15:59:00Z",
       "expiresAt": "2026-12-26T15:59:00Z"
+    },
+    "staffMembersResponse": {
+      "items": [
+        {
+          "userUuid": "user-1",
+          "name": "Priya Shah",
+          "isYou": true
+        }
+      ]
+    },
+    "queueSummaryResponse": {
+      "waiting": 14,
+      "mine": 2,
+      "unassigned": 9,
+      "unread": 3
+    },
+    "queueLiveGrantResponse": {
+      "channel": "inbox",
+      "token": "grant-1",
+      "expiresAt": "2026-12-19T15:05:00Z"
+    },
+    "scheduledReplyResponse": {
+      "scheduledReplyUuid": "scheduled-1",
+      "ticketUuid": "ticket-1",
+      "sendAt": "2026-12-19T15:00:10Z",
+      "text": "All fixed.",
+      "attachmentUuids": [
+        "file-1"
+      ],
+      "resolve": true
     }
   },
   "environmentServerCredentials": {

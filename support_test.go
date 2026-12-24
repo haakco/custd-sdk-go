@@ -54,6 +54,10 @@ type supportDeskFixture struct {
 		DeskSettingsResponse      json.RawMessage                `json:"deskSettingsResponse"`
 		UpdateDeskSettingsRequest UpdateSupportDeskSettingsInput `json:"updateDeskSettingsRequest"`
 		DeskStatusResponse        json.RawMessage                `json:"deskStatusResponse"`
+		StaffMembersResponse      json.RawMessage                `json:"staffMembersResponse"`
+		QueueSummaryResponse      json.RawMessage                `json:"queueSummaryResponse"`
+		QueueLiveGrantResponse    json.RawMessage                `json:"queueLiveGrantResponse"`
+		ScheduledReplyResponse    json.RawMessage                `json:"scheduledReplyResponse"`
 		TicketEmailStaffResponse  json.RawMessage                `json:"ticketEmailStaffResponse"`
 		ListMailboxesResponse     json.RawMessage                `json:"listMailboxesResponse"`
 		CreateMailboxRequest      CreateSupportMailboxRequest    `json:"createMailboxRequest"`
