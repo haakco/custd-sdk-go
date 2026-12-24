@@ -4476,6 +4476,16 @@
               "null"
             ]
           },
+          "sourceNotes": {
+            "description": "Sources that are missing or need a caution, and why.",
+            "items": {
+              "$ref": "#/components/schemas/SourceNote"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "trace": {
             "$ref": "#/components/schemas/TraceDetail"
           }
@@ -4494,6 +4504,7 @@
             "type": "string"
           },
           "issueUuid": {
+            "description": "Error issue; its trace, site and last-seen time narrow every source.",
             "type": "string"
           },
           "route": {
@@ -4503,10 +4514,11 @@
             "type": "string"
           },
           "siteUuid": {
+            "description": "Site; records of another site are never returned.",
             "type": "string"
           },
           "to": {
-            "description": "End of the window; omitted means now.",
+            "description": "End of the window; omitted means now, or one hour after the trace or issue.",
             "format": "date-time",
             "type": "string"
           },
@@ -9315,6 +9327,40 @@
         },
         "required": [
           "detected"
+        ],
+        "type": "object"
+      },
+      "SourceNote": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "issue",
+              "trace",
+              "logs",
+              "health",
+              "dependencies"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "A failed source is not evidence of no data.",
+            "enum": [
+              "failed",
+              "not_found",
+              "skipped",
+              "site_unverified"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "state",
+          "reason"
         ],
         "type": "object"
       },

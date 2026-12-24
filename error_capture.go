@@ -61,6 +61,8 @@ type ErrorCaptureEvent struct {
 	// Message is an optional scrubbed error message of at most 1024 characters. The relay scrubs it
 	// again and drops it unless ErrorCaptureConfig.IncludeErrorMessage is true.
 	Message string `json:"message,omitempty"`
+	// commit is set only for an error raised in this process, so a relay never adds its own to another build's event.
+	commit string
 }
 
 // CaptureExceptionRequest reads Error's message only when ErrorCaptureConfig.IncludeErrorMessage is true.
@@ -75,11 +77,18 @@ type ErrorCaptureResult struct {
 	Status  int                 `json:"status,omitempty"`
 }
 type ErrorCaptureConfig struct {
-	BaseURL             string
-	WriteKey            string
-	Environment         string
-	Release             string
-	RepoRoot            string
+	BaseURL     string
+	WriteKey    string
+	Environment string
+	Release     string
+	// Commit is the 7 to 40 hex character commit this process was built from. It is sent with errors raised in this
+	// process, never with relayed events. A malformed value is ignored.
+	Commit string
+	// RepoRoot is the local folder that code file names are made relative to. Files outside it keep their base name.
+	RepoRoot string
+	// RepoPath is where RepoRoot lies in the repository, such as "services/api", when it is not the repository's own
+	// root. A malformed value is ignored.
+	RepoPath            string
 	RefillPerMinute     int
 	IncludeErrorMessage bool
 	Now                 func() time.Time
@@ -87,6 +96,8 @@ type ErrorCaptureConfig struct {
 }
 
 var (
+	captureCommitPattern      = regexp.MustCompile(`^[0-9a-fA-F]{7,40}$`)
+	captureRepoPathPattern    = regexp.MustCompile(`^(?:[A-Za-z0-9_.+\[\]-]+/)*[A-Za-z0-9_.+\[\]-]+$`)
 	captureKeyPattern         = regexp.MustCompile(`^site_pk_[A-Za-z0-9_-]{32,128}$`)
 	captureEnvironmentPattern = regexp.MustCompile(`^[a-zA-Z0-9._-]{1,64}$`)
 	captureReleasePattern     = regexp.MustCompile(`^[a-zA-Z0-9@._+-]{1,200}$`)
@@ -209,9 +220,7 @@ func (c *ErrorCaptureClient) release() {
 }
 
 func (c *ErrorCaptureClient) CaptureException(ctx context.Context, request CaptureExceptionRequest) ErrorCaptureResult {
-	event := snapshotErrorWithRoot(request, c.config.RepoRoot)
-	event.Environment = c.config.Environment
-	event.Release = c.config.Release
+	event := c.config.snapshot(request)
 	if c.config.IncludeErrorMessage {
 		event.Message = scrubErrorMessage(extractErrorMessage(request.Error))
 	}
@@ -243,7 +252,7 @@ func (c *ErrorCaptureClient) CaptureMessage(ctx context.Context, request Capture
 	if request.CorrelationID != "" && captureCorrelationPattern.MatchString(request.CorrelationID) {
 		tags["correlation_id"] = request.CorrelationID
 	}
-	if request.Commit != "" {
+	if captureCommitPattern.MatchString(request.Commit) {
 		tags["commit"] = request.Commit
 	}
 	contexts := map[string]map[string]any{}
@@ -345,7 +354,7 @@ func validErrorCaptureEvent(event ErrorCaptureEvent) bool {
 		return false
 	}
 	for _, frame := range event.Frames {
-		if len(frame.Filename) > 256 || !validFramePath(frame.Filename) || (frame.Function != "" && !captureFunctionPattern.MatchString(frame.Function)) || frame.Lineno < 1 || frame.Lineno > 1000000 || (frame.Colno != nil && (*frame.Colno < 0 || *frame.Colno > math.MaxInt32)) {
+		if !validFramePath(frame.Filename) || (frame.Function != "" && !captureFunctionPattern.MatchString(frame.Function)) || frame.Lineno < 1 || frame.Lineno > 1000000 || (frame.Colno != nil && (*frame.Colno < 0 || *frame.Colno > math.MaxInt32)) {
 			return false
 		}
 	}
@@ -353,7 +362,7 @@ func validErrorCaptureEvent(event ErrorCaptureEvent) bool {
 }
 
 func validFramePath(path string) bool {
-	if path == "" || path[0] == '/' || path[0] == '\\' {
+	if path == "" || len(path) > maxFramePathBytes || path[0] == '/' || path[0] == '\\' {
 		return false
 	}
 	for _, part := range splitSlash(path) {

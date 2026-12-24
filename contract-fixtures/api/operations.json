@@ -2,17 +2,17 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "c7fe8bc1da6f65308ff659ff2c5500e4224cad51e8270584ec8eeb3fa0c221b4",
-      "analytics-api.openapi.yaml": "87e2f320bacde70aa13335649fd85ee0c36c6671c9d2d66fb3404105810dd23f",
-      "api-operations.json": "18a6868559b8efd3b0061113bfa5d807e8d55f56a40cb935311de25348e03855",
-      "billing.openapi.yaml": "01891ffcc68b38c12fb4247c6408e4ad5225e6eebc92fb9ff2fce0928526866d",
-      "files-api.openapi.yaml": "3ad0e02d8b3a041eaa1782d5e395fe420502e9938e93b9449e5e3987b5188463",
-      "ingest-api.openapi.yaml": "8bd48181159b7f26d422da48573292b874de4dd92adef67ba8cf50dee8fc83aa",
-      "notification-api.openapi.yaml": "2dc388607e268c8fd0d5e335ae4d301371ab5e5f19e143dd162848ef77352817",
-      "processing-api.openapi.yaml": "d31a3749a60198f53be222f7c594bcb55534a2d480da7148e40b15a13c90be16",
-      "project-secrets.openapi.yaml": "576e383a3f9523f5138d5641f0238711752270eec127a163a97101f8fb029df7",
-      "schema-registry.openapi.yaml": "588fb96356ab64b7e633334170309abdfed5349b3ef4146f63aa5988f7bf6f7d",
-      "support-api.openapi.yaml": "cb90aced81dfaa43705a9b8e87327f233244d1eb5c097fbe6d7359356f584bd8"
+      "admin-api.openapi.yaml": "689a7623fd91792a1c92f632debee0ecf91d0e1fc2f96f804e99b0bb0215c1b1",
+      "analytics-api.openapi.yaml": "cb10d7ac00eb71e7f5be722fbfa558c51260e45d1a7febf2b6dc45376438d1b1",
+      "api-operations.json": "859e6f8d5d4cff80b29496cb739f46e8d1d54575dee1119515ef9a04ad0152a0",
+      "billing.openapi.yaml": "7f8e0cebd5a410d18159daa90fa6dabf70b606a7ff58a50ba1677f17aaccc132",
+      "files-api.openapi.yaml": "443b322977bf441bcdef074457b60c3bab629bb6c043291250bbdbf2b697717b",
+      "ingest-api.openapi.yaml": "060c8d3706f5f5fdc2edeace0026306aaf8ca939ef1ac4be6feab1e69dba3528",
+      "notification-api.openapi.yaml": "4d2984c7696767afbce662f76d65330e0aaf42039a3d6f20cbabe4130c494e0a",
+      "processing-api.openapi.yaml": "476f6403be0cc0fdef12c32c5343959828dcdcd42cf87cd7d4571e229d39d995",
+      "project-secrets.openapi.yaml": "dfdeb6ac0bfc5a439945fc7f76a34d9390a63600b49981cd5de778abfd30927e",
+      "schema-registry.openapi.yaml": "3a7d028dd9ee0be937143497254f7539c8795bb28854a2359a1123871fe7a8f5",
+      "support-api.openapi.yaml": "2624c09996c31f809056fecab6bd1da30f91a45f51dde56762aa7471c208a80f"
     }
   },
   "operations": [
@@ -799,6 +799,22 @@
       "path": "/api/v1/tenant-storage-locations/{id}",
       "sdk": "required",
       "operationId": "revokeTenantStorageLocation"
+    },
+    {
+      "id": "admin-api GET /.well-known/oauth-protected-resource/mcp",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/.well-known/oauth-protected-resource/mcp",
+      "sdk": "excluded",
+      "reason": "OAuth discovery protocol"
+    },
+    {
+      "id": "admin-api GET /.well-known/oauth-protected-resource/mcp/tenant",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/.well-known/oauth-protected-resource/mcp/tenant",
+      "sdk": "excluded",
+      "reason": "OAuth discovery protocol"
     },
     {
       "id": "admin-api GET /admin/identities/{id}",
@@ -2561,6 +2577,15 @@
       "sdk": "required",
       "operationId": "getDataSpaceEntitlement",
       "example": "examples/getDataSpaceEntitlement.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/tenants/{slug}/login-address-limit",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/tenants/{slug}/login-address-limit",
+      "sdk": "required",
+      "operationId": "getLoginAddressLimit",
+      "example": "examples/getLoginAddressLimit.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/time-plans",
@@ -6007,6 +6032,12 @@
       "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/domain/release",
       "sdk": "required",
       "operationId": "releaseAuthProjectDomain",
+      "body": [
+        {
+          "name": "createdAt",
+          "required": false
+        }
+      ],
       "example": "examples/releaseAuthProjectDomain.json"
     },
     {
@@ -11816,6 +11847,21 @@
         }
       ],
       "example": "examples/updateDataSpaceEntitlement.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/tenants/{slug}/login-address-limit",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/tenants/{slug}/login-address-limit",
+      "sdk": "required",
+      "operationId": "updateLoginAddressLimit",
+      "body": [
+        {
+          "name": "limit",
+          "required": true
+        }
+      ],
+      "example": "examples/updateLoginAddressLimit.json"
     },
     {
       "id": "admin-api PUT /api/v1/admin/tenants/{slug}/storage-limit",

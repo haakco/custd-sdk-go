@@ -34,6 +34,22 @@
     "issuer": "example",
     "lifecycle": "unclaimed",
     "observedAt": "2026-11-20T06:00:00Z",
+    "setup": {
+      "finishedAt": "2026-11-20T06:00:00Z",
+      "slow": true,
+      "startedAt": "2026-11-20T06:00:00Z",
+      "state": "in_progress",
+      "steps": [
+        {
+          "finishedAt": "2026-11-20T06:00:00Z",
+          "name": "directory",
+          "reason": "capacity_unavailable",
+          "startedAt": "2026-11-20T06:00:00Z",
+          "state": "waiting"
+        }
+      ],
+      "users": "restored"
+    },
     "slotRef": "example",
     "status": "pending"
   },

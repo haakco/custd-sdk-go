@@ -11,6 +11,44 @@ type DataSpaceEntitlementUpdateRequest struct {
 	MaxActiveProducersPerDataSpace *int64 `json:"maxActiveProducersPerDataSpace,omitempty"`
 }
 
+type LoginAddress struct {
+	ProjectID       string             `json:"projectId"`
+	ProjectName     string             `json:"projectName"`
+	EnvironmentID   string             `json:"environmentId"`
+	EnvironmentName string             `json:"environmentName"`
+	Host            string             `json:"host"`
+	Status          LoginAddressStatus `json:"status"`
+}
+
+type LoginAddressLimit struct {
+	CompanySlug string `json:"companySlug"`
+	// How many login addresses the client may hold. At least 0.
+	Limit int64 `json:"limit"`
+	// How many it holds. It can be above limit after a limit is lowered. At least 0.
+	Used int64 `json:"used"`
+	// Whether the limit is the default because none was set for the client.
+	IsDefault bool           `json:"isDefault"`
+	Addresses []LoginAddress `json:"addresses"`
+}
+
+type LoginAddressLimitUpdateRequest struct {
+	// 0 to 2147483647.
+	Limit int64 `json:"limit"`
+}
+
+type LoginAddressStatus string
+
+const (
+	LoginAddressStatusPending        LoginAddressStatus = "pending"
+	LoginAddressStatusSettingUp      LoginAddressStatus = "setting-up"
+	LoginAddressStatusSetupFailed    LoginAddressStatus = "setup-failed"
+	LoginAddressStatusActive         LoginAddressStatus = "active"
+	LoginAddressStatusProofWithdrawn LoginAddressStatus = "proof-withdrawn"
+	LoginAddressStatusDNSRemoved     LoginAddressStatus = "dns-removed"
+	LoginAddressStatusDisabled       LoginAddressStatus = "disabled"
+	LoginAddressStatusReleasing      LoginAddressStatus = "releasing"
+)
+
 type StorageLimitUpdateRequest struct {
 	WarnPercent int64 `json:"warnPercent"`
 	// Omitted means false.

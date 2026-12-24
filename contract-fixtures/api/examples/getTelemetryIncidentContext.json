@@ -37,6 +37,13 @@
     "nextCalls": [
       "example"
     ],
+    "sourceNotes": [
+      {
+        "reason": "example",
+        "source": "issue",
+        "state": "failed"
+      }
+    ],
     "trace": {
       "source": "example",
       "spans": [

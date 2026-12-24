@@ -35,10 +35,7 @@ func NewErrorReporter(config ErrorCaptureConfig) (*ErrorReporter, error) {
 
 // Report snapshots the calling stack immediately. True means admitted, not delivered; inspect Stats for delivery.
 func (r *ErrorReporter) Report(ctx context.Context, request CaptureExceptionRequest) bool {
-	event := SnapshotError(request)
-	event.Environment = r.config.Environment
-	event.Release = r.config.Release
-	return r.ReportEvent(ctx, event)
+	return r.ReportEvent(ctx, r.config.snapshot(request))
 }
 
 // ReportEvent copies and revalidates relay events. It never waits for network I/O.

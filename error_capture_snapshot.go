@@ -11,10 +11,21 @@ import (
 
 // SnapshotError freezes safe code locations before an asynchronous handoff. Error messages are never read.
 func SnapshotError(request CaptureExceptionRequest) ErrorCaptureEvent {
-	return snapshotErrorWithRoot(request, "")
+	return snapshotError(request, framePaths{})
 }
 
-func snapshotErrorWithRoot(request CaptureExceptionRequest, repoRoot string) ErrorCaptureEvent {
+// snapshot describes an error raised in this process, with this process's own build.
+func (c *ErrorCaptureConfig) snapshot(request CaptureExceptionRequest) ErrorCaptureEvent {
+	event := snapshotError(request, newFramePaths(c.RepoRoot, c.RepoPath))
+	event.Environment = c.Environment
+	event.Release = c.Release
+	if captureCommitPattern.MatchString(c.Commit) {
+		event.commit = c.Commit
+	}
+	return event
+}
+
+func snapshotError(request CaptureExceptionRequest, paths framePaths) ErrorCaptureEvent {
 	mode := request.Mode
 	if mode == "" {
 		mode = ErrorCaptureHandled
@@ -30,17 +41,16 @@ func snapshotErrorWithRoot(request CaptureExceptionRequest, repoRoot string) Err
 		}
 	}
 	pcs := make([]uintptr, 24)
-	count := runtime.Callers(2, pcs)
+	count := runtime.Callers(3, pcs)
 	iterator := runtime.CallersFrames(pcs[:count])
 	frames := make([]ErrorCaptureFrame, 0, count)
-	normalizedRoot := strings.TrimSuffix(filepath.ToSlash(strings.TrimSpace(repoRoot)), "/")
 	for {
 		frame, more := iterator.Next()
 		base := filepath.Base(frame.File)
 		internal := strings.HasPrefix(frame.Function, "github.com/haakco/custd-sdk-go/v3.") && (base == "error_capture.go" || base == "error_capture_snapshot.go" || base == "error_capture_reporter.go")
-		relPath, fn := normalizeGoFrame(frame.File, frame.Function, normalizedRoot)
-		if !internal && validFramePath(relPath) && frame.Line > 0 && frame.Line <= 1000000 {
-			frames = append(frames, ErrorCaptureFrame{Filename: relPath, Function: fn, Lineno: int64(frame.Line)})
+		filename := paths.name(frame.File)
+		if !internal && validFramePath(filename) && frame.Line > 0 && frame.Line <= 1000000 {
+			frames = append(frames, ErrorCaptureFrame{Filename: filename, Lineno: int64(frame.Line)})
 		}
 		if !more {
 			break
@@ -53,21 +63,37 @@ func snapshotErrorWithRoot(request CaptureExceptionRequest, repoRoot string) Err
 	return ErrorCaptureEvent{Platform: ErrorPlatformGo, ExceptionType: name, Frames: frames, Mode: mode, CorrelationID: request.CorrelationID, UserKeyHash: request.UserKeyHash}
 }
 
-func normalizeGoFrame(file, function, normalizedRoot string) (string, string) {
-	if normalizedRoot == "" {
-		return filepath.Base(file), ""
+// framePaths turns a local file name into the path the collector gets. The zero value keeps only the base name.
+type framePaths struct{ root, prefix string }
+
+func newFramePaths(repoRoot, repoPath string) framePaths {
+	root := strings.TrimRight(filepath.ToSlash(strings.TrimSpace(repoRoot)), "/")
+	if root == "" {
+		return framePaths{}
 	}
-	slashed := filepath.ToSlash(file)
-	prefix := normalizedRoot + "/"
-	rel := filepath.Base(file)
-	if strings.HasPrefix(slashed, prefix) {
-		rel = strings.TrimPrefix(slashed, prefix)
+	paths := framePaths{root: root + "/"}
+	if folder := strings.TrimRight(strings.TrimSpace(repoPath), "/"); validRepoPath(folder) {
+		paths.prefix = folder + "/"
 	}
-	fn := ""
-	if captureFunctionPattern.MatchString(function) {
-		fn = function
+	return paths
+}
+
+func validRepoPath(path string) bool {
+	for _, part := range splitSlash(path) {
+		if part == "." || part == ".." {
+			return false
+		}
 	}
-	return rel, fn
+	return captureRepoPathPattern.MatchString(path)
+}
+
+func (p framePaths) name(file string) string {
+	if relative, isInside := strings.CutPrefix(filepath.ToSlash(file), p.root); p.root != "" && isInside {
+		if path := p.prefix + relative; validFramePath(path) {
+			return path
+		}
+	}
+	return filepath.Base(file)
 }
 
 var (
@@ -88,6 +114,7 @@ var (
 const (
 	maxScrubInputRunes   = 4096
 	maxErrorMessageRunes = 1024
+	maxFramePathBytes    = 256
 )
 
 func extractErrorMessage(value any) string {
@@ -153,7 +180,8 @@ type errorEnvelopeEvent struct {
 	} `json:"exception"`
 }
 type errorEnvelopeTags struct {
-	CorrelationID string `json:"correlation_id"`
+	CorrelationID string `json:"correlation_id,omitempty"`
+	Commit        string `json:"commit,omitempty"`
 }
 
 func newErrorEnvelopeEvent(id string, input ErrorCaptureEvent) errorEnvelopeEvent {
@@ -163,8 +191,8 @@ func newErrorEnvelopeEvent(id string, input ErrorCaptureEvent) errorEnvelopeEven
 	if input.UserKeyHash != "" {
 		event.User = &errorEnvelopeUser{ID: input.UserKeyHash}
 	}
-	if input.CorrelationID != "" {
-		event.Tags = &errorEnvelopeTags{CorrelationID: input.CorrelationID}
+	if input.CorrelationID != "" || input.commit != "" {
+		event.Tags = &errorEnvelopeTags{CorrelationID: input.CorrelationID, Commit: input.commit}
 	}
 	exception := errorEnvelopeException{Type: input.ExceptionType, Value: input.Message}
 	exception.Mechanism.Handled = input.Mode != ErrorCaptureUnhandled

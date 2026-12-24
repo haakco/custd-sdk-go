@@ -577,8 +577,8 @@ subject identifiers outside opaque IDs.
 
 ## Native error capture
 
-Error capture sends only exception types and bounded code filenames/line numbers
-straight to Custd. Messages, arguments, absolute paths, users, request bodies and
+Error capture sends only exception types, bounded code filenames/line numbers and
+the configured commit straight to Custd. Messages, arguments, absolute paths, users, request bodies and
 headers are excluded before transport. Keep local operational logs; optional
 capture is never the only copy of an operational failure.
 
@@ -588,6 +588,9 @@ reporter, err := custd.NewErrorReporter(custd.ErrorCaptureConfig{
     WriteKey:    os.Getenv("CUSTD_ERROR_WRITE_KEY"),
     Environment: "production",
     Release:     "vorrent@1.0.0",
+    Commit:      buildCommit,    // optional: links the error to its source
+    RepoRoot:    "/app",         // optional: sends file paths relative to this folder
+    RepoPath:    "services/api", // optional: where RepoRoot lies in the repository
 })
 if err == nil {
     // Admission is nonblocking. True means admitted, not delivered.

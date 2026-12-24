@@ -72,6 +72,7 @@
         }
       ],
       "registrationPolicy": "invite_only",
+      "repository": "example",
       "signInMethods": [
         "example"
       ],

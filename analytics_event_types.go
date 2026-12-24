@@ -220,17 +220,21 @@ type TelemetryIncidentContext struct {
 	Health       *TelemetryRuntimeHealth      `json:"health,omitempty"`
 	Logs         []TelemetryLogEntry          `json:"logs,omitzero"`
 	NextCalls    []string                     `json:"nextCalls,omitzero"`
-	Trace        *TelemetryTraceDetail        `json:"trace,omitempty"`
+	// Sources that are missing or need a caution, and why.
+	SourceNotes []TelemetrySourceNote `json:"sourceNotes,omitzero"`
+	Trace       *TelemetryTraceDetail `json:"trace,omitempty"`
 }
 
 type TelemetryIncidentRequest struct {
 	// Start of the window; omitted means 24 hours before to.
-	From      *time.Time `json:"from,omitempty"`
-	IssueUUID string     `json:"issueUuid,omitempty"`
-	Route     string     `json:"route,omitempty"`
-	Service   string     `json:"service,omitempty"`
-	SiteUUID  string     `json:"siteUuid,omitempty"`
-	// End of the window; omitted means now.
+	From *time.Time `json:"from,omitempty"`
+	// Error issue; its trace, site and last-seen time narrow every source.
+	IssueUUID string `json:"issueUuid,omitempty"`
+	Route     string `json:"route,omitempty"`
+	Service   string `json:"service,omitempty"`
+	// Site; records of another site are never returned.
+	SiteUUID string `json:"siteUuid,omitempty"`
+	// End of the window; omitted means now, or one hour after the trace or issue.
 	To      *time.Time `json:"to,omitempty"`
 	TraceID string     `json:"traceId,omitempty"`
 }
@@ -341,6 +345,33 @@ type TelemetryServiceDependency struct {
 	P95MS         int64  `json:"p95Ms"`
 	P99MS         int64  `json:"p99Ms"`
 }
+
+type TelemetrySourceNote struct {
+	Source TelemetrySourceNoteSource `json:"source"`
+	// A failed source is not evidence of no data.
+	State  TelemetrySourceNoteState `json:"state"`
+	Reason string                   `json:"reason"`
+}
+
+type TelemetrySourceNoteSource string
+
+const (
+	TelemetrySourceNoteSourceIssue        TelemetrySourceNoteSource = "issue"
+	TelemetrySourceNoteSourceTrace        TelemetrySourceNoteSource = "trace"
+	TelemetrySourceNoteSourceLogs         TelemetrySourceNoteSource = "logs"
+	TelemetrySourceNoteSourceHealth       TelemetrySourceNoteSource = "health"
+	TelemetrySourceNoteSourceDependencies TelemetrySourceNoteSource = "dependencies"
+)
+
+// TelemetrySourceNoteState: A failed source is not evidence of no data.
+type TelemetrySourceNoteState string
+
+const (
+	TelemetrySourceNoteStateFailed         TelemetrySourceNoteState = "failed"
+	TelemetrySourceNoteStateNotFound       TelemetrySourceNoteState = "not_found"
+	TelemetrySourceNoteStateSkipped        TelemetrySourceNoteState = "skipped"
+	TelemetrySourceNoteStateSiteUnverified TelemetrySourceNoteState = "site_unverified"
+)
 
 type AnalyticsEventSourceSummary struct {
 	Name            AnalyticsResultSource `json:"name"`

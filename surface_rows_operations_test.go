@@ -87,6 +87,22 @@ var operationsSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/admin/tenants/{slug}/login-address-limit",
+		path: "/api/v1/admin/tenants/a1/login-address-limit",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Tenants.GetLoginAddressLimit(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/admin/tenants/{slug}/login-address-limit",
+		path: "/api/v1/admin/tenants/a1/login-address-limit",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Tenants.UpdateLoginAddressLimit(context.Background(), "a1", LoginAddressLimitUpdateRequest{Limit: 3})
+			return err
+		},
+	},
+	{
 		id:   "admin-api PUT /api/v1/admin/tenants/{slug}/storage-limit",
 		path: "/api/v1/admin/tenants/a1/storage-limit",
 		call: func(e *surfaceEnv) error {

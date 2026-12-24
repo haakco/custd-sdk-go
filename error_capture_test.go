@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -274,12 +275,130 @@ func TestErrorCaptureRefillsBudgetAndSupportsMessageAndRepoFrames(t *testing.T) 
 	if !strings.Contains(lastBody, `"message":"recovered"`) || !strings.Contains(lastBody, traceID) || !strings.Contains(lastBody, `"values":[]`) {
 		t.Fatalf("unexpected message envelope: %s", lastBody)
 	}
-	rel, fn := normalizeGoFrame("/workspace/app/services/api/handler.go", "pkg.Handle", "/workspace/app")
-	if rel != "services/api/handler.go" || fn != "pkg.Handle" {
-		t.Fatalf("unexpected normalized frame: %q %q", rel, fn)
-	}
 	if validFramePath("../secret.go") || validFramePath("/abs/secret.go") {
 		t.Fatal("unsafe frame path accepted")
+	}
+}
+
+func TestFramePathIsRelativeToTheRepository(t *testing.T) {
+	tests := []struct{ name, root, repoPath, file, want string }{
+		{"no root", "", "", "/workspace/app/main.go", "main.go"},
+		{"no root ignores the repository path", "", "api", "/workspace/app/main.go", "main.go"},
+		{"inside the root", "/workspace/app/", "", "/workspace/app/services/handler.go", "services/handler.go"},
+		{"with a repository path", "/workspace/app", "apps/api/", "/workspace/app/services/handler.go", "apps/api/services/handler.go"},
+		{"outside the root", "/workspace/app", "api", "/workspace/app-two/handler.go", "handler.go"},
+		{"parent repository path is ignored", "/workspace/app", "../api", "/workspace/app/handler.go", "handler.go"},
+		{"absolute repository path is ignored", "/workspace/app", "/api", "/workspace/app/handler.go", "handler.go"},
+		{"unsafe folder keeps the base name", "/workspace/app", "api", "/workspace/app/my folder/handler.go", "handler.go"},
+		{"long path keeps the base name", "/workspace/app", "api", "/workspace/app/" + strings.Repeat("a/", 130) + "handler.go", "handler.go"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := newFramePaths(test.root, test.repoPath).name(test.file); got != test.want {
+				t.Fatalf("got %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+// captureOwnError sends one error raised here through CaptureException or Report and returns the envelope event.
+func captureOwnError(t *testing.T, config ErrorCaptureConfig, useReporter bool) string {
+	t.Helper()
+	bodies := make(chan string, 1)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		bodies <- strings.Split(string(data), "\n")[2]
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+	config.BaseURL, config.WriteKey, config.Environment = server.URL, "site_pk_"+strings.Repeat("c", 48), "test"
+	request := CaptureExceptionRequest{Error: errors.New("boom")}
+	if !useReporter {
+		client, err := NewErrorCaptureClient(config)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := client.CaptureException(context.Background(), request); got.Outcome != ErrorCaptureAccepted {
+			t.Fatalf("%+v", got)
+		}
+		return <-bodies
+	}
+	reporter, err := NewErrorReporter(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reporter.Report(context.Background(), request) {
+		t.Fatal("report was not admitted")
+	}
+	if err := reporter.Close(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	return <-bodies
+}
+
+func TestOwnErrorsCarryTheCommitAndRepositoryPath(t *testing.T) {
+	root, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	commit := strings.Repeat("0a1b", 10)
+	for name, useReporter := range map[string]bool{"CaptureException": false, "Report": true} {
+		t.Run(name, func(t *testing.T) {
+			event := captureOwnError(t, ErrorCaptureConfig{RepoRoot: root, RepoPath: "sdk-go", Commit: commit}, useReporter)
+			if !strings.Contains(event, `"filename":"sdk-go/error_capture_test.go"`) || !strings.Contains(event, `"tags":{"commit":"`+commit+`"}`) {
+				t.Fatalf("missing repository path or commit: %s", event)
+			}
+			if strings.Contains(event, `"function"`) || strings.Contains(event, root) {
+				t.Fatalf("function name or local path sent: %s", event)
+			}
+			event = captureOwnError(t, ErrorCaptureConfig{Commit: "main"}, useReporter)
+			if strings.Contains(event, `"tags"`) {
+				t.Fatalf("malformed commit sent: %s", event)
+			}
+		})
+	}
+}
+
+func TestRelayedEventNeverCarriesTheRelaysCommit(t *testing.T) {
+	var body string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		body = string(data)
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+	client, err := NewErrorCaptureClient(ErrorCaptureConfig{BaseURL: server.URL, WriteKey: "site_pk_" + strings.Repeat("c", 48), Environment: "test", RepoPath: "api", Commit: strings.Repeat("a", 40)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	event := ErrorCaptureEvent{Platform: ErrorPlatformJavaScript, ExceptionType: "Error", Frames: []ErrorCaptureFrame{{Filename: "app.js", Lineno: 1}}, Mode: ErrorCaptureHandled, Environment: "test"}
+	if got := client.CaptureEvent(context.Background(), event); got.Outcome != ErrorCaptureAccepted {
+		t.Fatalf("%+v", got)
+	}
+	if strings.Contains(body, "commit") || !strings.Contains(body, `"filename":"app.js"`) {
+		t.Fatalf("relay changed the build of a relayed event: %s", body)
+	}
+}
+
+func TestCaptureMessageSendsOnlyAWellFormedCommit(t *testing.T) {
+	bodies := make(chan string, 1)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		bodies <- string(data)
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+	client, err := NewErrorCaptureClient(ErrorCaptureConfig{BaseURL: server.URL, WriteKey: "site_pk_" + strings.Repeat("c", 48), Environment: "test", IncludeErrorMessage: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for commit, isSent := range map[string]bool{"abcdef1": true, "main": false, "ada@example.test": false} {
+		if got := client.CaptureMessage(context.Background(), CaptureMessageRequest{Message: "recovered", Commit: commit}); got.Outcome != ErrorCaptureAccepted {
+			t.Fatalf("%+v", got)
+		}
+		if body := <-bodies; strings.Contains(body, commit) != isSent {
+			t.Fatalf("commit %q sent = %v: %s", commit, !isSent, body)
+		}
 	}
 }
 

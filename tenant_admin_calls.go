@@ -75,6 +75,25 @@ func (c *TenantAdminClient) Finalize(ctx context.Context, slug string, companyID
 	})
 }
 
+// GetLoginAddressLimit sends GET /api/v1/admin/tenants/{slug}/login-address-limit: get a client's login
+// address limit.
+func (c *TenantAdminClient) GetLoginAddressLimit(ctx context.Context, slug string) (*LoginAddressLimit, error) {
+	return callFor[LoginAddressLimit](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/tenants/{slug}/login-address-limit",
+		values: []string{slug},
+	})
+}
+
+// UpdateLoginAddressLimit sends PUT /api/v1/admin/tenants/{slug}/login-address-limit: set a client's login
+// address limit.
+func (c *TenantAdminClient) UpdateLoginAddressLimit(ctx context.Context, slug string, req LoginAddressLimitUpdateRequest) (*LoginAddressLimit, error) {
+	return callFor[LoginAddressLimit](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/admin/tenants/{slug}/login-address-limit",
+		values: []string{slug},
+		body:   req,
+	})
+}
+
 // SetStorageLimit sends PUT /api/v1/admin/tenants/{slug}/storage-limit: update tenant storage limit.
 func (c *TenantAdminClient) SetStorageLimit(ctx context.Context, slug string, req StorageLimitUpdateRequest) (*StorageLimit, error) {
 	return callFor[StorageLimit](ctx, c.admin.client, apiCall{

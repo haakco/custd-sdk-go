@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "addresses": [
+      {
+        "environmentId": "example",
+        "environmentName": "example",
+        "host": "example",
+        "projectId": "example",
+        "projectName": "example",
+        "status": "pending"
+      }
+    ],
+    "companySlug": "example",
+    "isDefault": true,
+    "limit": 1,
+    "used": 1
+  },
+  "minimal": {
+    "addresses": [],
+    "companySlug": "example",
+    "isDefault": true,
+    "limit": 1,
+    "used": 1
+  }
+}

@@ -1869,12 +1869,22 @@
           "instance": {
             "type": "string"
           },
+          "limit": {
+            "description": "How many are allowed, on a problem that refuses a request for reaching a limit.",
+            "format": "int64",
+            "type": "integer"
+          },
           "machineAccess": {
             "$ref": "#/components/schemas/ProblemMachineAccess",
             "description": "The setting that refused a machine caller, with the code machine_access_blocked."
           },
           "nextAction": {
             "$ref": "#/components/schemas/ProblemNextActionHint"
+          },
+          "retryAt": {
+            "description": "When the same request is possible again, on a refusal that ends by itself.",
+            "format": "date-time",
+            "type": "string"
           },
           "retryability": {
             "enum": [
@@ -1895,6 +1905,11 @@
           },
           "type": {
             "type": "string"
+          },
+          "used": {
+            "description": "How many are in use, on a problem that refuses a request for reaching a limit.",
+            "format": "int64",
+            "type": "integer"
           }
         },
         "required": [
