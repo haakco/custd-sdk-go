@@ -2212,6 +2212,49 @@
         }
       }
     },
+    "/api/v1/admin/auth-projects/{projectId}/deletion-preview": {
+      "get": {
+        "operationId": "previewAuthProjectDeletion",
+        "summary": "Show what deleting a project would remove and what stays active",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The platform user a machine credential acts for, who must be a member of its company. A machine credential is refused without it, except an app release credential; a person never sends it.",
+            "in": "header",
+            "name": "X-Custd-Owning-User-UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProjectDeletionPreview"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/auth-projects/{projectId}/environments": {
       "post": {
         "operationId": "createAuthProjectEnvironment",
@@ -3271,6 +3314,58 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProjectEnvironmentDeletion"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/deletion-preview": {
+      "get": {
+        "operationId": "previewAuthProjectEnvironmentDeletion",
+        "summary": "Show what deleting an environment would remove and what stays active",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The platform user a machine credential acts for, who must be a member of its company. A machine credential is refused without it, except an app release credential; a person never sends it.",
+            "in": "header",
+            "name": "X-Custd-Owning-User-UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthEnvironmentDeletionPreview"
                 }
               }
             },
@@ -5027,6 +5122,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvitationView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/linked-sites/{siteUuid}": {
+      "delete": {
+        "operationId": "deleteAuthProjectLinkedSite",
+        "summary": "Delete one linked site and keep its environment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "siteUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The platform user a machine credential acts for, who must be a member of its company. A machine credential is refused without it, except an app release credential; a person never sends it.",
+            "in": "header",
+            "name": "X-Custd-Owning-User-UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthDeletionSite"
                 }
               }
             },
@@ -40686,6 +40842,31 @@
         ],
         "type": "object"
       },
+      "AuthDeletionSite": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "errorIssues": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "siteUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteUuid",
+          "name",
+          "environmentId",
+          "errorIssues"
+        ],
+        "type": "object"
+      },
       "AuthDirectoryStoreEraseApproval": {
         "additionalProperties": false,
         "properties": {
@@ -41129,6 +41310,60 @@
         ],
         "type": "object"
       },
+      "AuthEnvironmentDeletionPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "canDeleteLinkedSites": {
+            "type": "boolean"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "linkedSites": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDeletionSite"
+            },
+            "type": "array"
+          },
+          "managedSites": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDeletionSite"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "refusal": {
+            "type": "string"
+          },
+          "released": {
+            "$ref": "#/components/schemas/AuthEnvironmentReleasedResources"
+          },
+          "releases": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "environmentId",
+          "slug",
+          "name",
+          "releases",
+          "released",
+          "managedSites",
+          "linkedSites",
+          "canDeleteLinkedSites"
+        ],
+        "type": "object"
+      },
       "AuthEnvironmentHostingRemoval": {
         "additionalProperties": false,
         "properties": {
@@ -41404,6 +41639,18 @@
       "AuthProjectDeletion": {
         "additionalProperties": false,
         "properties": {
+          "activeSites": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDeletionSite"
+            },
+            "type": "array"
+          },
+          "deletedLinkedSites": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDeletionSite"
+            },
+            "type": "array"
+          },
           "hosting": {
             "items": {
               "$ref": "#/components/schemas/AuthProjectHostingRemoval"
@@ -41431,7 +41678,59 @@
           "slug",
           "name",
           "released",
-          "hosting"
+          "hosting",
+          "deletedLinkedSites",
+          "activeSites"
+        ],
+        "type": "object"
+      },
+      "AuthProjectDeletionPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "canDeleteLinkedSites": {
+            "type": "boolean"
+          },
+          "linkedSites": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDeletionSite"
+            },
+            "type": "array"
+          },
+          "managedSites": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDeletionSite"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "refusal": {
+            "type": "string"
+          },
+          "released": {
+            "$ref": "#/components/schemas/AuthProjectReleasedResources"
+          },
+          "releases": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "slug",
+          "name",
+          "releases",
+          "released",
+          "managedSites",
+          "linkedSites",
+          "canDeleteLinkedSites"
         ],
         "type": "object"
       },
@@ -41442,6 +41741,13 @@
             "maxLength": 64,
             "minLength": 1,
             "type": "string"
+          },
+          "deleteLinkedSiteUuids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
           }
         },
         "required": [
@@ -41489,6 +41795,18 @@
       "AuthProjectEnvironmentDeletion": {
         "additionalProperties": false,
         "properties": {
+          "activeSites": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDeletionSite"
+            },
+            "type": "array"
+          },
+          "deletedLinkedSites": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDeletionSite"
+            },
+            "type": "array"
+          },
           "environmentId": {
             "type": "string"
           },
@@ -41518,7 +41836,9 @@
           "slug",
           "name",
           "released",
-          "hosting"
+          "hosting",
+          "deletedLinkedSites",
+          "activeSites"
         ],
         "type": "object"
       },
@@ -41529,6 +41849,13 @@
             "maxLength": 64,
             "minLength": 1,
             "type": "string"
+          },
+          "deleteLinkedSiteUuids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
           }
         },
         "required": [
@@ -50516,6 +50843,9 @@
           "latestEventUuid": {
             "type": "string"
           },
+          "source": {
+            "$ref": "#/components/schemas/ErrorSource"
+          },
           "symbolicationStatus": {
             "type": "string"
           }
@@ -50524,7 +50854,8 @@
           "companyName",
           "issue",
           "latestEventUuid",
-          "latestEvent"
+          "latestEvent",
+          "source"
         ],
         "type": "object"
       },
@@ -50777,6 +51108,28 @@
           "enabled": {
             "description": "Omitted means false.",
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ErrorSource": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "type": "string"
+          },
+          "commitFrom": {
+            "enum": [
+              "event",
+              "release"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -77752,10 +78105,10 @@
           "statusSlug",
           "subject",
           "accountId",
-          "openedAt",
-          "lastMessageAt",
           "lastSequence",
-          "unreadCount"
+          "unreadCount",
+          "openedAt",
+          "lastMessageAt"
         ],
         "type": "object"
       },

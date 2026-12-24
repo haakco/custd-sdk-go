@@ -1,5 +1,21 @@
 {
   "maximal": {
+    "activeSites": [
+      {
+        "environmentId": "example",
+        "errorIssues": 1,
+        "name": "example",
+        "siteUuid": "example"
+      }
+    ],
+    "deletedLinkedSites": [
+      {
+        "environmentId": "example",
+        "errorIssues": 1,
+        "name": "example",
+        "siteUuid": "example"
+      }
+    ],
     "environmentId": "example",
     "hosting": {
       "alertDeliveries": 1,
@@ -34,6 +50,8 @@
     "slug": "example"
   },
   "minimal": {
+    "activeSites": [],
+    "deletedLinkedSites": [],
     "environmentId": "example",
     "hosting": {
       "alertDeliveries": 1,

@@ -1,0 +1,13 @@
+{
+  "type": "conflict",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "admin: this client uses 12 of its 10 login addresses; release one that is no longer needed, or ask HaakCo for more",
+  "code": "auth_domain_limit_reached",
+  "instance": "/api/v1/admin/auth-projects/project-1/environments/environment-1/domain/mint",
+  "traceId": "req-login-address-limit-1",
+  "used": 12,
+  "limit": 10,
+  "retryability": "none",
+  "nextAction": {"action": "none"}
+}

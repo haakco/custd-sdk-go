@@ -106,10 +106,10 @@ type SupportPublicTicketSummary struct {
 	StatusSlug    string    `json:"statusSlug"`
 	Subject       string    `json:"subject"`
 	AccountID     string    `json:"accountId"`
-	OpenedAt      time.Time `json:"openedAt"`
-	LastMessageAt time.Time `json:"lastMessageAt"`
 	LastSequence  int64     `json:"lastSequence"`
 	UnreadCount   int64     `json:"unreadCount"`
+	OpenedAt      time.Time `json:"openedAt"`
+	LastMessageAt time.Time `json:"lastMessageAt"`
 	// The ticket this one was merged into. Later messages go there.
 	MergedIntoTicketUUID string     `json:"mergedIntoTicketUuid,omitempty"`
 	ResolvedAt           *time.Time `json:"resolvedAt,omitempty"`

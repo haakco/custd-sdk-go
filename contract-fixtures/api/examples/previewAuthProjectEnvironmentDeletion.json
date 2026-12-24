@@ -1,0 +1,55 @@
+{
+  "maximal": {
+    "canDeleteLinkedSites": true,
+    "environmentId": "example",
+    "linkedSites": [
+      {
+        "environmentId": "example",
+        "errorIssues": 1,
+        "name": "example",
+        "siteUuid": "example"
+      }
+    ],
+    "managedSites": [
+      {
+        "environmentId": "example",
+        "errorIssues": 1,
+        "name": "example",
+        "siteUuid": "example"
+      }
+    ],
+    "name": "example",
+    "projectId": "example",
+    "refusal": "example",
+    "released": {
+      "audienceBindings": 1,
+      "directories": 1,
+      "invitations": 1,
+      "memberships": 1,
+      "operations": 1,
+      "organisations": 1,
+      "profileValues": 1
+    },
+    "releases": 1,
+    "slug": "example"
+  },
+  "minimal": {
+    "canDeleteLinkedSites": true,
+    "environmentId": "example",
+    "linkedSites": [],
+    "managedSites": [],
+    "name": "example",
+    "projectId": "example",
+    "released": {
+      "audienceBindings": 1,
+      "directories": 1,
+      "invitations": 1,
+      "memberships": 1,
+      "operations": 1,
+      "organisations": 1,
+      "profileValues": 1
+    },
+    "releases": 1,
+    "slug": "example"
+  }
+}

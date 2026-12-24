@@ -497,6 +497,13 @@ type AudienceGrantRequest struct {
 	OrganisationID string `json:"organisationId"`
 }
 
+type AuthDeletionSite struct {
+	SiteUUID      string `json:"siteUuid"`
+	Name          string `json:"name"`
+	EnvironmentID string `json:"environmentId"`
+	ErrorIssues   int64  `json:"errorIssues"`
+}
+
 type AuthDomainBinding struct {
 	EnvironmentID        string                     `json:"environmentId"`
 	Host                 string                     `json:"host"`
@@ -683,6 +690,20 @@ type AuthEnvironmentClientCleanup struct {
 	ErrorCategory  string `json:"errorCategory,omitempty"`
 }
 
+// AuthProjectEnvironmentDeletionPreview: Auth environment deletion preview.
+type AuthProjectEnvironmentDeletionPreview struct {
+	ProjectID            string                                  `json:"projectId"`
+	EnvironmentID        string                                  `json:"environmentId"`
+	Slug                 string                                  `json:"slug"`
+	Name                 string                                  `json:"name"`
+	Releases             int64                                   `json:"releases"`
+	Released             AuthProjectEnvironmentReleasedResources `json:"released"`
+	ManagedSites         []AuthDeletionSite                      `json:"managedSites"`
+	LinkedSites          []AuthDeletionSite                      `json:"linkedSites"`
+	CanDeleteLinkedSites bool                                    `json:"canDeleteLinkedSites"`
+	Refusal              string                                  `json:"refusal,omitempty"`
+}
+
 type AuthEnvironmentHostingRemoval struct {
 	Releases            int64 `json:"releases"`
 	ReleaseObjects      int64 `json:"releaseObjects"`
@@ -766,16 +787,32 @@ type AuthProjectCreation struct {
 }
 
 type AuthProjectDeletion struct {
-	ProjectID string                       `json:"projectId"`
-	Slug      string                       `json:"slug"`
-	Name      string                       `json:"name"`
-	Released  AuthProjectReleasedResources `json:"released"`
-	Hosting   []AuthProjectHostingRemoval  `json:"hosting"`
+	ProjectID          string                       `json:"projectId"`
+	Slug               string                       `json:"slug"`
+	Name               string                       `json:"name"`
+	Released           AuthProjectReleasedResources `json:"released"`
+	Hosting            []AuthProjectHostingRemoval  `json:"hosting"`
+	DeletedLinkedSites []AuthDeletionSite           `json:"deletedLinkedSites"`
+	ActiveSites        []AuthDeletionSite           `json:"activeSites"`
+}
+
+type AuthProjectDeletionPreview struct {
+	ProjectID            string                       `json:"projectId"`
+	Slug                 string                       `json:"slug"`
+	Name                 string                       `json:"name"`
+	Releases             int64                        `json:"releases"`
+	Released             AuthProjectReleasedResources `json:"released"`
+	ManagedSites         []AuthDeletionSite           `json:"managedSites"`
+	LinkedSites          []AuthDeletionSite           `json:"linkedSites"`
+	CanDeleteLinkedSites bool                         `json:"canDeleteLinkedSites"`
+	Refusal              string                       `json:"refusal,omitempty"`
 }
 
 type AuthProjectDeletionRequest struct {
 	// 1 to 64 characters.
 	ConfirmSlug string `json:"confirmSlug"`
+	// At most 100 items.
+	DeleteLinkedSiteUUIDs []string `json:"deleteLinkedSiteUuids,omitzero"`
 }
 
 type AuthProjectEnvironmentCreateRequest struct {
@@ -788,18 +825,22 @@ type AuthProjectEnvironmentCreateRequest struct {
 }
 
 type AuthProjectEnvironmentDeletion struct {
-	ProjectID     string                                  `json:"projectId"`
-	ProjectSlug   string                                  `json:"projectSlug"`
-	EnvironmentID string                                  `json:"environmentId"`
-	Slug          string                                  `json:"slug"`
-	Name          string                                  `json:"name"`
-	Released      AuthProjectEnvironmentReleasedResources `json:"released"`
-	Hosting       AuthEnvironmentHostingRemoval           `json:"hosting"`
+	ProjectID          string                                  `json:"projectId"`
+	ProjectSlug        string                                  `json:"projectSlug"`
+	EnvironmentID      string                                  `json:"environmentId"`
+	Slug               string                                  `json:"slug"`
+	Name               string                                  `json:"name"`
+	Released           AuthProjectEnvironmentReleasedResources `json:"released"`
+	Hosting            AuthEnvironmentHostingRemoval           `json:"hosting"`
+	DeletedLinkedSites []AuthDeletionSite                      `json:"deletedLinkedSites"`
+	ActiveSites        []AuthDeletionSite                      `json:"activeSites"`
 }
 
 type AuthProjectEnvironmentDeletionRequest struct {
 	// 1 to 64 characters.
 	ConfirmSlug string `json:"confirmSlug"`
+	// At most 100 items.
+	DeleteLinkedSiteUUIDs []string `json:"deleteLinkedSiteUuids,omitzero"`
 }
 
 type AuthProjectEnvironmentOffboardRequest struct {

@@ -2,9 +2,9 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "0e2d43499c24453471d31bdffbe58b859f34e45fdf3471be6b1250c459b0ddda",
+      "admin-api.openapi.yaml": "4bb372b56519402ac62f2faa74930896ec35752f0d8d31d0634f9f033ffb2b6e",
       "analytics-api.openapi.yaml": "cb10d7ac00eb71e7f5be722fbfa558c51260e45d1a7febf2b6dc45376438d1b1",
-      "api-operations.json": "859e6f8d5d4cff80b29496cb739f46e8d1d54575dee1119515ef9a04ad0152a0",
+      "api-operations.json": "29e04ecfdd3b162fef22ff1e06fd185607538b3ead6c1706872c53323a5c376f",
       "billing.openapi.yaml": "7f8e0cebd5a410d18159daa90fa6dabf70b606a7ff58a50ba1677f17aaccc132",
       "files-api.openapi.yaml": "443b322977bf441bcdef074457b60c3bab629bb6c043291250bbdbf2b697717b",
       "ingest-api.openapi.yaml": "060c8d3706f5f5fdc2edeace0026306aaf8ca939ef1ac4be6feab1e69dba3528",
@@ -193,6 +193,15 @@
       "sdk": "required",
       "operationId": "clearAuthProjectDomainImageOverride",
       "example": "examples/clearAuthProjectDomainImageOverride.json"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/linked-sites/{siteUuid}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/linked-sites/{siteUuid}",
+      "sdk": "required",
+      "operationId": "deleteAuthProjectLinkedSite",
+      "example": "examples/deleteAuthProjectLinkedSite.json"
     },
     {
       "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/permissions/{permissionSlug}",
@@ -1107,6 +1116,15 @@
       "example": "examples/listAuthProjects.json"
     },
     {
+      "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/deletion-preview",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/auth-projects/{projectId}/deletion-preview",
+      "sdk": "required",
+      "operationId": "previewAuthProjectDeletion",
+      "example": "examples/previewAuthProjectDeletion.json"
+    },
+    {
       "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/account-webhooks",
       "service": "admin-api",
       "method": "GET",
@@ -1147,6 +1165,15 @@
         }
       ],
       "example": "examples/listAuthProjectClientReleases.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/deletion-preview",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/deletion-preview",
+      "sdk": "required",
+      "operationId": "previewAuthProjectEnvironmentDeletion",
+      "example": "examples/previewAuthProjectEnvironmentDeletion.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories",
@@ -5728,6 +5755,10 @@
         {
           "name": "confirmSlug",
           "required": true
+        },
+        {
+          "name": "deleteLinkedSiteUuids",
+          "required": false
         }
       ],
       "example": "examples/deleteAuthProject.json"
@@ -5872,6 +5903,10 @@
         {
           "name": "confirmSlug",
           "required": true
+        },
+        {
+          "name": "deleteLinkedSiteUuids",
+          "required": false
         }
       ],
       "example": "examples/deleteAuthProjectEnvironment.json"
@@ -11104,6 +11139,14 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/internal/company-domains/cover",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/error-releases/in-use",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/error-releases/in-use",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },

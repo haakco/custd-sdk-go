@@ -427,6 +427,16 @@ func (c *AuthProjectAdminClient) DeleteProject(
 	})
 }
 
+// PreviewProjectDeletion sends GET /api/v1/admin/auth-projects/{projectId}/deletion-preview: show what
+// deleting a project would remove and what stays active.
+func (c *AuthProjectAdminClient) PreviewProjectDeletion(ctx context.Context, projectID string, options AuthProjectRequestOptions) (*AuthProjectDeletionPreview, error) {
+	return callFor[AuthProjectDeletionPreview](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/auth-projects/{projectId}/deletion-preview",
+		values:  []string{projectID},
+		headers: options.headers(),
+	})
+}
+
 // CreateEnvironment sends POST /api/v1/admin/auth-projects/{projectId}/environments: add a further
 // environment to an existing project.
 func (c *AuthProjectAdminClient) CreateEnvironment(
@@ -589,6 +599,39 @@ func (c *AuthProjectAdminClient) DeleteEnvironment(
 		values:  []string{projectID, environmentID},
 		headers: options.headers(),
 		body:    req,
+	})
+}
+
+// PreviewEnvironmentDeletion sends GET /api/v1/admin/auth-
+// projects/{projectId}/environments/{environmentId}/deletion-preview: show what deleting an environment would
+// remove and what stays active.
+func (c *AuthProjectAdminClient) PreviewEnvironmentDeletion(
+	ctx context.Context,
+	projectID string,
+	environmentID string,
+	options AuthProjectRequestOptions,
+) (*AuthProjectEnvironmentDeletionPreview, error) {
+	return callFor[AuthProjectEnvironmentDeletionPreview](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/deletion-preview",
+		values:  []string{projectID, environmentID},
+		headers: options.headers(),
+	})
+}
+
+// DeleteEnvironmentLinkedSite sends DELETE /api/v1/admin/auth-
+// projects/{projectId}/environments/{environmentId}/linked-sites/{siteUuid}: delete one linked site and keep
+// its environment.
+func (c *AuthProjectAdminClient) DeleteEnvironmentLinkedSite(
+	ctx context.Context,
+	projectID string,
+	environmentID string,
+	siteUUID string,
+	options AuthProjectRequestOptions,
+) (*AuthDeletionSite, error) {
+	return callFor[AuthDeletionSite](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/linked-sites/{siteUuid}",
+		values:  []string{projectID, environmentID, siteUUID},
+		headers: options.headers(),
 	})
 }
 

@@ -1,0 +1,240 @@
+{
+  "waitingForSlot": {
+    "environmentId": "environment-1",
+    "host": "acme-app.auth.custd.com",
+    "issuer": "https://acme-app.auth.custd.com/",
+    "status": "pending",
+    "lifecycle": "unclaimed",
+    "intentRevision": 1,
+    "images": {
+      "expected": {},
+      "running": {},
+      "convergence": "unobserved",
+      "source": "release-default"
+    },
+    "createdAt": "2026-12-24T09:00:00Z",
+    "setup": {
+      "state": "in_progress",
+      "slow": true,
+      "startedAt": "2026-12-24T09:00:00Z",
+      "steps": [
+        {
+          "name": "directory",
+          "state": "in_progress",
+          "reason": "capacity_unavailable",
+          "startedAt": "2026-12-24T09:00:01Z"
+        },
+        {
+          "name": "service",
+          "state": "waiting"
+        },
+        {
+          "name": "address",
+          "state": "waiting"
+        },
+        {
+          "name": "login_page",
+          "state": "waiting"
+        }
+      ]
+    }
+  },
+  "ready": {
+    "environmentId": "environment-1",
+    "host": "acme-app.auth.custd.com",
+    "issuer": "https://acme-app.auth.custd.com/",
+    "status": "active",
+    "lifecycle": "admitted",
+    "intentRevision": 1,
+    "images": {
+      "expected": {},
+      "running": {},
+      "convergence": "unobserved",
+      "source": "release-default"
+    },
+    "createdAt": "2026-12-24T09:00:00Z",
+    "slotRef": "slot-a",
+    "setup": {
+      "state": "ready",
+      "slow": false,
+      "startedAt": "2026-12-24T09:00:00Z",
+      "finishedAt": "2026-12-24T09:00:24Z",
+      "steps": [
+        {
+          "name": "directory",
+          "state": "done",
+          "startedAt": "2026-12-24T09:00:01Z",
+          "finishedAt": "2026-12-24T09:00:08Z"
+        },
+        {
+          "name": "service",
+          "state": "done",
+          "startedAt": "2026-12-24T09:00:08Z",
+          "finishedAt": "2026-12-24T09:00:17Z"
+        },
+        {
+          "name": "address",
+          "state": "done",
+          "startedAt": "2026-12-24T09:00:17Z",
+          "finishedAt": "2026-12-24T09:00:20Z"
+        },
+        {
+          "name": "login_page",
+          "state": "done",
+          "startedAt": "2026-12-24T09:00:20Z",
+          "finishedAt": "2026-12-24T09:00:24Z"
+        }
+      ],
+      "users": "empty"
+    }
+  },
+  "failed": {
+    "environmentId": "environment-1",
+    "host": "auth.example.com",
+    "issuer": "https://auth.example.com/",
+    "status": "pending",
+    "lifecycle": "admitted",
+    "intentRevision": 1,
+    "images": {
+      "expected": {},
+      "running": {},
+      "convergence": "unobserved",
+      "source": "release-default"
+    },
+    "createdAt": "2026-12-24T09:00:00Z",
+    "dnsTarget": "edge.custd.com",
+    "slotRef": "slot-a",
+    "setup": {
+      "state": "failed",
+      "slow": false,
+      "startedAt": "2026-12-24T09:00:00Z",
+      "steps": [
+        {
+          "name": "directory",
+          "state": "done",
+          "startedAt": "2026-12-24T09:00:01Z",
+          "finishedAt": "2026-12-24T09:00:08Z"
+        },
+        {
+          "name": "service",
+          "state": "done",
+          "startedAt": "2026-12-24T09:00:08Z",
+          "finishedAt": "2026-12-24T09:00:17Z"
+        },
+        {
+          "name": "address",
+          "state": "failed",
+          "reason": "dns_record_missing",
+          "startedAt": "2026-12-24T09:00:17Z",
+          "finishedAt": "2026-12-31T09:00:17Z"
+        },
+        {
+          "name": "login_page",
+          "state": "waiting"
+        }
+      ],
+      "finishedAt": "2026-12-31T09:00:17Z"
+    }
+  },
+  "withoutSetup": {
+    "environmentId": "environment-1",
+    "host": "acme-app.auth.custd.com",
+    "issuer": "https://acme-app.auth.custd.com/",
+    "status": "active",
+    "lifecycle": "admitted",
+    "intentRevision": 1,
+    "images": {
+      "expected": {},
+      "running": {},
+      "convergence": "unobserved",
+      "source": "release-default"
+    },
+    "createdAt": "2026-12-24T09:00:00Z",
+    "slotRef": "slot-a"
+  },
+  "addedLater": {
+    "environmentId": "environment-1",
+    "host": "acme-app.auth.custd.com",
+    "issuer": "https://acme-app.auth.custd.com/",
+    "status": "pending",
+    "lifecycle": "unclaimed",
+    "intentRevision": 1,
+    "images": {
+      "expected": {},
+      "running": {},
+      "convergence": "unobserved",
+      "source": "release-default"
+    },
+    "createdAt": "2026-12-24T09:00:00Z",
+    "setup": {
+      "state": "added-later",
+      "slow": false,
+      "startedAt": "2026-12-24T09:00:00Z",
+      "addedLater": 1,
+      "steps": [
+        {
+          "name": "added-later",
+          "state": "added-later",
+          "reason": "added-later"
+        }
+      ],
+      "users": "added-later"
+    }
+  },
+  "setUpAgain": {
+    "environmentId": "environment-1",
+    "host": "acme-app.auth.custd.com",
+    "issuer": "https://acme-app.auth.custd.com/",
+    "status": "pending",
+    "lifecycle": "unclaimed",
+    "intentRevision": 1,
+    "images": {
+      "expected": {},
+      "running": {},
+      "convergence": "unobserved",
+      "source": "release-default"
+    },
+    "createdAt": "2026-12-24T09:00:00Z",
+    "setup": {
+      "state": "in_progress",
+      "slow": true,
+      "startedAt": "2026-12-24T09:00:00Z",
+      "steps": [
+        {
+          "name": "directory",
+          "state": "in_progress",
+          "reason": "previous_service_restoring",
+          "startedAt": "2026-12-24T09:00:01Z"
+        },
+        {
+          "name": "service",
+          "state": "waiting"
+        },
+        {
+          "name": "address",
+          "state": "waiting"
+        },
+        {
+          "name": "login_page",
+          "state": "waiting"
+        }
+      ],
+      "users": "restored"
+    }
+  },
+  "removed": {
+    "environmentId": "environment-1",
+    "host": "acme-app.auth.custd.com",
+    "issuer": "https://acme-app.auth.custd.com/",
+    "status": "retired",
+    "lifecycle": "retired",
+    "intentRevision": 1,
+    "images": {
+      "expected": {},
+      "running": {},
+      "convergence": "unobserved",
+      "source": "release-default"
+    },
+    "createdAt": "2026-12-24T09:00:00Z"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "errorIssues": 1,
+    "name": "example",
+    "siteUuid": "example"
+  },
+  "minimal": {
+    "environmentId": "example",
+    "errorIssues": 1,
+    "name": "example",
+    "siteUuid": "example"
+  }
+}

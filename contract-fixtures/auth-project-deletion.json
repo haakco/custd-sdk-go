@@ -1,0 +1,197 @@
+{
+  "environmentPreview": {
+    "projectId": "project-1",
+    "environmentId": "environment-1",
+    "slug": "staging",
+    "name": "Staging",
+    "refusal": "login_address_held",
+    "releases": 3,
+    "released": {
+      "directories": 1,
+      "organisations": 1,
+      "memberships": 4,
+      "invitations": 1,
+      "audienceBindings": 1,
+      "operations": 2,
+      "profileValues": 3
+    },
+    "managedSites": [
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000001",
+        "name": "Acme app",
+        "environmentId": "environment-1",
+        "errorIssues": 2
+      }
+    ],
+    "linkedSites": [
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000002",
+        "name": "Acme shop",
+        "environmentId": "environment-1",
+        "errorIssues": 7
+      },
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000003",
+        "name": "Acme blog",
+        "environmentId": "environment-1",
+        "errorIssues": 0
+      }
+    ],
+    "canDeleteLinkedSites": true
+  },
+  "projectPreview": {
+    "projectId": "project-1",
+    "slug": "acme",
+    "name": "Acme",
+    "releases": 3,
+    "released": {
+      "environments": 1,
+      "directories": 1,
+      "organisations": 1,
+      "memberships": 4,
+      "invitations": 1,
+      "audienceBindings": 1,
+      "operations": 2
+    },
+    "managedSites": [
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000001",
+        "name": "Acme app",
+        "environmentId": "environment-1",
+        "errorIssues": 2
+      }
+    ],
+    "linkedSites": [
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000002",
+        "name": "Acme shop",
+        "environmentId": "environment-1",
+        "errorIssues": 7
+      },
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000003",
+        "name": "Acme blog",
+        "environmentId": "environment-1",
+        "errorIssues": 0
+      }
+    ],
+    "canDeleteLinkedSites": false
+  },
+  "environmentReceipt": {
+    "projectId": "project-1",
+    "projectSlug": "acme",
+    "environmentId": "environment-1",
+    "slug": "staging",
+    "name": "Staging",
+    "released": {
+      "directories": 1,
+      "organisations": 1,
+      "memberships": 4,
+      "invitations": 1,
+      "audienceBindings": 1,
+      "operations": 2,
+      "profileValues": 3
+    },
+    "hosting": {
+      "alertDeliveries": 1,
+      "alertRules": 1,
+      "alertSubscriptions": 1,
+      "alertWebhooks": 1,
+      "collectionEntries": 1,
+      "errorIssues": 1,
+      "items": 1,
+      "links": 1,
+      "measurementProjects": 1,
+      "meetings": 1,
+      "releaseObjects": 1,
+      "releases": 1,
+      "requestSummaries": 1,
+      "shareCardObjects": 1,
+      "sites": 1,
+      "uncertaintyModels": 1
+    },
+    "deletedLinkedSites": [
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000002",
+        "name": "Acme shop",
+        "environmentId": "environment-1",
+        "errorIssues": 7
+      }
+    ],
+    "activeSites": [
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000003",
+        "name": "Acme blog",
+        "environmentId": "environment-1",
+        "errorIssues": 0
+      }
+    ]
+  },
+  "projectReceipt": {
+    "projectId": "project-1",
+    "slug": "acme",
+    "name": "Acme",
+    "released": {
+      "environments": 1,
+      "directories": 1,
+      "organisations": 1,
+      "memberships": 4,
+      "invitations": 1,
+      "audienceBindings": 1,
+      "operations": 2
+    },
+    "hosting": [
+      {
+        "environmentId": "environment-1",
+        "slug": "staging",
+        "removed": {
+          "alertDeliveries": 1,
+          "alertRules": 1,
+          "alertSubscriptions": 1,
+          "alertWebhooks": 1,
+          "collectionEntries": 1,
+          "errorIssues": 1,
+          "items": 1,
+          "links": 1,
+          "measurementProjects": 1,
+          "meetings": 1,
+          "releaseObjects": 1,
+          "releases": 1,
+          "requestSummaries": 1,
+          "shareCardObjects": 1,
+          "sites": 1,
+          "uncertaintyModels": 1
+        }
+      }
+    ],
+    "deletedLinkedSites": [
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000002",
+        "name": "Acme shop",
+        "environmentId": "environment-1",
+        "errorIssues": 7
+      }
+    ],
+    "activeSites": [
+      {
+        "siteUuid": "01957abc-0000-7000-8000-000000000003",
+        "name": "Acme blog",
+        "environmentId": "environment-1",
+        "errorIssues": 0
+      }
+    ]
+  },
+  "deletedSite": {
+    "siteUuid": "01957abc-0000-7000-8000-000000000002",
+    "name": "Acme shop",
+    "environmentId": "environment-1",
+    "errorIssues": 7
+  },
+  "linkedSiteChanged": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "A named site is no longer linked to this environment.",
+    "code": "linked_site_changed"
+  }
+}

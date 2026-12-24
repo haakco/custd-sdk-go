@@ -59,6 +59,7 @@ type ErrorIssueDetail struct {
 	Issue               ErrorIssue      `json:"issue"`
 	LatestEventUUID     string          `json:"latestEventUuid"`
 	LatestEvent         ErrorIssueEvent `json:"latestEvent"`
+	Source              ErrorSource     `json:"source"`
 	SymbolicationStatus string          `json:"symbolicationStatus,omitempty"`
 }
 
@@ -142,6 +143,20 @@ type ErrorIssueListResponse struct {
 type ErrorIssueStateRequest struct {
 	State ErrorIssueState `json:"state"`
 }
+
+type ErrorSource struct {
+	Commit     string                `json:"commit,omitempty"`
+	CommitFrom ErrorSourceCommitFrom `json:"commitFrom,omitempty"`
+	Reason     string                `json:"reason,omitempty"`
+	Repository string                `json:"repository,omitempty"`
+}
+
+type ErrorSourceCommitFrom string
+
+const (
+	ErrorSourceCommitFromEvent   ErrorSourceCommitFrom = "event"
+	ErrorSourceCommitFromRelease ErrorSourceCommitFrom = "release"
+)
 
 type ErrorIssueEvent struct {
 	Fingerprint string                 `json:"fingerprint"`

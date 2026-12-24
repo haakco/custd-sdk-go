@@ -1,0 +1,12 @@
+{
+  "type": "conflict",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "admin: sign-in addresses were removed and set up again too often this week; try again after 2026-12-31T09:30:00Z",
+  "code": "auth_domain_set_up_too_often",
+  "instance": "/api/v1/admin/auth-projects/project-1/environments/environment-1/domain/mint",
+  "traceId": "req-set-up-too-often-1",
+  "retryAt": "2026-12-31T09:30:00Z",
+  "retryability": "none",
+  "nextAction": {"action": "none"}
+}

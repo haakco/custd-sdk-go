@@ -1,5 +1,21 @@
 {
   "maximal": {
+    "activeSites": [
+      {
+        "environmentId": "example",
+        "errorIssues": 1,
+        "name": "example",
+        "siteUuid": "example"
+      }
+    ],
+    "deletedLinkedSites": [
+      {
+        "environmentId": "example",
+        "errorIssues": 1,
+        "name": "example",
+        "siteUuid": "example"
+      }
+    ],
     "hosting": [
       {
         "environmentId": "example",
@@ -38,6 +54,8 @@
     "slug": "example"
   },
   "minimal": {
+    "activeSites": [],
+    "deletedLinkedSites": [],
     "hosting": null,
     "name": "example",
     "projectId": "example",

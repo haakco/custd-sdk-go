@@ -100,6 +100,30 @@ var authProjectSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/admin/auth-projects/{projectId}/deletion-preview",
+		path: "/api/v1/admin/auth-projects/a1/deletion-preview",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.PreviewProjectDeletion(context.Background(), "a1", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/deletion-preview",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/deletion-preview",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.PreviewEnvironmentDeletion(context.Background(), "a1", "a2", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/linked-sites/{siteUuid}",
+		path: "/api/v1/admin/auth-projects/a1/environments/a2/linked-sites/a3",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.DeleteEnvironmentLinkedSite(context.Background(), "a1", "a2", "a3", AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
 		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/delete",
 		path: "/api/v1/admin/auth-projects/a1/delete",
 		call: func(e *surfaceEnv) error {

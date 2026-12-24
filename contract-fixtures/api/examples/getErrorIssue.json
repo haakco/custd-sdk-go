@@ -148,6 +148,12 @@
       }
     },
     "latestEventUuid": "example",
+    "source": {
+      "commit": "example",
+      "commitFrom": "event",
+      "reason": "example",
+      "repository": "example"
+    },
     "symbolicationStatus": "example"
   },
   "minimal": {
@@ -172,6 +178,7 @@
     "latestEvent": {
       "fingerprint": "example"
     },
-    "latestEventUuid": "example"
+    "latestEventUuid": "example",
+    "source": {}
   }
 }
