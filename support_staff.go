@@ -366,12 +366,14 @@ type SupportStaffTicketEvent struct {
 	CreatedAt time.Time      `json:"createdAt"`
 }
 
-// SupportStaffDraft represents a saved reply or internal note draft for the calling staff member.
+// SupportStaffDraft represents the caller's own saved reply or internal note draft, or the assistant's shared one.
 type SupportStaffDraft struct {
-	DraftUUID string    `json:"draftUuid"`
-	KindSlug  string    `json:"kindSlug"`
-	Text      string    `json:"text"`
-	WrittenBy string    `json:"writtenBy"`
+	DraftUUID string `json:"draftUuid"`
+	KindSlug  string `json:"kindSlug"`
+	Text      string `json:"text"`
+	WrittenBy string `json:"writtenBy"`
+	// Shared marks the assistant's draft, which every staff member on the desk sees.
+	Shared    bool      `json:"shared"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
