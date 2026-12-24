@@ -22,6 +22,8 @@ type SupportReplyRules struct {
 	MaxTextChars int    `json:"maxTextChars"`
 	MaxFiles     int    `json:"maxFiles"`
 	MaxFileBytes int    `json:"maxFileBytes"`
+	// MaxTotalFileBytes limits all the files on one reply together.
+	MaxTotalFileBytes int `json:"maxTotalFileBytes"`
 	// StayAfterSend is true for chat, where the customer may answer at once.
 	StayAfterSend bool `json:"stayAfterSend"`
 }
@@ -43,6 +45,8 @@ type SupportQueueSummary struct {
 	Waiting    int `json:"waiting"`
 	Mine       int `json:"mine"`
 	Unassigned int `json:"unassigned"`
+	// Snoozed counts tickets out of sight until a time. They are in no other count.
+	Snoozed int `json:"snoozed"`
 	// Unread counts tickets waiting on support that are the caller's or nobody's and hold something unread.
 	Unread int `json:"unread"`
 }

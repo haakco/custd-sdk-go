@@ -101,16 +101,18 @@ type AccountHelpTicketLink struct {
 }
 
 type SupportPublicTicketSummary struct {
-	TicketUUID    string     `json:"ticketUuid"`
-	Number        int64      `json:"number"`
-	StatusSlug    string     `json:"statusSlug"`
-	Subject       string     `json:"subject"`
-	AccountID     string     `json:"accountId"`
-	OpenedAt      time.Time  `json:"openedAt"`
-	LastMessageAt time.Time  `json:"lastMessageAt"`
-	LastSequence  int64      `json:"lastSequence"`
-	UnreadCount   int64      `json:"unreadCount"`
-	ResolvedAt    *time.Time `json:"resolvedAt,omitempty"`
+	TicketUUID    string    `json:"ticketUuid"`
+	Number        int64     `json:"number"`
+	StatusSlug    string    `json:"statusSlug"`
+	Subject       string    `json:"subject"`
+	AccountID     string    `json:"accountId"`
+	OpenedAt      time.Time `json:"openedAt"`
+	LastMessageAt time.Time `json:"lastMessageAt"`
+	LastSequence  int64     `json:"lastSequence"`
+	UnreadCount   int64     `json:"unreadCount"`
+	// The ticket this one was merged into. Later messages go there.
+	MergedIntoTicketUUID string     `json:"mergedIntoTicketUuid,omitempty"`
+	ResolvedAt           *time.Time `json:"resolvedAt,omitempty"`
 }
 
 // Account: Account response.

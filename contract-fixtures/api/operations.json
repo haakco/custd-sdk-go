@@ -2,7 +2,7 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "689a7623fd91792a1c92f632debee0ecf91d0e1fc2f96f804e99b0bb0215c1b1",
+      "admin-api.openapi.yaml": "0e2d43499c24453471d31bdffbe58b859f34e45fdf3471be6b1250c459b0ddda",
       "analytics-api.openapi.yaml": "cb10d7ac00eb71e7f5be722fbfa558c51260e45d1a7febf2b6dc45376438d1b1",
       "api-operations.json": "859e6f8d5d4cff80b29496cb739f46e8d1d54575dee1119515ef9a04ad0152a0",
       "billing.openapi.yaml": "7f8e0cebd5a410d18159daa90fa6dabf70b606a7ff58a50ba1677f17aaccc132",
@@ -12,7 +12,7 @@
       "processing-api.openapi.yaml": "476f6403be0cc0fdef12c32c5343959828dcdcd42cf87cd7d4571e229d39d995",
       "project-secrets.openapi.yaml": "dfdeb6ac0bfc5a439945fc7f76a34d9390a63600b49981cd5de778abfd30927e",
       "schema-registry.openapi.yaml": "3a7d028dd9ee0be937143497254f7539c8795bb28854a2359a1123871fe7a8f5",
-      "support-api.openapi.yaml": "2624c09996c31f809056fecab6bd1da30f91a45f51dde56762aa7471c208a80f"
+      "support-api.openapi.yaml": "bf4d3eac4ddd454afbc7d5a9d6b945014bf49cddb6d2dd0ddd35653340e41106"
     }
   },
   "operations": [

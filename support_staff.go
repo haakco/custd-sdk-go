@@ -258,8 +258,12 @@ type ListSupportQueueOptions struct {
 	Source          string
 	Query           string
 	ErrorUUID       string
-	Limit           int
-	Cursor          string
+	// Tag is a tag's name, matched without case.
+	Tag string
+	// MergeFor is a ticket UUID. Only the tickets it can be merged into are listed.
+	MergeFor string
+	Limit    int
+	Cursor   string
 }
 
 // SupportStaffTicket is the full staff representation of a ticket.
@@ -292,6 +296,14 @@ type SupportStaffTicket struct {
 	LastSequence      int        `json:"lastSequence"`
 	HasFailedDelivery bool       `json:"hasFailedDelivery,omitempty"`
 	Subject           string     `json:"subject"`
+	// Priority is SupportPriorityNormal or SupportPriorityUrgent.
+	Priority string `json:"priority,omitempty"`
+	// SnoozedUntil in the past means the ticket came back by itself.
+	SnoozedUntil *time.Time `json:"snoozedUntil,omitempty"`
+	// Tags are filled in the queue and in a ticket's detail, not by calls that change a ticket.
+	Tags []SupportTag `json:"tags,omitempty"`
+	// MergedInto is the ticket that was kept when this one was merged.
+	MergedInto *SupportTicketRef `json:"mergedInto,omitempty"`
 }
 
 // SupportStaffQueueItem is one row in the company-wide staff Inbox queue.
@@ -398,6 +410,8 @@ type SupportStaffTicketDetail struct {
 	UnreadCount   int                       `json:"unreadCount"`
 	Viewers       []SupportTicketViewer     `json:"viewers,omitempty"`
 	ReplyRules    *SupportReplyRules        `json:"replyRules,omitempty"`
+	// MergedFrom lists the tickets merged into this one.
+	MergedFrom []SupportTicketRef `json:"mergedFrom,omitempty"`
 }
 
 // ReplySupportStaffTicketRequest posts a public staff or autonomous-assistant reply to a ticket.
@@ -507,6 +521,12 @@ func (s *SupportClient) ListQueue(
 	}
 	if v := strings.TrimSpace(opts.ErrorUUID); v != "" {
 		q.Set("errorUuid", v)
+	}
+	if v := strings.TrimSpace(opts.Tag); v != "" {
+		q.Set("tag", v)
+	}
+	if v := strings.TrimSpace(opts.MergeFor); v != "" {
+		q.Set("mergeFor", v)
 	}
 	if opts.Limit > 0 {
 		q.Set("limit", strconv.Itoa(opts.Limit))

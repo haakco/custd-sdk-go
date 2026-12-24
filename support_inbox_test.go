@@ -38,7 +38,7 @@ func TestSupportInboxCalls(t *testing.T) {
 		t.Fatalf("ListStaff = (%+v, %v)", staff, err)
 	}
 	summary, err := client.Support.GetQueueSummary(ctx)
-	if err != nil || *summary != (SupportQueueSummary{Waiting: 14, Mine: 2, Unassigned: 9, Unread: 3}) {
+	if err != nil || *summary != (SupportQueueSummary{Waiting: 14, Mine: 2, Unassigned: 9, Snoozed: 4, Unread: 3}) {
 		t.Fatalf("GetQueueSummary = (%+v, %v)", summary, err)
 	}
 	grant, err := client.Support.CreateQueueLiveGrant(ctx)
@@ -82,7 +82,12 @@ func TestSupportTicketViewersAndReplyRulesDecode(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(detail.Viewers) != 1 || detail.Viewers[0].Name != "Sam Lee" ||
-		detail.ReplyRules == nil || detail.ReplyRules.ChannelSlug != "email" {
+		detail.ReplyRules == nil || detail.ReplyRules.ChannelSlug != "email" ||
+		detail.ReplyRules.MaxTotalFileBytes != 18874368 {
 		t.Fatalf("detail = %+v", detail)
+	}
+	if len(detail.Ticket.Tags) != 1 || detail.Ticket.Priority != SupportPriorityUrgent ||
+		len(detail.MergedFrom) != 1 || detail.MergedFrom[0].Number != 1041 {
+		t.Fatalf("sorting fields = %+v, merged from %+v", detail.Ticket, detail.MergedFrom)
 	}
 }

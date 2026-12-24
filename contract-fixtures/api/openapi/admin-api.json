@@ -77716,6 +77716,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "mergedIntoTicketUuid": {
+            "description": "The ticket this one was merged into. Later messages go there.",
+            "type": "string"
+          },
           "number": {
             "format": "int64",
             "type": "integer"
