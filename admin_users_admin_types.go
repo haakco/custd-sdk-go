@@ -4,6 +4,7 @@ package custd
 
 import (
 	"encoding/json"
+	"time"
 )
 
 type AdminUser struct {
@@ -25,7 +26,8 @@ type AdminUser struct {
 type AdminUserCreateRequest struct {
 	CompanySlug string `json:"companySlug"`
 	Email       string `json:"email"`
-	// At least 1 item.
+	// Role slugs. An app can give roles whose permissions it holds: company roles and the analyst. At least 1
+	// item.
 	Roles []string `json:"roles"`
 }
 
@@ -107,7 +109,8 @@ type AdminUserRoleListResponse struct {
 }
 
 type AdminUserUpdateRequest struct {
-	// At least 1 item.
+	// Role slugs afterwards; one left out is removed. An app adds only roles whose permissions it holds. At
+	// least 1 item.
 	Roles []string `json:"roles"`
 }
 
@@ -124,4 +127,9 @@ func (v AdminUserUpdateRequest) MarshalJSON() ([]byte, error) {
 type AdminUserPasswordReset struct {
 	MessageUUID   string   `json:"messageUuid"`
 	DeliveryUUIDs []string `json:"deliveryUuids"`
+}
+
+type SignInResetStart struct {
+	ConfirmURL string    `json:"confirmUrl"`
+	ExpiresAt  time.Time `json:"expiresAt"`
 }

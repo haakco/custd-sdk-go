@@ -1,0 +1,67 @@
+{
+  "maximal": {
+    "askedBy": {
+      "app": "example",
+      "clientId": "example",
+      "email": "example",
+      "isMachine": true,
+      "name": "example"
+    },
+    "company": {
+      "name": "example",
+      "slug": "example"
+    },
+    "createdAt": "2026-11-20T06:00:00Z",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "names": [
+      {
+        "detail": "example",
+        "id": "example",
+        "kind": "example",
+        "name": "example"
+      }
+    ],
+    "operation": {
+      "ask": "platform",
+      "id": "example",
+      "summary": "example"
+    },
+    "request": {
+      "body": "example",
+      "headers": [
+        {
+          "name": "example",
+          "value": "example"
+        }
+      ],
+      "method": "example",
+      "path": "example",
+      "query": "example"
+    },
+    "status": "waiting",
+    "uuid": "example"
+  },
+  "minimal": {
+    "askedBy": {
+      "app": "example",
+      "clientId": "example",
+      "isMachine": true,
+      "name": "example"
+    },
+    "createdAt": "2026-11-20T06:00:00Z",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "names": null,
+    "operation": {
+      "ask": "platform",
+      "id": "example",
+      "summary": "example"
+    },
+    "request": {
+      "headers": null,
+      "method": "example",
+      "path": "example"
+    },
+    "status": "waiting",
+    "uuid": "example"
+  }
+}

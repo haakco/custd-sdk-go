@@ -113,26 +113,26 @@ const (
 )
 
 type DataSpaceUsageRow struct {
-	Slug        string `json:"slug"`
-	CompanyName string `json:"companyName"`
-	Enabled     bool   `json:"enabled"`
-	// When retained usage was last measured; 0001-01-01T00:00:00Z before the first time.
-	MeasuredAt           time.Time               `json:"measuredAt"`
+	Slug                 string                  `json:"slug"`
+	CompanyName          string                  `json:"companyName"`
+	Enabled              bool                    `json:"enabled"`
 	RetainedLogicalBytes int64                   `json:"retainedLogicalBytes"`
 	RetainedEventCount   int64                   `json:"retainedEventCount"`
 	MeasurementState     StorageMeasurementState `json:"measurementState"`
-	RevokedAt            *time.Time              `json:"revokedAt,omitempty"`
+	// When retained usage was last measured. Left out before the first time.
+	MeasuredAt *time.Time `json:"measuredAt,omitempty"`
+	RevokedAt  *time.Time `json:"revokedAt,omitempty"`
 }
 
 type DataSpaceUsageSummary struct {
-	ParentCompanySlug    string `json:"parentCompanySlug"`
-	RetainedLogicalBytes int64  `json:"retainedLogicalBytes"`
-	RetainedEventCount   int64  `json:"retainedEventCount"`
-	// When retained usage was last measured; 0001-01-01T00:00:00Z before the first time.
-	MeasuredAt       time.Time               `json:"measuredAt"`
-	MeasurementState StorageMeasurementState `json:"measurementState"`
-	DataSpaceCount   int64                   `json:"dataSpaceCount"`
-	DataSpaces       []DataSpaceUsageRow     `json:"dataSpaces"`
+	ParentCompanySlug    string                  `json:"parentCompanySlug"`
+	RetainedLogicalBytes int64                   `json:"retainedLogicalBytes"`
+	RetainedEventCount   int64                   `json:"retainedEventCount"`
+	MeasurementState     StorageMeasurementState `json:"measurementState"`
+	DataSpaceCount       int64                   `json:"dataSpaceCount"`
+	DataSpaces           []DataSpaceUsageRow     `json:"dataSpaces"`
+	// When retained usage was last measured. Left out before the first time.
+	MeasuredAt *time.Time `json:"measuredAt,omitempty"`
 }
 
 // SendingConnectionRequest: Hosting connection set request.

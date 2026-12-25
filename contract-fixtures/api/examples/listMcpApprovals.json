@@ -1,0 +1,31 @@
+{
+  "maximal": {
+    "approvals": [
+      {
+        "askedBy": {
+          "app": "example",
+          "clientId": "example",
+          "email": "example",
+          "isMachine": true,
+          "name": "example"
+        },
+        "company": {
+          "name": "example",
+          "slug": "example"
+        },
+        "createdAt": "2026-11-20T06:00:00Z",
+        "expiresAt": "2026-11-20T06:00:00Z",
+        "operation": {
+          "ask": "platform",
+          "id": "example",
+          "summary": "example"
+        },
+        "status": "waiting",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "approvals": null
+  }
+}

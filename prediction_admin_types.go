@@ -247,14 +247,24 @@ type PredictionSignalSource struct {
 
 // PredictionSignalSourceCreateRequest: Measurement signal source create request.
 type PredictionSignalSourceCreateRequest struct {
-	SourceKey  string `json:"source_key"`
-	SourceMode string `json:"source_mode"`
-	// What the collector reads. An unknown key is refused.
-	Configuration       *PredictionSourceConfig `json:"configuration"`
-	Description         string                  `json:"description,omitempty"`
-	DisplayName         string                  `json:"display_name,omitempty"`
-	PollIntervalSeconds *int64                  `json:"poll_interval_seconds,omitempty"`
+	SourceKey  string                                        `json:"source_key"`
+	SourceMode PredictionSignalSourceCreateRequestSourceMode `json:"source_mode"`
+	// event_push needs producer_code, other modes need url.
+	Configuration *PredictionSourceConfig `json:"configuration"`
+	Description   string                  `json:"description,omitempty"`
+	DisplayName   string                  `json:"display_name,omitempty"`
+	// Default 60. 60 to 604800.
+	PollIntervalSeconds *int64 `json:"poll_interval_seconds,omitempty"`
 }
+
+// PredictionSignalSourceCreateRequestSourceMode: Measurement signal source create request source mode.
+type PredictionSignalSourceCreateRequestSourceMode string
+
+const (
+	PredictionSignalSourceCreateRequestSourceModeEventPush PredictionSignalSourceCreateRequestSourceMode = "event_push"
+	PredictionSignalSourceCreateRequestSourceModeHTTPJSON  PredictionSignalSourceCreateRequestSourceMode = "http_json"
+	PredictionSignalSourceCreateRequestSourceModeRssAtom   PredictionSignalSourceCreateRequestSourceMode = "rss_atom"
+)
 
 // PredictionSignalSourceListResponse: Measurement signal source list response.
 type PredictionSignalSourceListResponse struct {

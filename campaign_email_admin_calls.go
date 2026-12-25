@@ -572,3 +572,13 @@ func (c *CampaignEmailAdminClient) GetMessageArchive(ctx context.Context, compan
 		values: []string{companySlug, deliveryUUID},
 	})
 }
+
+// RequestConfirmation sends POST /campaign-email/confirmations/{companySlug}: email one person a link to
+// confirm campaign mail.
+func (c *CampaignEmailAdminClient) RequestConfirmation(ctx context.Context, companySlug string, req CampaignConfirmationRequest) (*CampaignConfirmationQueued, error) {
+	return callFor[CampaignConfirmationQueued](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/campaign-email/confirmations/{companySlug}",
+		values: []string{companySlug},
+		body:   req,
+	})
+}

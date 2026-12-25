@@ -1593,6 +1593,54 @@ var adminSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api POST /api/v1/admin/users/{userUuid}/reset-sign-in",
+		path: "/api/v1/admin/users/a1/reset-sign-in",
+		call: func(e *surfaceEnv) error {
+			_, _, err := e.client.Admin.AdminUsers.ResetSignIn(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/approvals",
+		path: "/api/v1/approvals",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.MCPApprovals.List(context.Background())
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/approvals/{approvalUuid}",
+		path: "/api/v1/approvals/a1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.MCPApprovals.Get(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/approvals/{approvalUuid}/approve",
+		path: "/api/v1/approvals/a1/approve",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.MCPApprovals.Approve(context.Background(), "a1", ApproveMCPApprovalRequest{Proof: "p1"})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/approvals/{approvalUuid}/proof",
+		path: "/api/v1/approvals/a1/proof",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.MCPApprovals.StartProof(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/approvals/{approvalUuid}/refuse",
+		path: "/api/v1/approvals/a1/refuse",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.MCPApprovals.Refuse(context.Background(), "a1")
+			return err
+		},
+	},
+	{
 		id:   "admin-api POST /api/v1/admin/users/{userUuid}/retry-welcome",
 		path: "/api/v1/admin/users/a1/retry-welcome",
 		call: func(e *surfaceEnv) error {

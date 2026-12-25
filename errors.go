@@ -46,6 +46,8 @@ type Problem struct {
 	// RetryAt is when the same request is possible again, on a refusal that ends by itself, as
 	// AuthProjectDomainSetUpTooOftenCode does; nil otherwise.
 	RetryAt *time.Time `json:"retryAt,omitempty"`
+	// NothingChanged is true when the refused request certainly changed nothing. A 5xx without it is unclear.
+	NothingChanged bool `json:"nothingChanged,omitempty"`
 }
 
 // Error renders the problem as a human-readable message. It leads with the

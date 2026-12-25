@@ -45,6 +45,7 @@ type AdminClient struct {
 	Superusers               *SuperuserAdminClient
 	CampaignEmail            *CampaignEmailAdminClient
 	EmailRelay               *EmailRelayAdminClient
+	MCPApprovals             *MCPApprovalAdminClient
 	SDKUsage                 *SDKUsageAdminClient
 	AccountingEvidence       *AccountingEvidenceAdminClient
 	NotificationDestinations *NotificationDestinationAdminClient
@@ -102,6 +103,7 @@ func newAdminClient(client *CustdClient) *AdminClient {
 	admin.Superusers = &SuperuserAdminClient{admin: admin}
 	admin.CampaignEmail = &CampaignEmailAdminClient{admin: admin}
 	admin.EmailRelay = &EmailRelayAdminClient{admin: admin}
+	admin.MCPApprovals = &MCPApprovalAdminClient{admin: admin}
 	admin.SDKUsage = &SDKUsageAdminClient{admin: admin}
 	admin.AccountingEvidence = &AccountingEvidenceAdminClient{admin: admin}
 	admin.NotificationDestinations = &NotificationDestinationAdminClient{admin: admin}

@@ -17,13 +17,15 @@ type CompanyRole struct {
 }
 
 type CompanyRoleCreateRequest struct {
-	// 2 to 63 characters.
+	// You choose it: a-z, 0-9, - or _, not starting tenant_ or system_. 2 to 63 characters.
 	Slug string `json:"slug"`
 	// 1 to 255 characters.
 	Name string `json:"name"`
 	// At most 1000 characters.
-	Description string   `json:"description,omitempty"`
-	Groups      []string `json:"groups,omitzero"`
+	Description string `json:"description,omitempty"`
+	// Permission groups, from assignablePermissions in the role list.
+	Groups []string `json:"groups,omitzero"`
+	// Permission names, from assignablePermissions in the role list.
 	Permissions []string `json:"permissions,omitzero"`
 }
 
@@ -51,7 +53,9 @@ type CompanyRoleUpdateRequest struct {
 	// 1 to 255 characters.
 	Name string `json:"name"`
 	// At most 1000 characters.
-	Description string   `json:"description,omitempty"`
-	Groups      []string `json:"groups,omitzero"`
+	Description string `json:"description,omitempty"`
+	// Permission groups, from assignablePermissions in the role list.
+	Groups []string `json:"groups,omitzero"`
+	// Permission names, from assignablePermissions in the role list.
 	Permissions []string `json:"permissions,omitzero"`
 }

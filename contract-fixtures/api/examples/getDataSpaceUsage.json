@@ -30,7 +30,6 @@
   "minimal": {
     "dataSpaceCount": 1,
     "dataSpaces": null,
-    "measuredAt": "2026-11-20T06:00:00Z",
     "measurementState": {
       "calculationVersion": 1,
       "completenessState": "example",

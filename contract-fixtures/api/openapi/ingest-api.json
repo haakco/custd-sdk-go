@@ -1881,6 +1881,10 @@
           "nextAction": {
             "$ref": "#/components/schemas/ProblemNextActionHint"
           },
+          "nothingChanged": {
+            "description": "True when certainly nothing was changed. A 5xx without it is unclear.",
+            "type": "boolean"
+          },
           "retryAt": {
             "description": "When the same request is possible again, on a refusal that ends by itself.",
             "format": "date-time",

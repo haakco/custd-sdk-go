@@ -57,7 +57,21 @@ type PrivacyErasure struct {
 }
 
 type PrivacyErasureSelector struct {
-	Type   string   `json:"type"`
-	Value  string   `json:"value,omitempty"`
+	// What value names.
+	Type PrivacyErasureSelectorType `json:"type"`
+	// The UUID to erase. For dataScope, the UUID of the data scope.
+	Value string `json:"value,omitempty"`
+	// For eventUuid only: several event UUIDs instead of one value.
 	Values []string `json:"values,omitzero"`
 }
+
+// PrivacyErasureSelectorType: What value names.
+type PrivacyErasureSelectorType string
+
+const (
+	PrivacyErasureSelectorTypeEventUUID   PrivacyErasureSelectorType = "eventUuid"
+	PrivacyErasureSelectorTypeUserUUID    PrivacyErasureSelectorType = "userUuid"
+	PrivacyErasureSelectorTypeAnonymousID PrivacyErasureSelectorType = "anonymousId"
+	PrivacyErasureSelectorTypeSessionID   PrivacyErasureSelectorType = "sessionId"
+	PrivacyErasureSelectorTypeDataScope   PrivacyErasureSelectorType = "dataScope"
+)

@@ -680,3 +680,12 @@ type CampaignEmailRecipient struct {
 	// At most 254 characters.
 	Email string `json:"email"`
 }
+
+type CampaignConfirmationQueued struct {
+	Queued bool `json:"queued"`
+}
+
+type CampaignConfirmationRequest struct {
+	// The address to send the confirmation link to. At most 254 characters.
+	Email string `json:"email"`
+}

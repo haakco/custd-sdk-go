@@ -2,17 +2,17 @@
   "source": {
     "apiReviewedAt": "2026-12-17",
     "sha256": {
-      "admin-api.openapi.yaml": "562b504d57cdac12a04d4e9d0aed7a4007d014c84177788fe494e122b7971a0c",
-      "analytics-api.openapi.yaml": "765a5dc069e9d3cab9354699304097b08ce75deb079595120ff048a29a82a648",
-      "api-operations.json": "eb00bd555df638b000a4481e7e747ede68669502cb695832e02ff425aa36732f",
-      "billing.openapi.yaml": "8bea64cda820567623b7d127ab39e5bfaeba79e45e259b95765d39c0de8a88fc",
-      "files-api.openapi.yaml": "443b322977bf441bcdef074457b60c3bab629bb6c043291250bbdbf2b697717b",
-      "ingest-api.openapi.yaml": "1c5a92bf9056ec531dd21964c1b5b82bdbcf9530b8002710eef9a8e558142cfb",
-      "notification-api.openapi.yaml": "4d2984c7696767afbce662f76d65330e0aaf42039a3d6f20cbabe4130c494e0a",
-      "processing-api.openapi.yaml": "476f6403be0cc0fdef12c32c5343959828dcdcd42cf87cd7d4571e229d39d995",
-      "project-secrets.openapi.yaml": "dfdeb6ac0bfc5a439945fc7f76a34d9390a63600b49981cd5de778abfd30927e",
-      "schema-registry.openapi.yaml": "3a7d028dd9ee0be937143497254f7539c8795bb28854a2359a1123871fe7a8f5",
-      "support-api.openapi.yaml": "de5368c4a5f0df66a5e19d8aa53997e69da3196260442a2461c4fab1f1ea25cb"
+      "admin-api.openapi.yaml": "d5faa53c88de0674d8f5655d5b7016430fed1f77025891e0272137296e8d8dbe",
+      "analytics-api.openapi.yaml": "7ee933ff4ab8830e61b89227fce1950238dc20515847fc3e901ae4f7a7c184f1",
+      "api-operations.json": "0d6b998488205a9cd2790835243887cf119b9585478de5acaff8dfd14e9341c5",
+      "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
+      "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
+      "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
+      "notification-api.openapi.yaml": "24449a504b7b9956c98298faae091f45ed3f926380a2dc39019825f3c6bfe4e3",
+      "processing-api.openapi.yaml": "54c13aa01bab08318de9818e1c24e74943d3c8bbef38ecad1cefca7ff43d5bfa",
+      "project-secrets.openapi.yaml": "a3d54c8a454788b50cacff0687c4a98ae47b956f2df7fdd7114da2dd76000af6",
+      "schema-registry.openapi.yaml": "eb7f1e2cd3ffcca497321ef2f0e1828a61e438bd699be60d0821b0a068e5c20c",
+      "support-api.openapi.yaml": "4adf34d748eaba1194f5bdee89d2468f91068d784c2f380c0c34f0d321908186"
     }
   },
   "operations": [
@@ -53,6 +53,22 @@
       "service": "admin-api",
       "method": "ANY",
       "path": "/api/v1/admin/workflow-timings",
+      "sdk": "excluded",
+      "reason": "router mount prefix with no operation at this exact path"
+    },
+    {
+      "id": "admin-api ANY /api/v1/approvals",
+      "service": "admin-api",
+      "method": "ANY",
+      "path": "/api/v1/approvals",
+      "sdk": "excluded",
+      "reason": "router mount prefix with no operation at this exact path"
+    },
+    {
+      "id": "admin-api ANY /api/v1/approvals/",
+      "service": "admin-api",
+      "method": "ANY",
+      "path": "/api/v1/approvals/",
       "sdk": "excluded",
       "reason": "router mount prefix with no operation at this exact path"
     },
@@ -117,14 +133,6 @@
       "service": "admin-api",
       "method": "ANY",
       "path": "/mcp",
-      "sdk": "excluded",
-      "reason": "MCP protocol transport; application routes own the SDK calls"
-    },
-    {
-      "id": "admin-api ANY /mcp/tenant",
-      "service": "admin-api",
-      "method": "ANY",
-      "path": "/mcp/tenant",
       "sdk": "excluded",
       "reason": "MCP protocol transport; application routes own the SDK calls"
     },
@@ -814,14 +822,6 @@
       "service": "admin-api",
       "method": "GET",
       "path": "/.well-known/oauth-protected-resource/mcp",
-      "sdk": "excluded",
-      "reason": "OAuth discovery protocol"
-    },
-    {
-      "id": "admin-api GET /.well-known/oauth-protected-resource/mcp/tenant",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/.well-known/oauth-protected-resource/mcp/tenant",
       "sdk": "excluded",
       "reason": "OAuth discovery protocol"
     },
@@ -3175,6 +3175,24 @@
       "operationId": "getCurrentAppProfilePhoto"
     },
     {
+      "id": "admin-api GET /api/v1/approvals",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/approvals",
+      "sdk": "required",
+      "operationId": "listMcpApprovals",
+      "example": "examples/listMcpApprovals.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/approvals/{approvalUuid}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/approvals/{approvalUuid}",
+      "sdk": "required",
+      "operationId": "getMcpApproval",
+      "example": "examples/getMcpApproval.json"
+    },
+    {
       "id": "admin-api GET /api/v1/auth-domain-monitoring/inventory",
       "service": "admin-api",
       "method": "GET",
@@ -4839,6 +4857,14 @@
       "path": "/internal/error-issues/{issueUuid}",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api GET /mcp/oauth/pi/client.json",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/mcp/oauth/pi/client.json",
+      "sdk": "excluded",
+      "reason": "OAuth client metadata document an MCP client names when it signs in"
     },
     {
       "id": "admin-api GET /metrics",
@@ -9227,6 +9253,21 @@
       "example": "examples/resetAdminUserPassword.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/users/{userUuid}/reset-sign-in",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/users/{userUuid}/reset-sign-in",
+      "sdk": "required",
+      "operationId": "resetAdminUserSignIn",
+      "query": [
+        {
+          "name": "companySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/resetAdminUserSignIn.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/users/{userUuid}/restore",
       "service": "admin-api",
       "method": "POST",
@@ -9387,6 +9428,39 @@
       "sdk": "required",
       "operationId": "initializeCurrentAppProfilePhoto",
       "example": "examples/initializeCurrentAppProfilePhoto.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/approvals/{approvalUuid}/approve",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/approvals/{approvalUuid}/approve",
+      "sdk": "required",
+      "operationId": "approveMcpApproval",
+      "body": [
+        {
+          "name": "proof",
+          "required": true
+        }
+      ],
+      "example": "examples/approveMcpApproval.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/approvals/{approvalUuid}/proof",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/approvals/{approvalUuid}/proof",
+      "sdk": "required",
+      "operationId": "startMcpApprovalProof",
+      "example": "examples/startMcpApprovalProof.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/approvals/{approvalUuid}/refuse",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/approvals/{approvalUuid}/refuse",
+      "sdk": "required",
+      "operationId": "refuseMcpApproval",
+      "example": "examples/refuseMcpApproval.json"
     },
     {
       "id": "admin-api POST /api/v1/data-spaces",
@@ -11227,6 +11301,22 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/oauth/account-emails/resend",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "admin-api POST /oauth/approval-proofs/complete",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/oauth/approval-proofs/complete",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "admin-api POST /oauth/approval-proofs/open",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/oauth/approval-proofs/open",
       "sdk": "excluded",
       "reason": "identity-provider callback or gateway hook"
     },
@@ -15793,6 +15883,24 @@
       "example": "examples/listCampaignMessageArchives.json"
     },
     {
+      "id": "notification-api GET /api/v1/campaign-email/archives/{companySlug}/export",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/api/v1/campaign-email/archives/{companySlug}/export",
+      "sdk": "required",
+      "operationId": "exportCampaignMessageArchives",
+      "query": [
+        {
+          "name": "recipient",
+          "required": false
+        },
+        {
+          "name": "deliveryUuid",
+          "required": false
+        }
+      ]
+    },
+    {
       "id": "notification-api GET /api/v1/campaign-email/archives/{companySlug}/{deliveryUuid}",
       "service": "notification-api",
       "method": "GET",
@@ -16392,6 +16500,21 @@
       "sdk": "required",
       "operationId": "cancelCampaignNewsletter",
       "example": "examples/cancelCampaignNewsletter.json"
+    },
+    {
+      "id": "notification-api POST /campaign-email/confirmations/{companySlug}",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/campaign-email/confirmations/{companySlug}",
+      "sdk": "required",
+      "operationId": "requestCampaignConfirmation",
+      "body": [
+        {
+          "name": "email",
+          "required": true
+        }
+      ],
+      "example": "examples/requestCampaignConfirmation.json"
     },
     {
       "id": "notification-api POST /v1/app-notifications/{slug}/cancel",

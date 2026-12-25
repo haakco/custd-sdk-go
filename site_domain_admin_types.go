@@ -2400,6 +2400,7 @@ type AdminSiteMaintenanceWindow struct {
 
 // AdminSiteMaintenanceRequest: Site maintenance window request.
 type AdminSiteMaintenanceRequest struct {
+	// A new UUID that you make for this window. A repeat is safe.
 	WindowUUID string    `json:"windowUuid"`
 	StartsAt   time.Time `json:"startsAt"`
 	EndsAt     time.Time `json:"endsAt"`

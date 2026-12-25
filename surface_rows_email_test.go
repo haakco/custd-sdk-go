@@ -1,6 +1,9 @@
 package custd
 
-import "context"
+import (
+	"context"
+	"io"
+)
 
 var emailSurfaceRows = []surfaceRow{
 	{id: "notification-api GET /api/v1/campaign-email/contacts/{companySlug}/export", path: "/api/v1/campaign-email/contacts/acme/export", call: func(e *surfaceEnv) error {
@@ -138,6 +141,16 @@ var emailSurfaceRows = []surfaceRow{
 	}},
 	{id: "notification-api GET /api/v1/campaign-email/archives/{companySlug}/{deliveryUuid}", path: "/api/v1/campaign-email/archives/acme/del1", call: func(e *surfaceEnv) error {
 		_, err := e.client.Admin.CampaignEmail.GetMessageArchive(context.Background(), "acme", "del1")
+		return err
+	}},
+	{id: "notification-api GET /api/v1/campaign-email/archives/{companySlug}/export", path: "/api/v1/campaign-email/archives/acme/export", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.ExportMessageArchives(context.Background(), "acme", CampaignMessageArchiveFilter{
+			Recipient: "sample@example.test", DeliveryUUID: "del1",
+		}, io.Discard)
+		return err
+	}},
+	{id: "notification-api POST /campaign-email/confirmations/{companySlug}", path: "/campaign-email/confirmations/acme", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.CampaignEmail.RequestConfirmation(context.Background(), "acme", CampaignConfirmationRequest{Email: "sample@example.test"})
 		return err
 	}},
 	{id: "notification-api POST /api/v1/campaign-email/archives/{companySlug}/erase", path: "/api/v1/campaign-email/archives/acme/erase", call: func(e *surfaceEnv) error {

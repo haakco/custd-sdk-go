@@ -1,5 +1,105 @@
 {
   "paths": {
+    "/api/v1/campaign-email/archives/{companySlug}/export": {
+      "get": {
+        "operationId": "exportCampaignMessageArchives",
+        "summary": "Export archived campaign messages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional recipient email filter.",
+            "explode": false,
+            "in": "query",
+            "name": "recipient",
+            "schema": {
+              "description": "Optional recipient email filter.",
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional delivery UUID filter.",
+            "explode": false,
+            "in": "query",
+            "name": "deliveryUuid",
+            "schema": {
+              "description": "Optional delivery UUID filter.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/campaign-email/confirmations/{companySlug}": {
+      "post": {
+        "operationId": "requestCampaignConfirmation",
+        "summary": "Email one person a link to confirm campaign mail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignConfirmationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignConfirmationQueued"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
     "/v1/app-notifications/{slug}/cancel": {
       "post": {
         "operationId": "cancelAppNotification",
@@ -870,6 +970,33 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      },
+      "CampaignConfirmationQueued": {
+        "additionalProperties": false,
+        "properties": {
+          "queued": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "queued"
+        ],
+        "type": "object"
+      },
+      "CampaignConfirmationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "description": "The address to send the confirmation link to.",
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
         "type": "object"
       },
       "CreateAppTemplateRequest": {

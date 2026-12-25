@@ -19658,6 +19658,51 @@
         }
       }
     },
+    "/api/v1/admin/users/{userUuid}/reset-sign-in": {
+      "post": {
+        "operationId": "resetAdminUserSignIn",
+        "summary": "Start the reset of a person's sign-in methods",
+        "parameters": [
+          {
+            "description": "Admin user UUID.",
+            "in": "path",
+            "name": "userUuid",
+            "required": true,
+            "schema": {
+              "description": "Admin user UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResetStart"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/users/{userUuid}/restore": {
       "post": {
         "operationId": "restoreAdminUser",
@@ -23089,6 +23134,179 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CurrentApplicationProfile"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/approvals": {
+      "get": {
+        "operationId": "listMcpApprovals",
+        "summary": "List the requests that wait for your approval",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MCPApprovalList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{approvalUuid}": {
+      "get": {
+        "operationId": "getMcpApproval",
+        "summary": "Read one request of an AI tool or a machine",
+        "parameters": [
+          {
+            "description": "Approval UUID.",
+            "in": "path",
+            "name": "approvalUuid",
+            "required": true,
+            "schema": {
+              "description": "Approval UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MCPApproval"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{approvalUuid}/approve": {
+      "post": {
+        "operationId": "approveMcpApproval",
+        "summary": "Approve one request, once",
+        "parameters": [
+          {
+            "description": "Approval UUID.",
+            "in": "path",
+            "name": "approvalUuid",
+            "required": true,
+            "schema": {
+              "description": "Approval UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveMCPApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MCPApproval"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{approvalUuid}/proof": {
+      "post": {
+        "operationId": "startMcpApprovalProof",
+        "summary": "Start the passkey or authenticator check for one approval",
+        "parameters": [
+          {
+            "description": "Approval UUID.",
+            "in": "path",
+            "name": "approvalUuid",
+            "required": true,
+            "schema": {
+              "description": "Approval UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MCPApprovalProofStart"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{approvalUuid}/refuse": {
+      "post": {
+        "operationId": "refuseMcpApproval",
+        "summary": "Refuse one request",
+        "parameters": [
+          {
+            "description": "Approval UUID.",
+            "in": "path",
+            "name": "approvalUuid",
+            "required": true,
+            "schema": {
+              "description": "Approval UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MCPApproval"
                 }
               }
             },
@@ -36365,6 +36583,7 @@
             "type": "string"
           },
           "roles": {
+            "description": "Role slugs. An app can give roles whose permissions it holds: company roles and the analyst.",
             "items": {
               "$ref": "#/components/schemas/TenantRole"
             },
@@ -36498,6 +36717,7 @@
         "additionalProperties": false,
         "properties": {
           "roles": {
+            "description": "Role slugs afterwards; one left out is removed. An app adds only roles whose permissions it holds.",
             "items": {
               "$ref": "#/components/schemas/TenantRole"
             },
@@ -40509,6 +40729,18 @@
         "required": [
           "identity",
           "expiresAt"
+        ],
+        "type": "object"
+      },
+      "ApproveMCPApprovalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "proof": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "proof"
         ],
         "type": "object"
       },
@@ -45244,6 +45476,7 @@
             "type": "string"
           },
           "groups": {
+            "description": "Permission groups, from assignablePermissions in the role list.",
             "items": {
               "type": "string"
             },
@@ -45258,6 +45491,7 @@
             "type": "string"
           },
           "permissions": {
+            "description": "Permission names, from assignablePermissions in the role list.",
             "items": {
               "type": "string"
             },
@@ -45267,6 +45501,7 @@
             ]
           },
           "slug": {
+            "description": "You choose it: a-z, 0-9, - or _, not starting tenant_ or system_.",
             "maxLength": 63,
             "minLength": 2,
             "type": "string"
@@ -45359,6 +45594,7 @@
             "type": "string"
           },
           "groups": {
+            "description": "Permission groups, from assignablePermissions in the role list.",
             "items": {
               "type": "string"
             },
@@ -45373,6 +45609,7 @@
             "type": "string"
           },
           "permissions": {
+            "description": "Permission names, from assignablePermissions in the role list.",
             "items": {
               "type": "string"
             },
@@ -47987,7 +48224,7 @@
             "type": "boolean"
           },
           "measuredAt": {
-            "description": "When retained usage was last measured; 0001-01-01T00:00:00Z before the first time.",
+            "description": "When retained usage was last measured. Left out before the first time.",
             "format": "date-time",
             "type": "string"
           },
@@ -48014,7 +48251,6 @@
           "slug",
           "companyName",
           "enabled",
-          "measuredAt",
           "retainedLogicalBytes",
           "retainedEventCount",
           "measurementState"
@@ -48038,7 +48274,7 @@
             ]
           },
           "measuredAt": {
-            "description": "When retained usage was last measured; 0001-01-01T00:00:00Z before the first time.",
+            "description": "When retained usage was last measured. Left out before the first time.",
             "format": "date-time",
             "type": "string"
           },
@@ -48061,7 +48297,6 @@
           "parentCompanySlug",
           "retainedLogicalBytes",
           "retainedEventCount",
-          "measuredAt",
           "measurementState",
           "dataSpaceCount",
           "dataSpaces"
@@ -54303,6 +54538,283 @@
         ],
         "type": "object"
       },
+      "MCPApproval": {
+        "additionalProperties": false,
+        "properties": {
+          "askedBy": {
+            "$ref": "#/components/schemas/MCPApprovalParty"
+          },
+          "company": {
+            "$ref": "#/components/schemas/MCPApprovalCompany"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "names": {
+            "items": {
+              "$ref": "#/components/schemas/MCPApprovalName"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "operation": {
+            "$ref": "#/components/schemas/MCPApprovalOperation"
+          },
+          "request": {
+            "$ref": "#/components/schemas/MCPApprovalRequest"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "approved",
+              "refused",
+              "used",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request",
+          "names",
+          "uuid",
+          "status",
+          "operation",
+          "askedBy",
+          "createdAt",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalCompany": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalHeader": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalList": {
+        "additionalProperties": false,
+        "properties": {
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/MCPApprovalSummary"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "approvals"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalName": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalOperation": {
+        "additionalProperties": false,
+        "properties": {
+          "ask": {
+            "enum": [
+              "platform",
+              "money",
+              "customer_mail",
+              "deletion"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "summary",
+          "ask"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalParty": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "isMachine": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "app",
+          "clientId",
+          "isMachine"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalProofStart": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmUrl",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "$ref": "#/components/schemas/MCPApprovalHeader"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "path",
+          "headers"
+        ],
+        "type": "object"
+      },
+      "MCPApprovalSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "askedBy": {
+            "$ref": "#/components/schemas/MCPApprovalParty"
+          },
+          "company": {
+            "$ref": "#/components/schemas/MCPApprovalCompany"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/MCPApprovalOperation"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "approved",
+              "refused",
+              "used",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "status",
+          "operation",
+          "askedBy",
+          "createdAt",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
       "MachineAccessAreaSetting": {
         "additionalProperties": false,
         "properties": {
@@ -55401,6 +55913,7 @@
         "additionalProperties": false,
         "properties": {
           "definition_key": {
+            "pattern": "^[a-z][a-z0-9_-]{1,119}$",
             "type": "string"
           },
           "description": {
@@ -56087,7 +56600,7 @@
         "properties": {
           "configuration": {
             "$ref": "#/components/schemas/SourceConfig",
-            "description": "What the collector reads. An unknown key is refused."
+            "description": "event_push needs producer_code, other modes need url."
           },
           "description": {
             "type": "string"
@@ -56096,13 +56609,22 @@
             "type": "string"
           },
           "poll_interval_seconds": {
+            "description": "Default 60.",
             "format": "int64",
+            "maximum": 604800,
+            "minimum": 60,
             "type": "integer"
           },
           "source_key": {
+            "pattern": "^[a-z][a-z0-9_-]{1,119}$",
             "type": "string"
           },
           "source_mode": {
+            "enum": [
+              "event_push",
+              "http_json",
+              "rss_atom"
+            ],
             "type": "string"
           }
         },
@@ -60026,12 +60548,22 @@
         "additionalProperties": false,
         "properties": {
           "type": {
+            "description": "What value names.",
+            "enum": [
+              "eventUuid",
+              "userUuid",
+              "anonymousId",
+              "sessionId",
+              "dataScope"
+            ],
             "type": "string"
           },
           "value": {
+            "description": "The UUID to erase. For dataScope, the UUID of the data scope.",
             "type": "string"
           },
           "values": {
+            "description": "For eventUuid only: several event UUIDs instead of one value.",
             "items": {
               "type": "string"
             },
@@ -67981,6 +68513,23 @@
         ],
         "type": "object"
       },
+      "SignInResetStart": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmUrl",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
       "SigningProducerStatus": {
         "additionalProperties": false,
         "properties": {
@@ -72131,6 +72680,7 @@
             "type": "string"
           },
           "windowUuid": {
+            "description": "A new UUID that you make for this window. A repeat is safe.",
             "format": "uuid",
             "type": "string"
           }
