@@ -228,19 +228,30 @@ func (s *NativeSignIn) SignIn(ctx context.Context, announce func(authorizationUR
 	if err := s.probeStore(); err != nil {
 		return "", err
 	}
-	if stored, err := s.Store.Load(s.account()); err != nil {
-		return "", err
-	} else if stored != nil && stored.RefreshToken != "" {
-		if token, err := s.refresh(ctx, stored.RefreshToken); err == nil {
-			return s.storeToken(token)
-		}
-		// The stored credential is dead (revoked or rotated away): clear it and sign in
-		// interactively below.
-		if err := s.Store.Clear(s.account()); err != nil {
-			return "", err
-		}
+	if access, handled, err := s.tryRefreshForSignIn(ctx); handled {
+		return access, err
 	}
 	return s.signInBrowser(ctx, announce)
+}
+
+func (s *NativeSignIn) tryRefreshForSignIn(ctx context.Context) (string, bool, error) {
+	s.refreshMu.Lock()
+	defer s.refreshMu.Unlock()
+	stored, err := s.Store.Load(s.account())
+	if err != nil {
+		return "", true, err
+	}
+	if stored == nil || stored.RefreshToken == "" {
+		return "", false, nil
+	}
+	access, invalidGrant, err := s.refreshStored(ctx, stored.RefreshToken)
+	if err == nil {
+		return access, true, nil
+	}
+	if invalidGrant {
+		return "", false, nil
+	}
+	return "", true, err
 }
 
 // SignInDevice runs the RFC 8628 device flow for machines with no browser: announce
@@ -346,12 +357,35 @@ func (s *NativeSignIn) AccessToken(ctx context.Context) (string, error) {
 	if stored.RefreshToken == "" {
 		return "", fmt.Errorf("custd: not signed in: call SignIn first")
 	}
-	token, err := s.refresh(ctx, stored.RefreshToken)
-	if err != nil {
-		_ = s.Store.Clear(s.account())
-		return "", err
+	access, _, err := s.refreshStored(ctx, stored.RefreshToken)
+	return access, err
+}
+
+func (s *NativeSignIn) refreshStored(ctx context.Context, attemptedRefreshToken string) (string, bool, error) {
+	token, err := s.refresh(ctx, attemptedRefreshToken)
+	if err == nil {
+		access, storeErr := s.storeToken(token)
+		return access, false, storeErr
 	}
-	return s.storeToken(token)
+	if !isInvalidGrantError(err) {
+		return "", false, err
+	}
+	reloaded, loadErr := s.Store.Load(s.account())
+	if loadErr != nil {
+		return "", false, loadErr
+	}
+	if reloaded != nil {
+		rotated := reloaded.RefreshToken != "" && reloaded.RefreshToken != attemptedRefreshToken
+		if rotated || !s.expiring(reloaded) {
+			return reloaded.AccessToken, false, nil
+		}
+		if reloaded.RefreshToken == attemptedRefreshToken {
+			if clearErr := s.Store.Clear(s.account()); clearErr != nil {
+				return "", false, clearErr
+			}
+		}
+	}
+	return "", true, err
 }
 
 // IsSignedIn reports whether a credential is stored. It may still be expired;
@@ -607,4 +641,18 @@ func nativeOAuthError(err error) string {
 		return ""
 	}
 	return nativeOAuthErrorCode(formErr.body)
+}
+
+func isInvalidGrantError(err error) bool {
+	var formErr *nativeOAuthFormError
+	if !errors.As(err, &formErr) {
+		return false
+	}
+	if formErr.status < http.StatusBadRequest || formErr.status >= http.StatusInternalServerError {
+		return false
+	}
+	var problem struct {
+		Error string `json:"error"`
+	}
+	return json.Unmarshal(formErr.body, &problem) == nil && problem.Error == "invalid_grant"
 }

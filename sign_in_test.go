@@ -3,6 +3,7 @@ package custd
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -286,4 +287,196 @@ func TestClientReleaseOperationsSendTheirRoutes(t *testing.T) {
 			}
 		})
 	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestNativeSignInRefreshPreservesTokensOnTransientErrors(t *testing.T) {
+	t.Run("network failure", func(t *testing.T) {
+		store := &MemoryNativeTokenStore{}
+		if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+			AccessToken: "expiring", RefreshToken: "rt-1", ExpiresAt: time.Now().Add(-time.Minute).Unix(),
+		}); err != nil {
+			t.Fatal(err)
+		}
+		session := NewNativeSignIn(nativeRegistration("https://auth.custd.test"), store)
+		session.HTTPClient = &http.Client{
+			Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+				return nil, errors.New("dial tcp: connection refused")
+			}),
+		}
+
+		if _, err := session.AccessToken(context.Background()); err == nil {
+			t.Fatal("AccessToken should fail on network error")
+		}
+		stored, err := store.Load(nativeTestClientID)
+		if err != nil || stored == nil || stored.RefreshToken != "rt-1" {
+			t.Fatalf("stored after AccessToken network error = %+v, %v", stored, err)
+		}
+
+		if _, err := session.SignIn(context.Background(), func(string) {
+			t.Error("browser must not open on transient network error")
+		}); err == nil {
+			t.Fatal("SignIn should fail on network error")
+		}
+		stored, err = store.Load(nativeTestClientID)
+		if err != nil || stored == nil || stored.RefreshToken != "rt-1" {
+			t.Fatalf("stored after SignIn network error = %+v, %v", stored, err)
+		}
+	})
+
+	for _, tc := range []struct {
+		name string
+		body string
+	}{
+		{name: "http 503", body: `{"error":"temporarily_unavailable"}`},
+		{name: "http 503 with invalid_grant body", body: `{"error":"invalid_grant"}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusServiceUnavailable)
+				_, _ = io.WriteString(w, tc.body)
+			}))
+			t.Cleanup(server.Close)
+
+			store := &MemoryNativeTokenStore{}
+			if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+				AccessToken: "expiring", RefreshToken: "rt-1", ExpiresAt: time.Now().Add(-time.Minute).Unix(),
+			}); err != nil {
+				t.Fatal(err)
+			}
+			session := NewNativeSignIn(nativeRegistration(server.URL), store)
+
+			if _, err := session.AccessToken(context.Background()); err == nil {
+				t.Fatal("AccessToken should fail on 503")
+			}
+			stored, err := store.Load(nativeTestClientID)
+			if err != nil || stored == nil || stored.RefreshToken != "rt-1" {
+				t.Fatalf("stored after AccessToken 503 = %+v, %v", stored, err)
+			}
+
+			if _, err := session.SignIn(context.Background(), func(string) {
+				t.Error("browser must not open on 503")
+			}); err == nil {
+				t.Fatal("SignIn should fail on 503")
+			}
+			stored, err = store.Load(nativeTestClientID)
+			if err != nil || stored == nil || stored.RefreshToken != "rt-1" {
+				t.Fatalf("stored after SignIn 503 = %+v, %v", stored, err)
+			}
+		})
+	}
+}
+
+func TestNativeSignInRefreshClearsTokensOnInvalidGrant(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = io.WriteString(w, `{"error":"invalid_grant"}`)
+	}))
+	t.Cleanup(server.Close)
+
+	store := &MemoryNativeTokenStore{}
+	if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+		AccessToken: "expiring", RefreshToken: "rt-1", ExpiresAt: time.Now().Add(-time.Minute).Unix(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	session := NewNativeSignIn(nativeRegistration(server.URL), store)
+
+	if _, err := session.AccessToken(context.Background()); err == nil {
+		t.Fatal("AccessToken should fail on invalid_grant")
+	}
+	stored, err := store.Load(nativeTestClientID)
+	if err != nil || stored != nil {
+		t.Fatalf("stored after invalid_grant = %+v, %v; want nil", stored, err)
+	}
+}
+
+func TestNativeSignInRefreshReloadsBeforeClearingOnInvalidGrant(t *testing.T) {
+	t.Run("concurrently rotated refresh token", func(t *testing.T) {
+		store := &MemoryNativeTokenStore{}
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+				AccessToken:  "at-from-peer",
+				RefreshToken: "rt-2",
+				ExpiresAt:    time.Now().Add(time.Hour).Unix(),
+			}); err != nil {
+				t.Errorf("peer save: %v", err)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = io.WriteString(w, `{"error":"invalid_grant"}`)
+		}))
+		t.Cleanup(server.Close)
+
+		if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+			AccessToken: "expiring", RefreshToken: "rt-1", ExpiresAt: time.Now().Add(-time.Minute).Unix(),
+		}); err != nil {
+			t.Fatal(err)
+		}
+		session := NewNativeSignIn(nativeRegistration(server.URL), store)
+
+		access, err := session.AccessToken(context.Background())
+		if err != nil || access != "at-from-peer" {
+			t.Fatalf("AccessToken = %q, %v; want at-from-peer", access, err)
+		}
+		stored, err := store.Load(nativeTestClientID)
+		if err != nil || stored == nil || stored.AccessToken != "at-from-peer" || stored.RefreshToken != "rt-2" {
+			t.Fatalf("stored = %+v, %v", stored, err)
+		}
+
+		// Reset to expiring rt-1 and verify SignIn also returns the peer-rotated token without opening a browser.
+		if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+			AccessToken: "expiring", RefreshToken: "rt-1", ExpiresAt: time.Now().Add(-time.Minute).Unix(),
+		}); err != nil {
+			t.Fatal(err)
+		}
+		access, err = session.SignIn(context.Background(), func(string) {
+			t.Error("browser must not open when a peer already rotated the refresh token")
+		})
+		if err != nil || access != "at-from-peer" {
+			t.Fatalf("SignIn = %q, %v; want at-from-peer", access, err)
+		}
+		stored, err = store.Load(nativeTestClientID)
+		if err != nil || stored == nil || stored.RefreshToken != "rt-2" {
+			t.Fatalf("stored after SignIn = %+v, %v", stored, err)
+		}
+	})
+
+	t.Run("concurrently refreshed valid token beyond expiry margin", func(t *testing.T) {
+		store := &MemoryNativeTokenStore{}
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+				AccessToken:  "at-fresh-same-rt",
+				RefreshToken: "rt-1",
+				ExpiresAt:    time.Now().Add(time.Hour).Unix(),
+			}); err != nil {
+				t.Errorf("peer save: %v", err)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = io.WriteString(w, `{"error":"invalid_grant"}`)
+		}))
+		t.Cleanup(server.Close)
+
+		if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+			AccessToken: "expiring", RefreshToken: "rt-1", ExpiresAt: time.Now().Add(-time.Minute).Unix(),
+		}); err != nil {
+			t.Fatal(err)
+		}
+		session := NewNativeSignIn(nativeRegistration(server.URL), store)
+
+		access, err := session.AccessToken(context.Background())
+		if err != nil || access != "at-fresh-same-rt" {
+			t.Fatalf("AccessToken = %q, %v; want at-fresh-same-rt", access, err)
+		}
+		stored, err := store.Load(nativeTestClientID)
+		if err != nil || stored == nil || stored.AccessToken != "at-fresh-same-rt" {
+			t.Fatalf("stored = %+v, %v", stored, err)
+		}
+	})
 }
