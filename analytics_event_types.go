@@ -79,6 +79,44 @@ type AnalyticsEventRangeQueryResponse struct {
 	Timing  AnalyticsEventTiming          `json:"timing"`
 }
 
+// TelemetrySystem: Client system.
+type TelemetrySystem struct {
+	ID          string              `json:"id"`
+	Kind        TelemetrySystemKind `json:"kind"`
+	Name        string              `json:"name"`
+	State       ResourceUsageState  `json:"state"`
+	LastSeenAt  time.Time           `json:"lastSeenAt"`
+	Environment string              `json:"environment,omitempty"`
+	// Absent until the first metrics are stored.
+	FirstSeenAt *time.Time `json:"firstSeenAt,omitempty"`
+}
+
+// TelemetrySystemKind: Client system kind.
+type TelemetrySystemKind string
+
+const (
+	TelemetrySystemKindHost      TelemetrySystemKind = "host"
+	TelemetrySystemKindNode      TelemetrySystemKind = "node"
+	TelemetrySystemKindWorkload  TelemetrySystemKind = "workload"
+	TelemetrySystemKindContainer TelemetrySystemKind = "container"
+)
+
+// TelemetrySystemLive: Client system live.
+type TelemetrySystemLive struct {
+	System TelemetrySystem   `json:"system"`
+	Usage  ResourceUsageLive `json:"usage"`
+}
+
+// TelemetrySystemUsage: Client system usage.
+type TelemetrySystemUsage struct {
+	System TelemetrySystem `json:"system"`
+	// The highest use inside the window.
+	Peaks ResourceUsagePeaks  `json:"peaks"`
+	Usage ResourceUsageReport `json:"usage"`
+	// Parts over the 50 one answer holds.
+	OmittedParts int64 `json:"omittedParts"`
+}
+
 // TelemetryLogContextRequest: Context window request.
 type TelemetryLogContextRequest struct {
 	// Centre of the window; omitted means now.
@@ -160,6 +198,33 @@ type AnalyticsDashboardTenant struct {
 	CompanySlug string `json:"companySlug"`
 }
 
+// TelemetryMetricLabelsEnvelope: Envelope label values.
+type TelemetryMetricLabelsEnvelope struct {
+	Data    TelemetryMetricLabels `json:"data"`
+	Count   int64                 `json:"count"`
+	HasMore bool                  `json:"hasMore"`
+	Source  string                `json:"source"`
+	Cursor  string                `json:"cursor,omitempty"`
+}
+
+// TelemetrySystemListEnvelope: Envelope list client system.
+type TelemetrySystemListEnvelope struct {
+	Data    []TelemetrySystem `json:"data"`
+	Count   int64             `json:"count"`
+	HasMore bool              `json:"hasMore"`
+	Source  string            `json:"source"`
+	Cursor  string            `json:"cursor,omitempty"`
+}
+
+// TelemetrySystemUsageListEnvelope: Envelope list client system usage.
+type TelemetrySystemUsageListEnvelope struct {
+	Data    []TelemetrySystemUsage `json:"data"`
+	Count   int64                  `json:"count"`
+	HasMore bool                   `json:"hasMore"`
+	Source  string                 `json:"source"`
+	Cursor  string                 `json:"cursor,omitempty"`
+}
+
 // TelemetryLogEntryListEnvelope: Envelope list log entry.
 type TelemetryLogEntryListEnvelope struct {
 	Data    []TelemetryLogEntry `json:"data"`
@@ -196,6 +261,15 @@ type TelemetryTraceSummaryListEnvelope struct {
 	Cursor  string                  `json:"cursor,omitempty"`
 }
 
+// TelemetryMetricListEnvelope: Envelope metric list.
+type TelemetryMetricListEnvelope struct {
+	Data    TelemetryMetricList `json:"data"`
+	Count   int64               `json:"count"`
+	HasMore bool                `json:"hasMore"`
+	Source  string              `json:"source"`
+	Cursor  string              `json:"cursor,omitempty"`
+}
+
 // TelemetryRuntimeHealthEnvelope: Envelope runtime health.
 type TelemetryRuntimeHealthEnvelope struct {
 	Data    TelemetryRuntimeHealth `json:"data"`
@@ -203,6 +277,15 @@ type TelemetryRuntimeHealthEnvelope struct {
 	HasMore bool                   `json:"hasMore"`
 	Source  string                 `json:"source"`
 	Cursor  string                 `json:"cursor,omitempty"`
+}
+
+// TelemetryMetricSeriesEnvelope: Envelope series query result.
+type TelemetryMetricSeriesEnvelope struct {
+	Data    TelemetryMetricSeries `json:"data"`
+	Count   int64                 `json:"count"`
+	HasMore bool                  `json:"hasMore"`
+	Source  string                `json:"source"`
+	Cursor  string                `json:"cursor,omitempty"`
 }
 
 // TelemetryTraceDetailEnvelope: Envelope trace detail.
@@ -244,6 +327,20 @@ type AnalyticsLabelFilter struct {
 	Value string `json:"value"`
 }
 
+type TelemetryMetricLabelMatch struct {
+	// At most 128 characters.
+	Label string `json:"label"`
+	// At most 1024 characters.
+	Value string `json:"value"`
+}
+
+// TelemetryMetricLabels: Label values.
+type TelemetryMetricLabels struct {
+	Metric string   `json:"metric"`
+	Values []string `json:"values"`
+	Label  string   `json:"label,omitempty"`
+}
+
 type TelemetryLogEntry struct {
 	Timestamp   time.Time `json:"timestamp"`
 	ServiceName string    `json:"serviceName"`
@@ -271,6 +368,32 @@ type TelemetryLogFilter struct {
 	TraceID string     `json:"traceId,omitempty"`
 }
 
+// TelemetryMetric: Metric info.
+type TelemetryMetric struct {
+	Name string `json:"name"`
+	// A counter only grows; a sum did not say if it does.
+	Kind        TelemetryMetricKind `json:"kind"`
+	SeriesCount int64               `json:"seriesCount"`
+	// Moves in steps of five minutes.
+	LastSeenAt time.Time `json:"lastSeenAt"`
+	Unit       string    `json:"unit,omitempty"`
+}
+
+// TelemetryMetricKind: A counter only grows; a sum did not say if it does.
+type TelemetryMetricKind string
+
+const (
+	TelemetryMetricKindGauge   TelemetryMetricKind = "gauge"
+	TelemetryMetricKindCounter TelemetryMetricKind = "counter"
+	TelemetryMetricKindDelta   TelemetryMetricKind = "delta"
+	TelemetryMetricKindSum     TelemetryMetricKind = "sum"
+)
+
+type TelemetryMetricList struct {
+	Metrics []TelemetryMetric     `json:"metrics"`
+	Limits  TelemetryMetricLimits `json:"limits"`
+}
+
 type AnalyticsEventRangeBucket struct {
 	Date            string                `json:"date"`
 	Count           int64                 `json:"count"`
@@ -291,6 +414,11 @@ const (
 	AnalyticsResultSourceRollup       AnalyticsResultSource = "rollup"
 	AnalyticsResultSourceMaterialized AnalyticsResultSource = "materialized"
 )
+
+type ResourceUsagePeaks struct {
+	CPUCores    *float64 `json:"cpuCores,omitempty"`
+	MemoryBytes *float64 `json:"memoryBytes,omitempty"`
+}
 
 type TelemetryRuntimeHealth struct {
 	ServiceName       string     `json:"serviceName"`
@@ -334,6 +462,80 @@ const (
 	TelemetrySignalLogs      TelemetrySignalKind = "logs"
 	TelemetrySignalIncidents TelemetrySignalKind = "incidents"
 )
+
+// TelemetryMetricLimits: Series limits.
+type TelemetryMetricLimits struct {
+	// Series with a point in the last 24 hours.
+	ActiveSeries int64 `json:"activeSeries"`
+	// New series over this are refused; known ones go on.
+	MaxActiveSeries int64 `json:"maxActiveSeries"`
+	// Series refused the last time the limit was met.
+	RefusedSeries int64 `json:"refusedSeries"`
+	// All points refused by the limit so far.
+	RefusedPoints int64 `json:"refusedPoints"`
+	// Points left out because their time was too old or in the future.
+	SkippedPoints int64      `json:"skippedPoints"`
+	LastRefusedAt *time.Time `json:"lastRefusedAt,omitempty"`
+	LastSkippedAt *time.Time `json:"lastSkippedAt,omitempty"`
+}
+
+// TelemetryMetricLine: Series line.
+type TelemetryMetricLine struct {
+	Labels map[string]string `json:"labels"`
+	// How many stored series the line is made of.
+	Series int64                  `json:"series"`
+	Points []TelemetryMetricPoint `json:"points"`
+}
+
+// TelemetryMetricPoint: Series point.
+type TelemetryMetricPoint struct {
+	Time  time.Time `json:"time"`
+	Value float64   `json:"value"`
+}
+
+// TelemetryMetricQuery: Series query.
+type TelemetryMetricQuery struct {
+	// 1 to 256 characters.
+	Metric string `json:"metric"`
+	// Omitted: rate for a counter, else avg.
+	Aggregate TelemetryMetricAggregate `json:"aggregate,omitempty"`
+	// At most 10 items.
+	Filters []TelemetryMetricLabelMatch `json:"filters,omitzero"`
+	// Omitted means one hour before to.
+	From *time.Time `json:"from,omitempty"`
+	// Labels to split lines by. At most 5 items.
+	GroupBy []string `json:"groupBy,omitzero"`
+	// Omitted picks a step that gives about 300 points. At least 0.
+	StepSeconds *int64 `json:"stepSeconds,omitempty"`
+	// Omitted means now.
+	To *time.Time `json:"to,omitempty"`
+}
+
+// TelemetryMetricAggregate: Omitted: rate for a counter, else avg.
+type TelemetryMetricAggregate string
+
+const (
+	TelemetryMetricAggregateAvg  TelemetryMetricAggregate = "avg"
+	TelemetryMetricAggregateMin  TelemetryMetricAggregate = "min"
+	TelemetryMetricAggregateMax  TelemetryMetricAggregate = "max"
+	TelemetryMetricAggregateSum  TelemetryMetricAggregate = "sum"
+	TelemetryMetricAggregateRate TelemetryMetricAggregate = "rate"
+	TelemetryMetricAggregateLast TelemetryMetricAggregate = "last"
+)
+
+// TelemetryMetricSeries: Series query result.
+type TelemetryMetricSeries struct {
+	Metric      string                   `json:"metric"`
+	Kind        TelemetryMetricKind      `json:"kind"`
+	Aggregate   TelemetryMetricAggregate `json:"aggregate"`
+	Start       time.Time                `json:"start"`
+	End         time.Time                `json:"end"`
+	StepSeconds int64                    `json:"stepSeconds"`
+	Lines       []TelemetryMetricLine    `json:"lines"`
+	// Groups over the 50 one answer holds.
+	OmittedLines int64  `json:"omittedLines"`
+	Unit         string `json:"unit,omitempty"`
+}
 
 type TelemetryServiceDependency struct {
 	CallerService string `json:"callerService"`

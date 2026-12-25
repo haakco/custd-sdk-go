@@ -219,8 +219,8 @@ key client-side fixes on those, never on the title.
 
 Each domain also carries `Checks`: its uptime status, last check, certificate
 expiry and warming measurements, and any open outage. `SetCheckMode` chooses
-`AdminSiteCheckModeUptime` (the default), `AdminSiteCheckModeWarm` (adds one
-home page GET a minute) or `AdminSiteCheckModePaused` (no requests at all; set
+`AdminSiteCheckModeUptime` (the default), `AdminSiteCheckModeWarm` (also keeps
+the home page and top pages warm; `Checks.Warming.Pages` lists them) or `AdminSiteCheckModePaused` (no requests at all; set
 it when you stop a site, so nothing wakes it). `ListIncidents` returns the
 domain's recent outages.
 
@@ -486,6 +486,47 @@ service default (the trailing 30 days) and an omitted `Limit` uses
 before a request is sent.
 
 A runnable example lives at `sdk-go/examples/usage-report`.
+
+## App usage
+
+`client.AppHosting.Usage` reads what a hosted app used over the last hour, 6 or 24 hours, 7 or 30 days: CPU, memory, storage and network
+for the whole app and each part, with its limits, deploys and restarts. `UsageLive` reads what it uses right now. A reading that is missing is
+a nil pointer, never zero.
+
+`WatchResourceUsage` reads live usage each time a new sample is due, until the context is canceled or the loop ends:
+
+```go
+read := func(ctx context.Context) (*custd.ResourceUsageLive, error) {
+    return client.AppHosting.UsageLive(ctx, environment, custd.ResourceUsageSpeedStandard)
+}
+for live, err := range custd.WatchResourceUsage(ctx, read) {
+    if err != nil {
+        log.Print(err) // the watch goes on after one interval; break to end it
+        continue
+    }
+    show(live)
+}
+```
+
+## Own systems and stored metrics
+
+A client's own hosts, nodes, workloads and containers that send OpenTelemetry metrics can be read without hosting an
+app on Custd. The token needs `events.read`.
+
+- `client.Analytics.ListTelemetrySystems` lists the systems, `ListTelemetrySystemUsage` lists up to 50 with their usage and peaks.
+- `TelemetrySystemUsage` reads one system over a window, `TelemetrySystemLive` what it uses right now, in the same types as app usage.
+- `ListTelemetryMetrics` and `ListTelemetryMetricLabels` find the stored metrics and their label values, `QueryTelemetryMetric` reads any of them as
+  lines over time. When `OmittedLines` is above zero, narrow the filters or group by fewer labels.
+- `WatchResourceUsage` also follows an own system: give it a read of `TelemetrySystemLive`.
+
+```go
+answer, err := client.Analytics.QueryTelemetryMetric(ctx, custd.TelemetryMetricQuery{
+    Metric: "system.cpu.time", Aggregate: custd.TelemetryMetricAggregateRate, GroupBy: []string{"state"},
+    Filters: []custd.TelemetryMetricLabelMatch{{Label: "host.name", Value: "web-1"}},
+})
+```
+
+Custd staff set how many metric series a company may store, from 100 to 1000000, with `client.Admin.Tenants.UpdateMetricSeriesLimit`.
 
 ## Auth-project admin helpers
 

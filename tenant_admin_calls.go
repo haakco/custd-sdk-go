@@ -94,6 +94,16 @@ func (c *TenantAdminClient) UpdateLoginAddressLimit(ctx context.Context, slug st
 	})
 }
 
+// UpdateMetricSeriesLimit sends PUT /api/v1/admin/tenants/{slug}/metric-series-limit: set how many metric
+// series a client may have active.
+func (c *TenantAdminClient) UpdateMetricSeriesLimit(ctx context.Context, slug string, req MetricSeriesLimitUpdateRequest) (*MetricSeriesLimit, error) {
+	return callFor[MetricSeriesLimit](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/admin/tenants/{slug}/metric-series-limit",
+		values: []string{slug},
+		body:   req,
+	})
+}
+
 // SetStorageLimit sends PUT /api/v1/admin/tenants/{slug}/storage-limit: update tenant storage limit.
 func (c *TenantAdminClient) SetStorageLimit(ctx context.Context, slug string, req StorageLimitUpdateRequest) (*StorageLimit, error) {
 	return callFor[StorageLimit](ctx, c.admin.client, apiCall{

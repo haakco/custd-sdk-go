@@ -43,3 +43,38 @@ func TestTelemetryLogContextSendsWindowInNanoseconds(t *testing.T) {
 	}
 	assertSentJSON(t, doer, `{"serviceName":"web","anchor":"2026-12-01T00:00:00Z","window":2000000000,"limit":10}`)
 }
+
+func TestTelemetryMetricQuerySendsItsFiltersAndReadsEachLine(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"data":{"metric":"system.cpu.time","kind":"counter","aggregate":"rate",
+		"start":"2026-12-25T09:00:00Z","end":"2026-12-25T10:00:00Z","stepSeconds":60,"omittedLines":3,
+		"lines":[{"labels":{"state":"user"},"series":4,"points":[{"time":"2026-12-25T09:00:00Z","value":0}]}]},
+		"count":1,"hasMore":true,"source":"postgres_raw"}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+	answer, err := client.Analytics.QueryTelemetryMetric(t.Context(), TelemetryMetricQuery{
+		Metric: "system.cpu.time", Aggregate: TelemetryMetricAggregateRate, GroupBy: []string{"state"},
+		Filters: []TelemetryMetricLabelMatch{{Label: "host.name", Value: "web-1"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertSentJSON(t, doer, `{"metric":"system.cpu.time","aggregate":"rate","filters":[{"label":"host.name","value":"web-1"}],"groupBy":["state"]}`)
+	line := answer.Data.Lines[0]
+	if !answer.HasMore || answer.Data.OmittedLines != 3 || line.Labels["state"] != "user" || line.Points[0].Value != 0 {
+		t.Fatalf("answer = %+v", answer)
+	}
+}
+
+func TestTelemetrySystemUsageKeepsAMissingPeakApartFromZero(t *testing.T) {
+	doer := newCaptureDoer(http.StatusOK, `{"system":{"id":"s1","kind":"host","name":"web-1","state":"partial","lastSeenAt":"2026-12-25T10:00:00Z"},
+		"peaks":{"cpuCores":0},"usage":{"source":"own_system","range":"7d","parts":null,"events":null},"omittedParts":0}`)
+	usage, err := newAdminTestClient(t, doer, "http://localhost:8080").Analytics.TelemetrySystemUsage(t.Context(), "s1", ResourceUsageRangeWeek)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if usage.Peaks.CPUCores == nil || *usage.Peaks.CPUCores != 0 || usage.Peaks.MemoryBytes != nil {
+		t.Fatalf("peaks = %+v", usage.Peaks)
+	}
+	if usage.Usage.Source != ResourceUsageSourceOwnSystem || usage.System.FirstSeenAt != nil {
+		t.Fatalf("usage = %+v", usage)
+	}
+}

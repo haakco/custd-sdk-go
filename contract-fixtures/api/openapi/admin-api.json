@@ -17272,6 +17272,51 @@
         }
       }
     },
+    "/api/v1/admin/tenants/{slug}/metric-series-limit": {
+      "put": {
+        "operationId": "updateMetricSeriesLimit",
+        "summary": "Set how many metric series a client may have active",
+        "parameters": [
+          {
+            "description": "Client slug.",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "Client slug.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetricSeriesLimitUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricSeriesLimit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/tenants/{slug}/storage-limit": {
       "put": {
         "operationId": "updateStorageLimit",
@@ -22669,6 +22714,132 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AppHostingStatus"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/usage": {
+      "get": {
+        "operationId": "getAppHostingUsage",
+        "summary": "Read the app's CPU, memory and storage over time",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The window, ending now.",
+            "explode": false,
+            "in": "query",
+            "name": "range",
+            "schema": {
+              "default": "24h",
+              "description": "The window, ending now.",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceUsageReport"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/usage/live": {
+      "get": {
+        "operationId": "getAppHostingUsageLive",
+        "summary": "Read the app's current CPU and memory",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A new sample about every 10, 15 or 30 seconds.",
+            "explode": false,
+            "in": "query",
+            "name": "speed",
+            "schema": {
+              "default": "standard",
+              "description": "A new sample about every 10, 15 or 30 seconds.",
+              "enum": [
+                "fastest",
+                "standard",
+                "relaxed"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceUsageLive"
                 }
               }
             },
@@ -29951,7 +30122,7 @@
     "/api/v1/site-domains/{domainUuid}/checks": {
       "put": {
         "operationId": "setSiteCheckMode",
-        "summary": "Pause a domain's checks, check its uptime and certificate, or also keep its home page warm",
+        "summary": "Pause a domain's checks, check its uptime and certificate, or also keep its home page and top pages warm",
         "parameters": [
           {
             "description": "Tenant override for system administrators.",
@@ -52260,6 +52431,7 @@
               "image.not-lazy",
               "http.no-compression",
               "cache.static-assets",
+              "cache.page-refused",
               "ai.js-required",
               "ai.answer-bot-blocked",
               "ai.training-bot-blocked",
@@ -56133,6 +56305,40 @@
           "sourceSlug",
           "text",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "MetricSeriesLimit": {
+        "additionalProperties": false,
+        "properties": {
+          "companySlug": {
+            "type": "string"
+          },
+          "limit": {
+            "format": "int64",
+            "maximum": 1000000,
+            "minimum": 100,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "companySlug",
+          "limit"
+        ],
+        "type": "object"
+      },
+      "MetricSeriesLimitUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "format": "int64",
+            "maximum": 1000000,
+            "minimum": 100,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit"
         ],
         "type": "object"
       },
@@ -63741,6 +63947,279 @@
         ],
         "type": "object"
       },
+      "ResourceUsageEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "deployment",
+              "restart",
+              "throttled",
+              "oomKill"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "kind",
+          "label"
+        ],
+        "type": "object"
+      },
+      "ResourceUsageLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "cpuCores": {
+            "format": "double",
+            "type": "number"
+          },
+          "memoryBytes": {
+            "format": "double",
+            "type": "number"
+          },
+          "storageBytes": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ResourceUsageLive": {
+        "additionalProperties": false,
+        "properties": {
+          "intervalSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "measuredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "nextSampleAt": {
+            "description": "Ask again at this time; asking sooner answers the same sample.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsagePart"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recent": {
+            "description": "The last few minutes, oldest first, to start a live chart.",
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsagePoint"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "source": {
+            "enum": [
+              "hosted_app",
+              "own_system"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "measured",
+              "partial",
+              "stale",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/ResourceUsagePart"
+          }
+        },
+        "required": [
+          "source",
+          "state",
+          "nextSampleAt",
+          "intervalSeconds",
+          "total",
+          "parts",
+          "recent"
+        ],
+        "type": "object"
+      },
+      "ResourceUsagePart": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/ResourceUsagePoint"
+          },
+          "history": {
+            "description": "Oldest first; only in a report.",
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsagePoint"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "key": {
+            "description": "Stable within one system.",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ResourceUsageLimits"
+          },
+          "measuredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "measured",
+              "partial",
+              "stale",
+              "unavailable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "state",
+          "current",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "ResourceUsagePoint": {
+        "additionalProperties": false,
+        "properties": {
+          "cpuCores": {
+            "format": "double",
+            "type": "number"
+          },
+          "cpuPeakCores": {
+            "description": "The highest CPU inside the step this point covers.",
+            "format": "double",
+            "type": "number"
+          },
+          "memoryBytes": {
+            "format": "double",
+            "type": "number"
+          },
+          "memoryPeakBytes": {
+            "description": "The highest memory inside the step this point covers.",
+            "format": "double",
+            "type": "number"
+          },
+          "networkReceivedBytesPerSec": {
+            "format": "double",
+            "type": "number"
+          },
+          "networkSentBytesPerSec": {
+            "format": "double",
+            "type": "number"
+          },
+          "storageUsedBytes": {
+            "format": "double",
+            "type": "number"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time"
+        ],
+        "type": "object"
+      },
+      "ResourceUsageReport": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsageEvent"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsagePart"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "range": {
+            "enum": [
+              "1h",
+              "6h",
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "hosted_app",
+              "own_system"
+            ],
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "stepSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "$ref": "#/components/schemas/ResourceUsagePart"
+          }
+        },
+        "required": [
+          "source",
+          "range",
+          "start",
+          "end",
+          "stepSeconds",
+          "total",
+          "parts",
+          "events"
+        ],
+        "type": "object"
+      },
       "Response": {
         "additionalProperties": false,
         "properties": {
@@ -69883,6 +70362,7 @@
               "image.not-lazy",
               "http.no-compression",
               "cache.static-assets",
+              "cache.page-refused",
               "ai.js-required",
               "ai.answer-bot-blocked",
               "ai.training-bot-blocked",
@@ -71987,6 +72467,7 @@
                 "image.not-lazy",
                 "http.no-compression",
                 "cache.static-assets",
+                "cache.page-refused",
                 "ai.js-required",
                 "ai.answer-bot-blocked",
                 "ai.training-bot-blocked",
@@ -72400,6 +72881,7 @@
                 "image.not-lazy",
                 "http.no-compression",
                 "cache.static-assets",
+                "cache.page-refused",
                 "ai.js-required",
                 "ai.answer-bot-blocked",
                 "ai.training-bot-blocked",
@@ -72520,6 +73002,7 @@
                 "image.not-lazy",
                 "http.no-compression",
                 "cache.static-assets",
+                "cache.page-refused",
                 "ai.js-required",
                 "ai.answer-bot-blocked",
                 "ai.training-bot-blocked",
@@ -75248,12 +75731,63 @@
         ],
         "type": "object"
       },
-      "SiteWarming": {
+      "SiteWarmPage": {
         "additionalProperties": false,
         "properties": {
+          "cacheStatus": {
+            "enum": [
+              "hit",
+              "miss",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "lastFailure": {
+            "type": "string"
+          },
           "lastWarmedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "stopped": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "stopped"
+        ],
+        "type": "object"
+      },
+      "SiteWarming": {
+        "additionalProperties": false,
+        "properties": {
+          "cachedResponseMs": {
+            "description": "Average when a cache answered",
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastWarmedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "pages": {
+            "description": "Top pages kept in cache in warm mode",
+            "items": {
+              "$ref": "#/components/schemas/SiteWarmPage"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "uncachedResponseMs": {
+            "description": "Average when the site itself answered",
+            "format": "int64",
+            "type": "integer"
           },
           "unwarmedResponseMs": {
             "format": "int64",

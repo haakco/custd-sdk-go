@@ -449,6 +449,7 @@ const (
 	SiteRuleImageNotLazy               SiteRule = "image.not-lazy"
 	SiteRuleNoCompression              SiteRule = "http.no-compression"
 	SiteRuleStaticCache                SiteRule = "cache.static-assets"
+	SiteRuleCachePageRefused           SiteRule = "cache.page-refused"
 	SiteRuleJSRequired                 SiteRule = "ai.js-required"
 	SiteRuleAnswerBotBlocked           SiteRule = "ai.answer-bot-blocked"
 	SiteRuleTrainingBlocked            SiteRule = "ai.training-bot-blocked"
@@ -1878,6 +1879,7 @@ const (
 	AdminSiteFindingRuleImageNotLazy                     AdminSiteFindingRule = "image.not-lazy"
 	AdminSiteFindingRuleHTTPNoCompression                AdminSiteFindingRule = "http.no-compression"
 	AdminSiteFindingRuleCacheStaticAssets                AdminSiteFindingRule = "cache.static-assets"
+	AdminSiteFindingRuleCachePageRefused                 AdminSiteFindingRule = "cache.page-refused"
 	AdminSiteFindingRuleAIJsRequired                     AdminSiteFindingRule = "ai.js-required"
 	AdminSiteFindingRuleAIAnswerBotBlocked               AdminSiteFindingRule = "ai.answer-bot-blocked"
 	AdminSiteFindingRuleAITrainingBotBlocked             AdminSiteFindingRule = "ai.training-bot-blocked"
@@ -2608,6 +2610,7 @@ const (
 	AdminSitePageRecheckFixedRulesImageNotLazy                     AdminSitePageRecheckFixedRules = "image.not-lazy"
 	AdminSitePageRecheckFixedRulesHTTPNoCompression                AdminSitePageRecheckFixedRules = "http.no-compression"
 	AdminSitePageRecheckFixedRulesCacheStaticAssets                AdminSitePageRecheckFixedRules = "cache.static-assets"
+	AdminSitePageRecheckFixedRulesCachePageRefused                 AdminSitePageRecheckFixedRules = "cache.page-refused"
 	AdminSitePageRecheckFixedRulesAIJsRequired                     AdminSitePageRecheckFixedRules = "ai.js-required"
 	AdminSitePageRecheckFixedRulesAIAnswerBotBlocked               AdminSitePageRecheckFixedRules = "ai.answer-bot-blocked"
 	AdminSitePageRecheckFixedRulesAITrainingBotBlocked             AdminSitePageRecheckFixedRules = "ai.training-bot-blocked"
@@ -2726,6 +2729,7 @@ const (
 	AdminSitePageRecheckOpenRulesImageNotLazy                     AdminSitePageRecheckOpenRules = "image.not-lazy"
 	AdminSitePageRecheckOpenRulesHTTPNoCompression                AdminSitePageRecheckOpenRules = "http.no-compression"
 	AdminSitePageRecheckOpenRulesCacheStaticAssets                AdminSitePageRecheckOpenRules = "cache.static-assets"
+	AdminSitePageRecheckOpenRulesCachePageRefused                 AdminSitePageRecheckOpenRules = "cache.page-refused"
 	AdminSitePageRecheckOpenRulesAIJsRequired                     AdminSitePageRecheckOpenRules = "ai.js-required"
 	AdminSitePageRecheckOpenRulesAIAnswerBotBlocked               AdminSitePageRecheckOpenRules = "ai.answer-bot-blocked"
 	AdminSitePageRecheckOpenRulesAITrainingBotBlocked             AdminSitePageRecheckOpenRules = "ai.training-bot-blocked"
@@ -3596,10 +3600,32 @@ type AdminSiteUptimeHistory struct {
 	MonitoredSince *time.Time `json:"monitoredSince,omitempty"`
 }
 
+type AdminSiteWarmPage struct {
+	URL          string                       `json:"url"`
+	Stopped      bool                         `json:"stopped"`
+	CacheStatus  AdminSiteWarmPageCacheStatus `json:"cacheStatus,omitempty"`
+	LastFailure  string                       `json:"lastFailure,omitempty"`
+	LastWarmedAt *time.Time                   `json:"lastWarmedAt,omitempty"`
+}
+
+type AdminSiteWarmPageCacheStatus string
+
+const (
+	AdminSiteWarmPageCacheStatusHit     AdminSiteWarmPageCacheStatus = "hit"
+	AdminSiteWarmPageCacheStatusMiss    AdminSiteWarmPageCacheStatus = "miss"
+	AdminSiteWarmPageCacheStatusUnknown AdminSiteWarmPageCacheStatus = "unknown"
+)
+
 type AdminSiteWarming struct {
-	LastWarmedAt       *time.Time `json:"lastWarmedAt,omitempty"`
-	UnwarmedResponseMs *int64     `json:"unwarmedResponseMs,omitempty"`
-	WarmedResponseMs   *int64     `json:"warmedResponseMs,omitempty"`
+	// Average when a cache answered
+	CachedResponseMs *int64     `json:"cachedResponseMs,omitempty"`
+	LastWarmedAt     *time.Time `json:"lastWarmedAt,omitempty"`
+	// Top pages kept in cache in warm mode
+	Pages []AdminSiteWarmPage `json:"pages,omitzero"`
+	// Average when the site itself answered
+	UncachedResponseMs *int64 `json:"uncachedResponseMs,omitempty"`
+	UnwarmedResponseMs *int64 `json:"unwarmedResponseMs,omitempty"`
+	WarmedResponseMs   *int64 `json:"warmedResponseMs,omitempty"`
 }
 
 type AdminSiteWebDomain struct {

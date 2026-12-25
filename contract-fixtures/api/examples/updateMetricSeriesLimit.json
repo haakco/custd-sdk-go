@@ -1,0 +1,10 @@
+{
+  "maximal": {
+    "companySlug": "example",
+    "limit": 1
+  },
+  "minimal": {
+    "companySlug": "example",
+    "limit": 1
+  }
+}

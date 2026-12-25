@@ -77,7 +77,18 @@
             "statusCode": 1
           },
           "warming": {
+            "cachedResponseMs": 1,
             "lastWarmedAt": "2026-11-20T06:00:00Z",
+            "pages": [
+              {
+                "cacheStatus": "hit",
+                "lastFailure": "example",
+                "lastWarmedAt": "2026-11-20T06:00:00Z",
+                "stopped": true,
+                "url": "example"
+              }
+            ],
+            "uncachedResponseMs": 1,
             "unwarmedResponseMs": 1,
             "warmedResponseMs": 1
           }

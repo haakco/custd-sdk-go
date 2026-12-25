@@ -59,7 +59,21 @@
         "issuer": "R11"
       },
       "warming": {
+        "cachedResponseMs": 0,
         "lastWarmedAt": "2026-11-16T08:09:00Z",
+        "pages": [
+          {
+            "url": "https://www.example.com/pricing",
+            "stopped": false,
+            "lastWarmedAt": "2026-11-16T08:09:00Z",
+            "cacheStatus": "hit"
+          },
+          {
+            "url": "https://www.example.com/account",
+            "stopped": true,
+            "lastFailure": "HTTP 403"
+          }
+        ],
         "unwarmedResponseMs": 840,
         "warmedResponseMs": 210
       },

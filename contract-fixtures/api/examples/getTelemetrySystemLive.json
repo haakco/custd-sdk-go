@@ -1,0 +1,129 @@
+{
+  "maximal": {
+    "system": {
+      "environment": "example",
+      "firstSeenAt": "2026-11-20T06:00:00Z",
+      "id": "0198a3b2-0000-7000-8000-000000000001",
+      "kind": "host",
+      "lastSeenAt": "2026-11-20T06:00:00Z",
+      "name": "example",
+      "state": "measured"
+    },
+    "usage": {
+      "intervalSeconds": 1,
+      "measuredAt": "2026-11-20T06:00:00Z",
+      "nextSampleAt": "2026-11-20T06:00:00Z",
+      "parts": [
+        {
+          "current": {
+            "cpuCores": 1.5,
+            "cpuPeakCores": 1.5,
+            "memoryBytes": 1.5,
+            "memoryPeakBytes": 1.5,
+            "networkReceivedBytesPerSec": 1.5,
+            "networkSentBytesPerSec": 1.5,
+            "storageUsedBytes": 1.5,
+            "time": "2026-11-20T06:00:00Z"
+          },
+          "history": [
+            {
+              "cpuCores": 1.5,
+              "cpuPeakCores": 1.5,
+              "memoryBytes": 1.5,
+              "memoryPeakBytes": 1.5,
+              "networkReceivedBytesPerSec": 1.5,
+              "networkSentBytesPerSec": 1.5,
+              "storageUsedBytes": 1.5,
+              "time": "2026-11-20T06:00:00Z"
+            }
+          ],
+          "key": "example",
+          "kind": "example",
+          "label": "example",
+          "limits": {
+            "cpuCores": 1.5,
+            "memoryBytes": 1.5,
+            "storageBytes": 1.5
+          },
+          "measuredAt": "2026-11-20T06:00:00Z",
+          "state": "measured"
+        }
+      ],
+      "recent": [
+        {
+          "cpuCores": 1.5,
+          "cpuPeakCores": 1.5,
+          "memoryBytes": 1.5,
+          "memoryPeakBytes": 1.5,
+          "networkReceivedBytesPerSec": 1.5,
+          "networkSentBytesPerSec": 1.5,
+          "storageUsedBytes": 1.5,
+          "time": "2026-11-20T06:00:00Z"
+        }
+      ],
+      "source": "hosted_app",
+      "state": "measured",
+      "total": {
+        "current": {
+          "cpuCores": 1.5,
+          "cpuPeakCores": 1.5,
+          "memoryBytes": 1.5,
+          "memoryPeakBytes": 1.5,
+          "networkReceivedBytesPerSec": 1.5,
+          "networkSentBytesPerSec": 1.5,
+          "storageUsedBytes": 1.5,
+          "time": "2026-11-20T06:00:00Z"
+        },
+        "history": [
+          {
+            "cpuCores": 1.5,
+            "cpuPeakCores": 1.5,
+            "memoryBytes": 1.5,
+            "memoryPeakBytes": 1.5,
+            "networkReceivedBytesPerSec": 1.5,
+            "networkSentBytesPerSec": 1.5,
+            "storageUsedBytes": 1.5,
+            "time": "2026-11-20T06:00:00Z"
+          }
+        ],
+        "key": "example",
+        "kind": "example",
+        "label": "example",
+        "limits": {
+          "cpuCores": 1.5,
+          "memoryBytes": 1.5,
+          "storageBytes": 1.5
+        },
+        "measuredAt": "2026-11-20T06:00:00Z",
+        "state": "measured"
+      }
+    }
+  },
+  "minimal": {
+    "system": {
+      "id": "0198a3b2-0000-7000-8000-000000000001",
+      "kind": "host",
+      "lastSeenAt": "2026-11-20T06:00:00Z",
+      "name": "example",
+      "state": "measured"
+    },
+    "usage": {
+      "intervalSeconds": 1,
+      "nextSampleAt": "2026-11-20T06:00:00Z",
+      "parts": null,
+      "recent": null,
+      "source": "hosted_app",
+      "state": "measured",
+      "total": {
+        "current": {
+          "time": "2026-11-20T06:00:00Z"
+        },
+        "key": "example",
+        "kind": "example",
+        "label": "example",
+        "limits": {},
+        "state": "measured"
+      }
+    }
+  }
+}

@@ -76,6 +76,62 @@ var analyticsReadSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "analytics-api GET /api/v1/telemetry/metrics",
+		path: "/api/v1/telemetry/metrics",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.ListTelemetryMetrics(context.Background(), TelemetryMetricListOptions{Search: "cpu", Cursor: "c1", Limit: 10})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/metrics/labels",
+		path: "/api/v1/telemetry/metrics/labels",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.ListTelemetryMetricLabels(context.Background(), TelemetryMetricLabelsOptions{Metric: "m1", Label: "state", Limit: 10})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api POST /api/v1/telemetry/metrics/query",
+		path: "/api/v1/telemetry/metrics/query",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.QueryTelemetryMetric(context.Background(), TelemetryMetricQuery{Metric: "m1"})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/systems",
+		path: "/api/v1/telemetry/systems",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.ListTelemetrySystems(context.Background(), TelemetrySystemListOptions{Search: "web", Kind: TelemetrySystemKindHost, Environment: "prod", Cursor: "c1", Limit: 10})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/systems/{systemId}/usage",
+		path: "/api/v1/telemetry/systems/s1/usage",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.TelemetrySystemUsage(context.Background(), "s1", ResourceUsageRangeDay)
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/systems/{systemId}/live",
+		path: "/api/v1/telemetry/systems/s1/live",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.TelemetrySystemLive(context.Background(), "s1", ResourceUsageSpeedFastest)
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/system-usage",
+		path: "/api/v1/telemetry/system-usage",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.ListTelemetrySystemUsage(context.Background(), TelemetrySystemUsageListOptions{Search: "web", Kind: TelemetrySystemKindHost, Environment: "prod", Cursor: "c1", Limit: 10, Range: ResourceUsageRangeWeek})
+			return err
+		},
+	},
+	{
 		id:   "analytics-api GET /api/v1/telemetry/saved-queries",
 		path: "/api/v1/telemetry/saved-queries",
 		call: func(e *surfaceEnv) error {

@@ -404,7 +404,7 @@ func (c *SiteDomainAdminClient) GetTraffic(ctx context.Context, domainUUID strin
 }
 
 // SetCheckSettings sends PUT /api/v1/site-domains/{domainUuid}/checks: pause a domain's checks, check its
-// uptime and certificate, or also keep its home page warm.
+// uptime and certificate, or also keep its home page and top pages warm.
 func (c *SiteDomainAdminClient) SetCheckSettings(ctx context.Context, domainUUID string, req AdminSiteCheckSettings) (*AdminSiteDomain, error) {
 	return callFor[AdminSiteDomain](ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodPut, path: "/api/v1/site-domains/{domainUuid}/checks",

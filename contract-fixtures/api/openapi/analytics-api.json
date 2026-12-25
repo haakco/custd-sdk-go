@@ -1501,6 +1501,154 @@
         }
       }
     },
+    "/api/v1/telemetry/metrics": {
+      "get": {
+        "operationId": "listTelemetryMetrics",
+        "summary": "List metrics and how many series are stored",
+        "parameters": [
+          {
+            "description": "Part of a name, in any case.",
+            "explode": false,
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "description": "Part of a name, in any case.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The cursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The cursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 200,
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeMetricList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/metrics/labels": {
+      "get": {
+        "operationId": "listTelemetryMetricLabels",
+        "summary": "List a metric's labels or one label's values",
+        "parameters": [
+          {
+            "description": "Metric name.",
+            "explode": false,
+            "in": "query",
+            "name": "metric",
+            "required": true,
+            "schema": {
+              "description": "Metric name.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "List the values of this label; omitted lists label names.",
+            "explode": false,
+            "in": "query",
+            "name": "label",
+            "schema": {
+              "description": "List the values of this label; omitted lists label names.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 200,
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeLabelValues"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/metrics/query": {
+      "post": {
+        "operationId": "queryTelemetryMetric",
+        "summary": "Read one metric over time",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeSeriesQueryResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/telemetry/saved-queries": {
       "get": {
         "operationId": "listTelemetrySavedQueries",
@@ -1578,6 +1726,284 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/system-usage": {
+      "get": {
+        "operationId": "listTelemetrySystemUsage",
+        "summary": "Report up to 50 systems' usage with peaks, in steps of an hour or more",
+        "parameters": [
+          {
+            "description": "Part of a name, in any case.",
+            "explode": false,
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "description": "Part of a name, in any case.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The cursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The cursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "enum": [
+                "host",
+                "node",
+                "workload",
+                "container"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Value of deployment.environment.name.",
+            "explode": false,
+            "in": "query",
+            "name": "environment",
+            "schema": {
+              "description": "Value of deployment.environment.name.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "range",
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeListClientSystemUsage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/systems": {
+      "get": {
+        "operationId": "listTelemetrySystems",
+        "summary": "List the systems that send metrics",
+        "parameters": [
+          {
+            "description": "Part of a name, in any case.",
+            "explode": false,
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "description": "Part of a name, in any case.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The cursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The cursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "enum": [
+                "host",
+                "node",
+                "workload",
+                "container"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Value of deployment.environment.name.",
+            "explode": false,
+            "in": "query",
+            "name": "environment",
+            "schema": {
+              "description": "Value of deployment.environment.name.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 200,
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeListClientSystem"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/systems/{systemId}/live": {
+      "get": {
+        "operationId": "getTelemetrySystemLive",
+        "summary": "Read one system's newest resource usage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "systemId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "About every 10, 15 or 30 seconds.",
+            "explode": false,
+            "in": "query",
+            "name": "speed",
+            "schema": {
+              "default": "standard",
+              "description": "About every 10, 15 or 30 seconds.",
+              "enum": [
+                "fastest",
+                "standard",
+                "relaxed"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientSystemLive"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/systems/{systemId}/usage": {
+      "get": {
+        "operationId": "getTelemetrySystemUsage",
+        "summary": "Report one system's resource usage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "systemId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "range",
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientSystemUsage"
+                }
+              }
+            },
+            "description": "OK"
           }
         }
       }
@@ -2219,6 +2645,99 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "ClientSystem": {
+        "additionalProperties": false,
+        "properties": {
+          "environment": {
+            "type": "string"
+          },
+          "firstSeenAt": {
+            "description": "Absent until the first metrics are stored.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "host",
+              "node",
+              "workload",
+              "container"
+            ],
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "measured",
+              "partial",
+              "stale",
+              "unavailable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "state",
+          "lastSeenAt"
+        ],
+        "type": "object"
+      },
+      "ClientSystemLive": {
+        "additionalProperties": false,
+        "properties": {
+          "system": {
+            "$ref": "#/components/schemas/ClientSystem"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ResourceUsageLive"
+          }
+        },
+        "required": [
+          "system",
+          "usage"
+        ],
+        "type": "object"
+      },
+      "ClientSystemUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "omittedParts": {
+            "description": "Parts over the 50 one answer holds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "peaks": {
+            "$ref": "#/components/schemas/ResourceUsagePeaks",
+            "description": "The highest use inside the window."
+          },
+          "system": {
+            "$ref": "#/components/schemas/ClientSystem"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ResourceUsageReport"
+          }
+        },
+        "required": [
+          "system",
+          "peaks",
+          "usage",
+          "omittedParts"
+        ],
         "type": "object"
       },
       "CompiledPresentation": {
@@ -3982,6 +4501,102 @@
         ],
         "type": "object"
       },
+      "EnvelopeLabelValues": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LabelValues"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "count",
+          "hasMore",
+          "source"
+        ],
+        "type": "object"
+      },
+      "EnvelopeListClientSystem": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ClientSystem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "count",
+          "hasMore",
+          "source"
+        ],
+        "type": "object"
+      },
+      "EnvelopeListClientSystemUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ClientSystemUsage"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "count",
+          "hasMore",
+          "source"
+        ],
+        "type": "object"
+      },
       "EnvelopeListLogEntry": {
         "additionalProperties": false,
         "properties": {
@@ -4118,6 +4733,34 @@
         ],
         "type": "object"
       },
+      "EnvelopeMetricList": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MetricList"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "count",
+          "hasMore",
+          "source"
+        ],
+        "type": "object"
+      },
       "EnvelopeRuntimeHealth": {
         "additionalProperties": false,
         "properties": {
@@ -4130,6 +4773,34 @@
           },
           "data": {
             "$ref": "#/components/schemas/RuntimeHealth"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "count",
+          "hasMore",
+          "source"
+        ],
+        "type": "object"
+      },
+      "EnvelopeSeriesQueryResult": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SeriesQueryResult"
           },
           "hasMore": {
             "type": "boolean"
@@ -4801,6 +5472,46 @@
         "required": [
           "key",
           "value"
+        ],
+        "type": "object"
+      },
+      "LabelMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 1024,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object"
+      },
+      "LabelValues": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "metric",
+          "values"
         ],
         "type": "object"
       },
@@ -6292,6 +7003,62 @@
           "evpi",
           "measurementCost",
           "worthMeasuring"
+        ],
+        "type": "object"
+      },
+      "MetricInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "description": "A counter only grows; a sum did not say if it does.",
+            "enum": [
+              "gauge",
+              "counter",
+              "delta",
+              "sum"
+            ],
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "description": "Moves in steps of five minutes.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seriesCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "seriesCount",
+          "lastSeenAt"
+        ],
+        "type": "object"
+      },
+      "MetricList": {
+        "additionalProperties": false,
+        "properties": {
+          "limits": {
+            "$ref": "#/components/schemas/SeriesLimits"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricInfo"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "metrics",
+          "limits"
         ],
         "type": "object"
       },
@@ -8552,6 +9319,290 @@
         ],
         "type": "object"
       },
+      "ResourceUsageEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "deployment",
+              "restart",
+              "throttled",
+              "oomKill"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "kind",
+          "label"
+        ],
+        "type": "object"
+      },
+      "ResourceUsageLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "cpuCores": {
+            "format": "double",
+            "type": "number"
+          },
+          "memoryBytes": {
+            "format": "double",
+            "type": "number"
+          },
+          "storageBytes": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ResourceUsageLive": {
+        "additionalProperties": false,
+        "properties": {
+          "intervalSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "measuredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "nextSampleAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsagePart"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recent": {
+            "description": "The last few minutes, oldest first, to start a live chart.",
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsagePoint"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "source": {
+            "enum": [
+              "hosted_app",
+              "own_system"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "measured",
+              "partial",
+              "stale",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/ResourceUsagePart"
+          }
+        },
+        "required": [
+          "source",
+          "state",
+          "nextSampleAt",
+          "intervalSeconds",
+          "total",
+          "parts",
+          "recent"
+        ],
+        "type": "object"
+      },
+      "ResourceUsagePart": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/ResourceUsagePoint"
+          },
+          "history": {
+            "description": "Oldest first; only in a report.",
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsagePoint"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "key": {
+            "description": "Stable within one system.",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ResourceUsageLimits"
+          },
+          "measuredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "measured",
+              "partial",
+              "stale",
+              "unavailable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "state",
+          "current",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "ResourceUsagePeaks": {
+        "additionalProperties": false,
+        "properties": {
+          "cpuCores": {
+            "format": "double",
+            "type": "number"
+          },
+          "memoryBytes": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ResourceUsagePoint": {
+        "additionalProperties": false,
+        "properties": {
+          "cpuCores": {
+            "format": "double",
+            "type": "number"
+          },
+          "cpuPeakCores": {
+            "format": "double",
+            "type": "number"
+          },
+          "memoryBytes": {
+            "format": "double",
+            "type": "number"
+          },
+          "memoryPeakBytes": {
+            "format": "double",
+            "type": "number"
+          },
+          "networkReceivedBytesPerSec": {
+            "format": "double",
+            "type": "number"
+          },
+          "networkSentBytesPerSec": {
+            "format": "double",
+            "type": "number"
+          },
+          "storageUsedBytes": {
+            "format": "double",
+            "type": "number"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time"
+        ],
+        "type": "object"
+      },
+      "ResourceUsageReport": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsageEvent"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsagePart"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "range": {
+            "enum": [
+              "1h",
+              "6h",
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "hosted_app",
+              "own_system"
+            ],
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "stepSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "$ref": "#/components/schemas/ResourceUsagePart"
+          }
+        },
+        "required": [
+          "source",
+          "range",
+          "start",
+          "end",
+          "stepSeconds",
+          "total",
+          "parts",
+          "events"
+        ],
+        "type": "object"
+      },
       "RetentionRule": {
         "additionalProperties": false,
         "properties": {
@@ -9099,6 +10150,226 @@
         "required": [
           "output",
           "inputs"
+        ],
+        "type": "object"
+      },
+      "SeriesLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "activeSeries": {
+            "description": "Series with a point in the last 24 hours.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastRefusedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastSkippedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxActiveSeries": {
+            "description": "New series over this are refused; known ones go on.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "refusedPoints": {
+            "description": "All points refused by the limit so far.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "refusedSeries": {
+            "description": "Series refused the last time the limit was met.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "skippedPoints": {
+            "description": "Points left out because their time was too old or in the future.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activeSeries",
+          "maxActiveSeries",
+          "refusedSeries",
+          "refusedPoints",
+          "skippedPoints"
+        ],
+        "type": "object"
+      },
+      "SeriesLine": {
+        "additionalProperties": false,
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            },
+            "type": "array"
+          },
+          "series": {
+            "description": "How many stored series the line is made of.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "labels",
+          "series",
+          "points"
+        ],
+        "type": "object"
+      },
+      "SeriesPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "value"
+        ],
+        "type": "object"
+      },
+      "SeriesQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "description": "Omitted: rate for a counter, else avg.",
+            "enum": [
+              "avg",
+              "min",
+              "max",
+              "sum",
+              "rate",
+              "last"
+            ],
+            "type": "string"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/LabelMatch"
+            },
+            "maxItems": 10,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "from": {
+            "description": "Omitted means one hour before to.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "groupBy": {
+            "description": "Labels to split lines by.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "metric": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "stepSeconds": {
+            "description": "Omitted picks a step that gives about 300 points.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "to": {
+            "description": "Omitted means now.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric"
+        ],
+        "type": "object"
+      },
+      "SeriesQueryResult": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "enum": [
+              "avg",
+              "min",
+              "max",
+              "sum",
+              "rate",
+              "last"
+            ],
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "gauge",
+              "counter",
+              "delta",
+              "sum"
+            ],
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesLine"
+            },
+            "type": "array"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "omittedLines": {
+            "description": "Groups over the 50 one answer holds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "stepSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "kind",
+          "aggregate",
+          "start",
+          "end",
+          "stepSeconds",
+          "lines",
+          "omittedLines"
         ],
         "type": "object"
       },

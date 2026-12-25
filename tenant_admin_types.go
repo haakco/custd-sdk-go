@@ -49,6 +49,17 @@ const (
 	LoginAddressStatusReleasing      LoginAddressStatus = "releasing"
 )
 
+type MetricSeriesLimit struct {
+	CompanySlug string `json:"companySlug"`
+	// 100 to 1000000.
+	Limit int64 `json:"limit"`
+}
+
+type MetricSeriesLimitUpdateRequest struct {
+	// 100 to 1000000.
+	Limit int64 `json:"limit"`
+}
+
 type StorageLimitUpdateRequest struct {
 	WarnPercent int64 `json:"warnPercent"`
 	// Omitted means false.

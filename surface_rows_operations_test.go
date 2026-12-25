@@ -103,6 +103,14 @@ var operationsSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api PUT /api/v1/admin/tenants/{slug}/metric-series-limit",
+		path: "/api/v1/admin/tenants/a1/metric-series-limit",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Tenants.UpdateMetricSeriesLimit(context.Background(), "a1", MetricSeriesLimitUpdateRequest{Limit: 50000})
+			return err
+		},
+	},
+	{
 		id:   "admin-api PUT /api/v1/admin/tenants/{slug}/storage-limit",
 		path: "/api/v1/admin/tenants/a1/storage-limit",
 		call: func(e *surfaceEnv) error {

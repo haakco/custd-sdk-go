@@ -1,0 +1,43 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": {
+      "limits": {
+        "activeSeries": 1,
+        "lastRefusedAt": "2026-11-20T06:00:00Z",
+        "lastSkippedAt": "2026-11-20T06:00:00Z",
+        "maxActiveSeries": 1,
+        "refusedPoints": 1,
+        "refusedSeries": 1,
+        "skippedPoints": 1
+      },
+      "metrics": [
+        {
+          "kind": "gauge",
+          "lastSeenAt": "2026-11-20T06:00:00Z",
+          "name": "example",
+          "seriesCount": 1,
+          "unit": "example"
+        }
+      ]
+    },
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": {
+      "limits": {
+        "activeSeries": 1,
+        "maxActiveSeries": 1,
+        "refusedPoints": 1,
+        "refusedSeries": 1,
+        "skippedPoints": 1
+      },
+      "metrics": []
+    },
+    "hasMore": true,
+    "source": "example"
+  }
+}

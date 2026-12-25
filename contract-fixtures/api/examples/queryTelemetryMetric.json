@@ -1,0 +1,47 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": {
+      "aggregate": "avg",
+      "end": "2026-11-20T06:00:00Z",
+      "kind": "gauge",
+      "lines": [
+        {
+          "labels": {
+            "key": "example"
+          },
+          "points": [
+            {
+              "time": "2026-11-20T06:00:00Z",
+              "value": 1.5
+            }
+          ],
+          "series": 1
+        }
+      ],
+      "metric": "example",
+      "omittedLines": 1,
+      "start": "2026-11-20T06:00:00Z",
+      "stepSeconds": 1,
+      "unit": "example"
+    },
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": {
+      "aggregate": "avg",
+      "end": "2026-11-20T06:00:00Z",
+      "kind": "gauge",
+      "lines": [],
+      "metric": "example",
+      "omittedLines": 1,
+      "start": "2026-11-20T06:00:00Z",
+      "stepSeconds": 1
+    },
+    "hasMore": true,
+    "source": "example"
+  }
+}

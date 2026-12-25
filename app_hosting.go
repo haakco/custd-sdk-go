@@ -23,6 +23,10 @@ const (
 	ProblemCodeLogHistoryTooOld = "log_history_too_old"
 	// ProblemCodeInvalidLogHistoryRange refuses malformed start, end or limit parameters.
 	ProblemCodeInvalidLogHistoryRange = "invalid_log_history_range"
+	// ProblemCodeInvalidUsageRange refuses a usage range other than the ResourceUsageRange values.
+	ProblemCodeInvalidUsageRange = "invalid_usage_range"
+	// ProblemCodeInvalidUsageSpeed refuses a live usage speed other than the ResourceUsageSpeed values.
+	ProblemCodeInvalidUsageSpeed = "invalid_usage_speed"
 	// ProblemCodeDatabaseRestoreNotConfirmed refuses a restore without confirm: true.
 	ProblemCodeDatabaseRestoreNotConfirmed = "database_restore_not_confirmed"
 	// ProblemCodeDatabaseRestoreRefused is Hosting's refusal of a restore, in its words.

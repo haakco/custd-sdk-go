@@ -108,6 +108,14 @@ var appHostingSurfaceRows = []surfaceRow{
 		_, err := e.client.AppHosting.LogHistory(context.Background(), appHostingSurfaceEnv, AppHostingLogHistoryOptions{Start: "2026-12-08T10:00:00Z", End: "2026-12-08T11:00:00Z", Limit: 50})
 		return err
 	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/usage", path: appHostingSurfacePath + "/usage", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.Usage(context.Background(), appHostingSurfaceEnv, ResourceUsageRangeDay)
+		return err
+	}},
+	{id: "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/usage/live", path: appHostingSurfacePath + "/usage/live", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppHosting.UsageLive(context.Background(), appHostingSurfaceEnv, ResourceUsageSpeedFastest)
+		return err
+	}},
 	{id: "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/database-restores", path: appHostingSurfacePath + "/database-restores", call: func(e *surfaceEnv) error {
 		_, err := e.client.AppHosting.RequestDatabaseRestore(context.Background(), appHostingSurfaceEnv, AppHostingDatabaseRestoreRequest{ExportID: "exp-1", Confirm: true})
 		return err

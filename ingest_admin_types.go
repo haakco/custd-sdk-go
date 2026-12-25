@@ -236,7 +236,7 @@ type CleanupJobCreateRequest struct {
 	Approval  CleanupApproval             `json:"approval"`
 	Mode      CleanupJobCreateRequestMode `json:"mode,omitempty"`
 	Reason    string                      `json:"reason,omitempty"`
-	// Required for a cross-tenant operator.
+	// An operator may leave it to X-Custd-Effective-Company.
 	TenantSlug string `json:"tenantSlug,omitempty"`
 }
 

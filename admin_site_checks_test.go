@@ -3,6 +3,7 @@ package custd
 import (
 	"context"
 	"net/http"
+	"slices"
 	"testing"
 )
 
@@ -11,7 +12,9 @@ func TestSiteCheckOperationsSendTheirRoutesAndDecode(t *testing.T) {
 		"ownership":{"verified":true,"instructions":{}},"audit":{},"createdAt":"2026-11-09T08:00:00Z",
 		"checks":{"mode":"paused","uptime":{"status":"down","statusCode":503,"responseMs":120,"lastFailure":"HTTP 503",
 			"consecutiveFailures":2},"tls":{"validTo":"2027-01-30T00:00:00Z","issuer":"R11"},
-			"warming":{"unwarmedResponseMs":820},
+			"warming":{"unwarmedResponseMs":820,"cachedResponseMs":0,"pages":[
+				{"url":"https://www.example.com/pricing","stopped":false,"cacheStatus":"hit"},
+				{"url":"https://www.example.com/account","stopped":true,"lastFailure":"HTTP 403"}]},
 			"openIncident":{"incidentUuid":"i-1","startedAt":"2026-11-12T10:00:00Z","openedAt":"2026-11-12T10:05:00Z",
 				"cause":"HTTP 503","failedChecks":2}}}`)
 	client := newAdminTestClient(t, doer, "http://localhost:8080")
@@ -26,6 +29,16 @@ func TestSiteCheckOperationsSendTheirRoutesAndDecode(t *testing.T) {
 		checks.OpenIncident == nil || checks.OpenIncident.FailedChecks != 2 ||
 		checks.Warming.UnwarmedResponseMs == nil || *checks.Warming.UnwarmedResponseMs != 820 || checks.Warming.WarmedResponseMs != nil {
 		t.Fatalf("checks = %+v", checks)
+	}
+	if cached := checks.Warming.CachedResponseMs; cached == nil || *cached != 0 || checks.Warming.UncachedResponseMs != nil {
+		t.Fatalf("a measured zero and a missing response time read alike: %+v", checks.Warming)
+	}
+	wantPages := []AdminSiteWarmPage{
+		{URL: "https://www.example.com/pricing", CacheStatus: AdminSiteWarmPageCacheStatusHit},
+		{URL: "https://www.example.com/account", Stopped: true, LastFailure: "HTTP 403"},
+	}
+	if !slices.Equal(checks.Warming.Pages, wantPages) {
+		t.Fatalf("warm pages = %+v", checks.Warming.Pages)
 	}
 	if got := string(doer.requests[0].Body); got != `{"mode":"paused"}` {
 		t.Fatalf("set mode body = %s", got)

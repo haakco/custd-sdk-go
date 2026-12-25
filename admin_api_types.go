@@ -621,6 +621,26 @@ func (v FlowRule) MarshalJSON() ([]byte, error) {
 	return json.Marshal(plain(v))
 }
 
+// ResourceUsageSpeed: A new sample about every 10, 15 or 30 seconds.
+type ResourceUsageSpeed string
+
+const (
+	ResourceUsageSpeedFastest  ResourceUsageSpeed = "fastest"
+	ResourceUsageSpeedStandard ResourceUsageSpeed = "standard"
+	ResourceUsageSpeedRelaxed  ResourceUsageSpeed = "relaxed"
+)
+
+// ResourceUsageRange: The window, ending now.
+type ResourceUsageRange string
+
+const (
+	ResourceUsageRangeHour     ResourceUsageRange = "1h"
+	ResourceUsageRangeSixHours ResourceUsageRange = "6h"
+	ResourceUsageRangeDay      ResourceUsageRange = "24h"
+	ResourceUsageRangeWeek     ResourceUsageRange = "7d"
+	ResourceUsageRangeMonth    ResourceUsageRange = "30d"
+)
+
 // SiteAIUsagePeriod: UTC day or current or previous UTC month.
 type SiteAIUsagePeriod string
 
@@ -1683,6 +1703,95 @@ type RequestedFilter struct {
 	Operator  FilterOperator `json:"operator"`
 	// At most 512 characters.
 	Value string `json:"value,omitempty"`
+}
+
+type ResourceUsageEvent struct {
+	Time  time.Time              `json:"time"`
+	Kind  ResourceUsageEventKind `json:"kind"`
+	Label string                 `json:"label"`
+}
+
+type ResourceUsageEventKind string
+
+const (
+	ResourceUsageEventKindDeployment ResourceUsageEventKind = "deployment"
+	ResourceUsageEventKindRestart    ResourceUsageEventKind = "restart"
+	ResourceUsageEventKindThrottled  ResourceUsageEventKind = "throttled"
+	ResourceUsageEventKindOOMKill    ResourceUsageEventKind = "oomKill"
+)
+
+type ResourceUsageLimits struct {
+	CPUCores     *float64 `json:"cpuCores,omitempty"`
+	MemoryBytes  *float64 `json:"memoryBytes,omitempty"`
+	StorageBytes *float64 `json:"storageBytes,omitempty"`
+}
+
+type ResourceUsageLive struct {
+	Source ResourceUsageSource `json:"source"`
+	State  ResourceUsageState  `json:"state"`
+	// Ask again at this time; asking sooner answers the same sample.
+	NextSampleAt    time.Time           `json:"nextSampleAt"`
+	IntervalSeconds int64               `json:"intervalSeconds"`
+	Total           ResourceUsagePart   `json:"total"`
+	Parts           []ResourceUsagePart `json:"parts"`
+	// The last few minutes, oldest first, to start a live chart.
+	Recent     []ResourceUsagePoint `json:"recent"`
+	MeasuredAt *time.Time           `json:"measuredAt,omitempty"`
+}
+
+// ResourceUsageSource: Resource usage live source.
+type ResourceUsageSource string
+
+const (
+	ResourceUsageSourceHostedApp ResourceUsageSource = "hosted_app"
+	ResourceUsageSourceOwnSystem ResourceUsageSource = "own_system"
+)
+
+// ResourceUsageState: Resource usage live state.
+type ResourceUsageState string
+
+const (
+	ResourceUsageStateMeasured    ResourceUsageState = "measured"
+	ResourceUsageStatePartial     ResourceUsageState = "partial"
+	ResourceUsageStateStale       ResourceUsageState = "stale"
+	ResourceUsageStateUnavailable ResourceUsageState = "unavailable"
+)
+
+type ResourceUsagePart struct {
+	// Stable within one system.
+	Key     string              `json:"key"`
+	Label   string              `json:"label"`
+	Kind    string              `json:"kind"`
+	State   ResourceUsageState  `json:"state"`
+	Current ResourceUsagePoint  `json:"current"`
+	Limits  ResourceUsageLimits `json:"limits"`
+	// Oldest first; only in a report.
+	History    []ResourceUsagePoint `json:"history,omitzero"`
+	MeasuredAt *time.Time           `json:"measuredAt,omitempty"`
+}
+
+type ResourceUsagePoint struct {
+	Time     time.Time `json:"time"`
+	CPUCores *float64  `json:"cpuCores,omitempty"`
+	// The highest CPU inside the step this point covers.
+	CPUPeakCores *float64 `json:"cpuPeakCores,omitempty"`
+	MemoryBytes  *float64 `json:"memoryBytes,omitempty"`
+	// The highest memory inside the step this point covers.
+	MemoryPeakBytes            *float64 `json:"memoryPeakBytes,omitempty"`
+	NetworkReceivedBytesPerSec *float64 `json:"networkReceivedBytesPerSec,omitempty"`
+	NetworkSentBytesPerSec     *float64 `json:"networkSentBytesPerSec,omitempty"`
+	StorageUsedBytes           *float64 `json:"storageUsedBytes,omitempty"`
+}
+
+type ResourceUsageReport struct {
+	Source      ResourceUsageSource  `json:"source"`
+	Range       ResourceUsageRange   `json:"range"`
+	Start       time.Time            `json:"start"`
+	End         time.Time            `json:"end"`
+	StepSeconds int64                `json:"stepSeconds"`
+	Total       ResourceUsagePart    `json:"total"`
+	Parts       []ResourceUsagePart  `json:"parts"`
+	Events      []ResourceUsageEvent `json:"events"`
 }
 
 type RetentionRule struct {

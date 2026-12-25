@@ -27,6 +27,54 @@ type TelemetryRuntimeHealthOptions struct {
 	WindowHours int64
 }
 
+// TelemetryMetricListOptions carries parameters of ListTelemetryMetrics.
+type TelemetryMetricListOptions struct {
+	// Part of a name, in any case.
+	Search string
+	// The cursor of the page before.
+	Cursor string
+	// 1 to 1000. Default 200.
+	Limit int64
+}
+
+// TelemetryMetricLabelsOptions carries parameters of ListTelemetryMetricLabels.
+type TelemetryMetricLabelsOptions struct {
+	// Metric name.
+	Metric string
+	// List the values of this label; omitted lists label names.
+	Label string
+	// 1 to 1000. Default 200.
+	Limit int64
+}
+
+// TelemetrySystemUsageListOptions carries parameters of ListTelemetrySystemUsage.
+type TelemetrySystemUsageListOptions struct {
+	// Part of a name, in any case.
+	Search string
+	// The cursor of the page before.
+	Cursor string
+	Kind   TelemetrySystemKind
+	// Value of deployment.environment.name.
+	Environment string
+	// 1 to 50. Default 50.
+	Limit int64
+	// Default 24h.
+	Range ResourceUsageRange
+}
+
+// TelemetrySystemListOptions carries parameters of ListTelemetrySystems.
+type TelemetrySystemListOptions struct {
+	// Part of a name, in any case.
+	Search string
+	// The cursor of the page before.
+	Cursor string
+	Kind   TelemetrySystemKind
+	// Value of deployment.environment.name.
+	Environment string
+	// 1 to 1000. Default 200.
+	Limit int64
+}
+
 // AnalyticsEventClient: Analytics queries.
 type AnalyticsEventClient struct {
 	client *CustdClient
@@ -132,6 +180,40 @@ func (c *AnalyticsEventClient) SearchTelemetryLogs(ctx context.Context, req Tele
 	})
 }
 
+// ListTelemetryMetrics sends GET /api/v1/telemetry/metrics: list metrics and how many series are stored.
+func (c *AnalyticsEventClient) ListTelemetryMetrics(ctx context.Context, query TelemetryMetricListOptions) (*TelemetryMetricListEnvelope, error) {
+	return callFor[TelemetryMetricListEnvelope](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/metrics",
+		query: url.Values{
+			"search": queryText(query.Search),
+			"cursor": queryText(query.Cursor),
+			"limit":  queryInteger(query.Limit),
+		},
+	})
+}
+
+// ListTelemetryMetricLabels sends GET /api/v1/telemetry/metrics/labels: list a metric's labels or one label's
+// values.
+func (c *AnalyticsEventClient) ListTelemetryMetricLabels(ctx context.Context, query TelemetryMetricLabelsOptions) (*TelemetryMetricLabelsEnvelope, error) {
+	return callFor[TelemetryMetricLabelsEnvelope](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/metrics/labels",
+		query: url.Values{
+			"metric": queryText(query.Metric),
+			"label":  queryText(query.Label),
+			"limit":  queryInteger(query.Limit),
+		},
+		needs: []string{"metric"},
+	})
+}
+
+// QueryTelemetryMetric sends POST /api/v1/telemetry/metrics/query: read one metric over time.
+func (c *AnalyticsEventClient) QueryTelemetryMetric(ctx context.Context, req TelemetryMetricQuery) (*TelemetryMetricSeriesEnvelope, error) {
+	return callFor[TelemetryMetricSeriesEnvelope](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodPost, path: "/api/v1/telemetry/metrics/query",
+		body: req,
+	})
+}
+
 // UpsertTelemetrySavedQuery sends POST /api/v1/telemetry/saved-queries: save a telemetry query.
 func (c *AnalyticsEventClient) UpsertTelemetrySavedQuery(ctx context.Context, req TelemetrySavedQueryRequest) (*TelemetrySavedQuery, error) {
 	return callFor[TelemetrySavedQuery](ctx, c.client, apiCall{
@@ -153,6 +235,60 @@ func (c *AnalyticsEventClient) DeleteTelemetrySavedQuery(ctx context.Context, qu
 	return callNothing(ctx, c.client, apiCall{
 		surface: analyticsSurface, method: http.MethodDelete, path: "/api/v1/telemetry/saved-queries/{queryUuid}",
 		values: []string{queryUUID},
+	})
+}
+
+// ListTelemetrySystemUsage sends GET /api/v1/telemetry/system-usage: report up to 50 systems' usage with
+// peaks, in steps of an hour or more.
+func (c *AnalyticsEventClient) ListTelemetrySystemUsage(ctx context.Context, query TelemetrySystemUsageListOptions) (*TelemetrySystemUsageListEnvelope, error) {
+	return callFor[TelemetrySystemUsageListEnvelope](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/system-usage",
+		query: url.Values{
+			"search":      queryText(query.Search),
+			"cursor":      queryText(query.Cursor),
+			"kind":        queryText(query.Kind),
+			"environment": queryText(query.Environment),
+			"limit":       queryInteger(query.Limit),
+			"range":       queryText(query.Range),
+		},
+	})
+}
+
+// ListTelemetrySystems sends GET /api/v1/telemetry/systems: list the systems that send metrics.
+func (c *AnalyticsEventClient) ListTelemetrySystems(ctx context.Context, query TelemetrySystemListOptions) (*TelemetrySystemListEnvelope, error) {
+	return callFor[TelemetrySystemListEnvelope](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/systems",
+		query: url.Values{
+			"search":      queryText(query.Search),
+			"cursor":      queryText(query.Cursor),
+			"kind":        queryText(query.Kind),
+			"environment": queryText(query.Environment),
+			"limit":       queryInteger(query.Limit),
+		},
+	})
+}
+
+// TelemetrySystemLive sends GET /api/v1/telemetry/systems/{systemId}/live: read one system's newest resource
+// usage.
+func (c *AnalyticsEventClient) TelemetrySystemLive(ctx context.Context, systemID string, speed ResourceUsageSpeed) (*TelemetrySystemLive, error) {
+	return callFor[TelemetrySystemLive](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/systems/{systemId}/live",
+		values: []string{systemID},
+		query: url.Values{
+			"speed": queryText(speed),
+		},
+	})
+}
+
+// TelemetrySystemUsage sends GET /api/v1/telemetry/systems/{systemId}/usage: report one system's resource
+// usage.
+func (c *AnalyticsEventClient) TelemetrySystemUsage(ctx context.Context, systemID string, rangeValue ResourceUsageRange) (*TelemetrySystemUsage, error) {
+	return callFor[TelemetrySystemUsage](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/systems/{systemId}/usage",
+		values: []string{systemID},
+		query: url.Values{
+			"range": queryText(rangeValue),
+		},
 	})
 }
 

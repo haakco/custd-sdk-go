@@ -11,11 +11,11 @@ import (
 // AppHostingEnvironment carries parameters of Remove, Declaration, Declare, Deploy, AddDomain, Domains,
 // RemoveDomain, CheckDomain, MakeDomainMain, GitHub, CompleteGitHub, ConnectGitHub, SelectRepository,
 // Repository, LogHistory, Logs, Resources, Schedules, ScheduleRunLog, PauseSchedule, ResumeSchedule,
-// RunScheduleNow, SetSecret, GiveServerCredential, Status, RestoreBucketObject, BucketVersions,
-// DatabaseBackupSources, RefreshDatabaseBackupSources, RequestDatabaseExport, DatabaseExports,
-// DownloadDatabaseExport, RequestDatabaseRestore, DatabaseRestore, EnsureOrgDatabase, ListOrgDatabases,
-// StartOrgDatabaseFleetMigration, OrgDatabaseFleetMigration, RetryOrgDatabaseFleetMigration, OrgDatabase,
-// RestoreOrgDatabase, RetireOrgDatabase.
+// RunScheduleNow, SetSecret, GiveServerCredential, Status, Usage, UsageLive, RestoreBucketObject,
+// BucketVersions, DatabaseBackupSources, RefreshDatabaseBackupSources, RequestDatabaseExport,
+// DatabaseExports, DownloadDatabaseExport, RequestDatabaseRestore, DatabaseRestore, EnsureOrgDatabase,
+// ListOrgDatabases, StartOrgDatabaseFleetMigration, OrgDatabaseFleetMigration,
+// RetryOrgDatabaseFleetMigration, OrgDatabase, RestoreOrgDatabase, RetireOrgDatabase.
 type AppHostingEnvironment struct {
 	// The company that owns the project environment.
 	CompanySlug string
@@ -335,6 +335,31 @@ func (c *AppHostingClient) Status(ctx context.Context, target AppHostingEnvironm
 	return callFor[AppHostingStatus](ctx, c.client, apiCall{
 		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/status",
 		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+	})
+}
+
+// Usage sends GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/usage:
+// read the app's CPU, memory and storage over time.
+func (c *AppHostingClient) Usage(ctx context.Context, target AppHostingEnvironment, rangeValue ResourceUsageRange) (*ResourceUsageReport, error) {
+	return callFor[ResourceUsageReport](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/usage",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		query: url.Values{
+			"range": queryText(rangeValue),
+		},
+	})
+}
+
+// UsageLive sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/usage/live: read the app's current
+// CPU and memory.
+func (c *AppHostingClient) UsageLive(ctx context.Context, target AppHostingEnvironment, speed ResourceUsageSpeed) (*ResourceUsageLive, error) {
+	return callFor[ResourceUsageLive](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/usage/live",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		query: url.Values{
+			"speed": queryText(speed),
+		},
 	})
 }
 

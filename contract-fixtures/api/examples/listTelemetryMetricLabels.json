@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": {
+      "label": "example",
+      "metric": "example",
+      "values": [
+        "example"
+      ]
+    },
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": {
+      "metric": "example",
+      "values": []
+    },
+    "hasMore": true,
+    "source": "example"
+  }
+}

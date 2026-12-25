@@ -440,8 +440,9 @@ func (c *StorefrontClient) ListSellerInvoices(ctx context.Context, query SellerI
 func (c *StorefrontClient) CreatePurchaseHandoff(ctx context.Context, storefront string, req CreateStorefrontPurchaseHandoff) (*StorefrontPurchaseHandoff, error) {
 	return callFor[StorefrontPurchaseHandoff](ctx, c.client, apiCall{
 		surface: billingSurface, method: http.MethodPost, path: "/api/v1/billing/storefronts/{storefront}/purchase-handoffs",
-		values: []string{storefront},
-		body:   req,
+		values:        []string{storefront},
+		actingCompany: true,
+		body:          req,
 	})
 }
 
@@ -450,7 +451,8 @@ func (c *StorefrontClient) CreatePurchaseHandoff(ctx context.Context, storefront
 func (c *StorefrontClient) GetPurchaseHandoff(ctx context.Context, storefront string, handoff string) (*StorefrontPurchaseHandoff, error) {
 	return callFor[StorefrontPurchaseHandoff](ctx, c.client, apiCall{
 		surface: billingSurface, method: http.MethodGet, path: "/api/v1/billing/storefronts/{storefront}/purchase-handoffs/{handoff}",
-		values: []string{storefront, handoff},
+		values:        []string{storefront, handoff},
+		actingCompany: true,
 	})
 }
 
@@ -459,7 +461,8 @@ func (c *StorefrontClient) GetPurchaseHandoff(ctx context.Context, storefront st
 func (c *StorefrontClient) CancelPurchaseHandoff(ctx context.Context, storefront string, handoff string) (*StorefrontPurchaseHandoff, error) {
 	return callFor[StorefrontPurchaseHandoff](ctx, c.client, apiCall{
 		surface: billingSurface, method: http.MethodPost, path: "/api/v1/billing/storefronts/{storefront}/purchase-handoffs/{handoff}/cancel",
-		values: []string{storefront, handoff},
+		values:        []string{storefront, handoff},
+		actingCompany: true,
 	})
 }
 
