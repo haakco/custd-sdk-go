@@ -50,7 +50,7 @@ type AppNotificationDeliveryStatus struct {
 	MessageUUID            string                        `json:"messageUuid"`
 	DeliveryUUID           string                        `json:"deliveryUuid"`
 	SourceKey              string                        `json:"sourceKey"`
-	AppSlug                string                        `json:"appSlug"`
+	EnvironmentID          string                        `json:"environmentId"`
 	Channel                string                        `json:"channel"`
 	State                  string                        `json:"state"`
 	AttemptCount           int64                         `json:"attemptCount"`
@@ -78,7 +78,6 @@ type AppNotificationTemplate struct {
 	BodyTemplate      string    `json:"bodyTemplate"`
 	DeclaredVariables []string  `json:"declaredVariables"`
 	ID                string    `json:"id"`
-	AppSlug           string    `json:"appSlug"`
 	ProjectID         string    `json:"projectId"`
 	EnvironmentID     string    `json:"environmentId"`
 	DigestSHA256      string    `json:"digestSha256"`
@@ -95,7 +94,6 @@ type AppSMSProviderView struct {
 	DailyCap           int64     `json:"dailyCap"`
 	Enabled            bool      `json:"enabled"`
 	ID                 string    `json:"id"`
-	AppSlug            string    `json:"appSlug"`
 	ProjectID          string    `json:"projectId"`
 	EnvironmentID      string    `json:"environmentId"`
 	CreatedAt          time.Time `json:"createdAt"`
@@ -125,6 +123,35 @@ type AppNotificationPreviewRequest struct {
 	Version   *int64         `json:"version,omitempty"`
 }
 
+type CapturedMessage struct {
+	ID            string                      `json:"id"`
+	EnvironmentID string                      `json:"environmentId"`
+	Channel       string                      `json:"channel"`
+	Recipient     string                      `json:"recipient"`
+	CreatedAt     time.Time                   `json:"createdAt"`
+	ExpiresAt     time.Time                   `json:"expiresAt"`
+	Attachments   []CapturedMessageAttachment `json:"attachments,omitzero"`
+	Body          string                      `json:"body,omitempty"`
+	Headers       map[string]any              `json:"headers,omitzero"`
+	HTMLBody      string                      `json:"htmlBody,omitempty"`
+	Metadata      map[string]any              `json:"metadata,omitzero"`
+	Sender        string                      `json:"sender,omitempty"`
+	SourceKey     string                      `json:"sourceKey,omitempty"`
+	Subject       string                      `json:"subject,omitempty"`
+	TemplateKey   string                      `json:"templateKey,omitempty"`
+	TextBody      string                      `json:"textBody,omitempty"`
+}
+
+type CapturedMessageAttachment struct {
+	Filename    string `json:"filename"`
+	ContentType string `json:"contentType"`
+	SizeBytes   int64  `json:"sizeBytes"`
+}
+
+type ClearCapturedMessagesResult struct {
+	DeletedCount int64 `json:"deletedCount"`
+}
+
 // CreateAppNotificationTemplateRequest: Create app template request.
 type CreateAppNotificationTemplateRequest struct {
 	TemplateKey       string   `json:"templateKey"`
@@ -147,6 +174,18 @@ func (v CreateAppNotificationTemplateRequest) MarshalJSON() ([]byte, error) {
 // ListAppNotificationTemplatesResponse: List app templates response.
 type ListAppNotificationTemplatesResponse struct {
 	Templates []AppNotificationTemplate `json:"templates"`
+}
+
+// ListCapturedMessagesChannel: Optional channel filter.
+type ListCapturedMessagesChannel string
+
+const (
+	ListCapturedMessagesChannelEmail ListCapturedMessagesChannel = "email"
+	ListCapturedMessagesChannelSMS   ListCapturedMessagesChannel = "sms"
+)
+
+type ListCapturedMessagesResponse struct {
+	Messages []CapturedMessage `json:"messages"`
 }
 
 // RenderedAppNotificationTemplate: Rendered app template.

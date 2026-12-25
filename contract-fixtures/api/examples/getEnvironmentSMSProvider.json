@@ -1,7 +1,6 @@
 {
   "maximal": {
     "apiBaseUrl": "example",
-    "appSlug": "example",
     "callbackToken": "example",
     "createdAt": "2026-11-20T06:00:00Z",
     "dailyCap": 1,
@@ -17,7 +16,6 @@
   },
   "minimal": {
     "apiBaseUrl": "example",
-    "appSlug": "example",
     "createdAt": "2026-11-20T06:00:00Z",
     "dailyCap": 1,
     "enabled": true,

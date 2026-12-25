@@ -7,6 +7,7 @@
     "identityMode": "isolated",
     "name": "example",
     "projectId": "example",
+    "purpose": "development",
     "slug": "example"
   },
   "minimal": {
@@ -17,6 +18,7 @@
     "identityMode": "isolated",
     "name": "example",
     "projectId": "example",
+    "purpose": "development",
     "slug": "example"
   }
 }

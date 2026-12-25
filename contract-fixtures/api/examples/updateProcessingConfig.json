@@ -1,6 +1,5 @@
 {
   "maximal": {
-    "appSlug": "example",
     "categories": [
       {
         "description": "example",
@@ -9,6 +8,7 @@
       }
     ],
     "currentMonthSpendMicrosUsd": 1,
+    "environmentId": "example",
     "monthlyCapMicrosUsd": 1,
     "platformMaxCapMicrosUsd": 1,
     "preferredModel": "example",
@@ -16,9 +16,9 @@
     "visionOptedIn": true
   },
   "minimal": {
-    "appSlug": "example",
     "categories": null,
     "currentMonthSpendMicrosUsd": 1,
+    "environmentId": "example",
     "monthlyCapMicrosUsd": 1,
     "platformMaxCapMicrosUsd": 1,
     "visionOptedIn": true

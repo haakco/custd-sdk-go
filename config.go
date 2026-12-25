@@ -48,7 +48,22 @@ type ClientConfig struct {
 	// authenticated default for events that do not declare their own; a
 	// credential is expected to carry every environment unless an operator
 	// deliberately restricts it.
-	Environment   string
+	Environment string
+	// EnvironmentID is the Custd auth/hosting environment ID this app process serves
+	// (populated from CUSTD_ENVIRONMENT_ID by FromEnvironment).
+	EnvironmentID string
+	// Issuer is the Custd sign-in OIDC issuer URL used by App.Verifier()
+	// (populated from CUSTD_ISSUER by FromEnvironment).
+	Issuer string
+	// ApplicationAudience is the application access-token carrier audience used by App.Verifier()
+	// (populated from CUSTD_APPLICATION_AUDIENCE by FromEnvironment).
+	ApplicationAudience string
+	// ApplicationNativeAudience is the optional native application audience
+	// (populated from CUSTD_APPLICATION_NATIVE_AUDIENCE by FromEnvironment).
+	ApplicationNativeAudience string
+	// ErrorWriteKey is the optional server error-capture write key
+	// (populated from CUSTD_ERROR_WRITE_KEY by FromEnvironment).
+	ErrorWriteKey string
 	BatchSize     int
 	FlushInterval time.Duration
 	MaxRetries    int

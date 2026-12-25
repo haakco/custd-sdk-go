@@ -408,6 +408,9 @@ func resolveSurfaceOperation(operations map[string]surfaceOperation, method, pat
 	best := ""
 	bestRank := -1
 	for id, operation := range operations {
+		if operation.SDK != "required" {
+			continue
+		}
 		if (operation.Method != method && operation.Method != "ANY") || !operation.pattern.MatchString(path) {
 			continue
 		}

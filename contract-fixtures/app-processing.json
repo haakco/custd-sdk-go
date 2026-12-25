@@ -9,7 +9,6 @@
   },
   "jobQueued": {
     "jobId": "job-1",
-    "appSlug": "meridian",
     "status": "queued",
     "companyId": "company-1",
     "projectId": "project-1",
@@ -36,7 +35,6 @@
     "jobs": [
       {
         "jobId": "job-1",
-        "appSlug": "meridian",
         "status": "completed",
         "companyId": "company-1",
         "projectId": "project-1",
@@ -65,7 +63,7 @@
   },
   "status": {
     "status": "ready",
-    "appSlug": "meridian",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
     "workerCount": 2
   },
   "mergeCandidatesRequest": {
@@ -79,7 +77,6 @@
   },
   "jobMerged": {
     "jobId": "merged-1",
-    "appSlug": "meridian",
     "status": "completed",
     "companyId": "company-1",
     "projectId": "project-1",
@@ -104,7 +101,7 @@
     "classificationStatus": "not_opted_in"
   },
   "config": {
-    "appSlug": "meridian",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
     "visionOptedIn": true,
     "preferredProvider": "openai",
     "preferredModel": "gpt-4o-mini",

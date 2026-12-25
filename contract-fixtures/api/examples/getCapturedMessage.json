@@ -1,0 +1,38 @@
+{
+  "maximal": {
+    "attachments": [
+      {
+        "contentType": "example",
+        "filename": "example",
+        "sizeBytes": 1
+      }
+    ],
+    "body": "example",
+    "channel": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "environmentId": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "headers": {
+      "key": {}
+    },
+    "htmlBody": "example",
+    "id": "example",
+    "metadata": {
+      "key": {}
+    },
+    "recipient": "example",
+    "sender": "example",
+    "sourceKey": "example",
+    "subject": "example",
+    "templateKey": "example",
+    "textBody": "example"
+  },
+  "minimal": {
+    "channel": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "environmentId": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "id": "example",
+    "recipient": "example"
+  }
+}

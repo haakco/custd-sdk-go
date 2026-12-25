@@ -1,0 +1,71 @@
+{
+  "maximal": {
+    "apiAudience": "example",
+    "apiUrl": "example",
+    "applicationAudience": "example",
+    "clientId": "example",
+    "clientSecret": "example",
+    "discovery": {
+      "allowedOrigins": [
+        "example"
+      ],
+      "apiBaseUrl": "example",
+      "appServerUrl": "https://example.com/",
+      "browserKey": "example",
+      "capabilities": [
+        "example"
+      ],
+      "environment": "example",
+      "host": "example",
+      "identityMode": "cookieless",
+      "nativeSignIn": {
+        "audience": "example",
+        "authorizationEndpoint": "example",
+        "clientId": "example",
+        "customScheme": "example",
+        "deviceEndpoint": "example",
+        "endSessionEndpoint": "example",
+        "issuer": "example",
+        "redirectUris": [
+          "example"
+        ],
+        "tokenEndpoint": "example"
+      },
+      "pageViewSchemaVersion": "example",
+      "signIn": {
+        "audience": "example",
+        "authorizationEndpoint": "example",
+        "clientId": "example",
+        "endSessionEndpoint": "example",
+        "issuer": "example",
+        "postLogoutRedirectUri": "example",
+        "redirectUri": "example",
+        "tokenEndpoint": "example"
+      },
+      "siteUuid": "example"
+    },
+    "environmentId": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "issuer": "example",
+    "purpose": "example",
+    "scopes": [
+      "example"
+    ],
+    "services": [
+      "example"
+    ],
+    "tokenUrl": "example"
+  },
+  "minimal": {
+    "apiAudience": "example",
+    "apiUrl": "example",
+    "clientId": "example",
+    "clientSecret": "example",
+    "environmentId": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "purpose": "example",
+    "scopes": null,
+    "services": null,
+    "tokenUrl": "example"
+  }
+}

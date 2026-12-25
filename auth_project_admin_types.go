@@ -57,9 +57,17 @@ const (
 
 type AppCreateRequest struct {
 	// 1 to 200 characters.
-	Name   string `json:"name"`
-	SignIn *bool  `json:"signIn,omitempty"`
+	Name    string                  `json:"name"`
+	Purpose AppCreateRequestPurpose `json:"purpose,omitempty"`
+	SignIn  *bool                   `json:"signIn,omitempty"`
 }
+
+type AppCreateRequestPurpose string
+
+const (
+	AppCreateRequestPurposeDevelopment AppCreateRequestPurpose = "development"
+	AppCreateRequestPurposeProduction  AppCreateRequestPurpose = "production"
+)
 
 type AppCreation struct {
 	App              AppSummary          `json:"app"`
@@ -80,8 +88,9 @@ type AppDeployCredentialList struct {
 }
 
 type AppDeployCredentialSummary struct {
-	ClientID  string    `json:"clientId"`
-	CreatedAt time.Time `json:"createdAt"`
+	ClientID  string     `json:"clientId"`
+	CreatedAt time.Time  `json:"createdAt"`
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 }
 
 type AppItemEnvironmentLink struct {
@@ -761,6 +770,7 @@ type AuthProjectCreateRequest struct {
 	EnvironmentSlug         string                             `json:"environmentSlug"`
 	IdentityMode            AuthProjectIdentityMode            `json:"identityMode"`
 	AudienceEntitlementMode AuthProjectAudienceEntitlementMode `json:"audienceEntitlementMode"`
+	Purpose                 AuthProjectCreateRequestPurpose    `json:"purpose,omitempty"`
 }
 
 // AuthProjectAudienceEntitlementMode: Auth project create request audience entitlement mode.
@@ -777,6 +787,13 @@ type AuthProjectIdentityMode string
 const (
 	AuthProjectIdentityIsolated AuthProjectIdentityMode = "isolated"
 	AuthProjectIdentityShared   AuthProjectIdentityMode = "shared"
+)
+
+type AuthProjectCreateRequestPurpose string
+
+const (
+	AuthProjectCreateRequestPurposeDevelopment AuthProjectCreateRequestPurpose = "development"
+	AuthProjectCreateRequestPurposeProduction  AuthProjectCreateRequestPurpose = "production"
 )
 
 type AuthProjectCreation struct {
@@ -819,10 +836,18 @@ type AuthProjectEnvironmentCreateRequest struct {
 	// 3 to 64 characters.
 	Slug string `json:"slug"`
 	// 1 to 200 characters.
-	Name                    string                             `json:"name"`
-	IdentityMode            AuthProjectIdentityMode            `json:"identityMode"`
-	AudienceEntitlementMode AuthProjectAudienceEntitlementMode `json:"audienceEntitlementMode"`
+	Name                    string                                     `json:"name"`
+	IdentityMode            AuthProjectIdentityMode                    `json:"identityMode"`
+	AudienceEntitlementMode AuthProjectAudienceEntitlementMode         `json:"audienceEntitlementMode"`
+	Purpose                 AuthProjectEnvironmentCreateRequestPurpose `json:"purpose,omitempty"`
 }
+
+type AuthProjectEnvironmentCreateRequestPurpose string
+
+const (
+	AuthProjectEnvironmentCreateRequestPurposeDevelopment AuthProjectEnvironmentCreateRequestPurpose = "development"
+	AuthProjectEnvironmentCreateRequestPurposeProduction  AuthProjectEnvironmentCreateRequestPurpose = "production"
+)
 
 type AuthProjectEnvironmentDeletion struct {
 	ProjectID          string                                  `json:"projectId"`
@@ -891,9 +916,17 @@ type AuthProjectSummary struct {
 	Name                    string                             `json:"name"`
 	EnvironmentID           string                             `json:"environmentId"`
 	EnvironmentSlug         string                             `json:"environmentSlug"`
+	Purpose                 AuthProjectSummaryPurpose          `json:"purpose"`
 	IdentityMode            AuthProjectIdentityMode            `json:"identityMode"`
 	AudienceEntitlementMode AuthProjectAudienceEntitlementMode `json:"audienceEntitlementMode"`
 }
+
+type AuthProjectSummaryPurpose string
+
+const (
+	AuthProjectSummaryPurposeDevelopment AuthProjectSummaryPurpose = "development"
+	AuthProjectSummaryPurposeProduction  AuthProjectSummaryPurpose = "production"
+)
 
 // AuthProjectDomainBindRequest: Bind auth domain request.
 type AuthProjectDomainBindRequest struct {
@@ -1134,7 +1167,8 @@ type AuthProjectDesiredState struct {
 	LoginPaused *bool `json:"loginPaused,omitempty"`
 	// The profile-field policy, replaced in full when sent. Omitted or null keeps the stored policy; [] clears
 	// it.
-	ProfileFields []AuthProjectProfileField `json:"profileFields,omitzero"`
+	ProfileFields []AuthProjectProfileField      `json:"profileFields,omitzero"`
+	Purpose       AuthProjectDesiredStatePurpose `json:"purpose,omitempty"`
 	// The app's source repository as owner/name, with more segments for hosts that nest groups. Omitted or null
 	// keeps the stored repository; "" clears it.
 	Repository *string `json:"repository,omitempty"`
@@ -1201,6 +1235,13 @@ const (
 	AuthProjectDisplayNameSourceHosting     AuthProjectDisplayNameSource = "hosting"
 )
 
+type AuthProjectDesiredStatePurpose string
+
+const (
+	AuthProjectDesiredStatePurposeDevelopment AuthProjectDesiredStatePurpose = "development"
+	AuthProjectDesiredStatePurposeProduction  AuthProjectDesiredStatePurpose = "production"
+)
+
 type AuthProjectDesiredStateRequest struct {
 	DesiredState     AuthProjectDesiredState `json:"desiredState"`
 	ExpectedRevision int64                   `json:"expectedRevision"`
@@ -1217,6 +1258,76 @@ func (v AuthProjectDesiredStateRequest) GoString() string { return v.String() }
 
 // LogValue hides the secrets the value holds.
 func (v AuthProjectDesiredStateRequest) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type DevSampleOrganisation struct {
+	OrganisationID string            `json:"organisationId"`
+	Slug           string            `json:"slug"`
+	Name           string            `json:"name"`
+	IdentityPoolID string            `json:"identityPoolId"`
+	Created        bool              `json:"created"`
+	People         []DevSamplePerson `json:"people"`
+}
+
+type DevSamplePeopleRequest struct {
+	Reset *bool `json:"reset,omitempty"`
+}
+
+type DevSamplePeopleResponse struct {
+	ProjectID     string                  `json:"projectId"`
+	EnvironmentID string                  `json:"environmentId"`
+	Reset         bool                    `json:"reset"`
+	Organisations []DevSampleOrganisation `json:"organisations"`
+}
+
+type DevSamplePerson struct {
+	PrincipalID      string `json:"principalId"`
+	Email            string `json:"email"`
+	DisplayName      string `json:"displayName"`
+	Role             string `json:"role"`
+	OrganisationID   string `json:"organisationId"`
+	OrganisationSlug string `json:"organisationSlug"`
+	Created          bool   `json:"created"`
+}
+
+type DevSession struct {
+	ClientID            string                `json:"clientId"`
+	ClientSecret        string                `json:"clientSecret"`
+	ExpiresAt           time.Time             `json:"expiresAt"`
+	TokenURL            string                `json:"tokenUrl"`
+	APIURL              string                `json:"apiUrl"`
+	APIAudience         string                `json:"apiAudience"`
+	EnvironmentID       string                `json:"environmentId"`
+	Purpose             string                `json:"purpose"`
+	Services            []string              `json:"services"`
+	Scopes              []string              `json:"scopes"`
+	ApplicationAudience string                `json:"applicationAudience,omitempty"`
+	Discovery           *AppDiscoveryDocument `json:"discovery,omitempty"`
+	Issuer              string                `json:"issuer,omitempty"`
+}
+
+// String hides the secrets the value holds.
+func (v DevSession) String() string {
+	type plain DevSession
+	v.ClientSecret = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v DevSession) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v DevSession) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type DevSessionCreateRequest struct {
+	// Optional localhost origin (http://localhost:<port> or http://127.0.0.1:<port>).
+	DevOrigin string `json:"devOrigin,omitempty"`
+	// Optional label (default: default); reusing a label replaces its previous credential.
+	Label string `json:"label,omitempty"`
+	// Custd services to grant; defaults to all app services.
+	Services []string `json:"services,omitzero"`
+	// Credential lifetime in hours (1..24, default 12). 1 to 24.
+	TTLHours *int64 `json:"ttlHours,omitempty"`
+}
 
 type AuthProjectDirectoryCapacity struct {
 	Declared int64 `json:"declared"`
@@ -1764,13 +1875,14 @@ type AppReleaseSPAFallback struct {
 }
 
 type EnvironmentServerCredential struct {
-	ClientID      string   `json:"clientId"`
-	ClientSecret  string   `json:"clientSecret"`
-	Scope         string   `json:"scope"`
-	App           string   `json:"app,omitempty"`
-	EnvironmentID string   `json:"environmentId,omitempty"`
-	Scopes        []string `json:"scopes,omitzero"`
-	Services      []string `json:"services,omitzero"`
+	ClientID      string     `json:"clientId"`
+	ClientSecret  string     `json:"clientSecret"`
+	Scope         string     `json:"scope"`
+	App           string     `json:"app,omitempty"`
+	EnvironmentID string     `json:"environmentId,omitempty"`
+	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
+	Scopes        []string   `json:"scopes,omitzero"`
+	Services      []string   `json:"services,omitzero"`
 }
 
 // String hides the secrets the value holds.
@@ -1807,12 +1919,13 @@ type EnvironmentServerCredentialList struct {
 }
 
 type EnvironmentServerCredentialSummary struct {
-	ClientID      string    `json:"clientId"`
-	CreatedAt     time.Time `json:"createdAt"`
-	App           string    `json:"app,omitempty"`
-	EnvironmentID string    `json:"environmentId,omitempty"`
-	Scopes        []string  `json:"scopes,omitzero"`
-	Services      []string  `json:"services,omitzero"`
+	ClientID      string     `json:"clientId"`
+	CreatedAt     time.Time  `json:"createdAt"`
+	App           string     `json:"app,omitempty"`
+	EnvironmentID string     `json:"environmentId,omitempty"`
+	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
+	Scopes        []string   `json:"scopes,omitzero"`
+	Services      []string   `json:"services,omitzero"`
 }
 
 // UpdateEnvironmentServerCredentialRequest: Server credential update request.
@@ -1950,6 +2063,7 @@ type AuthProjectStatus struct {
 	CompanyUUID     *string                   `json:"companyUuid"`
 	ProjectID       string                    `json:"projectId"`
 	EnvironmentID   string                    `json:"environmentId"`
+	Purpose         AuthProjectStatusPurpose  `json:"purpose"`
 	Revision        int64                     `json:"revision"`
 	Desired         AuthProjectDesiredState   `json:"desired"`
 	Reconciled      bool                      `json:"reconciled"`
@@ -1976,6 +2090,13 @@ func (v AuthProjectStatus) GoString() string { return v.String() }
 // LogValue hides the secrets the value holds.
 func (v AuthProjectStatus) LogValue() slog.Value { return slog.StringValue(v.String()) }
 
+type AuthProjectStatusPurpose string
+
+const (
+	AuthProjectStatusPurposeDevelopment AuthProjectStatusPurpose = "development"
+	AuthProjectStatusPurposeProduction  AuthProjectStatusPurpose = "production"
+)
+
 type AppReleaseUploadedFile struct {
 	Path   string `json:"path"`
 	Size   int64  `json:"size"`
@@ -1984,7 +2105,7 @@ type AppReleaseUploadedFile struct {
 
 // AppProcessingConfig: App processing config response.
 type AppProcessingConfig struct {
-	AppSlug                    string                          `json:"appSlug"`
+	EnvironmentID              string                          `json:"environmentId"`
 	VisionOptedIn              bool                            `json:"visionOptedIn"`
 	MonthlyCapMicrosUSD        int64                           `json:"monthlyCapMicrosUsd"`
 	PlatformMaxCapMicrosUSD    int64                           `json:"platformMaxCapMicrosUsd"`
@@ -2043,7 +2164,6 @@ type AppProcessingConfigSummary struct {
 // AppProcessingJob: Job record.
 type AppProcessingJob struct {
 	JobID                    string            `json:"jobId"`
-	AppSlug                  string            `json:"appSlug"`
 	Status                   string            `json:"status"`
 	CompanyID                string            `json:"companyId"`
 	ProjectID                string            `json:"projectId"`
@@ -2109,9 +2229,9 @@ func (v AppProcessingMergeCandidatesRequest) MarshalJSON() ([]byte, error) {
 
 // AppProcessingStatus: Status response.
 type AppProcessingStatus struct {
-	Status      string `json:"status"`
-	AppSlug     string `json:"appSlug"`
-	WorkerCount int64  `json:"workerCount"`
+	Status        string `json:"status"`
+	EnvironmentID string `json:"environmentId"`
+	WorkerCount   int64  `json:"workerCount"`
 }
 
 // AppProcessingUpdateConfigRequest: Update app processing config request.

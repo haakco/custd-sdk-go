@@ -8,7 +8,6 @@
   },
   "template": {
     "id": "01950000-0000-7000-8000-000000000501",
-    "appSlug": "meridian",
     "projectId": "01950000-0000-7000-8000-000000000020",
     "environmentId": "01950000-0000-7000-8000-000000000030",
     "templateKey": "appointment_reminder",
@@ -42,7 +41,6 @@
   },
   "smsProviderView": {
     "id": "01950000-0000-7000-8000-000000000602",
-    "appSlug": "meridian",
     "projectId": "01950000-0000-7000-8000-000000000020",
     "environmentId": "01950000-0000-7000-8000-000000000030",
     "providerSlug": "bulksms",
@@ -86,7 +84,7 @@
     "messageUuid": "01950000-0000-7000-8000-000000000701",
     "deliveryUuid": "01950000-0000-7000-8000-000000000702",
     "sourceKey": "appt-123-24h",
-    "appSlug": "meridian",
+    "environmentId": "01950000-0000-7000-8000-000000000030",
     "channel": "email",
     "state": "scheduled",
     "attemptCount": 0,

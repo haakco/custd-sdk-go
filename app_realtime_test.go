@@ -46,7 +46,7 @@ func TestAppRealtimeRoutesFollowWireContract(t *testing.T) {
 			t.Fatalf("accepted = %d, want 1", res.Accepted)
 		}
 		req := doer.requests[0]
-		if req.Method != http.MethodPost || req.URL != "http://localhost:8080/api/v1/app-realtime/done%20when/changes" {
+		if req.Method != http.MethodPost || req.URL != "http://localhost:8080/api/v1/realtime/environments/done%20when/changes" {
 			t.Fatalf("request = %s %s", req.Method, req.URL)
 		}
 		var sent AppRealtimePublishBatch
@@ -137,7 +137,7 @@ func TestAppRealtimeRoutesFollowWireContract(t *testing.T) {
 			t.Fatalf("grant = %+v", grant)
 		}
 		req := doer.requests[0]
-		if req.Method != http.MethodPost || req.URL != "http://localhost:8080/api/v1/app-realtime/done-when/grants" {
+		if req.Method != http.MethodPost || req.URL != "http://localhost:8080/api/v1/realtime/environments/done-when/grants" {
 			t.Fatalf("request = %s %s", req.Method, req.URL)
 		}
 	})
@@ -164,7 +164,7 @@ func TestAppRealtimeRoutesFollowWireContract(t *testing.T) {
 			t.Fatalf("status = %+v", status)
 		}
 		req := doer.requests[0]
-		if req.Method != http.MethodGet || req.URL != "http://localhost:8080/api/v1/app-realtime/done-when/status?companySlug=acme" {
+		if req.Method != http.MethodGet || req.URL != "http://localhost:8080/api/v1/realtime/environments/done-when/status?companySlug=acme" {
 			t.Fatalf("request = %s %s", req.Method, req.URL)
 		}
 		if req.Header("X-Custd-Owning-User-UUID") != authProjectOwningUser {

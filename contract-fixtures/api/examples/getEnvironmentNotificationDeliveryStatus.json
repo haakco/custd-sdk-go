@@ -1,6 +1,5 @@
 {
   "maximal": {
-    "appSlug": "example",
     "attemptCount": 1,
     "attempts": [
       {
@@ -17,6 +16,7 @@
     "channel": "example",
     "createdAt": "2026-11-20T06:00:00Z",
     "deliveryUuid": "example",
+    "environmentId": "example",
     "failureReason": "example",
     "lastErrorClass": "example",
     "lastProviderStatus": 1,
@@ -33,11 +33,11 @@
     "updatedAt": "2026-11-20T06:00:00Z"
   },
   "minimal": {
-    "appSlug": "example",
     "attemptCount": 1,
     "channel": "example",
     "createdAt": "2026-11-20T06:00:00Z",
     "deliveryUuid": "example",
+    "environmentId": "example",
     "messageUuid": "example",
     "sourceKey": "example",
     "state": "example",

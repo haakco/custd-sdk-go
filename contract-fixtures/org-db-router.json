@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "defaultDir": "/run/hosting/databases",
+  "envDirVar": "HOSTING_DATABASE_CREDENTIALS_DIR",
+  "keyPattern": "^[a-z][a-z0-9_]{0,62}$",
+  "validKeys": [
+    "a",
+    "org_alpha",
+    "org_01_prod",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "invalidKeys": [
+    { "key": "", "reason": "empty" },
+    { "key": "   ", "reason": "whitespace" },
+    { "key": "ORG_ALPHA", "reason": "uppercase" },
+    { "key": "../etc", "reason": "traversal" },
+    { "key": "../org_a", "reason": "traversal" },
+    { "key": "org/a", "reason": "slash" },
+    { "key": "org-a", "reason": "hyphen" },
+    { "key": "org.a", "reason": "dot" },
+    { "key": "_meta", "reason": "leading_underscore" },
+    { "key": "1org", "reason": "leading_digit" },
+    {
+      "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reason": "too_long"
+    }
+  ],
+  "validMeta": {
+    "schemaVersion": 1,
+    "desiredGeneration": 3,
+    "credentialRevision": 7,
+    "keys": ["org_alpha", "org_beta"],
+    "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "invalidMetaSchemaVersion": {
+    "schemaVersion": 2,
+    "desiredGeneration": 3,
+    "credentialRevision": 7,
+    "keys": ["org_alpha"],
+    "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "validCredential": {
+    "schemaVersion": 1,
+    "key": "org_alpha",
+    "databaseUuid": "0198a3b2-0000-7000-8000-000000000001",
+    "engine": "postgres",
+    "host": "pg.internal",
+    "port": 5432,
+    "database": "org_alpha",
+    "user": "app_org_alpha",
+    "password": "testpass-v1-redacted",
+    "url": "postgres://app_org_alpha:testpass-v1-redacted@pg.internal:5432/org_alpha?sslmode=require",
+    "tlsCaPath": "/run/hosting/ca.crt",
+    "credentialVersion": 1,
+    "desiredGeneration": 1
+  },
+  "rotatedCredential": {
+    "schemaVersion": 1,
+    "key": "org_alpha",
+    "databaseUuid": "0198a3b2-0000-7000-8000-000000000001",
+    "engine": "postgres",
+    "host": "pg.internal",
+    "port": 5432,
+    "database": "org_alpha",
+    "user": "app_org_alpha",
+    "password": "testpass-v2-redacted",
+    "url": "postgres://app_org_alpha:testpass-v2-redacted@pg.internal:5432/org_alpha?sslmode=require",
+    "tlsCaPath": "/run/hosting/ca.crt",
+    "credentialVersion": 2,
+    "desiredGeneration": 2
+  },
+  "invalidCredentialSchemaVersion": {
+    "schemaVersion": 99,
+    "key": "org_alpha",
+    "databaseUuid": "0198a3b2-0000-7000-8000-000000000001",
+    "engine": "postgres",
+    "host": "pg.internal",
+    "port": 5432,
+    "database": "org_alpha",
+    "user": "app_org_alpha",
+    "password": "testpass-v99-redacted",
+    "url": "postgres://app_org_alpha:testpass-v99-redacted@pg.internal:5432/org_alpha?sslmode=require",
+    "credentialVersion": 1,
+    "desiredGeneration": 1
+  },
+  "redactedSecrets": [
+    "testpass-v1-redacted",
+    "testpass-v2-redacted",
+    "testpass-v99-redacted",
+    "postgres://app_org_alpha:testpass-v1-redacted@pg.internal:5432/org_alpha?sslmode=require"
+  ]
+}

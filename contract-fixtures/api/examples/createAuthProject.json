@@ -9,6 +9,7 @@
       "identityMode": "isolated",
       "name": "example",
       "projectId": "example",
+      "purpose": "development",
       "slug": "example"
     },
     "replayed": true,
@@ -24,6 +25,7 @@
       "identityMode": "isolated",
       "name": "example",
       "projectId": "example",
+      "purpose": "development",
       "slug": "example"
     },
     "replayed": true,

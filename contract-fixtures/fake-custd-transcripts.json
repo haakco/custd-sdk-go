@@ -1,0 +1,291 @@
+{
+  "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+  "appSlug": "meridian",
+  "organisationId": "01950000-0000-7000-8000-000000000001",
+  "principalId": "0190f1a2-0000-7000-8000-000000000001",
+  "transcripts": {
+    "jwks": {
+      "request": {
+        "method": "GET",
+        "path": "/.well-known/jwks.json"
+      },
+      "response": {
+        "status": 200,
+        "requiredKeys": ["keys"],
+        "keyRequiredFields": ["kty", "kid", "use", "n", "e"],
+        "keyType": "RSA",
+        "keyUse": "sig"
+      }
+    },
+    "oauthAuthorityCheckAllowed": {
+      "request": {
+        "method": "POST",
+        "path": "/oauth/authority-check",
+        "body": {
+          "accessToken": "<minted-token>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "authorized": true,
+          "reason": "authorized"
+        }
+      }
+    },
+    "oauthAuthorityCheckRevoked": {
+      "request": {
+        "method": "POST",
+        "path": "/oauth/authority-check",
+        "body": {
+          "accessToken": "<revoked-token>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "authorized": false,
+          "reason": "authority_withdrawn"
+        }
+      }
+    },
+    "environmentPrincipalAuthorityAllowed": {
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/principal-authority",
+        "body": {
+          "organisationId": "01950000-0000-7000-8000-000000000001",
+          "principalId": "0190f1a2-0000-7000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "authorized": true,
+          "reason": "authorized"
+        }
+      }
+    },
+    "environmentPrincipalAuthoritySuspended": {
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/principal-authority",
+        "body": {
+          "organisationId": "01950000-0000-7000-8000-000000000001",
+          "principalId": "0190f1a2-0000-7000-8000-000000000002"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "authorized": false,
+          "reason": "suspended"
+        }
+      }
+    },
+    "filesUpload": {
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/files/organisations/01950000-0000-7000-8000-000000000001/files?profile=document&filename=intake.pdf&declaredContentType=application%2Fpdf",
+        "contentType": "application/octet-stream",
+        "bodyText": "%PDF-1.7 fake content"
+      },
+      "response": {
+        "status": 201,
+        "requiredFields": [
+          "fileId",
+          "organisationId",
+          "profile",
+          "originalFilename",
+          "declaredContentType",
+          "byteSize",
+          "sha256Hex",
+          "createdAt",
+          "updatedAt"
+        ]
+      }
+    },
+    "filesGet": {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/files/organisations/01950000-0000-7000-8000-000000000001/files/{fileId}"
+      },
+      "response": {
+        "status": 200,
+        "requiredFields": ["fileId", "organisationId", "originalFilename", "byteSize"]
+      }
+    },
+    "filesList": {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/files/organisations/01950000-0000-7000-8000-000000000001/files"
+      },
+      "response": {
+        "status": 200,
+        "requiredFields": ["files", "total"]
+      }
+    },
+    "filesCreateGrant": {
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/files/organisations/01950000-0000-7000-8000-000000000001/files/{fileId}/grants",
+        "body": {
+          "disposition": "attachment",
+          "ttlSeconds": 300
+        }
+      },
+      "response": {
+        "status": 201,
+        "requiredFields": ["grantToken", "downloadUrl", "disposition", "expiresAt"]
+      }
+    },
+    "filesDownload": {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/files/downloads/{grantToken}"
+      },
+      "response": {
+        "status": 200,
+        "bodyText": "%PDF-1.7 fake content"
+      }
+    },
+    "filesDelete": {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/files/organisations/01950000-0000-7000-8000-000000000001/files/{fileId}"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    "notificationsSendEmail": {
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/send",
+        "body": {
+          "templateKey": "appointment_reminder",
+          "recipientEmail": "patient@example.com",
+          "variables": { "title": "Checkup", "when": "09:00" },
+          "sourceKey": "appt-email-1",
+          "scheduledAt": "2026-12-20T09:00:00Z"
+        }
+      },
+      "response": {
+        "status": 202,
+        "expectedFields": {
+          "sourceKey": "appt-email-1",
+          "channel": "email",
+          "templateKey": "appointment_reminder",
+          "state": "scheduled"
+        }
+      }
+    },
+    "notificationsSendSms": {
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/send",
+        "body": {
+          "templateKey": "sms_otp",
+          "recipientPhone": "+27820000001",
+          "variables": { "code": "123456" },
+          "sourceKey": "otp-sms-1"
+        }
+      },
+      "response": {
+        "status": 202,
+        "expectedFields": {
+          "sourceKey": "otp-sms-1",
+          "channel": "sms",
+          "templateKey": "sms_otp",
+          "state": "sent"
+        }
+      }
+    },
+    "notificationsDeliveryStatus": {
+      "request": {
+        "method": "GET",
+        "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/deliveries/appt-email-1"
+      },
+      "response": {
+        "status": 200,
+        "expectedFields": {
+          "sourceKey": "appt-email-1",
+          "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+          "channel": "email",
+          "state": "scheduled"
+        }
+      }
+    },
+    "notificationsCancel": {
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/cancel",
+        "body": {
+          "sourceKey": "appt-email-1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "expectedFields": {
+          "sourceKey": "appt-email-1",
+          "state": "cancelled"
+        }
+      }
+    },
+    "realtimePublishChanges": {
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/realtime/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/changes",
+        "body": {
+          "changes": [
+            { "channel": "run.42", "revision": 1 }
+          ]
+        }
+      },
+      "response": {
+        "status": 202,
+        "body": {
+          "accepted": 1
+        }
+      }
+    },
+    "realtimeCreateGrant": {
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/realtime/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/grants",
+        "body": {
+          "channels": ["run.42"],
+          "ttlSeconds": 300
+        }
+      },
+      "response": {
+        "status": 201,
+        "requiredFields": ["token", "expiresAt"]
+      }
+    },
+    "realtimeStatus": {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/realtime/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/status"
+      },
+      "response": {
+        "status": 200,
+        "expectedFields": {
+          "state": "live"
+        },
+        "requiredFields": ["state", "accepted", "rateLimited", "refused", "connections", "subscriptions", "limits"]
+      }
+    },
+    "unsupportedRoute": {
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/not-implemented/widget"
+      },
+      "response": {
+        "status": 404,
+        "expectedCode": "unsupported_fake_route",
+        "expectedDetailContains": ["POST", "/api/v1/not-implemented/widget"]
+      }
+    }
+  }
+}

@@ -1,15 +1,15 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-17",
+    "apiReviewedAt": "2026-12-25",
     "sha256": {
-      "admin-api.openapi.yaml": "d5faa53c88de0674d8f5655d5b7016430fed1f77025891e0272137296e8d8dbe",
+      "admin-api.openapi.yaml": "46fd4e78b929d67e858246788f84fe1da6676fc8f47e3b3555105a8a3d14e5fc",
       "analytics-api.openapi.yaml": "7ee933ff4ab8830e61b89227fce1950238dc20515847fc3e901ae4f7a7c184f1",
-      "api-operations.json": "0d6b998488205a9cd2790835243887cf119b9585478de5acaff8dfd14e9341c5",
+      "api-operations.json": "220ff987db22507656915ff0d706019b415d650bcf0af89d0d3901979883d9ef",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
-      "notification-api.openapi.yaml": "24449a504b7b9956c98298faae091f45ed3f926380a2dc39019825f3c6bfe4e3",
-      "processing-api.openapi.yaml": "54c13aa01bab08318de9818e1c24e74943d3c8bbef38ecad1cefca7ff43d5bfa",
+      "notification-api.openapi.yaml": "bf9cd1cdd860d9bbb446ed550c0211c242bce276a96d033a7b380a3e988d411d",
+      "processing-api.openapi.yaml": "02a3a77827494603a2b6085e7b112dd8be238bbcd24bea900415ac071ab34cb7",
       "project-secrets.openapi.yaml": "a3d54c8a454788b50cacff0687c4a98ae47b956f2df7fdd7114da2dd76000af6",
       "schema-registry.openapi.yaml": "eb7f1e2cd3ffcca497321ef2f0e1828a61e438bd699be60d0821b0a068e5c20c",
       "support-api.openapi.yaml": "4adf34d748eaba1194f5bdee89d2468f91068d784c2f380c0c34f0d321908186"
@@ -263,6 +263,14 @@
       "path": "/api/v1/admin/email-relay/{tenantSlug}",
       "sdk": "required",
       "operationId": "deleteEmailRelay"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/dev-sessions/{clientId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/environments/{environmentId}/dev-sessions/{clientId}",
+      "sdk": "required",
+      "operationId": "deleteEnvironmentDevSession"
     },
     {
       "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
@@ -5545,6 +5553,10 @@
           "required": true
         },
         {
+          "name": "purpose",
+          "required": false
+        },
+        {
           "name": "signIn",
           "required": false
         }
@@ -5755,6 +5767,10 @@
           "required": true
         },
         {
+          "name": "purpose",
+          "required": false
+        },
+        {
           "name": "slug",
           "required": true
         }
@@ -5808,6 +5824,10 @@
         {
           "name": "name",
           "required": true
+        },
+        {
+          "name": "purpose",
+          "required": false
         },
         {
           "name": "slug",
@@ -5936,6 +5956,21 @@
         }
       ],
       "example": "examples/deleteAuthProjectEnvironment.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/dev-sample-people",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/dev-sample-people",
+      "sdk": "required",
+      "operationId": "seedAuthProjectDevSamplePeople",
+      "body": [
+        {
+          "name": "reset",
+          "required": false
+        }
+      ],
+      "example": "examples/seedAuthProjectDevSamplePeople.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{action}",
@@ -6893,6 +6928,67 @@
       "example": "examples/testSendEmailRelay.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/audit-events",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/audit-events",
+      "sdk": "required",
+      "operationId": "recordEnvironmentAuditEvents",
+      "body": [
+        {
+          "name": "events",
+          "required": true
+        }
+      ],
+      "example": "examples/recordEnvironmentAuditEvents.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/dev-sessions",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/dev-sessions",
+      "sdk": "required",
+      "operationId": "createEnvironmentDevSession",
+      "body": [
+        {
+          "name": "devOrigin",
+          "required": false
+        },
+        {
+          "name": "label",
+          "required": false
+        },
+        {
+          "name": "services",
+          "required": false
+        },
+        {
+          "name": "ttlHours",
+          "required": false
+        }
+      ],
+      "example": "examples/createEnvironmentDevSession.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/principal-authority",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/principal-authority",
+      "sdk": "required",
+      "operationId": "checkEnvironmentPrincipalAuthority",
+      "body": [
+        {
+          "name": "organisationId",
+          "required": true
+        },
+        {
+          "name": "principalId",
+          "required": true
+        }
+      ],
+      "example": "examples/checkEnvironmentPrincipalAuthority.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/environments/{environmentId}/server-credentials",
       "service": "admin-api",
       "method": "POST",
@@ -6949,6 +7045,21 @@
         }
       ],
       "example": "examples/rotateEnvironmentServerErrorSiteKey.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/usage",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/usage",
+      "sdk": "required",
+      "operationId": "recordEnvironmentUsage",
+      "body": [
+        {
+          "name": "facts",
+          "required": true
+        }
+      ],
+      "example": "examples/recordEnvironmentUsage.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/impersonation-sessions",
@@ -15864,6 +15975,15 @@
       "operationId": "removeOwnedSendingConnection"
     },
     {
+      "id": "notification-api DELETE /v1/notifications/environments/{environmentId}/captured-messages",
+      "service": "notification-api",
+      "method": "DELETE",
+      "path": "/v1/notifications/environments/{environmentId}/captured-messages",
+      "sdk": "required",
+      "operationId": "clearCapturedMessages",
+      "example": "examples/clearCapturedMessages.json"
+    },
+    {
       "id": "notification-api GET /api/v1/campaign-email/archives/{companySlug}",
       "service": "notification-api",
       "method": "GET",
@@ -16080,55 +16200,91 @@
       "example": "examples/getCampaignTrackingSettings.json"
     },
     {
-      "id": "notification-api GET /v1/app-notifications/{slug}/deliveries/{sourceKey}",
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/captured-messages",
       "service": "notification-api",
       "method": "GET",
-      "path": "/v1/app-notifications/{slug}/deliveries/{sourceKey}",
+      "path": "/v1/notifications/environments/{environmentId}/captured-messages",
       "sdk": "required",
-      "operationId": "getAppNotificationDeliveryStatus",
-      "example": "examples/getAppNotificationDeliveryStatus.json"
+      "operationId": "listCapturedMessages",
+      "query": [
+        {
+          "name": "channel",
+          "required": false
+        },
+        {
+          "name": "recipient",
+          "required": false
+        },
+        {
+          "name": "since",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listCapturedMessages.json"
     },
     {
-      "id": "notification-api GET /v1/app-notifications/{slug}/sms-provider",
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/captured-messages/{messageId}",
       "service": "notification-api",
       "method": "GET",
-      "path": "/v1/app-notifications/{slug}/sms-provider",
+      "path": "/v1/notifications/environments/{environmentId}/captured-messages/{messageId}",
       "sdk": "required",
-      "operationId": "getAppSMSProvider",
-      "example": "examples/getAppSMSProvider.json"
+      "operationId": "getCapturedMessage",
+      "example": "examples/getCapturedMessage.json"
     },
     {
-      "id": "notification-api GET /v1/app-notifications/{slug}/templates",
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/deliveries/{sourceKey}",
       "service": "notification-api",
       "method": "GET",
-      "path": "/v1/app-notifications/{slug}/templates",
+      "path": "/v1/notifications/environments/{environmentId}/deliveries/{sourceKey}",
       "sdk": "required",
-      "operationId": "listAppNotificationTemplates",
-      "example": "examples/listAppNotificationTemplates.json"
+      "operationId": "getEnvironmentNotificationDeliveryStatus",
+      "example": "examples/getEnvironmentNotificationDeliveryStatus.json"
     },
     {
-      "id": "notification-api GET /v1/app-notifications/{slug}/templates/{templateKey}",
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/sms-provider",
       "service": "notification-api",
       "method": "GET",
-      "path": "/v1/app-notifications/{slug}/templates/{templateKey}",
+      "path": "/v1/notifications/environments/{environmentId}/sms-provider",
       "sdk": "required",
-      "operationId": "getAppNotificationTemplate",
+      "operationId": "getEnvironmentSMSProvider",
+      "example": "examples/getEnvironmentSMSProvider.json"
+    },
+    {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/templates",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/templates",
+      "sdk": "required",
+      "operationId": "listEnvironmentNotificationTemplates",
+      "example": "examples/listEnvironmentNotificationTemplates.json"
+    },
+    {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/templates/{templateKey}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/templates/{templateKey}",
+      "sdk": "required",
+      "operationId": "getEnvironmentNotificationTemplate",
       "query": [
         {
           "name": "version",
           "required": false
         }
       ],
-      "example": "examples/getAppNotificationTemplate.json"
+      "example": "examples/getEnvironmentNotificationTemplate.json"
     },
     {
-      "id": "notification-api GET /v1/app-notifications/{slug}/templates/{templateKey}/versions/{version}",
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/templates/{templateKey}/versions/{version}",
       "service": "notification-api",
       "method": "GET",
-      "path": "/v1/app-notifications/{slug}/templates/{templateKey}/versions/{version}",
+      "path": "/v1/notifications/environments/{environmentId}/templates/{templateKey}/versions/{version}",
       "sdk": "required",
-      "operationId": "getAppNotificationTemplateVersion",
-      "example": "examples/getAppNotificationTemplateVersion.json"
+      "operationId": "getEnvironmentNotificationTemplateVersion",
+      "example": "examples/getEnvironmentNotificationTemplateVersion.json"
     },
     {
       "id": "notification-api POST /api/v1/campaign-email/address-checks/{companySlug}",
@@ -16517,27 +16673,27 @@
       "example": "examples/requestCampaignConfirmation.json"
     },
     {
-      "id": "notification-api POST /v1/app-notifications/{slug}/cancel",
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/cancel",
       "service": "notification-api",
       "method": "POST",
-      "path": "/v1/app-notifications/{slug}/cancel",
+      "path": "/v1/notifications/environments/{environmentId}/cancel",
       "sdk": "required",
-      "operationId": "cancelAppNotification",
+      "operationId": "cancelEnvironmentNotification",
       "body": [
         {
           "name": "sourceKey",
           "required": true
         }
       ],
-      "example": "examples/cancelAppNotification.json"
+      "example": "examples/cancelEnvironmentNotification.json"
     },
     {
-      "id": "notification-api POST /v1/app-notifications/{slug}/preview",
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/preview",
       "service": "notification-api",
       "method": "POST",
-      "path": "/v1/app-notifications/{slug}/preview",
+      "path": "/v1/notifications/environments/{environmentId}/preview",
       "sdk": "required",
-      "operationId": "previewAppNotificationTemplate",
+      "operationId": "previewEnvironmentNotificationTemplate",
       "body": [
         {
           "name": "templateKey",
@@ -16552,15 +16708,15 @@
           "required": false
         }
       ],
-      "example": "examples/previewAppNotificationTemplate.json"
+      "example": "examples/previewEnvironmentNotificationTemplate.json"
     },
     {
-      "id": "notification-api POST /v1/app-notifications/{slug}/send",
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/send",
       "service": "notification-api",
       "method": "POST",
-      "path": "/v1/app-notifications/{slug}/send",
+      "path": "/v1/notifications/environments/{environmentId}/send",
       "sdk": "required",
-      "operationId": "sendAppNotification",
+      "operationId": "sendEnvironmentNotification",
       "body": [
         {
           "name": "recipientEmail",
@@ -16591,15 +16747,15 @@
           "required": false
         }
       ],
-      "example": "examples/sendAppNotification.json"
+      "example": "examples/sendEnvironmentNotification.json"
     },
     {
-      "id": "notification-api POST /v1/app-notifications/{slug}/templates",
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/templates",
       "service": "notification-api",
       "method": "POST",
-      "path": "/v1/app-notifications/{slug}/templates",
+      "path": "/v1/notifications/environments/{environmentId}/templates",
       "sdk": "required",
-      "operationId": "createAppNotificationTemplate",
+      "operationId": "createEnvironmentNotificationTemplate",
       "body": [
         {
           "name": "bodyTemplate",
@@ -16626,15 +16782,15 @@
           "required": true
         }
       ],
-      "example": "examples/createAppNotificationTemplate.json"
+      "example": "examples/createEnvironmentNotificationTemplate.json"
     },
     {
-      "id": "notification-api POST /v1/app-notifications/{slug}/templates/{templateKey}/preview",
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/templates/{templateKey}/preview",
       "service": "notification-api",
       "method": "POST",
-      "path": "/v1/app-notifications/{slug}/templates/{templateKey}/preview",
+      "path": "/v1/notifications/environments/{environmentId}/templates/{templateKey}/preview",
       "sdk": "required",
-      "operationId": "previewAppNotificationTemplateByKey",
+      "operationId": "previewEnvironmentNotificationTemplateByKey",
       "body": [
         {
           "name": "templateKey",
@@ -16649,7 +16805,7 @@
           "required": false
         }
       ],
-      "example": "examples/previewAppNotificationTemplateByKey.json"
+      "example": "examples/previewEnvironmentNotificationTemplateByKey.json"
     },
     {
       "id": "notification-api POST /v1/webhooks/sms/bulksms/{callbackToken}",
@@ -16880,12 +17036,12 @@
       "example": "examples/updateCampaignTrackingSettings.json"
     },
     {
-      "id": "notification-api PUT /v1/app-notifications/{slug}/sms-provider",
+      "id": "notification-api PUT /v1/notifications/environments/{environmentId}/sms-provider",
       "service": "notification-api",
       "method": "PUT",
-      "path": "/v1/app-notifications/{slug}/sms-provider",
+      "path": "/v1/notifications/environments/{environmentId}/sms-provider",
       "sdk": "required",
-      "operationId": "upsertAppSMSProvider",
+      "operationId": "upsertEnvironmentSMSProvider",
       "body": [
         {
           "name": "apiBaseUrl",
@@ -16920,7 +17076,15 @@
           "required": false
         }
       ],
-      "example": "examples/upsertAppSMSProvider.json"
+      "example": "examples/upsertEnvironmentSMSProvider.json"
+    },
+    {
+      "id": "processing-api ANY /api/v1/processing/",
+      "service": "processing-api",
+      "method": "ANY",
+      "path": "/api/v1/processing/",
+      "sdk": "excluded",
+      "reason": "router mount prefix with no operation at this exact path"
     },
     {
       "id": "processing-api ANY /internal/processing/",
@@ -16931,21 +17095,21 @@
       "reason": "router mount prefix with no operation at this exact path"
     },
     {
-      "id": "processing-api GET /api/v1/app-processing/{slug}/config",
+      "id": "processing-api GET /api/v1/processing/environments/{environmentId}/config",
       "service": "processing-api",
       "method": "GET",
-      "path": "/api/v1/app-processing/{slug}/config",
+      "path": "/api/v1/processing/environments/{environmentId}/config",
       "sdk": "required",
-      "operationId": "getAppProcessingConfig",
-      "example": "examples/getAppProcessingConfig.json"
+      "operationId": "getProcessingConfig",
+      "example": "examples/getProcessingConfig.json"
     },
     {
-      "id": "processing-api GET /api/v1/app-processing/{slug}/jobs",
+      "id": "processing-api GET /api/v1/processing/environments/{environmentId}/jobs",
       "service": "processing-api",
       "method": "GET",
-      "path": "/api/v1/app-processing/{slug}/jobs",
+      "path": "/api/v1/processing/environments/{environmentId}/jobs",
       "sdk": "required",
-      "operationId": "listAppProcessingJobs",
+      "operationId": "listProcessingJobs",
       "query": [
         {
           "name": "organisationId",
@@ -16960,39 +17124,39 @@
           "required": false
         }
       ],
-      "example": "examples/listAppProcessingJobs.json"
+      "example": "examples/listProcessingJobs.json"
     },
     {
-      "id": "processing-api GET /api/v1/app-processing/{slug}/jobs/{jobId}",
+      "id": "processing-api GET /api/v1/processing/environments/{environmentId}/jobs/{jobId}",
       "service": "processing-api",
       "method": "GET",
-      "path": "/api/v1/app-processing/{slug}/jobs/{jobId}",
+      "path": "/api/v1/processing/environments/{environmentId}/jobs/{jobId}",
       "sdk": "required",
-      "operationId": "getAppProcessingJob",
+      "operationId": "getProcessingJob",
       "query": [
         {
           "name": "organisationId",
           "required": false
         }
       ],
-      "example": "examples/getAppProcessingJob.json"
+      "example": "examples/getProcessingJob.json"
     },
     {
-      "id": "processing-api GET /api/v1/app-processing/{slug}/status",
+      "id": "processing-api GET /api/v1/processing/environments/{environmentId}/status",
       "service": "processing-api",
       "method": "GET",
-      "path": "/api/v1/app-processing/{slug}/status",
+      "path": "/api/v1/processing/environments/{environmentId}/status",
       "sdk": "required",
-      "operationId": "getAppProcessingStatus",
-      "example": "examples/getAppProcessingStatus.json"
+      "operationId": "getProcessingStatus",
+      "example": "examples/getProcessingStatus.json"
     },
     {
-      "id": "processing-api GET /api/v1/app-processing/{slug}/usage",
+      "id": "processing-api GET /api/v1/processing/environments/{environmentId}/usage",
       "service": "processing-api",
       "method": "GET",
-      "path": "/api/v1/app-processing/{slug}/usage",
+      "path": "/api/v1/processing/environments/{environmentId}/usage",
       "sdk": "required",
-      "operationId": "getAppProcessingUsage",
+      "operationId": "getProcessingUsage",
       "query": [
         {
           "name": "month",
@@ -17003,7 +17167,7 @@
           "required": false
         }
       ],
-      "example": "examples/getAppProcessingUsage.json"
+      "example": "examples/getProcessingUsage.json"
     },
     {
       "id": "processing-api GET /health/live",
@@ -17038,12 +17202,12 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
-      "id": "processing-api POST /api/v1/app-processing/{slug}/candidates/merge",
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/candidates/merge",
       "service": "processing-api",
       "method": "POST",
-      "path": "/api/v1/app-processing/{slug}/candidates/merge",
+      "path": "/api/v1/processing/environments/{environmentId}/candidates/merge",
       "sdk": "required",
-      "operationId": "mergeAppProcessingCandidates",
+      "operationId": "mergeProcessingCandidates",
       "body": [
         {
           "name": "descriptionCandidateId",
@@ -17070,15 +17234,15 @@
           "required": false
         }
       ],
-      "example": "examples/mergeAppProcessingCandidates.json"
+      "example": "examples/mergeProcessingCandidates.json"
     },
     {
-      "id": "processing-api POST /api/v1/app-processing/{slug}/jobs",
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/jobs",
       "service": "processing-api",
       "method": "POST",
-      "path": "/api/v1/app-processing/{slug}/jobs",
+      "path": "/api/v1/processing/environments/{environmentId}/jobs",
       "sdk": "required",
-      "operationId": "createAppProcessingJob",
+      "operationId": "createProcessingJob",
       "body": [
         {
           "name": "fileId",
@@ -17105,7 +17269,7 @@
           "required": false
         }
       ],
-      "example": "examples/createAppProcessingJob.json"
+      "example": "examples/createProcessingJob.json"
     },
     {
       "id": "processing-api POST /internal/processing/fence",
@@ -17124,12 +17288,12 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
-      "id": "processing-api PUT /api/v1/app-processing/{slug}/config",
+      "id": "processing-api PUT /api/v1/processing/environments/{environmentId}/config",
       "service": "processing-api",
       "method": "PUT",
-      "path": "/api/v1/app-processing/{slug}/config",
+      "path": "/api/v1/processing/environments/{environmentId}/config",
       "sdk": "required",
-      "operationId": "updateAppProcessingConfig",
+      "operationId": "updateProcessingConfig",
       "body": [
         {
           "name": "categories",
@@ -17152,7 +17316,7 @@
           "required": true
         }
       ],
-      "example": "examples/updateAppProcessingConfig.json"
+      "example": "examples/updateProcessingConfig.json"
     },
     {
       "id": "project-secrets DELETE /api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{secretId}",

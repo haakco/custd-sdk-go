@@ -1,6 +1,5 @@
 {
   "maximal": {
-    "appSlug": "example",
     "attemptCount": 1,
     "billingStatus": "example",
     "classificationCategory": "example",
@@ -51,7 +50,6 @@
     "versionId": "example"
   },
   "minimal": {
-    "appSlug": "example",
     "attemptCount": 1,
     "billingStatus": "example",
     "companyId": "example",

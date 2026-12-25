@@ -7,117 +7,166 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"time"
 )
 
-// AppNotificationsClient: Notifications an application sends, their templates and text message provider.
+// AppNotificationsClient: Notifications an environment sends, their templates, captured messages and text
+// message provider.
 type AppNotificationsClient struct {
 	client *CustdClient
 }
 
-// CancelAppNotification sends POST /v1/app-notifications/{slug}/cancel: cancel a scheduled app notification.
-func (c *AppNotificationsClient) CancelAppNotification(ctx context.Context, slug string, req CancelAppNotificationRequest) (*AppNotificationCancelResult, error) {
+// CancelAppNotification sends POST /v1/notifications/environments/{environmentId}/cancel: cancel a scheduled
+// environment notification.
+func (c *AppNotificationsClient) CancelAppNotification(ctx context.Context, environmentID string, req CancelAppNotificationRequest) (*AppNotificationCancelResult, error) {
 	return callFor[AppNotificationCancelResult](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/app-notifications/{slug}/cancel",
-		values: []string{slug},
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/cancel",
+		values: []string{environmentID},
 		body:   req,
 	})
 }
 
-// GetAppNotificationStatus sends GET /v1/app-notifications/{slug}/deliveries/{sourceKey}: get app
-// notification delivery status.
-func (c *AppNotificationsClient) GetAppNotificationStatus(ctx context.Context, slug string, sourceKey string) (*AppNotificationDeliveryStatus, error) {
+// ListCapturedMessages sends GET /v1/notifications/environments/{environmentId}/captured-messages: list
+// messages captured in a development environment.
+func (c *AppNotificationsClient) ListCapturedMessages(
+	ctx context.Context,
+	environmentID string,
+	channel ListCapturedMessagesChannel,
+	recipient string,
+	since time.Time,
+	limit int64,
+) (*ListCapturedMessagesResponse, error) {
+	return callFor[ListCapturedMessagesResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/captured-messages",
+		values: []string{environmentID},
+		query: url.Values{
+			"channel":   queryText(channel),
+			"recipient": queryText(recipient),
+			"since":     queryTime(since),
+			"limit":     queryInteger(limit),
+		},
+	})
+}
+
+// ClearCapturedMessages sends DELETE /v1/notifications/environments/{environmentId}/captured-messages: clear
+// all captured messages in a development environment.
+func (c *AppNotificationsClient) ClearCapturedMessages(ctx context.Context, environmentID string) (*ClearCapturedMessagesResult, error) {
+	return callFor[ClearCapturedMessagesResult](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodDelete, path: "/v1/notifications/environments/{environmentId}/captured-messages",
+		values: []string{environmentID},
+	})
+}
+
+// GetCapturedMessage sends GET /v1/notifications/environments/{environmentId}/captured-messages/{messageId}:
+// get one captured development message.
+func (c *AppNotificationsClient) GetCapturedMessage(ctx context.Context, environmentID string, messageID string) (*CapturedMessage, error) {
+	return callFor[CapturedMessage](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/captured-messages/{messageId}",
+		values: []string{environmentID, messageID},
+	})
+}
+
+// GetAppNotificationStatus sends GET /v1/notifications/environments/{environmentId}/deliveries/{sourceKey}:
+// get environment notification delivery status.
+func (c *AppNotificationsClient) GetAppNotificationStatus(ctx context.Context, environmentID string, sourceKey string) (*AppNotificationDeliveryStatus, error) {
 	return callFor[AppNotificationDeliveryStatus](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/app-notifications/{slug}/deliveries/{sourceKey}",
-		values: []string{slug, sourceKey},
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/deliveries/{sourceKey}",
+		values: []string{environmentID, sourceKey},
 	})
 }
 
-// PreviewAppNotificationTemplate sends POST /v1/app-notifications/{slug}/preview: preview rendering an app
-// notification template.
-func (c *AppNotificationsClient) PreviewAppNotificationTemplate(ctx context.Context, slug string, req AppNotificationPreviewRequest) (*RenderedAppNotificationTemplate, error) {
+// PreviewAppNotificationTemplate sends POST /v1/notifications/environments/{environmentId}/preview: preview
+// rendering a notification template.
+func (c *AppNotificationsClient) PreviewAppNotificationTemplate(ctx context.Context, environmentID string, req AppNotificationPreviewRequest) (*RenderedAppNotificationTemplate, error) {
 	return callFor[RenderedAppNotificationTemplate](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/app-notifications/{slug}/preview",
-		values: []string{slug},
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/preview",
+		values: []string{environmentID},
 		body:   req,
 	})
 }
 
-// SendAppNotification sends POST /v1/app-notifications/{slug}/send: send or schedule an app notification.
-func (c *AppNotificationsClient) SendAppNotification(ctx context.Context, slug string, req SendAppNotificationRequest) (*AppNotificationSendResult, error) {
+// SendAppNotification sends POST /v1/notifications/environments/{environmentId}/send: send or schedule an
+// environment notification.
+func (c *AppNotificationsClient) SendAppNotification(ctx context.Context, environmentID string, req SendAppNotificationRequest) (*AppNotificationSendResult, error) {
 	return callFor[AppNotificationSendResult](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/app-notifications/{slug}/send",
-		values: []string{slug},
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/send",
+		values: []string{environmentID},
 		body:   req,
 	})
 }
 
-// GetAppSMSProvider sends GET /v1/app-notifications/{slug}/sms-provider: get BulkSMS provider settings for an
-// app.
-func (c *AppNotificationsClient) GetAppSMSProvider(ctx context.Context, slug string) (*AppSMSProviderView, error) {
+// GetAppSMSProvider sends GET /v1/notifications/environments/{environmentId}/sms-provider: get BulkSMS
+// provider settings for an environment.
+func (c *AppNotificationsClient) GetAppSMSProvider(ctx context.Context, environmentID string) (*AppSMSProviderView, error) {
 	return callFor[AppSMSProviderView](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/app-notifications/{slug}/sms-provider",
-		values: []string{slug},
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/sms-provider",
+		values: []string{environmentID},
 	})
 }
 
-// UpsertAppSMSProvider sends PUT /v1/app-notifications/{slug}/sms-provider: configure BulkSMS provider
-// settings for an app.
-func (c *AppNotificationsClient) UpsertAppSMSProvider(ctx context.Context, slug string, req UpsertAppSMSProviderRequest) (*AppSMSProviderView, error) {
+// UpsertAppSMSProvider sends PUT /v1/notifications/environments/{environmentId}/sms-provider: configure
+// BulkSMS provider settings for an environment.
+func (c *AppNotificationsClient) UpsertAppSMSProvider(ctx context.Context, environmentID string, req UpsertAppSMSProviderRequest) (*AppSMSProviderView, error) {
 	return callFor[AppSMSProviderView](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodPut, path: "/v1/app-notifications/{slug}/sms-provider",
-		values: []string{slug},
+		surface: appNotificationsSurface, method: http.MethodPut, path: "/v1/notifications/environments/{environmentId}/sms-provider",
+		values: []string{environmentID},
 		body:   req,
 	})
 }
 
-// CreateAppNotificationTemplate sends POST /v1/app-notifications/{slug}/templates: create an immutable app
-// notification template version.
-func (c *AppNotificationsClient) CreateAppNotificationTemplate(ctx context.Context, slug string, req CreateAppNotificationTemplateRequest) (*AppNotificationTemplate, error) {
+// CreateAppNotificationTemplate sends POST /v1/notifications/environments/{environmentId}/templates: create
+// an immutable notification template version.
+func (c *AppNotificationsClient) CreateAppNotificationTemplate(ctx context.Context, environmentID string, req CreateAppNotificationTemplateRequest) (*AppNotificationTemplate, error) {
 	return callFor[AppNotificationTemplate](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/app-notifications/{slug}/templates",
-		values: []string{slug},
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/templates",
+		values: []string{environmentID},
 		body:   req,
 	})
 }
 
-// ListAppNotificationTemplates sends GET /v1/app-notifications/{slug}/templates: list app notification
-// templates.
-func (c *AppNotificationsClient) ListAppNotificationTemplates(ctx context.Context, slug string) (*ListAppNotificationTemplatesResponse, error) {
+// ListAppNotificationTemplates sends GET /v1/notifications/environments/{environmentId}/templates: list
+// notification templates for an environment.
+func (c *AppNotificationsClient) ListAppNotificationTemplates(ctx context.Context, environmentID string) (*ListAppNotificationTemplatesResponse, error) {
 	return callFor[ListAppNotificationTemplatesResponse](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/app-notifications/{slug}/templates",
-		values: []string{slug},
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/templates",
+		values: []string{environmentID},
 	})
 }
 
-// GetAppNotificationTemplate sends GET /v1/app-notifications/{slug}/templates/{templateKey}: get an app
-// notification template.
-func (c *AppNotificationsClient) GetAppNotificationTemplate(ctx context.Context, slug string, templateKey string, version int64) (*AppNotificationTemplate, error) {
+// GetAppNotificationTemplate sends GET
+// /v1/notifications/environments/{environmentId}/templates/{templateKey}: get a notification template.
+func (c *AppNotificationsClient) GetAppNotificationTemplate(ctx context.Context, environmentID string, templateKey string, version int64) (*AppNotificationTemplate, error) {
 	return callFor[AppNotificationTemplate](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/app-notifications/{slug}/templates/{templateKey}",
-		values: []string{slug, templateKey},
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/templates/{templateKey}",
+		values: []string{environmentID, templateKey},
 		query: url.Values{
 			"version": queryInteger(version),
 		},
 	})
 }
 
-// PreviewAppNotificationTemplateByKey sends POST /v1/app-
-// notifications/{slug}/templates/{templateKey}/preview: preview rendering an app notification template by
-// key.
-func (c *AppNotificationsClient) PreviewAppNotificationTemplateByKey(ctx context.Context, slug string, templateKey string, req AppNotificationPreviewRequest) (*RenderedAppNotificationTemplate, error) {
+// PreviewAppNotificationTemplateByKey sends POST
+// /v1/notifications/environments/{environmentId}/templates/{templateKey}/preview: preview rendering a
+// notification template by key.
+func (c *AppNotificationsClient) PreviewAppNotificationTemplateByKey(
+	ctx context.Context,
+	environmentID string,
+	templateKey string,
+	req AppNotificationPreviewRequest,
+) (*RenderedAppNotificationTemplate, error) {
 	return callFor[RenderedAppNotificationTemplate](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/app-notifications/{slug}/templates/{templateKey}/preview",
-		values: []string{slug, templateKey},
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/templates/{templateKey}/preview",
+		values: []string{environmentID, templateKey},
 		body:   req,
 	})
 }
 
-// GetAppNotificationTemplateVersion sends GET /v1/app-
-// notifications/{slug}/templates/{templateKey}/versions/{version}: get a specific app notification template
-// version.
-func (c *AppNotificationsClient) GetAppNotificationTemplateVersion(ctx context.Context, slug string, templateKey string, version int64) (*AppNotificationTemplate, error) {
+// GetAppNotificationTemplateVersion sends GET
+// /v1/notifications/environments/{environmentId}/templates/{templateKey}/versions/{version}: get a specific
+// notification template version.
+func (c *AppNotificationsClient) GetAppNotificationTemplateVersion(ctx context.Context, environmentID string, templateKey string, version int64) (*AppNotificationTemplate, error) {
 	return callFor[AppNotificationTemplate](ctx, c.client, apiCall{
-		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/app-notifications/{slug}/templates/{templateKey}/versions/{version}",
-		values: []string{slug, templateKey, strconv.FormatInt(version, 10)},
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/templates/{templateKey}/versions/{version}",
+		values: []string{environmentID, templateKey, strconv.FormatInt(version, 10)},
 	})
 }

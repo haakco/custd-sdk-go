@@ -1,17 +1,17 @@
 {
   "paths": {
-    "/api/v1/app-processing/{slug}/candidates/merge": {
+    "/api/v1/processing/environments/{environmentId}/candidates/merge": {
       "post": {
-        "operationId": "mergeAppProcessingCandidates",
+        "operationId": "mergeProcessingCandidates",
         "summary": "Record split-selection candidate merge",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
               "type": "string"
             }
           }
@@ -45,18 +45,18 @@
         }
       }
     },
-    "/api/v1/app-processing/{slug}/config": {
+    "/api/v1/processing/environments/{environmentId}/config": {
       "get": {
-        "operationId": "getAppProcessingConfig",
-        "summary": "Get app processing configuration",
+        "operationId": "getProcessingConfig",
+        "summary": "Get environment processing configuration",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
               "type": "string"
             }
           }
@@ -80,16 +80,16 @@
         }
       },
       "put": {
-        "operationId": "updateAppProcessingConfig",
-        "summary": "Update app processing configuration",
+        "operationId": "updateProcessingConfig",
+        "summary": "Update environment processing configuration",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
               "type": "string"
             }
           }
@@ -123,18 +123,18 @@
         }
       }
     },
-    "/api/v1/app-processing/{slug}/jobs": {
+    "/api/v1/processing/environments/{environmentId}/jobs": {
       "get": {
-        "operationId": "listAppProcessingJobs",
+        "operationId": "listProcessingJobs",
         "summary": "List asset processing jobs",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
               "type": "string"
             }
           },
@@ -190,16 +190,16 @@
         }
       },
       "post": {
-        "operationId": "createAppProcessingJob",
+        "operationId": "createProcessingJob",
         "summary": "Enqueue an asset processing job",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
               "type": "string"
             }
           }
@@ -233,18 +233,18 @@
         }
       }
     },
-    "/api/v1/app-processing/{slug}/jobs/{jobId}": {
+    "/api/v1/processing/environments/{environmentId}/jobs/{jobId}": {
       "get": {
-        "operationId": "getAppProcessingJob",
+        "operationId": "getProcessingJob",
         "summary": "Get asset processing job",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
               "type": "string"
             }
           },
@@ -288,18 +288,18 @@
         }
       }
     },
-    "/api/v1/app-processing/{slug}/status": {
+    "/api/v1/processing/environments/{environmentId}/status": {
       "get": {
-        "operationId": "getAppProcessingStatus",
-        "summary": "Get app processing status",
+        "operationId": "getProcessingStatus",
+        "summary": "Get environment processing status",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
               "type": "string"
             }
           }
@@ -323,18 +323,18 @@
         }
       }
     },
-    "/api/v1/app-processing/{slug}/usage": {
+    "/api/v1/processing/environments/{environmentId}/usage": {
       "get": {
-        "operationId": "getAppProcessingUsage",
-        "summary": "Get app processing monthly usage",
+        "operationId": "getProcessingUsage",
+        "summary": "Get environment processing monthly usage",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
               "type": "string"
             }
           },
@@ -384,9 +384,6 @@
       "AppProcessingConfigResponse": {
         "additionalProperties": false,
         "properties": {
-          "appSlug": {
-            "type": "string"
-          },
           "categories": {
             "items": {
               "$ref": "#/components/schemas/DocumentCategory"
@@ -399,6 +396,9 @@
           "currentMonthSpendMicrosUsd": {
             "format": "int64",
             "type": "integer"
+          },
+          "environmentId": {
+            "type": "string"
           },
           "monthlyCapMicrosUsd": {
             "format": "int64",
@@ -419,7 +419,7 @@
           }
         },
         "required": [
-          "appSlug",
+          "environmentId",
           "visionOptedIn",
           "monthlyCapMicrosUsd",
           "platformMaxCapMicrosUsd",
@@ -548,9 +548,6 @@
       "JobRecord": {
         "additionalProperties": false,
         "properties": {
-          "appSlug": {
-            "type": "string"
-          },
           "attemptCount": {
             "format": "int64",
             "type": "integer"
@@ -688,7 +685,6 @@
         },
         "required": [
           "jobId",
-          "appSlug",
           "status",
           "companyId",
           "projectId",
@@ -764,7 +760,7 @@
       "StatusResponse": {
         "additionalProperties": false,
         "properties": {
-          "appSlug": {
+          "environmentId": {
             "type": "string"
           },
           "status": {
@@ -777,7 +773,7 @@
         },
         "required": [
           "status",
-          "appSlug",
+          "environmentId",
           "workerCount"
         ],
         "type": "object"

@@ -3374,6 +3374,68 @@
         }
       }
     },
+    "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/dev-sample-people": {
+      "post": {
+        "operationId": "seedAuthProjectDevSamplePeople",
+        "summary": "Seed or reset sample organisations and accounts in a development environment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The platform user a machine credential acts for, who must be a member of its company. A machine credential is refused without it, except an app release credential; a person never sends it.",
+            "in": "header",
+            "name": "X-Custd-Owning-User-UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevSamplePeopleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevSamplePeopleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories": {
       "get": {
         "operationId": "listAuthDirectories",
@@ -9045,6 +9107,155 @@
         }
       }
     },
+    "/api/v1/admin/environments/{environmentId}/audit-events": {
+      "post": {
+        "operationId": "recordEnvironmentAuditEvents",
+        "summary": "Record an environment's audit events",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppAuditEventBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppWriteResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/dev-sessions": {
+      "post": {
+        "operationId": "createEnvironmentDevSession",
+        "summary": "Open a short-lived local development session for a development environment",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The platform user a machine credential acts for, who must be a member of its company. A machine credential is refused without it, except an app release credential; a person never sends it.",
+            "in": "header",
+            "name": "X-Custd-Owning-User-UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevSessionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevSession"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/dev-sessions/{clientId}": {
+      "delete": {
+        "operationId": "deleteEnvironmentDevSession",
+        "summary": "Revoke a local development session credential",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The dev-session credential's client id.",
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "description": "The dev-session credential's client id.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The platform user a machine credential acts for, who must be a member of its company. A machine credential is refused without it, except an app release credential; a person never sends it.",
+            "in": "header",
+            "name": "X-Custd-Owning-User-UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/admin/environments/{environmentId}/error-message-capture": {
       "put": {
         "operationId": "setEnvironmentErrorMessageCapture",
@@ -9092,6 +9303,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AppErrorMessageCaptureResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/principal-authority": {
+      "post": {
+        "operationId": "checkEnvironmentPrincipalAuthority",
+        "summary": "Check a principal's authority for an environment",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppPrincipalAuthorityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppPrincipalAuthorityResponse"
                 }
               }
             },
@@ -9511,6 +9768,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ServerErrorSiteKeyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/usage": {
+      "post": {
+        "operationId": "recordEnvironmentUsage",
+        "summary": "Record an environment's usage",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppUsageBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppWriteResult"
                 }
               }
             },
@@ -37128,6 +37431,13 @@
             "minLength": 1,
             "type": "string"
           },
+          "purpose": {
+            "enum": [
+              "development",
+              "production"
+            ],
+            "type": "string"
+          },
           "signIn": {
             "type": "boolean"
           }
@@ -37186,6 +37496,10 @@
             "type": "string"
           },
           "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
             "format": "date-time",
             "type": "string"
           }
@@ -41999,6 +42313,13 @@
             "minLength": 1,
             "type": "string"
           },
+          "purpose": {
+            "enum": [
+              "development",
+              "production"
+            ],
+            "type": "string"
+          },
           "slug": {
             "maxLength": 64,
             "minLength": 3,
@@ -42178,6 +42499,13 @@
           "name": {
             "maxLength": 200,
             "minLength": 1,
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "development",
+              "production"
+            ],
             "type": "string"
           },
           "slug": {
@@ -42463,6 +42791,13 @@
           "projectId": {
             "type": "string"
           },
+          "purpose": {
+            "enum": [
+              "development",
+              "production"
+            ],
+            "type": "string"
+          },
           "slug": {
             "type": "string"
           }
@@ -42474,6 +42809,7 @@
           "name",
           "environmentId",
           "environmentSlug",
+          "purpose",
           "identityMode",
           "audienceEntitlementMode"
         ],
@@ -48951,6 +49287,13 @@
               "null"
             ]
           },
+          "purpose": {
+            "enum": [
+              "development",
+              "production"
+            ],
+            "type": "string"
+          },
           "registrationPolicy": {
             "enum": [
               "invite_only",
@@ -49026,6 +49369,220 @@
           "desiredState",
           "expectedRevision"
         ],
+        "type": "object"
+      },
+      "DevSampleOrganisation": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "boolean"
+          },
+          "identityPoolId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/DevSamplePerson"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisationId",
+          "slug",
+          "name",
+          "identityPoolId",
+          "created",
+          "people"
+        ],
+        "type": "object"
+      },
+      "DevSamplePeopleRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reset": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "DevSamplePeopleResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "organisations": {
+            "items": {
+              "$ref": "#/components/schemas/DevSampleOrganisation"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "reset": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projectId",
+          "environmentId",
+          "reset",
+          "organisations"
+        ],
+        "type": "object"
+      },
+      "DevSamplePerson": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "boolean"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "organisationSlug": {
+            "type": "string"
+          },
+          "principalId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "principalId",
+          "email",
+          "displayName",
+          "role",
+          "organisationId",
+          "organisationSlug",
+          "created"
+        ],
+        "type": "object"
+      },
+      "DevSession": {
+        "additionalProperties": false,
+        "properties": {
+          "apiAudience": {
+            "type": "string"
+          },
+          "apiUrl": {
+            "type": "string"
+          },
+          "applicationAudience": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientSecret": {
+            "type": "string"
+          },
+          "discovery": {
+            "$ref": "#/components/schemas/DiscoveryDocument"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "tokenUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "clientSecret",
+          "expiresAt",
+          "tokenUrl",
+          "apiUrl",
+          "apiAudience",
+          "environmentId",
+          "purpose",
+          "services",
+          "scopes"
+        ],
+        "type": "object"
+      },
+      "DevSessionCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "devOrigin": {
+            "description": "Optional localhost origin (http://localhost:<port> or http://127.0.0.1:<port>).",
+            "type": "string"
+          },
+          "label": {
+            "description": "Optional label (default: default); reusing a label replaces its previous credential.",
+            "type": "string"
+          },
+          "services": {
+            "description": "Custd services to grant; defaults to all app services.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ttlHours": {
+            "description": "Credential lifetime in hours (1..24, default 12).",
+            "format": "int64",
+            "maximum": 24,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
         "type": "object"
       },
       "DimensionDefinition": {
@@ -68279,6 +68836,10 @@
           "environmentId": {
             "type": "string"
           },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "scope": {
             "type": "string"
           },
@@ -68359,6 +68920,10 @@
             "type": "string"
           },
           "environmentId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
             "type": "string"
           },
           "scopes": {
@@ -77152,6 +77717,13 @@
           "projectId": {
             "type": "string"
           },
+          "purpose": {
+            "enum": [
+              "development",
+              "production"
+            ],
+            "type": "string"
+          },
           "recommendations": {
             "items": {
               "type": "string"
@@ -77176,6 +77748,7 @@
           "companyUuid",
           "projectId",
           "environmentId",
+          "purpose",
           "revision",
           "desired",
           "reconciled",

@@ -4,6 +4,8 @@ package custd
 
 import (
 	"encoding/json"
+	"fmt"
+	"log/slog"
 	"time"
 )
 
@@ -133,3 +135,16 @@ type SignInResetStart struct {
 	ConfirmURL string    `json:"confirmUrl"`
 	ExpiresAt  time.Time `json:"expiresAt"`
 }
+
+// String hides the secrets the value holds.
+func (v SignInResetStart) String() string {
+	type plain SignInResetStart
+	v.ConfirmURL = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SignInResetStart) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SignInResetStart) LogValue() slog.Value { return slog.StringValue(v.String()) }

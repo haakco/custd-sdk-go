@@ -380,6 +380,67 @@ func (c *AuthProjectAdminClient) ReplaceEnvironmentServerCredential(
 	})
 }
 
+// RecordEnvironmentAuditEvents sends POST /api/v1/admin/environments/{environmentId}/audit-events: record an
+// environment's audit events.
+func (c *AuthProjectAdminClient) RecordEnvironmentAuditEvents(ctx context.Context, environmentID string, req AppAuditEventBatch) (*AppWriteResult, error) {
+	return callFor[AppWriteResult](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/environments/{environmentId}/audit-events",
+		values: []string{environmentID},
+		body:   req,
+	})
+}
+
+// RecordEnvironmentUsage sends POST /api/v1/admin/environments/{environmentId}/usage: record an environment's
+// usage.
+func (c *AuthProjectAdminClient) RecordEnvironmentUsage(ctx context.Context, environmentID string, req AppUsageBatch) (*AppWriteResult, error) {
+	return callFor[AppWriteResult](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/environments/{environmentId}/usage",
+		values: []string{environmentID},
+		body:   req,
+	})
+}
+
+// CheckEnvironmentPrincipalAuthority sends POST /api/v1/admin/environments/{environmentId}/principal-
+// authority: check a principal's authority for an environment.
+func (c *AuthProjectAdminClient) CheckEnvironmentPrincipalAuthority(ctx context.Context, environmentID string, req AppPrincipalAuthorityRequest) (*AppPrincipalAuthorityDecision, error) {
+	return callFor[AppPrincipalAuthorityDecision](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/environments/{environmentId}/principal-authority",
+		values: []string{environmentID},
+		body:   req,
+	})
+}
+
+// CreateEnvironmentDevSession sends POST /api/v1/admin/environments/{environmentId}/dev-sessions: open a
+// short-lived local development session for a development environment.
+func (c *AuthProjectAdminClient) CreateEnvironmentDevSession(
+	ctx context.Context,
+	environmentID string,
+	req DevSessionCreateRequest,
+	options AuthProjectRequestOptions,
+) (*DevSession, error) {
+	return callFor[DevSession](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/environments/{environmentId}/dev-sessions",
+		values:  []string{environmentID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// DeleteEnvironmentDevSession sends DELETE /api/v1/admin/environments/{environmentId}/dev-
+// sessions/{clientId}: revoke a local development session credential.
+func (c *AuthProjectAdminClient) DeleteEnvironmentDevSession(
+	ctx context.Context,
+	environmentID string,
+	clientID string,
+	options AuthProjectRequestOptions,
+) error {
+	return callNothing(ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/dev-sessions/{clientId}",
+		values:  []string{environmentID, clientID},
+		headers: options.headers(),
+	})
+}
+
 // CreateProject sends POST /api/v1/admin/auth-projects: create an owned project and first environment.
 func (c *AuthProjectAdminClient) CreateProject(ctx context.Context, req AuthProjectCreateRequest, options AuthProjectRequestOptions) (*AuthProjectCreation, error) {
 	return callFor[AuthProjectCreation](ctx, c.admin.client, apiCall{
@@ -615,6 +676,24 @@ func (c *AuthProjectAdminClient) PreviewEnvironmentDeletion(
 		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/deletion-preview",
 		values:  []string{projectID, environmentID},
 		headers: options.headers(),
+	})
+}
+
+// SeedAuthProjectDevSamplePeople sends POST /api/v1/admin/auth-
+// projects/{projectId}/environments/{environmentId}/dev-sample-people: seed or reset sample organisations and
+// accounts in a development environment.
+func (c *AuthProjectAdminClient) SeedAuthProjectDevSamplePeople(
+	ctx context.Context,
+	projectID string,
+	environmentID string,
+	req DevSamplePeopleRequest,
+	options AuthProjectRequestOptions,
+) (*DevSamplePeopleResponse, error) {
+	return callFor[DevSamplePeopleResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/dev-sample-people",
+		values:  []string{projectID, environmentID},
+		headers: options.headers(),
+		body:    req,
 	})
 }
 
@@ -1533,48 +1612,51 @@ func (c *AuthProjectAdminClient) ActOnDirectory(
 	})
 }
 
-// MergeAppProcessingCandidates sends POST /api/v1/app-processing/{slug}/candidates/merge: record split-
-// selection candidate merge.
-func (c *AuthProjectAdminClient) MergeAppProcessingCandidates(ctx context.Context, slug string, req AppProcessingMergeCandidatesRequest) (*AppProcessingJob, error) {
+// MergeAppProcessingCandidates sends POST /api/v1/processing/environments/{environmentId}/candidates/merge:
+// record split-selection candidate merge.
+func (c *AuthProjectAdminClient) MergeAppProcessingCandidates(ctx context.Context, environmentID string, req AppProcessingMergeCandidatesRequest) (*AppProcessingJob, error) {
 	return callFor[AppProcessingJob](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodPost, path: "/api/v1/app-processing/{slug}/candidates/merge",
-		values: []string{slug},
+		surface: plainSurface, method: http.MethodPost, path: "/api/v1/processing/environments/{environmentId}/candidates/merge",
+		values: []string{environmentID},
 		body:   req,
 	})
 }
 
-// GetAppProcessingConfig sends GET /api/v1/app-processing/{slug}/config: get app processing configuration.
-func (c *AuthProjectAdminClient) GetAppProcessingConfig(ctx context.Context, slug string) (*AppProcessingConfig, error) {
+// GetAppProcessingConfig sends GET /api/v1/processing/environments/{environmentId}/config: get environment
+// processing configuration.
+func (c *AuthProjectAdminClient) GetAppProcessingConfig(ctx context.Context, environmentID string) (*AppProcessingConfig, error) {
 	return callFor[AppProcessingConfig](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodGet, path: "/api/v1/app-processing/{slug}/config",
-		values: []string{slug},
+		surface: plainSurface, method: http.MethodGet, path: "/api/v1/processing/environments/{environmentId}/config",
+		values: []string{environmentID},
 	})
 }
 
-// UpdateAppProcessingConfig sends PUT /api/v1/app-processing/{slug}/config: update app processing
-// configuration.
-func (c *AuthProjectAdminClient) UpdateAppProcessingConfig(ctx context.Context, slug string, req AppProcessingUpdateConfigRequest) (*AppProcessingConfig, error) {
+// UpdateAppProcessingConfig sends PUT /api/v1/processing/environments/{environmentId}/config: update
+// environment processing configuration.
+func (c *AuthProjectAdminClient) UpdateAppProcessingConfig(ctx context.Context, environmentID string, req AppProcessingUpdateConfigRequest) (*AppProcessingConfig, error) {
 	return callFor[AppProcessingConfig](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodPut, path: "/api/v1/app-processing/{slug}/config",
-		values: []string{slug},
+		surface: plainSurface, method: http.MethodPut, path: "/api/v1/processing/environments/{environmentId}/config",
+		values: []string{environmentID},
 		body:   req,
 	})
 }
 
-// CreateAppProcessingJob sends POST /api/v1/app-processing/{slug}/jobs: enqueue an asset processing job.
-func (c *AuthProjectAdminClient) CreateAppProcessingJob(ctx context.Context, slug string, req AppProcessingCreateJobRequest) (*AppProcessingJob, error) {
+// CreateAppProcessingJob sends POST /api/v1/processing/environments/{environmentId}/jobs: enqueue an asset
+// processing job.
+func (c *AuthProjectAdminClient) CreateAppProcessingJob(ctx context.Context, environmentID string, req AppProcessingCreateJobRequest) (*AppProcessingJob, error) {
 	return callFor[AppProcessingJob](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodPost, path: "/api/v1/app-processing/{slug}/jobs",
-		values: []string{slug},
+		surface: plainSurface, method: http.MethodPost, path: "/api/v1/processing/environments/{environmentId}/jobs",
+		values: []string{environmentID},
 		body:   req,
 	})
 }
 
-// ListAppProcessingJobsPage sends GET /api/v1/app-processing/{slug}/jobs: list asset processing jobs.
-func (c *AuthProjectAdminClient) ListAppProcessingJobsPage(ctx context.Context, slug string, query AppProcessingListJobsOptions) (*AppProcessingJobList, error) {
+// ListAppProcessingJobsPage sends GET /api/v1/processing/environments/{environmentId}/jobs: list asset
+// processing jobs.
+func (c *AuthProjectAdminClient) ListAppProcessingJobsPage(ctx context.Context, environmentID string, query AppProcessingListJobsOptions) (*AppProcessingJobList, error) {
 	return callFor[AppProcessingJobList](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodGet, path: "/api/v1/app-processing/{slug}/jobs",
-		values: []string{slug},
+		surface: plainSurface, method: http.MethodGet, path: "/api/v1/processing/environments/{environmentId}/jobs",
+		values: []string{environmentID},
 		query: url.Values{
 			"organisationId": queryText(query.OrganisationID),
 			"limit":          queryInteger(query.Limit),
@@ -1583,31 +1665,34 @@ func (c *AuthProjectAdminClient) ListAppProcessingJobsPage(ctx context.Context, 
 	})
 }
 
-// GetAppProcessingJob sends GET /api/v1/app-processing/{slug}/jobs/{jobId}: get asset processing job.
-func (c *AuthProjectAdminClient) GetAppProcessingJob(ctx context.Context, slug string, jobID string, organisationID string) (*AppProcessingJob, error) {
+// GetAppProcessingJob sends GET /api/v1/processing/environments/{environmentId}/jobs/{jobId}: get asset
+// processing job.
+func (c *AuthProjectAdminClient) GetAppProcessingJob(ctx context.Context, environmentID string, jobID string, organisationID string) (*AppProcessingJob, error) {
 	return callFor[AppProcessingJob](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodGet, path: "/api/v1/app-processing/{slug}/jobs/{jobId}",
-		values: []string{slug, jobID},
+		surface: plainSurface, method: http.MethodGet, path: "/api/v1/processing/environments/{environmentId}/jobs/{jobId}",
+		values: []string{environmentID, jobID},
 		query: url.Values{
 			"organisationId": queryText(organisationID),
 		},
 	})
 }
 
-// GetAppProcessingStatus sends GET /api/v1/app-processing/{slug}/status: get app processing status.
-func (c *AuthProjectAdminClient) GetAppProcessingStatus(ctx context.Context, slug string) (*AppProcessingStatus, error) {
+// GetAppProcessingStatus sends GET /api/v1/processing/environments/{environmentId}/status: get environment
+// processing status.
+func (c *AuthProjectAdminClient) GetAppProcessingStatus(ctx context.Context, environmentID string) (*AppProcessingStatus, error) {
 	return callFor[AppProcessingStatus](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodGet, path: "/api/v1/app-processing/{slug}/status",
-		values: []string{slug},
+		surface: plainSurface, method: http.MethodGet, path: "/api/v1/processing/environments/{environmentId}/status",
+		values: []string{environmentID},
 	})
 }
 
-// GetAppProcessingUsage sends GET /api/v1/app-processing/{slug}/usage: get app processing monthly usage.
-func (c *AuthProjectAdminClient) GetAppProcessingUsage(ctx context.Context, slug string, queryValues ...AppProcessingUsageOptions) (*AppProcessingUsage, error) {
+// GetAppProcessingUsage sends GET /api/v1/processing/environments/{environmentId}/usage: get environment
+// processing monthly usage.
+func (c *AuthProjectAdminClient) GetAppProcessingUsage(ctx context.Context, environmentID string, queryValues ...AppProcessingUsageOptions) (*AppProcessingUsage, error) {
 	query := optional(queryValues)
 	return callFor[AppProcessingUsage](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodGet, path: "/api/v1/app-processing/{slug}/usage",
-		values: []string{slug},
+		surface: plainSurface, method: http.MethodGet, path: "/api/v1/processing/environments/{environmentId}/usage",
+		values: []string{environmentID},
 		query: url.Values{
 			"month":          queryText(query.Month),
 			"organisationId": queryText(query.OrganisationID),

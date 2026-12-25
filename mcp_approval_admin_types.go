@@ -86,6 +86,19 @@ type MCPApprovalProofStart struct {
 	ExpiresAt  time.Time `json:"expiresAt"`
 }
 
+// String hides the secrets the value holds.
+func (v MCPApprovalProofStart) String() string {
+	type plain MCPApprovalProofStart
+	v.ConfirmURL = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v MCPApprovalProofStart) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v MCPApprovalProofStart) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
 type MCPApprovalRequest struct {
 	Method  string              `json:"method"`
 	Path    string              `json:"path"`

@@ -32,6 +32,7 @@ const defaultHTTPTimeout = 10 * time.Second
 type CustdClient struct {
 	Admin            *AdminClient
 	Analytics        *AnalyticsEventClient
+	App              *AppClient
 	AppHosting       *AppHostingClient
 	AppNotifications *AppNotificationsClient
 	Files            *FilesClient
@@ -85,6 +86,7 @@ func NewClient(config *ClientConfig) *CustdClient {
 	c.Schemas = newSchemaRegistryClient(c)
 	c.Storefronts = &StorefrontClient{client: c}
 	c.Support = &SupportClient{client: c}
+	c.App = newAppClient(c)
 	c.startFlusher()
 	return c
 }

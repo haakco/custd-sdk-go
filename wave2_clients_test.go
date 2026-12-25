@@ -18,10 +18,10 @@ func TestAppNotificationsUseRootV1PathNotAPIV1(t *testing.T) {
 	doer := newCaptureDoer(http.StatusOK, `{"templates":[]}`)
 	client := newAdminTestClient(t, doer, "https://custd.example.com")
 
-	if _, err := client.AppNotifications.ListAppNotificationTemplates(t.Context(), "meridian"); err != nil {
+	if _, err := client.AppNotifications.ListAppNotificationTemplates(t.Context(), "env-1"); err != nil {
 		t.Fatalf("ListAppNotificationTemplates: %v", err)
 	}
-	want := "https://custd.example.com/v1/app-notifications/meridian/templates"
+	want := "https://custd.example.com/v1/notifications/environments/env-1/templates"
 	if got := doer.requests[0].URL; got != want {
 		t.Fatalf("URL = %q, want %q", got, want)
 	}
@@ -40,7 +40,7 @@ func TestAppNotificationsFixturesDecode(t *testing.T) {
 		t.Fatalf("decode app-notifications.json: %v", err)
 	}
 	if fx.Template.TemplateKey != "appointment_reminder" || fx.SendResult.SourceKey != "appt-123-24h" ||
-		fx.CancelResult.State != "cancelled" || fx.DeliveryStatus.AppSlug != "meridian" ||
+		fx.CancelResult.State != "cancelled" || fx.DeliveryStatus.EnvironmentID != "01950000-0000-7000-8000-000000000030" ||
 		fx.SMSProviderView.ProviderSlug != "bulksms" || fx.PreviewResponse.Channel != "email" {
 		t.Fatalf("unexpected fixture decode: %+v", fx)
 	}
@@ -267,8 +267,8 @@ func TestSecretBearingTypesRedactInStringAndLogValue(t *testing.T) {
 		},
 		{
 			name: "AppSMSProviderView",
-			val:  AppSMSProviderView{ID: "p-1", AppSlug: "meridian", ProviderSlug: "bulksms", CallbackToken: secret},
-			lv:   AppSMSProviderView{ID: "p-1", AppSlug: "meridian", ProviderSlug: "bulksms", CallbackToken: secret}.LogValue(),
+			val:  AppSMSProviderView{ID: "p-1", EnvironmentID: "env-1", ProviderSlug: "bulksms", CallbackToken: secret},
+			lv:   AppSMSProviderView{ID: "p-1", EnvironmentID: "env-1", ProviderSlug: "bulksms", CallbackToken: secret}.LogValue(),
 		},
 		{
 			name: "PrincipalImportRow",

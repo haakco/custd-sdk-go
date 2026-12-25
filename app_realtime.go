@@ -96,7 +96,7 @@ type AppRealtimeStatus struct {
 // (AppRealtimePublishDefaultTimeout) is applied so publishing never blocks an
 // app's own write; treat an error as "clients will catch up by polling".
 func (c *AuthProjectAdminClient) PublishAppRealtimeChanges(
-	ctx context.Context, slug string, batch AppRealtimePublishBatch,
+	ctx context.Context, environmentID string, batch AppRealtimePublishBatch,
 ) (*AppRealtimePublishResult, error) {
 	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
 		var cancel context.CancelFunc
@@ -104,8 +104,8 @@ func (c *AuthProjectAdminClient) PublishAppRealtimeChanges(
 		defer cancel()
 	}
 	return callFor[AppRealtimePublishResult](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodPost, path: "/api/v1/app-realtime/{slug}/changes",
-		values: []string{slug}, body: batch,
+		surface: plainSurface, method: http.MethodPost, path: "/api/v1/realtime/environments/{environmentId}/changes",
+		values: []string{environmentID}, body: batch,
 	})
 }
 
@@ -113,11 +113,11 @@ func (c *AuthProjectAdminClient) PublishAppRealtimeChanges(
 // channels. Call it with the app's server credential holding
 // apps.realtime.publish and hand the grant to the client.
 func (c *AuthProjectAdminClient) CreateAppRealtimeGrant(
-	ctx context.Context, slug string, request AppRealtimeGrantRequest,
+	ctx context.Context, environmentID string, request AppRealtimeGrantRequest,
 ) (*AppRealtimeGrant, error) {
 	return callFor[AppRealtimeGrant](ctx, c.admin.client, apiCall{
-		surface: plainSurface, method: http.MethodPost, path: "/api/v1/app-realtime/{slug}/grants",
-		values: []string{slug}, body: request,
+		surface: plainSurface, method: http.MethodPost, path: "/api/v1/realtime/environments/{environmentId}/grants",
+		values: []string{environmentID}, body: request,
 	})
 }
 
@@ -125,11 +125,11 @@ func (c *AuthProjectAdminClient) CreateAppRealtimeGrant(
 // It may be called with an app server credential holding apps.realtime.publish
 // or by a signed-in member allowed to read the app.
 func (c *AuthProjectAdminClient) GetAppRealtimeStatus(
-	ctx context.Context, slug string, options ...AuthProjectRequestOptions,
+	ctx context.Context, environmentID string, options ...AuthProjectRequestOptions,
 ) (*AppRealtimeStatus, error) {
 	return callFor[AppRealtimeStatus](ctx, c.admin.client, apiCall{
-		surface: adminSurface, method: http.MethodGet, path: "/api/v1/app-realtime/{slug}/status",
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/realtime/environments/{environmentId}/status",
 		actingCompany: true,
-		values:        []string{slug}, headers: optional(options).headers(),
+		values:        []string{environmentID}, headers: optional(options).headers(),
 	})
 }

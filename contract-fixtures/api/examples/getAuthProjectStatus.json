@@ -71,6 +71,7 @@
           "visibleToApplication": true
         }
       ],
+      "purpose": "development",
       "registrationPolicy": "invite_only",
       "repository": "example",
       "signInMethods": [
@@ -119,6 +120,7 @@
     "loginNote": "example",
     "loginReady": true,
     "projectId": "example",
+    "purpose": "development",
     "recommendations": [
       "example"
     ],
@@ -137,6 +139,7 @@
     "loginNote": "example",
     "loginReady": true,
     "projectId": "example",
+    "purpose": "development",
     "reconcileNote": "example",
     "reconciled": true,
     "revision": 1

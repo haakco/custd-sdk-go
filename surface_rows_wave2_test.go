@@ -3,6 +3,7 @@ package custd
 import (
 	"bytes"
 	"context"
+	"time"
 )
 
 var wave2SurfaceRows = []surfaceRow{
@@ -260,104 +261,131 @@ var wave2SurfaceRows = []surfaceRow{
 		},
 	},
 
-	// Notification API: app notifications (11)
+	// Notification API: environment notifications & captured messages (14)
 	{
-		id:   "notification-api POST /v1/app-notifications/{slug}/templates",
-		path: "/v1/app-notifications/meridian/templates",
+		id:   "notification-api POST /v1/notifications/environments/{environmentId}/templates",
+		path: "/v1/notifications/environments/env-1/templates",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.CreateAppNotificationTemplate(context.Background(), "meridian", CreateAppNotificationTemplateRequest{
+			_, err := e.client.AppNotifications.CreateAppNotificationTemplate(context.Background(), "env-1", CreateAppNotificationTemplateRequest{
 				TemplateKey: "appt", Channel: "email", BodyTemplate: "hi {{name}}", DeclaredVariables: []string{"name"},
 			})
 			return err
 		},
 	},
 	{
-		id:   "notification-api GET /v1/app-notifications/{slug}/templates",
-		path: "/v1/app-notifications/meridian/templates",
+		id:   "notification-api GET /v1/notifications/environments/{environmentId}/templates",
+		path: "/v1/notifications/environments/env-1/templates",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.ListAppNotificationTemplates(context.Background(), "meridian")
+			_, err := e.client.AppNotifications.ListAppNotificationTemplates(context.Background(), "env-1")
 			return err
 		},
 	},
 	{
-		id:   "notification-api GET /v1/app-notifications/{slug}/templates/{templateKey}",
-		path: "/v1/app-notifications/meridian/templates/appt",
+		id:   "notification-api GET /v1/notifications/environments/{environmentId}/templates/{templateKey}",
+		path: "/v1/notifications/environments/env-1/templates/appt",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.GetAppNotificationTemplate(context.Background(), "meridian", "appt", 1)
+			_, err := e.client.AppNotifications.GetAppNotificationTemplate(context.Background(), "env-1", "appt", 1)
 			return err
 		},
 	},
 	{
-		id:   "notification-api GET /v1/app-notifications/{slug}/templates/{templateKey}/versions/{version}",
-		path: "/v1/app-notifications/meridian/templates/appt/versions/1",
+		id:   "notification-api GET /v1/notifications/environments/{environmentId}/templates/{templateKey}/versions/{version}",
+		path: "/v1/notifications/environments/env-1/templates/appt/versions/1",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.GetAppNotificationTemplateVersion(context.Background(), "meridian", "appt", 1)
+			_, err := e.client.AppNotifications.GetAppNotificationTemplateVersion(context.Background(), "env-1", "appt", 1)
 			return err
 		},
 	},
 	{
-		id:   "notification-api POST /v1/app-notifications/{slug}/preview",
-		path: "/v1/app-notifications/meridian/preview",
+		id:   "notification-api POST /v1/notifications/environments/{environmentId}/preview",
+		path: "/v1/notifications/environments/env-1/preview",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.PreviewAppNotificationTemplate(context.Background(), "meridian", AppNotificationPreviewRequest{
+			_, err := e.client.AppNotifications.PreviewAppNotificationTemplate(context.Background(), "env-1", AppNotificationPreviewRequest{
 				TemplateKey: "appt", Variables: map[string]any{"name": "Alice"},
 			})
 			return err
 		},
 	},
 	{
-		id:   "notification-api POST /v1/app-notifications/{slug}/templates/{templateKey}/preview",
-		path: "/v1/app-notifications/meridian/templates/appt/preview",
+		id:   "notification-api POST /v1/notifications/environments/{environmentId}/templates/{templateKey}/preview",
+		path: "/v1/notifications/environments/env-1/templates/appt/preview",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.PreviewAppNotificationTemplateByKey(context.Background(), "meridian", "appt", AppNotificationPreviewRequest{
+			_, err := e.client.AppNotifications.PreviewAppNotificationTemplateByKey(context.Background(), "env-1", "appt", AppNotificationPreviewRequest{
 				Variables: map[string]any{"name": "Alice"},
 			})
 			return err
 		},
 	},
 	{
-		id:   "notification-api GET /v1/app-notifications/{slug}/sms-provider",
-		path: "/v1/app-notifications/meridian/sms-provider",
+		id:   "notification-api GET /v1/notifications/environments/{environmentId}/sms-provider",
+		path: "/v1/notifications/environments/env-1/sms-provider",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.GetAppSMSProvider(context.Background(), "meridian")
+			_, err := e.client.AppNotifications.GetAppSMSProvider(context.Background(), "env-1")
 			return err
 		},
 	},
 	{
-		id:   "notification-api PUT /v1/app-notifications/{slug}/sms-provider",
-		path: "/v1/app-notifications/meridian/sms-provider",
+		id:   "notification-api PUT /v1/notifications/environments/{environmentId}/sms-provider",
+		path: "/v1/notifications/environments/env-1/sms-provider",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.UpsertAppSMSProvider(context.Background(), "meridian", UpsertAppSMSProviderRequest{
+			_, err := e.client.AppNotifications.UpsertAppSMSProvider(context.Background(), "env-1", UpsertAppSMSProviderRequest{
 				ProviderSlug: "bulksms", SecretID: "sec-1",
 			})
 			return err
 		},
 	},
 	{
-		id:   "notification-api POST /v1/app-notifications/{slug}/send",
-		path: "/v1/app-notifications/meridian/send",
+		id:   "notification-api POST /v1/notifications/environments/{environmentId}/send",
+		path: "/v1/notifications/environments/env-1/send",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.SendAppNotification(context.Background(), "meridian", SendAppNotificationRequest{
+			_, err := e.client.AppNotifications.SendAppNotification(context.Background(), "env-1", SendAppNotificationRequest{
 				TemplateKey: "appt", SourceKey: "src-1", RecipientEmail: "a@example.com",
 			})
 			return err
 		},
 	},
 	{
-		id:   "notification-api POST /v1/app-notifications/{slug}/cancel",
-		path: "/v1/app-notifications/meridian/cancel",
+		id:   "notification-api POST /v1/notifications/environments/{environmentId}/cancel",
+		path: "/v1/notifications/environments/env-1/cancel",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.CancelAppNotification(context.Background(), "meridian", CancelAppNotificationRequest{
+			_, err := e.client.AppNotifications.CancelAppNotification(context.Background(), "env-1", CancelAppNotificationRequest{
 				SourceKey: "src-1",
 			})
 			return err
 		},
 	},
 	{
-		id:   "notification-api GET /v1/app-notifications/{slug}/deliveries/{sourceKey}",
-		path: "/v1/app-notifications/meridian/deliveries/src-1",
+		id:   "notification-api GET /v1/notifications/environments/{environmentId}/deliveries/{sourceKey}",
+		path: "/v1/notifications/environments/env-1/deliveries/src-1",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppNotifications.GetAppNotificationStatus(context.Background(), "meridian", "src-1")
+			_, err := e.client.AppNotifications.GetAppNotificationStatus(context.Background(), "env-1", "src-1")
+			return err
+		},
+	},
+	{
+		id:   "notification-api GET /v1/notifications/environments/{environmentId}/captured-messages",
+		path: "/v1/notifications/environments/env-1/captured-messages",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppNotifications.ListCapturedMessages(
+				context.Background(), "env-1", ListCapturedMessagesChannelEmail, "a@example.com",
+				time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), 20,
+			)
+			return err
+		},
+	},
+	{
+		id:   "notification-api GET /v1/notifications/environments/{environmentId}/captured-messages/{messageId}",
+		path: "/v1/notifications/environments/env-1/captured-messages/msg-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppNotifications.GetCapturedMessage(context.Background(), "env-1", "msg-1")
+			return err
+		},
+	},
+	{
+		id:   "notification-api DELETE /v1/notifications/environments/{environmentId}/captured-messages",
+		path: "/v1/notifications/environments/env-1/captured-messages",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppNotifications.ClearCapturedMessages(context.Background(), "env-1")
 			return err
 		},
 	},
@@ -410,76 +438,142 @@ var wave2SurfaceRows = []surfaceRow{
 
 	// Processing API (8)
 	{
-		id:   "processing-api POST /api/v1/app-processing/{slug}/jobs",
-		path: "/api/v1/app-processing/meridian/jobs",
+		id:   "processing-api POST /api/v1/processing/environments/{environmentId}/jobs",
+		path: "/api/v1/processing/environments/env-1/jobs",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.CreateAppProcessingJob(context.Background(), "meridian", AppProcessingCreateJobRequest{
+			_, err := e.client.Admin.AuthProjects.CreateAppProcessingJob(context.Background(), "env-1", AppProcessingCreateJobRequest{
 				FileID: "file-1", OrganisationID: "org-1", Mode: AppProcessingModeAuto,
 			})
 			return err
 		},
 	},
 	{
-		id:   "processing-api GET /api/v1/app-processing/{slug}/jobs",
-		path: "/api/v1/app-processing/meridian/jobs",
+		id:   "processing-api GET /api/v1/processing/environments/{environmentId}/jobs",
+		path: "/api/v1/processing/environments/env-1/jobs",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.ListAppProcessingJobsPage(context.Background(), "meridian", AppProcessingListJobsOptions{
+			_, err := e.client.Admin.AuthProjects.ListAppProcessingJobsPage(context.Background(), "env-1", AppProcessingListJobsOptions{
 				OrganisationID: "org-1", Limit: 25, Offset: 5,
 			})
 			return err
 		},
 	},
 	{
-		id:   "processing-api GET /api/v1/app-processing/{slug}/jobs/{jobId}",
-		path: "/api/v1/app-processing/meridian/jobs/job-1",
+		id:   "processing-api GET /api/v1/processing/environments/{environmentId}/jobs/{jobId}",
+		path: "/api/v1/processing/environments/env-1/jobs/job-1",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.GetAppProcessingJob(context.Background(), "meridian", "job-1", "org-1")
+			_, err := e.client.Admin.AuthProjects.GetAppProcessingJob(context.Background(), "env-1", "job-1", "org-1")
 			return err
 		},
 	},
 	{
-		id:   "processing-api GET /api/v1/app-processing/{slug}/status",
-		path: "/api/v1/app-processing/meridian/status",
+		id:   "processing-api GET /api/v1/processing/environments/{environmentId}/status",
+		path: "/api/v1/processing/environments/env-1/status",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.GetAppProcessingStatus(context.Background(), "meridian")
+			_, err := e.client.Admin.AuthProjects.GetAppProcessingStatus(context.Background(), "env-1")
 			return err
 		},
 	},
 	{
-		id:   "processing-api POST /api/v1/app-processing/{slug}/candidates/merge",
-		path: "/api/v1/app-processing/meridian/candidates/merge",
+		id:   "processing-api POST /api/v1/processing/environments/{environmentId}/candidates/merge",
+		path: "/api/v1/processing/environments/env-1/candidates/merge",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.MergeAppProcessingCandidates(context.Background(), "meridian", AppProcessingMergeCandidatesRequest{
+			_, err := e.client.Admin.AuthProjects.MergeAppProcessingCandidates(context.Background(), "env-1", AppProcessingMergeCandidatesRequest{
 				OrganisationID: "org-1", SourceResultUUIDs: []string{"r1", "r2"},
 			})
 			return err
 		},
 	},
 	{
-		id:   "processing-api GET /api/v1/app-processing/{slug}/config",
-		path: "/api/v1/app-processing/meridian/config",
+		id:   "processing-api GET /api/v1/processing/environments/{environmentId}/config",
+		path: "/api/v1/processing/environments/env-1/config",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.GetAppProcessingConfig(context.Background(), "meridian")
+			_, err := e.client.Admin.AuthProjects.GetAppProcessingConfig(context.Background(), "env-1")
 			return err
 		},
 	},
 	{
-		id:   "processing-api PUT /api/v1/app-processing/{slug}/config",
-		path: "/api/v1/app-processing/meridian/config",
+		id:   "processing-api PUT /api/v1/processing/environments/{environmentId}/config",
+		path: "/api/v1/processing/environments/env-1/config",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.UpdateAppProcessingConfig(context.Background(), "meridian", AppProcessingUpdateConfigRequest{
+			_, err := e.client.Admin.AuthProjects.UpdateAppProcessingConfig(context.Background(), "env-1", AppProcessingUpdateConfigRequest{
 				VisionOptedIn: true, MonthlyCapMicrosUSD: 25000000,
 			})
 			return err
 		},
 	},
 	{
-		id:   "processing-api GET /api/v1/app-processing/{slug}/usage",
-		path: "/api/v1/app-processing/meridian/usage",
+		id:   "processing-api GET /api/v1/processing/environments/{environmentId}/usage",
+		path: "/api/v1/processing/environments/env-1/usage",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.AuthProjects.GetAppProcessingUsage(context.Background(), "meridian", AppProcessingUsageOptions{
+			_, err := e.client.Admin.AuthProjects.GetAppProcessingUsage(context.Background(), "env-1", AppProcessingUsageOptions{
 				Month: "2026-12", OrganisationID: "org-1",
 			})
+			return err
+		},
+	},
+
+	// Admin environment runtime, dev helpers, approvals and sign-in reset (12)
+	{
+		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/audit-events",
+		path: "/api/v1/admin/environments/env-1/audit-events",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.RecordEnvironmentAuditEvents(context.Background(), "env-1", AppAuditEventBatch{
+				Events: []AppAuditEvent{{
+					EventID: "evt-1", Action: "task.created", ResourceType: "task",
+					Outcome: AppAuditEventOutcomeSuccess, OccurredAt: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC),
+				}},
+			})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/usage",
+		path: "/api/v1/admin/environments/env-1/usage",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.RecordEnvironmentUsage(context.Background(), "env-1", AppUsageBatch{
+				Facts: []AppUsageFact{{
+					Sequence: 1, Meter: "tasks", Unit: "count", Quantity: 1,
+					OccurredAt: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC),
+				}},
+			})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/principal-authority",
+		path: "/api/v1/admin/environments/env-1/principal-authority",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.CheckEnvironmentPrincipalAuthority(context.Background(), "env-1", AppPrincipalAuthorityRequest{
+				OrganisationID: "org-1", PrincipalID: "user-1",
+			})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/environments/{environmentId}/dev-sessions",
+		path: "/api/v1/admin/environments/env-1/dev-sessions",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.AuthProjects.CreateEnvironmentDevSession(context.Background(), "env-1", DevSessionCreateRequest{
+				Label: "local", Services: []string{"files", "notifications"},
+			}, AuthProjectRequestOptions{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/admin/environments/{environmentId}/dev-sessions/{clientId}",
+		path: "/api/v1/admin/environments/env-1/dev-sessions/client-1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Admin.AuthProjects.DeleteEnvironmentDevSession(context.Background(), "env-1", "client-1", AuthProjectRequestOptions{})
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/dev-sample-people",
+		path: "/api/v1/admin/auth-projects/proj-1/environments/env-1/dev-sample-people",
+		call: func(e *surfaceEnv) error {
+			reset := true
+			_, err := e.client.Admin.AuthProjects.SeedAuthProjectDevSamplePeople(context.Background(), "proj-1", "env-1", DevSamplePeopleRequest{
+				Reset: &reset,
+			}, AuthProjectRequestOptions{})
 			return err
 		},
 	},

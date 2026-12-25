@@ -1,0 +1,33 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "organisations": [
+      {
+        "created": true,
+        "identityPoolId": "example",
+        "name": "example",
+        "organisationId": "example",
+        "people": [
+          {
+            "created": true,
+            "displayName": "example",
+            "email": "example",
+            "organisationId": "example",
+            "organisationSlug": "example",
+            "principalId": "example",
+            "role": "example"
+          }
+        ],
+        "slug": "example"
+      }
+    ],
+    "projectId": "example",
+    "reset": true
+  },
+  "minimal": {
+    "environmentId": "example",
+    "organisations": null,
+    "projectId": "example",
+    "reset": true
+  }
+}

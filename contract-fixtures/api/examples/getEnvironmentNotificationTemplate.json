@@ -1,6 +1,5 @@
 {
   "maximal": {
-    "appSlug": "example",
     "bodyTemplate": "example",
     "channel": "example",
     "createdAt": "2026-11-20T06:00:00Z",
@@ -17,7 +16,6 @@
     "version": 1
   },
   "minimal": {
-    "appSlug": "example",
     "bodyTemplate": "example",
     "channel": "example",
     "createdAt": "2026-11-20T06:00:00Z",

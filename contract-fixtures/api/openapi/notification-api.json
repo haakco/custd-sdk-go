@@ -100,18 +100,19 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/cancel": {
+    "/v1/notifications/environments/{environmentId}/cancel": {
       "post": {
-        "operationId": "cancelAppNotification",
-        "summary": "Cancel a scheduled app notification",
+        "operationId": "cancelEnvironmentNotification",
+        "summary": "Cancel a scheduled environment notification",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -145,28 +146,192 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/deliveries/{sourceKey}": {
-      "get": {
-        "operationId": "getAppNotificationDeliveryStatus",
-        "summary": "Get app notification delivery status",
+    "/v1/notifications/environments/{environmentId}/captured-messages": {
+      "delete": {
+        "operationId": "clearCapturedMessages",
+        "summary": "Clear all captured messages in a development environment",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearCapturedMessagesResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listCapturedMessages",
+        "summary": "List messages captured in a development environment",
+        "parameters": [
+          {
+            "description": "Development environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Development environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           },
           {
-            "description": "Idempotent app notification source key.",
+            "description": "Optional channel filter.",
+            "explode": false,
+            "in": "query",
+            "name": "channel",
+            "schema": {
+              "description": "Optional channel filter.",
+              "enum": [
+                "email",
+                "sms"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional recipient filter.",
+            "explode": false,
+            "in": "query",
+            "name": "recipient",
+            "schema": {
+              "description": "Optional recipient filter.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional RFC3339 lower bound on createdAt.",
+            "explode": false,
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "description": "Optional RFC3339 lower bound on createdAt.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum messages to return (1-200, default 50).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum messages to return (1-200, default 50).",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCapturedMessagesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/captured-messages/{messageId}": {
+      "get": {
+        "operationId": "getCapturedMessage",
+        "summary": "Get one captured development message",
+        "parameters": [
+          {
+            "description": "Development environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Development environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Captured message UUID.",
+            "in": "path",
+            "name": "messageId",
+            "required": true,
+            "schema": {
+              "description": "Captured message UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapturedMessage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/deliveries/{sourceKey}": {
+      "get": {
+        "operationId": "getEnvironmentNotificationDeliveryStatus",
+        "summary": "Get environment notification delivery status",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Idempotent notification source key.",
             "in": "path",
             "name": "sourceKey",
             "required": true,
             "schema": {
-              "description": "Idempotent app notification source key.",
+              "description": "Idempotent notification source key.",
               "type": "string"
             }
           }
@@ -190,18 +355,19 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/preview": {
+    "/v1/notifications/environments/{environmentId}/preview": {
       "post": {
-        "operationId": "previewAppNotificationTemplate",
-        "summary": "Preview rendering an app notification template",
+        "operationId": "previewEnvironmentNotificationTemplate",
+        "summary": "Preview rendering a notification template",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -235,18 +401,19 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/send": {
+    "/v1/notifications/environments/{environmentId}/send": {
       "post": {
-        "operationId": "sendAppNotification",
-        "summary": "Send or schedule an app notification",
+        "operationId": "sendEnvironmentNotification",
+        "summary": "Send or schedule an environment notification",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -280,18 +447,19 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/sms-provider": {
+    "/v1/notifications/environments/{environmentId}/sms-provider": {
       "get": {
-        "operationId": "getAppSMSProvider",
-        "summary": "Get BulkSMS provider settings for an app",
+        "operationId": "getEnvironmentSMSProvider",
+        "summary": "Get BulkSMS provider settings for an environment",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -315,16 +483,17 @@
         }
       },
       "put": {
-        "operationId": "upsertAppSMSProvider",
-        "summary": "Configure BulkSMS provider settings for an app",
+        "operationId": "upsertEnvironmentSMSProvider",
+        "summary": "Configure BulkSMS provider settings for an environment",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -358,18 +527,19 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/templates": {
+    "/v1/notifications/environments/{environmentId}/templates": {
       "get": {
-        "operationId": "listAppNotificationTemplates",
-        "summary": "List app notification templates",
+        "operationId": "listEnvironmentNotificationTemplates",
+        "summary": "List notification templates for an environment",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -393,16 +563,17 @@
         }
       },
       "post": {
-        "operationId": "createAppNotificationTemplate",
-        "summary": "Create an immutable app notification template version",
+        "operationId": "createEnvironmentNotificationTemplate",
+        "summary": "Create an immutable notification template version",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -436,18 +607,19 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/templates/{templateKey}": {
+    "/v1/notifications/environments/{environmentId}/templates/{templateKey}": {
       "get": {
-        "operationId": "getAppNotificationTemplate",
-        "summary": "Get an app notification template",
+        "operationId": "getEnvironmentNotificationTemplate",
+        "summary": "Get a notification template",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           },
@@ -492,18 +664,19 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/templates/{templateKey}/preview": {
+    "/v1/notifications/environments/{environmentId}/templates/{templateKey}/preview": {
       "post": {
-        "operationId": "previewAppNotificationTemplateByKey",
-        "summary": "Preview rendering an app notification template by key",
+        "operationId": "previewEnvironmentNotificationTemplateByKey",
+        "summary": "Preview rendering a notification template by key",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           },
@@ -547,18 +720,19 @@
         }
       }
     },
-    "/v1/app-notifications/{slug}/templates/{templateKey}/versions/{version}": {
+    "/v1/notifications/environments/{environmentId}/templates/{templateKey}/versions/{version}": {
       "get": {
-        "operationId": "getAppNotificationTemplateVersion",
-        "summary": "Get a specific app notification template version",
+        "operationId": "getEnvironmentNotificationTemplateVersion",
+        "summary": "Get a specific notification template version",
         "parameters": [
           {
-            "description": "Hosted app slug.",
+            "description": "Project environment UUID.",
             "in": "path",
-            "name": "slug",
+            "name": "environmentId",
             "required": true,
             "schema": {
-              "description": "Hosted app slug.",
+              "description": "Project environment UUID.",
+              "format": "uuid",
               "type": "string"
             }
           },
@@ -726,9 +900,6 @@
       "AppNotificationStatus": {
         "additionalProperties": false,
         "properties": {
-          "appSlug": {
-            "type": "string"
-          },
           "attemptCount": {
             "format": "int64",
             "type": "integer"
@@ -758,6 +929,9 @@
             "type": "string"
           },
           "deliveryUuid": {
+            "type": "string"
+          },
+          "environmentId": {
             "type": "string"
           },
           "failureReason": {
@@ -813,7 +987,7 @@
           "messageUuid",
           "deliveryUuid",
           "sourceKey",
-          "appSlug",
+          "environmentId",
           "channel",
           "state",
           "attemptCount",
@@ -825,9 +999,6 @@
       "AppNotificationTemplate": {
         "additionalProperties": false,
         "properties": {
-          "appSlug": {
-            "type": "string"
-          },
           "bodyTemplate": {
             "type": "string"
           },
@@ -880,7 +1051,6 @@
           "bodyTemplate",
           "declaredVariables",
           "id",
-          "appSlug",
           "projectId",
           "environmentId",
           "digestSha256",
@@ -892,9 +1062,6 @@
         "additionalProperties": false,
         "properties": {
           "apiBaseUrl": {
-            "type": "string"
-          },
-          "appSlug": {
             "type": "string"
           },
           "callbackToken": {
@@ -946,7 +1113,6 @@
           "dailyCap",
           "enabled",
           "id",
-          "appSlug",
           "projectId",
           "environmentId",
           "createdAt",
@@ -996,6 +1162,112 @@
         },
         "required": [
           "email"
+        ],
+        "type": "object"
+      },
+      "CapturedMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/CapturedMessageAttachment"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "htmlBody": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "sender": {
+            "type": "string"
+          },
+          "sourceKey": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "templateKey": {
+            "type": "string"
+          },
+          "textBody": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "channel",
+          "recipient",
+          "createdAt",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "CapturedMessageAttachment": {
+        "additionalProperties": false,
+        "properties": {
+          "contentType": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "contentType",
+          "sizeBytes"
+        ],
+        "type": "object"
+      },
+      "ClearCapturedMessagesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "deletedCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deletedCount"
         ],
         "type": "object"
       },
@@ -1084,6 +1356,24 @@
         },
         "required": [
           "templates"
+        ],
+        "type": "object"
+      },
+      "ListCapturedMessagesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/CapturedMessage"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "messages"
         ],
         "type": "object"
       },

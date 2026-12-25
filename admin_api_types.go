@@ -335,6 +335,51 @@ type DataSpaceEntitlementState struct {
 	MaxActiveProducersPerDataSpace int64 `json:"maxActiveProducersPerDataSpace"`
 }
 
+type AppDiscoveryDocument struct {
+	APIBaseURL            string                           `json:"apiBaseUrl"`
+	Host                  string                           `json:"host"`
+	SiteUUID              string                           `json:"siteUuid"`
+	BrowserKey            string                           `json:"browserKey"`
+	Environment           string                           `json:"environment"`
+	Capabilities          []string                         `json:"capabilities"`
+	IdentityMode          AppDiscoveryDocumentIdentityMode `json:"identityMode"`
+	AllowedOrigins        []string                         `json:"allowedOrigins"`
+	AppServerURL          string                           `json:"appServerUrl,omitempty"`
+	NativeSignIn          *AppDiscoveryNativeSignIn        `json:"nativeSignIn,omitempty"`
+	PageViewSchemaVersion string                           `json:"pageViewSchemaVersion,omitempty"`
+	SignIn                *AppDiscoverySignIn              `json:"signIn,omitempty"`
+}
+
+type AppDiscoveryDocumentIdentityMode string
+
+const (
+	AppDiscoveryDocumentIdentityModeCookieless AppDiscoveryDocumentIdentityMode = "cookieless"
+	AppDiscoveryDocumentIdentityModeExtended   AppDiscoveryDocumentIdentityMode = "extended"
+)
+
+type AppDiscoveryNativeSignIn struct {
+	Issuer                string   `json:"issuer"`
+	AuthorizationEndpoint string   `json:"authorizationEndpoint"`
+	TokenEndpoint         string   `json:"tokenEndpoint"`
+	EndSessionEndpoint    string   `json:"endSessionEndpoint"`
+	DeviceEndpoint        string   `json:"deviceEndpoint"`
+	ClientID              string   `json:"clientId"`
+	Audience              string   `json:"audience"`
+	RedirectURIs          []string `json:"redirectUris"`
+	CustomScheme          string   `json:"customScheme,omitempty"`
+}
+
+type AppDiscoverySignIn struct {
+	Issuer                string `json:"issuer"`
+	AuthorizationEndpoint string `json:"authorizationEndpoint"`
+	TokenEndpoint         string `json:"tokenEndpoint"`
+	EndSessionEndpoint    string `json:"endSessionEndpoint"`
+	ClientID              string `json:"clientId"`
+	Audience              string `json:"audience"`
+	RedirectURI           string `json:"redirectUri"`
+	PostLogoutRedirectURI string `json:"postLogoutRedirectUri"`
+}
+
 type DomainHoldingState string
 
 const (

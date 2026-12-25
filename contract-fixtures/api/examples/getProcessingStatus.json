@@ -1,11 +1,11 @@
 {
   "maximal": {
-    "appSlug": "example",
+    "environmentId": "example",
     "status": "example",
     "workerCount": 1
   },
   "minimal": {
-    "appSlug": "example",
+    "environmentId": "example",
     "status": "example",
     "workerCount": 1
   }
