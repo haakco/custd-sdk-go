@@ -288,6 +288,752 @@
         }
       }
     },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/exports/csv": {
+      "post": {
+        "operationId": "exportProcessingCSV",
+        "summary": "Export rows as RFC-4180 CSV with optional formula neutralization",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "contentEncoding": "base64",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Content-Type": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports": {
+      "post": {
+        "operationId": "createProcessingCSVImport",
+        "summary": "Upload and preview a validated CSV import batch",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCSVImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetail"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}": {
+      "get": {
+        "operationId": "getProcessingCSVImport",
+        "summary": "Get CSV import summary and paginated rows",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "CSV import batch UUID.",
+            "in": "path",
+            "name": "importId",
+            "required": true,
+            "schema": {
+              "description": "CSV import batch UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum rows returned.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum rows returned.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Row pagination offset.",
+            "explode": false,
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "description": "Row pagination offset.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return only rows with validation errors.",
+            "explode": false,
+            "in": "query",
+            "name": "onlyErrors",
+            "schema": {
+              "description": "Return only rows with validation errors.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/commit": {
+      "post": {
+        "operationId": "commitProcessingCSVImport",
+        "summary": "Commit a validated CSV import batch",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "CSV import batch UUID.",
+            "in": "path",
+            "name": "importId",
+            "required": true,
+            "schema": {
+              "description": "CSV import batch UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitCSVImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/mapping": {
+      "put": {
+        "operationId": "updateProcessingCSVImportMapping",
+        "summary": "Update CSV column mapping and re-validate all rows",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "CSV import batch UUID.",
+            "in": "path",
+            "name": "importId",
+            "required": true,
+            "schema": {
+              "description": "CSV import batch UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCSVMappingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/rows": {
+      "patch": {
+        "operationId": "patchProcessingCSVImportRows",
+        "summary": "Repair bad CSV import rows and re-validate",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "CSV import batch UUID.",
+            "in": "path",
+            "name": "importId",
+            "required": true,
+            "schema": {
+              "description": "CSV import batch UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchCSVRowsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/undo": {
+      "post": {
+        "operationId": "undoProcessingCSVImport",
+        "summary": "Undo a committed CSV import batch",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "CSV import batch UUID.",
+            "in": "path",
+            "name": "importId",
+            "required": true,
+            "schema": {
+              "description": "CSV import batch UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents": {
+      "put": {
+        "operationId": "indexProcessingSearchDocuments",
+        "summary": "Batch index permission-scoped search documents",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndexSearchDocumentsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndexSearchDocumentsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents/{docId}": {
+      "delete": {
+        "operationId": "deleteProcessingSearchDocument",
+        "summary": "Delete one indexed search document",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Indexed document identifier.",
+            "in": "path",
+            "name": "docId",
+            "required": true,
+            "schema": {
+              "description": "Indexed document identifier.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/query": {
+      "post": {
+        "operationId": "queryProcessingSearch",
+        "summary": "Execute a permission-scoped typo-tolerant search query",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owning organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Owning organisation UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/pdf/render": {
+      "post": {
+        "operationId": "renderProcessingPDF",
+        "summary": "Render a versioned HTML template to PDF via Gotenberg",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderPDFRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderPDFResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/processing/environments/{environmentId}/pdf/templates": {
+      "get": {
+        "operationId": "listProcessingPDFTemplates",
+        "summary": "List published HTML PDF templates",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional template key filter.",
+            "explode": false,
+            "in": "query",
+            "name": "templateKey",
+            "schema": {
+              "description": "Optional template key filter.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPDFTemplatesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishProcessingPDFTemplate",
+        "summary": "Publish an immutable versioned HTML PDF template",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPDFTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRecord"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
     "/api/v1/processing/environments/{environmentId}/status": {
       "get": {
         "operationId": "getProcessingStatus",
@@ -465,6 +1211,138 @@
         ],
         "type": "object"
       },
+      "ArtifactRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "byteSize": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "currentVersionId": {
+            "type": "string"
+          },
+          "detectedContentType": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "originalFilename": {
+            "type": "string"
+          },
+          "sha256Hex": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "currentVersionId",
+          "originalFilename",
+          "detectedContentType",
+          "byteSize",
+          "sha256Hex"
+        ],
+        "type": "object"
+      },
+      "CellError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "CommitCSVImportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "skipInvalid": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "CommitResult": {
+        "additionalProperties": false,
+        "properties": {
+          "batchId": {
+            "type": "string"
+          },
+          "committedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "committedRows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "importId": {
+            "type": "string"
+          },
+          "skippedRows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "importId",
+          "batchId",
+          "status",
+          "committedRows",
+          "skippedRows",
+          "committedAt"
+        ],
+        "type": "object"
+      },
+      "CreateCSVImportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "csvContent": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "previewLimit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "schema": {
+            "items": {
+              "$ref": "#/components/schemas/FieldRule"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "filename",
+          "csvContent"
+        ],
+        "type": "object"
+      },
       "CreateJobRequest": {
         "additionalProperties": false,
         "properties": {
@@ -498,6 +1376,45 @@
         ],
         "type": "object"
       },
+      "Document": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "docId": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "metadata": {},
+          "requiredPermissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "docId",
+          "entityType",
+          "title",
+          "body",
+          "requiredPermissions"
+        ],
+        "type": "object"
+      },
       "DocumentCategory": {
         "additionalProperties": false,
         "properties": {
@@ -514,6 +1431,297 @@
         "required": [
           "slug",
           "label"
+        ],
+        "type": "object"
+      },
+      "ExportInput": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "filename": {
+            "type": "string"
+          },
+          "neutralizeFormulas": {
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": {},
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "neutralizeFormulas"
+        ],
+        "type": "object"
+      },
+      "FieldRule": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Hit": {
+        "additionalProperties": false,
+        "properties": {
+          "docId": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "metadata": {},
+          "score": {
+            "format": "double",
+            "type": "number"
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "docId",
+          "entityType",
+          "title",
+          "snippet",
+          "score",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ImportDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "committedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "errorRows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "importId": {
+            "type": "string"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowRecord"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "schema": {
+            "items": {
+              "$ref": "#/components/schemas/FieldRule"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalRows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "undoneAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "validRows": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "importId",
+          "filename",
+          "status",
+          "headers",
+          "mapping",
+          "schema",
+          "totalRows",
+          "validRows",
+          "errorRows",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ImportSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "committedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "errorRows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "importId": {
+            "type": "string"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "schema": {
+            "items": {
+              "$ref": "#/components/schemas/FieldRule"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalRows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "undoneAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "validRows": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "importId",
+          "filename",
+          "status",
+          "headers",
+          "mapping",
+          "schema",
+          "totalRows",
+          "validRows",
+          "errorRows",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "IndexSearchDocumentsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "documents"
+        ],
+        "type": "object"
+      },
+      "IndexSearchDocumentsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "indexed": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "indexed"
         ],
         "type": "object"
       },
@@ -723,6 +1931,24 @@
         ],
         "type": "object"
       },
+      "ListPDFTemplatesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateRecord"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "templates"
+        ],
+        "type": "object"
+      },
       "MergeCandidatesRequest": {
         "additionalProperties": false,
         "properties": {
@@ -757,6 +1983,235 @@
         ],
         "type": "object"
       },
+      "PatchCSVRowsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowPatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "type": "object"
+      },
+      "PublishPDFTemplateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "htmlTemplate": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templateKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateKey",
+          "name",
+          "htmlTemplate"
+        ],
+        "type": "object"
+      },
+      "QueryResult": {
+        "additionalProperties": false,
+        "properties": {
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/Hit"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hits",
+          "total"
+        ],
+        "type": "object"
+      },
+      "RenderPDFRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "responseFormat": {
+            "type": "string"
+          },
+          "storeInFiles": {
+            "type": "boolean"
+          },
+          "templateKey": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "templateKey"
+        ],
+        "type": "object"
+      },
+      "RenderPDFResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "byteSize": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "file": {
+            "$ref": "#/components/schemas/ArtifactRecord"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "pdfBase64": {
+            "type": "string"
+          },
+          "templateKey": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "templateKey",
+          "version",
+          "filename",
+          "contentType",
+          "byteSize"
+        ],
+        "type": "object"
+      },
+      "RowPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "rowNumber": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "rowNumber",
+          "values"
+        ],
+        "type": "object"
+      },
+      "RowRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/CellError"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "mapped": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "raw": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "rowNumber": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rowNumber",
+          "raw",
+          "mapped",
+          "errors",
+          "valid"
+        ],
+        "type": "object"
+      },
+      "SearchQueryRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "callerPermissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "entityTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "limit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "offset": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
       "StatusResponse": {
         "additionalProperties": false,
         "properties": {
@@ -775,6 +2230,62 @@
           "status",
           "environmentId",
           "workerCount"
+        ],
+        "type": "object"
+      },
+      "TemplateRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "htmlTemplate": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templateKey": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "templateKey",
+          "version",
+          "name",
+          "htmlTemplate",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "UndoResult": {
+        "additionalProperties": false,
+        "properties": {
+          "importId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "undoneAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "undoneRows": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "importId",
+          "status",
+          "undoneRows",
+          "undoneAt"
         ],
         "type": "object"
       },
@@ -808,6 +2319,30 @@
           "visionOptedIn",
           "monthlyCapMicrosUsd",
           "categories"
+        ],
+        "type": "object"
+      },
+      "UpdateCSVMappingRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "schema": {
+            "items": {
+              "$ref": "#/components/schemas/FieldRule"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "mapping"
         ],
         "type": "object"
       }

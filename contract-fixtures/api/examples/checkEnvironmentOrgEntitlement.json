@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "allowed": true,
+    "cacheTtlSeconds": 1,
+    "limit": 1,
+    "planKey": "example",
+    "reason": "example",
+    "remaining": 1,
+    "status": "example"
+  },
+  "minimal": {
+    "allowed": true,
+    "cacheTtlSeconds": 1,
+    "planKey": "example",
+    "reason": "example",
+    "status": "example"
+  }
+}

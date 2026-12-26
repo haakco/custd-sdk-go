@@ -1,0 +1,46 @@
+{
+  "maximal": {
+    "plan": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "currency": "example",
+      "environmentId": "example",
+      "failedPaymentAction": "example",
+      "features": [
+        "example"
+      ],
+      "gracePeriodDays": 1,
+      "id": "example",
+      "limits": {
+        "key": 1
+      },
+      "monthlyPriceCents": 1,
+      "name": "example",
+      "planKey": "example",
+      "trialDays": 1,
+      "updatedAt": "2026-11-20T06:00:00Z"
+    },
+    "subscription": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "currentPeriodEnd": "2026-11-20T06:00:00Z",
+      "environmentId": "example",
+      "graceEndsAt": "2026-11-20T06:00:00Z",
+      "id": "example",
+      "organisationId": "example",
+      "planKey": "example",
+      "status": "example",
+      "trialEndsAt": "2026-11-20T06:00:00Z",
+      "updatedAt": "2026-11-20T06:00:00Z"
+    }
+  },
+  "minimal": {
+    "subscription": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "environmentId": "example",
+      "id": "example",
+      "organisationId": "example",
+      "planKey": "example",
+      "status": "example",
+      "updatedAt": "2026-11-20T06:00:00Z"
+    }
+  }
+}

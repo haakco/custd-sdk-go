@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "flags": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "defaultEnabled": true,
+        "description": "example",
+        "environmentId": "example",
+        "flagKey": "example",
+        "id": "example",
+        "orgOverrides": {
+          "key": true
+        },
+        "rolloutPercent": 1,
+        "updatedAt": "2026-11-20T06:00:00Z"
+      }
+    ]
+  },
+  "minimal": {
+    "environmentId": "example",
+    "flags": []
+  }
+}

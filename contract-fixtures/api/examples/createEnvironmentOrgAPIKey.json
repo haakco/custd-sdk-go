@@ -1,0 +1,33 @@
+{
+  "maximal": {
+    "key": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "createdBy": "example",
+      "environmentId": "example",
+      "expiresAt": "2026-11-20T06:00:00Z",
+      "id": "example",
+      "keyPrefix": "example",
+      "lastUsedAt": "2026-11-20T06:00:00Z",
+      "name": "example",
+      "organisationId": "example",
+      "revokedAt": "2026-11-20T06:00:00Z",
+      "scopes": [
+        "example"
+      ]
+    },
+    "rawKey": "example"
+  },
+  "minimal": {
+    "key": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "createdBy": "example",
+      "environmentId": "example",
+      "id": "example",
+      "keyPrefix": "example",
+      "name": "example",
+      "organisationId": "example",
+      "scopes": []
+    },
+    "rawKey": "example"
+  }
+}

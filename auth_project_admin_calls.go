@@ -441,6 +441,354 @@ func (c *AuthProjectAdminClient) DeleteEnvironmentDevSession(
 	})
 }
 
+// VerifyEnvironmentAPIKey sends POST /api/v1/admin/environments/{environmentId}/api-keys/verify: verify a
+// customer API key against an environment.
+func (c *AuthProjectAdminClient) VerifyEnvironmentAPIKey(
+	ctx context.Context,
+	environmentID string,
+	req VerifyKeyRequest,
+	options AuthProjectRequestOptions,
+) (*VerifyKeyResponse, error) {
+	return callFor[VerifyKeyResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/environments/{environmentId}/api-keys/verify",
+		values:  []string{environmentID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// ListEnvironmentFeatureFlags sends GET /api/v1/admin/environments/{environmentId}/feature-flags: list
+// feature flags for an environment.
+func (c *AuthProjectAdminClient) ListEnvironmentFeatureFlags(ctx context.Context, environmentID string, options AuthProjectRequestOptions) (*FeatureFlagListResponse, error) {
+	return callFor[FeatureFlagListResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/environments/{environmentId}/feature-flags",
+		values:  []string{environmentID},
+		headers: options.headers(),
+	})
+}
+
+// UpsertEnvironmentFeatureFlag sends PUT /api/v1/admin/environments/{environmentId}/feature-flags/{flagKey}:
+// create or update a feature flag.
+func (c *AuthProjectAdminClient) UpsertEnvironmentFeatureFlag(
+	ctx context.Context,
+	environmentID string,
+	flagKey string,
+	req UpsertFeatureFlagRequest,
+	options AuthProjectRequestOptions,
+) (*FeatureFlag, error) {
+	return callFor[FeatureFlag](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/admin/environments/{environmentId}/feature-flags/{flagKey}",
+		values:  []string{environmentID, flagKey},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// DeleteEnvironmentFeatureFlag sends DELETE /api/v1/admin/environments/{environmentId}/feature-
+// flags/{flagKey}: delete a feature flag.
+func (c *AuthProjectAdminClient) DeleteEnvironmentFeatureFlag(
+	ctx context.Context,
+	environmentID string,
+	flagKey string,
+	options AuthProjectRequestOptions,
+) error {
+	return callNothing(ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/feature-flags/{flagKey}",
+		values:  []string{environmentID, flagKey},
+		headers: options.headers(),
+	})
+}
+
+// ListEnvironmentPlans sends GET /api/v1/admin/environments/{environmentId}/plans: list application plans for
+// an environment.
+func (c *AuthProjectAdminClient) ListEnvironmentPlans(ctx context.Context, environmentID string, options AuthProjectRequestOptions) (*AppPlanListResponse, error) {
+	return callFor[AppPlanListResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/environments/{environmentId}/plans",
+		values:  []string{environmentID},
+		headers: options.headers(),
+	})
+}
+
+// UpsertEnvironmentPlan sends PUT /api/v1/admin/environments/{environmentId}/plans/{planKey}: create or
+// update an application plan.
+func (c *AuthProjectAdminClient) UpsertEnvironmentPlan(
+	ctx context.Context,
+	environmentID string,
+	planKey string,
+	req UpsertPlanRequest,
+	options AuthProjectRequestOptions,
+) (*AppPlan, error) {
+	return callFor[AppPlan](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/admin/environments/{environmentId}/plans/{planKey}",
+		values:  []string{environmentID, planKey},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// DeleteEnvironmentPlan sends DELETE /api/v1/admin/environments/{environmentId}/plans/{planKey}: delete an
+// application plan.
+func (c *AuthProjectAdminClient) DeleteEnvironmentPlan(
+	ctx context.Context,
+	environmentID string,
+	planKey string,
+	options AuthProjectRequestOptions,
+) error {
+	return callNothing(ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/plans/{planKey}",
+		values:  []string{environmentID, planKey},
+		headers: options.headers(),
+	})
+}
+
+// CreateEnvironmentOrgAPIKey sends POST
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys: create a customer API
+// key for an organisation.
+func (c *AuthProjectAdminClient) CreateEnvironmentOrgAPIKey(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	req CreateKeyRequest,
+	options AuthProjectRequestOptions,
+) (*CreatedKeyResponse, error) {
+	return callFor[CreatedKeyResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// ListEnvironmentOrgAPIKeys sends GET
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys: list customer API keys
+// for an organisation.
+func (c *AuthProjectAdminClient) ListEnvironmentOrgAPIKeys(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	options AuthProjectRequestOptions,
+) (*KeyListResponse, error) {
+	return callFor[KeyListResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+	})
+}
+
+// RevokeEnvironmentOrgAPIKey sends DELETE
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys/{keyId}: revoke a
+// customer API key immediately.
+func (c *AuthProjectAdminClient) RevokeEnvironmentOrgAPIKey(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	keyID string,
+	options AuthProjectRequestOptions,
+) error {
+	return callNothing(ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys/{keyId}",
+		values:  []string{environmentID, organisationID, keyID},
+		headers: options.headers(),
+	})
+}
+
+// ListEnvironmentOrgAuditEvents sends GET
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/audit-events: list organisation-
+// scoped application audit events.
+func (c *AuthProjectAdminClient) ListEnvironmentOrgAuditEvents(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	actorSubject string,
+	action string,
+	resourceType string,
+	limit int64,
+	options AuthProjectRequestOptions,
+) (*OrgAuditListResponse, error) {
+	return callFor[OrgAuditListResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/audit-events",
+		values: []string{environmentID, organisationID},
+		query: url.Values{
+			"actorSubject": queryText(actorSubject),
+			"action":       queryText(action),
+			"resourceType": queryText(resourceType),
+			"limit":        queryInteger(limit),
+		},
+		headers: options.headers(),
+	})
+}
+
+// CheckEnvironmentOrgEntitlement sends POST
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/entitlements/check: check an
+// organisation's feature and limit entitlements.
+func (c *AuthProjectAdminClient) CheckEnvironmentOrgEntitlement(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	req EntitlementCheckRequest,
+	options AuthProjectRequestOptions,
+) (*EntitlementCheckResponse, error) {
+	return callFor[EntitlementCheckResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/entitlements/check",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// ListEnvironmentOrgFeatureFlags sends GET
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/feature-flags: evaluate all
+// feature flags for an organisation.
+func (c *AuthProjectAdminClient) ListEnvironmentOrgFeatureFlags(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	options AuthProjectRequestOptions,
+) (*OrgFeatureFlagsResponse, error) {
+	return callFor[OrgFeatureFlagsResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/feature-flags",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+	})
+}
+
+// CreateEnvironmentOrgInvitation sends POST
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations: invite a member to
+// an organisation.
+func (c *AuthProjectAdminClient) CreateEnvironmentOrgInvitation(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	req OrgInvitationCreateRequest,
+	options AuthProjectRequestOptions,
+) (*OrgInvitationCreated, error) {
+	return callFor[OrgInvitationCreated](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// RevokeEnvironmentOrgInvitation sends DELETE
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}:
+// revoke an open organisation invitation.
+func (c *AuthProjectAdminClient) RevokeEnvironmentOrgInvitation(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	invitationID string,
+	options AuthProjectRequestOptions,
+) error {
+	return callNothing(ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}",
+		values:  []string{environmentID, organisationID, invitationID},
+		headers: options.headers(),
+	})
+}
+
+// ListEnvironmentOrgMembers sends GET
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members: list organisation
+// members and open invitations.
+func (c *AuthProjectAdminClient) ListEnvironmentOrgMembers(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	options AuthProjectRequestOptions,
+) (*OrgMemberListResponse, error) {
+	return callFor[OrgMemberListResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+	})
+}
+
+// RemoveEnvironmentOrgMember sends DELETE
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}: remove a
+// member from an organisation.
+func (c *AuthProjectAdminClient) RemoveEnvironmentOrgMember(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	membershipID string,
+	options AuthProjectRequestOptions,
+) error {
+	return callNothing(ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}",
+		values:  []string{environmentID, organisationID, membershipID},
+		headers: options.headers(),
+	})
+}
+
+// UpdateEnvironmentOrgMemberRoles sends PUT
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}/roles:
+// update a member's roles in an organisation.
+func (c *AuthProjectAdminClient) UpdateEnvironmentOrgMemberRoles(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	membershipID string,
+	req OrgMemberRolesUpdateRequest,
+	options AuthProjectRequestOptions,
+) (*OrgMemberRolesResponse, error) {
+	return callFor[OrgMemberRolesResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}/roles",
+		values:  []string{environmentID, organisationID, membershipID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// GetEnvironmentOrgPlan sends GET
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan: get an organisation's plan
+// subscription.
+func (c *AuthProjectAdminClient) GetEnvironmentOrgPlan(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	options AuthProjectRequestOptions,
+) (*OrgPlanView, error) {
+	return callFor[OrgPlanView](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+	})
+}
+
+// UpsertEnvironmentOrgPlan sends PUT
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan: assign or upgrade an
+// organisation's plan subscription.
+func (c *AuthProjectAdminClient) UpsertEnvironmentOrgPlan(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	req UpsertOrgPlanRequest,
+	options AuthProjectRequestOptions,
+) (*OrgPlanView, error) {
+	return callFor[OrgPlanView](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// ListEnvironmentPrincipalOrganisations sends GET
+// /api/v1/admin/environments/{environmentId}/principals/{subject}/organisations: list organisations a
+// principal belongs to.
+func (c *AuthProjectAdminClient) ListEnvironmentPrincipalOrganisations(
+	ctx context.Context,
+	environmentID string,
+	subject string,
+	options AuthProjectRequestOptions,
+) (*PrincipalOrganisationsResponse, error) {
+	return callFor[PrincipalOrganisationsResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/environments/{environmentId}/principals/{subject}/organisations",
+		values:  []string{environmentID, subject},
+		headers: options.headers(),
+	})
+}
+
 // CreateProject sends POST /api/v1/admin/auth-projects: create an owned project and first environment.
 func (c *AuthProjectAdminClient) CreateProject(ctx context.Context, req AuthProjectCreateRequest, options AuthProjectRequestOptions) (*AuthProjectCreation, error) {
 	return callFor[AuthProjectCreation](ctx, c.admin.client, apiCall{
@@ -1674,6 +2022,226 @@ func (c *AuthProjectAdminClient) GetAppProcessingJob(ctx context.Context, enviro
 		query: url.Values{
 			"organisationId": queryText(organisationID),
 		},
+	})
+}
+
+// CreateProcessingCSVImport sends POST
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports: upload and preview
+// a validated CSV import batch.
+func (c *AuthProjectAdminClient) CreateProcessingCSVImport(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	req CreateCSVImportRequest,
+	options AuthProjectRequestOptions,
+) (*ImportDetail, error) {
+	return callFor[ImportDetail](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// GetProcessingCSVImport sends GET
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}: get CSV
+// import summary and paginated rows.
+func (c *AuthProjectAdminClient) GetProcessingCSVImport(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	importID string,
+	limit int64,
+	offset int64,
+	onlyErrors bool,
+	options AuthProjectRequestOptions,
+) (*ImportDetail, error) {
+	return callFor[ImportDetail](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}",
+		values: []string{environmentID, organisationID, importID},
+		query: url.Values{
+			"limit":      queryInteger(limit),
+			"offset":     queryInteger(offset),
+			"onlyErrors": queryFlag(onlyErrors),
+		},
+		headers: options.headers(),
+	})
+}
+
+// CommitProcessingCSVImport sends POST
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/commit:
+// commit a validated CSV import batch.
+func (c *AuthProjectAdminClient) CommitProcessingCSVImport(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	importID string,
+	req CommitCSVImportRequest,
+	options AuthProjectRequestOptions,
+) (*CommitResult, error) {
+	return callFor[CommitResult](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/commit",
+		values:  []string{environmentID, organisationID, importID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// UpdateProcessingCSVImportMapping sends PUT
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/mapping:
+// update CSV column mapping and re-validate all rows.
+func (c *AuthProjectAdminClient) UpdateProcessingCSVImportMapping(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	importID string,
+	req UpdateCSVMappingRequest,
+	options AuthProjectRequestOptions,
+) (*ImportSummary, error) {
+	return callFor[ImportSummary](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/mapping",
+		values:  []string{environmentID, organisationID, importID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// PatchProcessingCSVImportRows sends PATCH
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/rows:
+// repair bad CSV import rows and re-validate.
+func (c *AuthProjectAdminClient) PatchProcessingCSVImportRows(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	importID string,
+	req PatchCSVRowsRequest,
+	options AuthProjectRequestOptions,
+) (*ImportSummary, error) {
+	return callFor[ImportSummary](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPatch, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/rows",
+		values:  []string{environmentID, organisationID, importID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// UndoProcessingCSVImport sends POST
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/undo:
+// undo a committed CSV import batch.
+func (c *AuthProjectAdminClient) UndoProcessingCSVImport(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	importID string,
+	options AuthProjectRequestOptions,
+) (*UndoResult, error) {
+	return callFor[UndoResult](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/undo",
+		values:  []string{environmentID, organisationID, importID},
+		headers: options.headers(),
+	})
+}
+
+// IndexProcessingSearchDocuments sends PUT
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents: batch
+// index permission-scoped search documents.
+func (c *AuthProjectAdminClient) IndexProcessingSearchDocuments(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	req IndexSearchDocumentsRequest,
+	options AuthProjectRequestOptions,
+) (*IndexSearchDocumentsResponse, error) {
+	return callFor[IndexSearchDocumentsResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// DeleteProcessingSearchDocument sends DELETE
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents/{docId}:
+// delete one indexed search document.
+func (c *AuthProjectAdminClient) DeleteProcessingSearchDocument(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	docID string,
+	options AuthProjectRequestOptions,
+) error {
+	return callNothing(ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents/{docId}",
+		values:  []string{environmentID, organisationID, docID},
+		headers: options.headers(),
+	})
+}
+
+// QueryProcessingSearch sends POST
+// /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/query: execute a
+// permission-scoped typo-tolerant search query.
+func (c *AuthProjectAdminClient) QueryProcessingSearch(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	req SearchQueryRequest,
+	options AuthProjectRequestOptions,
+) (*QueryResult, error) {
+	return callFor[QueryResult](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/query",
+		values:  []string{environmentID, organisationID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// RenderProcessingPdf sends POST /api/v1/processing/environments/{environmentId}/pdf/render: render a
+// versioned HTML template to PDF via Gotenberg.
+func (c *AuthProjectAdminClient) RenderProcessingPdf(
+	ctx context.Context,
+	environmentID string,
+	req RenderPDFRequest,
+	options AuthProjectRequestOptions,
+) (*RenderPDFResponse, error) {
+	return callFor[RenderPDFResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/processing/environments/{environmentId}/pdf/render",
+		values:  []string{environmentID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// PublishProcessingPdfTemplate sends POST /api/v1/processing/environments/{environmentId}/pdf/templates:
+// publish an immutable versioned HTML PDF template.
+func (c *AuthProjectAdminClient) PublishProcessingPdfTemplate(
+	ctx context.Context,
+	environmentID string,
+	req PublishPDFTemplateRequest,
+	options AuthProjectRequestOptions,
+) (*TemplateRecord, error) {
+	return callFor[TemplateRecord](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/processing/environments/{environmentId}/pdf/templates",
+		values:  []string{environmentID},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// ListProcessingPdfTemplates sends GET /api/v1/processing/environments/{environmentId}/pdf/templates: list
+// published HTML PDF templates.
+func (c *AuthProjectAdminClient) ListProcessingPdfTemplates(
+	ctx context.Context,
+	environmentID string,
+	templateKey string,
+	options AuthProjectRequestOptions,
+) (*ListPDFTemplatesResponse, error) {
+	return callFor[ListPDFTemplatesResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/processing/environments/{environmentId}/pdf/templates",
+		values: []string{environmentID},
+		query: url.Values{
+			"templateKey": queryText(templateKey),
+		},
+		headers: options.headers(),
 	})
 }
 

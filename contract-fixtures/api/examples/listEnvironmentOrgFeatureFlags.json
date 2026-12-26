@@ -1,0 +1,19 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "flags": [
+      {
+        "description": "example",
+        "enabled": true,
+        "flagKey": "example",
+        "source": "example"
+      }
+    ],
+    "organisationId": "example"
+  },
+  "minimal": {
+    "environmentId": "example",
+    "flags": [],
+    "organisationId": "example"
+  }
+}

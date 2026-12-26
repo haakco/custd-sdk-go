@@ -355,6 +355,1027 @@
         }
       }
     },
+    "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}": {
+      "get": {
+        "operationId": "listRecipientInbox",
+        "summary": "List in-app notifications and unread count for a recipient",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Recipient subject identifier.",
+            "in": "path",
+            "name": "recipientSubject",
+            "required": true,
+            "schema": {
+              "description": "Recipient subject identifier.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional organisation UUID filter.",
+            "explode": false,
+            "in": "query",
+            "name": "organisationId",
+            "schema": {
+              "description": "Optional organisation UUID filter.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Return only unread notifications when true.",
+            "explode": false,
+            "in": "query",
+            "name": "unreadOnly",
+            "schema": {
+              "description": "Return only unread notifications when true.",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Maximum inbox items to return (1-200, default 50).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum inbox items to return (1-200, default 50).",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/read-all": {
+      "post": {
+        "operationId": "markAllInboxNotificationsRead",
+        "summary": "Mark all unread in-app notifications as read for a recipient",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Recipient subject identifier.",
+            "in": "path",
+            "name": "recipientSubject",
+            "required": true,
+            "schema": {
+              "description": "Recipient subject identifier.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional organisation UUID filter.",
+            "explode": false,
+            "in": "query",
+            "name": "organisationId",
+            "schema": {
+              "description": "Optional organisation UUID filter.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkAllReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkAllReadResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/{notificationId}/read": {
+      "post": {
+        "operationId": "markInboxNotificationRead",
+        "summary": "Mark one in-app notification as read",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Recipient subject identifier.",
+            "in": "path",
+            "name": "recipientSubject",
+            "required": true,
+            "schema": {
+              "description": "Recipient subject identifier.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "In-app notification UUID.",
+            "in": "path",
+            "name": "notificationId",
+            "required": true,
+            "schema": {
+              "description": "In-app notification UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkReadResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/jobs": {
+      "get": {
+        "operationId": "listDurableJobs",
+        "summary": "List durable jobs for an environment",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional status filter.",
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "description": "Optional status filter.",
+              "enum": [
+                "queued",
+                "running",
+                "completed",
+                "needs_attention",
+                "cancelled"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional organisation UUID filter.",
+            "explode": false,
+            "in": "query",
+            "name": "organisationId",
+            "schema": {
+              "description": "Optional organisation UUID filter.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional jobKey filter.",
+            "explode": false,
+            "in": "query",
+            "name": "jobKey",
+            "schema": {
+              "description": "Optional jobKey filter.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum jobs to return (1-200, default 50).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum jobs to return (1-200, default 50).",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListJobsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "enqueueDurableJob",
+        "summary": "Enqueue an immediate or delayed durable single-step job",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnqueueJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DurableJob"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/jobs/{jobId}": {
+      "get": {
+        "operationId": "getDurableJob",
+        "summary": "Get a durable job by ID",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Durable job UUID.",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "description": "Durable job UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DurableJob"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/jobs/{jobId}/cancel": {
+      "post": {
+        "operationId": "cancelDurableJob",
+        "summary": "Cancel a queued or needs_attention durable job",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Durable job UUID.",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "description": "Durable job UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DurableJob"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/jobs/{jobId}/retry": {
+      "post": {
+        "operationId": "retryDurableJob",
+        "summary": "Reset a needs_attention durable job back to queued immediately",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Durable job UUID.",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "description": "Durable job UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DurableJob"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/notify": {
+      "post": {
+        "operationId": "notifyRecipient",
+        "summary": "Route a notification to a person honouring preferences, quiet hours, and fallback",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotifyResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks": {
+      "get": {
+        "operationId": "listCustomerWebhooks",
+        "summary": "List customer webhooks for an organisation",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListWebhooksResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCustomerWebhook",
+        "summary": "Create an organisation customer webhook and return its signing secret once",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWebhookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateWebhookResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/deliveries/{deliveryId}/replay": {
+      "post": {
+        "operationId": "replayCustomerWebhookDelivery",
+        "summary": "Re-queue a customer webhook delivery immediately",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer webhook delivery UUID.",
+            "in": "path",
+            "name": "deliveryId",
+            "required": true,
+            "schema": {
+              "description": "Customer webhook delivery UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDelivery"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/emit": {
+      "post": {
+        "operationId": "emitCustomerWebhookEvent",
+        "summary": "Emit a signed event to matching enabled organisation customer webhooks",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmitWebhookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmitWebhookResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}": {
+      "delete": {
+        "operationId": "deleteCustomerWebhook",
+        "summary": "Delete an organisation customer webhook",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer webhook UUID.",
+            "in": "path",
+            "name": "webhookId",
+            "required": true,
+            "schema": {
+              "description": "Customer webhook UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateCustomerWebhook",
+        "summary": "Update a customer webhook or rotate its signing secret",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer webhook UUID.",
+            "in": "path",
+            "name": "webhookId",
+            "required": true,
+            "schema": {
+              "description": "Customer webhook UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWebhookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateWebhookResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}/deliveries": {
+      "get": {
+        "operationId": "listCustomerWebhookDeliveries",
+        "summary": "List durable deliveries for one customer webhook",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer webhook UUID.",
+            "in": "path",
+            "name": "webhookId",
+            "required": true,
+            "schema": {
+              "description": "Customer webhook UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum deliveries to return (1-200, default 50).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum deliveries to return (1-200, default 50).",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDeliveriesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/preferences/{recipientSubject}": {
+      "get": {
+        "operationId": "getNotificationPreferences",
+        "summary": "Get a recipient's notification preferences and quiet hours",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Recipient subject identifier.",
+            "in": "path",
+            "name": "recipientSubject",
+            "required": true,
+            "schema": {
+              "description": "Recipient subject identifier.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferences"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateNotificationPreferences",
+        "summary": "Update a recipient's notification preferences and quiet hours",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Recipient subject identifier.",
+            "in": "path",
+            "name": "recipientSubject",
+            "required": true,
+            "schema": {
+              "description": "Recipient subject identifier.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferences"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/v1/notifications/environments/{environmentId}/preview": {
       "post": {
         "operationId": "previewEnvironmentNotificationTemplate",
@@ -1307,6 +2328,125 @@
         ],
         "type": "object"
       },
+      "CreateWebhookRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "events"
+        ],
+        "type": "object"
+      },
+      "CreateWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "signingSecret": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signingSecret",
+          "id",
+          "environmentId",
+          "organisationId",
+          "url",
+          "events",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "CustomerWebhook": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "organisationId",
+          "url",
+          "events",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "DeliveryAttempt": {
         "additionalProperties": false,
         "properties": {
@@ -1338,6 +2478,237 @@
           "outcome",
           "durationMs",
           "attemptedAt"
+        ],
+        "type": "object"
+      },
+      "DurableJob": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "jobKey": {
+            "type": "string"
+          },
+          "lastError": {
+            "type": "string"
+          },
+          "maxAttempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "output": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "payload": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "runAfter": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetUrl": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "createdAt",
+          "updatedAt",
+          "jobKey",
+          "targetUrl",
+          "status",
+          "attempts",
+          "maxAttempts",
+          "runAfter"
+        ],
+        "type": "object"
+      },
+      "EmitWebhookRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": {},
+            "type": "object"
+          }
+        },
+        "required": [
+          "eventType",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "EmitWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookDelivery"
+            },
+            "type": "array"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "matchedCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "eventId",
+          "matchedCount",
+          "deliveries"
+        ],
+        "type": "object"
+      },
+      "EnqueueJobRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "jobKey": {
+            "type": "string"
+          },
+          "maxAttempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "runAfter": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "targetUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobKey",
+          "targetUrl"
+        ],
+        "type": "object"
+      },
+      "InAppNotification": {
+        "additionalProperties": false,
+        "properties": {
+          "actionUrl": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "eventKey": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recipientSubject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "recipientSubject",
+          "eventKey",
+          "title",
+          "body",
+          "urgent",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "InboxResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InAppNotification"
+            },
+            "type": "array"
+          },
+          "unreadCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "unreadCount"
         ],
         "type": "object"
       },
@@ -1377,6 +2748,255 @@
         ],
         "type": "object"
       },
+      "ListDeliveriesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookDelivery"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "deliveries"
+        ],
+        "type": "object"
+      },
+      "ListJobsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/DurableJob"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "jobs"
+        ],
+        "type": "object"
+      },
+      "ListWebhooksResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "webhooks": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerWebhook"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "webhooks"
+        ],
+        "type": "object"
+      },
+      "MarkAllReadRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "organisationId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MarkAllReadResult": {
+        "additionalProperties": false,
+        "properties": {
+          "readAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updatedCount",
+          "readAt"
+        ],
+        "type": "object"
+      },
+      "MarkReadResult": {
+        "additionalProperties": false,
+        "properties": {
+          "notificationId": {
+            "type": "string"
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "notificationId",
+          "readAt"
+        ],
+        "type": "object"
+      },
+      "NotificationPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "channelPrefs": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "quietHoursEnabled": {
+            "type": "boolean"
+          },
+          "quietHoursEnd": {
+            "type": "string"
+          },
+          "quietHoursStart": {
+            "type": "string"
+          },
+          "recipientSubject": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "recipientSubject",
+          "locale",
+          "channelPrefs",
+          "updatedAt",
+          "quietHoursEnabled",
+          "timezone"
+        ],
+        "type": "object"
+      },
+      "NotifyAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "deliveryId": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "NotifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actionUrl": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "eventKey": {
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "preferredChannels": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recipientEmail": {
+            "type": "string"
+          },
+          "recipientPhone": {
+            "type": "string"
+          },
+          "recipientSubject": {
+            "type": "string"
+          },
+          "sourceKey": {
+            "type": "string"
+          },
+          "templateKey": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "urgent": {
+            "type": "boolean"
+          },
+          "variables": {
+            "additionalProperties": {},
+            "type": "object"
+          }
+        },
+        "required": [
+          "sourceKey",
+          "recipientSubject",
+          "eventKey",
+          "title",
+          "body"
+        ],
+        "type": "object"
+      },
+      "NotifyResult": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/NotifyAttempt"
+            },
+            "type": "array"
+          },
+          "chosenChannel": {
+            "type": "string"
+          },
+          "delayedUntil": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "notificationId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "attempts"
+        ],
+        "type": "object"
+      },
       "RenderedAppTemplate": {
         "additionalProperties": false,
         "properties": {
@@ -1396,6 +3016,109 @@
         "required": [
           "channel",
           "text"
+        ],
+        "type": "object"
+      },
+      "UpdatePreferencesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "channelPrefs": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "quietHoursEnabled": {
+            "type": "boolean"
+          },
+          "quietHoursEnd": {
+            "type": "string"
+          },
+          "quietHoursStart": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "quietHoursEnabled",
+          "timezone"
+        ],
+        "type": "object"
+      },
+      "UpdateWebhookRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "rotateSecret": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "signingSecret": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "organisationId",
+          "url",
+          "events",
+          "enabled",
+          "createdAt",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -1432,6 +3155,71 @@
         "required": [
           "providerSlug",
           "secretId"
+        ],
+        "type": "object"
+      },
+      "WebhookDelivery": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deliveredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastError": {
+            "type": "string"
+          },
+          "lastStatusCode": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          },
+          "webhookId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "organisationId",
+          "webhookId",
+          "eventType",
+          "eventId",
+          "status",
+          "attempts",
+          "createdAt"
         ],
         "type": "object"
       }

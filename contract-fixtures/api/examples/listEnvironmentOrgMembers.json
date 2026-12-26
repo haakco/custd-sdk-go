@@ -1,0 +1,39 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "invitations": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "email": "example",
+        "expiresAt": "2026-11-20T06:00:00Z",
+        "invitationId": "example",
+        "role": "example",
+        "roles": [
+          "example"
+        ],
+        "state": "example"
+      }
+    ],
+    "members": [
+      {
+        "joinedAt": "2026-11-20T06:00:00Z",
+        "membershipId": "example",
+        "permissions": [
+          "example"
+        ],
+        "role": "example",
+        "roles": [
+          "example"
+        ],
+        "subject": "example"
+      }
+    ],
+    "organisationId": "example"
+  },
+  "minimal": {
+    "environmentId": "example",
+    "invitations": [],
+    "members": [],
+    "organisationId": "example"
+  }
+}

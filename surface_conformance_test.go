@@ -101,6 +101,7 @@ func allSurfaceRows() []surfaceRow {
 	rows = append(rows, domainReleaseSurfaceRows...)
 	rows = append(rows, ingestSurfaceRows...)
 	rows = append(rows, wave2SurfaceRows...)
+	rows = append(rows, steps2To6SurfaceRows...)
 	return append(rows, argumentSurfaceRows...)
 }
 

@@ -23,6 +23,16 @@ type AppClient struct {
 	Audit         *AppAuditClient
 	Usage         *AppUsageClient
 	Authority     *AppAuthorityClient
+	Teams         *AppTeamsClient
+	APIKeys       *AppAPIKeysClient
+	Entitlements  *AppEntitlementsClient
+	FeatureFlags  *AppFeatureFlagsClient
+	Inbox         *AppInboxClient
+	Webhooks      *AppWebhooksClient
+	Jobs          *AppJobsClient
+	Search        *AppSearchClient
+	Imports       *AppImportsClient
+	PDF           *AppPDFClient
 
 	client *CustdClient
 }
@@ -43,6 +53,16 @@ func newAppClient(c *CustdClient) *AppClient {
 	app.Audit = &AppAuditClient{client: c, environmentID: app.EnvironmentID}
 	app.Usage = &AppUsageClient{client: c, environmentID: app.EnvironmentID}
 	app.Authority = &AppAuthorityClient{client: c, environmentID: app.EnvironmentID}
+	app.Teams = &AppTeamsClient{client: c, environmentID: app.EnvironmentID}
+	app.APIKeys = &AppAPIKeysClient{client: c, environmentID: app.EnvironmentID}
+	app.Entitlements = newAppEntitlementsClient(c, app.EnvironmentID)
+	app.FeatureFlags = &AppFeatureFlagsClient{client: c, environmentID: app.EnvironmentID}
+	app.Inbox = &AppInboxClient{client: c, environmentID: app.EnvironmentID}
+	app.Webhooks = &AppWebhooksClient{client: c, environmentID: app.EnvironmentID}
+	app.Jobs = &AppJobsClient{client: c, environmentID: app.EnvironmentID}
+	app.Search = &AppSearchClient{client: c, environmentID: app.EnvironmentID}
+	app.Imports = &AppImportsClient{client: c, environmentID: app.EnvironmentID}
+	app.PDF = &AppPDFClient{client: c, environmentID: app.EnvironmentID}
 	return app
 }
 
@@ -232,6 +252,19 @@ func (c *AppAuditClient) GetEvent(
 	ctx context.Context, eventID string, query ...AuditListOptions,
 ) (*AuditEvent, error) {
 	return c.client.Admin.Audit.GetEvent(ctx, eventID, query...)
+}
+
+// ListOrgEvents lists organisation-scoped audit events in the configured environment.
+func (c *AppAuditClient) ListOrgEvents(
+	ctx context.Context, organisationID, actorSubject, action, resourceType string, limit int64,
+) (*OrgAuditListResponse, error) {
+	envID, err := requireEnvID(c.environmentID, "org audit events")
+	if err != nil {
+		return nil, err
+	}
+	return c.client.Admin.AuthProjects.ListEnvironmentOrgAuditEvents(
+		ctx, envID, organisationID, actorSubject, action, resourceType, limit, AuthProjectRequestOptions{},
+	)
 }
 
 // AppUsageClient records and reads application usage facts.

@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "organisations": [
+      {
+        "name": "example",
+        "organisationId": "example",
+        "permissions": [
+          "example"
+        ],
+        "role": "example",
+        "roles": [
+          "example"
+        ],
+        "slug": "example"
+      }
+    ],
+    "subject": "example"
+  },
+  "minimal": {
+    "environmentId": "example",
+    "organisations": [],
+    "subject": "example"
+  }
+}

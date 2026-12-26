@@ -1,0 +1,31 @@
+{
+  "maximal": {
+    "deliveries": [
+      {
+        "attempts": 1,
+        "createdAt": "2026-11-20T06:00:00Z",
+        "deliveredAt": "2026-11-20T06:00:00Z",
+        "environmentId": "example",
+        "eventId": "example",
+        "eventType": "example",
+        "id": "example",
+        "lastError": "example",
+        "lastStatusCode": 1,
+        "nextAttemptAt": "2026-11-20T06:00:00Z",
+        "organisationId": "example",
+        "payload": {
+          "key": {}
+        },
+        "status": "example",
+        "webhookId": "example"
+      }
+    ],
+    "eventId": "example",
+    "matchedCount": 1
+  },
+  "minimal": {
+    "deliveries": [],
+    "eventId": "example",
+    "matchedCount": 1
+  }
+}

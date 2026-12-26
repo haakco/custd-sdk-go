@@ -1,0 +1,36 @@
+{
+  "maximal": {
+    "attempts": 1,
+    "completedAt": "2026-11-20T06:00:00Z",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "environmentId": "example",
+    "id": "example",
+    "idempotencyKey": "example",
+    "jobKey": "example",
+    "lastError": "example",
+    "maxAttempts": 1,
+    "organisationId": "example",
+    "output": {
+      "key": {}
+    },
+    "payload": {
+      "key": {}
+    },
+    "runAfter": "2026-11-20T06:00:00Z",
+    "status": "example",
+    "targetUrl": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "attempts": 1,
+    "createdAt": "2026-11-20T06:00:00Z",
+    "environmentId": "example",
+    "id": "example",
+    "jobKey": "example",
+    "maxAttempts": 1,
+    "runAfter": "2026-11-20T06:00:00Z",
+    "status": "example",
+    "targetUrl": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  }
+}

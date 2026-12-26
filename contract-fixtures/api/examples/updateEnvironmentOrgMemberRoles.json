@@ -1,0 +1,20 @@
+{
+  "maximal": {
+    "membershipId": "example",
+    "organisationId": "example",
+    "permissions": [
+      "example"
+    ],
+    "role": "example",
+    "roles": [
+      "example"
+    ]
+  },
+  "minimal": {
+    "membershipId": "example",
+    "organisationId": "example",
+    "permissions": [],
+    "role": "example",
+    "roles": []
+  }
+}

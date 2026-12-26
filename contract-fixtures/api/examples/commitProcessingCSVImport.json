@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "batchId": "example",
+    "committedAt": "2026-11-20T06:00:00Z",
+    "committedRows": 1,
+    "importId": "example",
+    "skippedRows": 1,
+    "status": "example"
+  },
+  "minimal": {
+    "batchId": "example",
+    "committedAt": "2026-11-20T06:00:00Z",
+    "committedRows": 1,
+    "importId": "example",
+    "skippedRows": 1,
+    "status": "example"
+  }
+}

@@ -9107,6 +9107,52 @@
         }
       }
     },
+    "/api/v1/admin/environments/{environmentId}/api-keys/verify": {
+      "post": {
+        "operationId": "verifyEnvironmentAPIKey",
+        "summary": "Verify a customer API key against an environment",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyKeyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/environments/{environmentId}/audit-events": {
       "post": {
         "operationId": "recordEnvironmentAuditEvents",
@@ -9311,6 +9357,990 @@
         }
       }
     },
+    "/api/v1/admin/environments/{environmentId}/feature-flags": {
+      "get": {
+        "operationId": "listEnvironmentFeatureFlags",
+        "summary": "List feature flags for an environment",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureFlagListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/feature-flags/{flagKey}": {
+      "delete": {
+        "operationId": "deleteEnvironmentFeatureFlag",
+        "summary": "Delete a feature flag",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Feature flag key slug within the environment.",
+            "in": "path",
+            "name": "flagKey",
+            "required": true,
+            "schema": {
+              "description": "Feature flag key slug within the environment.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "put": {
+        "operationId": "upsertEnvironmentFeatureFlag",
+        "summary": "Create or update a feature flag",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Feature flag key slug within the environment.",
+            "in": "path",
+            "name": "flagKey",
+            "required": true,
+            "schema": {
+              "description": "Feature flag key slug within the environment.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertFeatureFlagRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureFlag"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys": {
+      "get": {
+        "operationId": "listEnvironmentOrgAPIKeys",
+        "summary": "List customer API keys for an organisation",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createEnvironmentOrgAPIKey",
+        "summary": "Create a customer API key for an organisation",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedKeyResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys/{keyId}": {
+      "delete": {
+        "operationId": "revokeEnvironmentOrgAPIKey",
+        "summary": "Revoke a customer API key immediately",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer API key UUID to revoke.",
+            "in": "path",
+            "name": "keyId",
+            "required": true,
+            "schema": {
+              "description": "Customer API key UUID to revoke.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/audit-events": {
+      "get": {
+        "operationId": "listEnvironmentOrgAuditEvents",
+        "summary": "List organisation-scoped application audit events",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional pseudonymous end-user actor subject filter.",
+            "explode": false,
+            "in": "query",
+            "name": "actorSubject",
+            "schema": {
+              "description": "Optional pseudonymous end-user actor subject filter.",
+              "maxLength": 128,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional app action filter.",
+            "explode": false,
+            "in": "query",
+            "name": "action",
+            "schema": {
+              "description": "Optional app action filter.",
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional app resourceType filter.",
+            "explode": false,
+            "in": "query",
+            "name": "resourceType",
+            "schema": {
+              "description": "Optional app resourceType filter.",
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum events to return (default 50, max 200).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum events to return (default 50, max 200).",
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgAuditListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/entitlements/check": {
+      "post": {
+        "operationId": "checkEnvironmentOrgEntitlement",
+        "summary": "Check an organisation's feature and limit entitlements",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntitlementCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementCheckResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/feature-flags": {
+      "get": {
+        "operationId": "listEnvironmentOrgFeatureFlags",
+        "summary": "Evaluate all feature flags for an organisation",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgFeatureFlagsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations": {
+      "post": {
+        "operationId": "createEnvironmentOrgInvitation",
+        "summary": "Invite a member to an organisation",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgInvitationCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgInvitationCreated"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}": {
+      "delete": {
+        "operationId": "revokeEnvironmentOrgInvitation",
+        "summary": "Revoke an open organisation invitation",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Invitation UUID to revoke.",
+            "in": "path",
+            "name": "invitationId",
+            "required": true,
+            "schema": {
+              "description": "Invitation UUID to revoke.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members": {
+      "get": {
+        "operationId": "listEnvironmentOrgMembers",
+        "summary": "List organisation members and open invitations",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgMemberListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}": {
+      "delete": {
+        "operationId": "removeEnvironmentOrgMember",
+        "summary": "Remove a member from an organisation",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Membership UUID to remove.",
+            "in": "path",
+            "name": "membershipId",
+            "required": true,
+            "schema": {
+              "description": "Membership UUID to remove.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}/roles": {
+      "put": {
+        "operationId": "updateEnvironmentOrgMemberRoles",
+        "summary": "Update a member's roles in an organisation",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Membership UUID to update.",
+            "in": "path",
+            "name": "membershipId",
+            "required": true,
+            "schema": {
+              "description": "Membership UUID to update.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgMemberRolesUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgMemberRolesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan": {
+      "get": {
+        "operationId": "getEnvironmentOrgPlan",
+        "summary": "Get an organisation's plan subscription",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgPlanView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "upsertEnvironmentOrgPlan",
+        "summary": "Assign or upgrade an organisation's plan subscription",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation UUID within the environment.",
+            "in": "path",
+            "name": "organisationId",
+            "required": true,
+            "schema": {
+              "description": "Organisation UUID within the environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertOrgPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgPlanView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/plans": {
+      "get": {
+        "operationId": "listEnvironmentPlans",
+        "summary": "List application plans for an environment",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppPlanListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/plans/{planKey}": {
+      "delete": {
+        "operationId": "deleteEnvironmentPlan",
+        "summary": "Delete an application plan",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Plan key slug within the environment.",
+            "in": "path",
+            "name": "planKey",
+            "required": true,
+            "schema": {
+              "description": "Plan key slug within the environment.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "put": {
+        "operationId": "upsertEnvironmentPlan",
+        "summary": "Create or update an application plan",
+        "parameters": [
+          {
+            "description": "The project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "The project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Plan key slug within the environment.",
+            "in": "path",
+            "name": "planKey",
+            "required": true,
+            "schema": {
+              "description": "Plan key slug within the environment.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppPlan"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/environments/{environmentId}/principal-authority": {
       "post": {
         "operationId": "checkEnvironmentPrincipalAuthority",
@@ -9349,6 +10379,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AppPrincipalAuthorityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/environments/{environmentId}/principals/{subject}/organisations": {
+      "get": {
+        "operationId": "listEnvironmentPrincipalOrganisations",
+        "summary": "List organisations a principal belongs to",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application principal provider subject or UUID.",
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "description": "Application principal provider subject or UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrincipalOrganisationsResponse"
                 }
               }
             },
@@ -37364,9 +38440,25 @@
         "additionalProperties": false,
         "properties": {
           "action": {
-            "description": "Lowercase dot-separated name, such as message.read. Stored as app.<action>.",
+            "description": "Lowercase dot-separated name. Stored as app.<action>.",
             "maxLength": 64,
             "type": "string"
+          },
+          "actorSubject": {
+            "description": "Optional pseudonymous end-user subject id (no PII).",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "changedFields": {
+            "description": "Optional changed field names only. No values or PII.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "eventId": {
             "description": "The app's id for this event. Same content: duplicate; other content: 409.",
@@ -37376,6 +38468,11 @@
           "occurredAt": {
             "description": "When it happened. At most 31 days old and 5 minutes ahead.",
             "format": "date-time",
+            "type": "string"
+          },
+          "organisationId": {
+            "description": "Optional organisation UUID for org-scoped audit reads.",
+            "format": "uuid",
             "type": "string"
           },
           "outcome": {
@@ -40028,6 +41125,97 @@
           "releaseCount",
           "ownerLinks",
           "shareLinks"
+        ],
+        "type": "object"
+      },
+      "AppPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "failedPaymentAction": {
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "gracePeriodDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "limits": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "monthlyPriceCents": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "planKey": {
+            "type": "string"
+          },
+          "trialDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "planKey",
+          "name",
+          "features",
+          "limits",
+          "createdAt",
+          "updatedAt",
+          "trialDays",
+          "monthlyPriceCents",
+          "currency",
+          "gracePeriodDays",
+          "failedPaymentAction"
+        ],
+        "type": "object"
+      },
+      "AppPlanListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/AppPlan"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "environmentId",
+          "plans"
         ],
         "type": "object"
       },
@@ -46744,6 +47932,42 @@
         ],
         "type": "object"
       },
+      "CreateKeyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "createdBy": {
+            "description": "Optional creator subject or label.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "Optional UTC expiration timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "description": "Human-readable key name.",
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "scopes": {
+            "description": "Optional application scopes granted.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "CreateModelRequest": {
         "additionalProperties": false,
         "properties": {
@@ -46845,6 +48069,22 @@
         },
         "required": [
           "quantities"
+        ],
+        "type": "object"
+      },
+      "CreatedKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/KeySummary"
+          },
+          "rawKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "rawKey"
         ],
         "type": "object"
       },
@@ -49544,13 +50784,13 @@
           "clientId",
           "clientSecret",
           "expiresAt",
-          "tokenUrl",
-          "apiUrl",
-          "apiAudience",
           "environmentId",
           "purpose",
           "services",
-          "scopes"
+          "scopes",
+          "tokenUrl",
+          "apiUrl",
+          "apiAudience"
         ],
         "type": "object"
       },
@@ -51240,6 +52480,67 @@
         "additionalProperties": false,
         "type": "object"
       },
+      "EntitlementCheckRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "currentUsage": {
+            "description": "Current usage count for limitKey.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "feature": {
+            "description": "Optional feature or feature-flag key to check.",
+            "type": "string"
+          },
+          "limitKey": {
+            "description": "Optional numeric limit key to check.",
+            "type": "string"
+          },
+          "writeOperation": {
+            "description": "True for mutating checks subject to read_only.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "EntitlementCheckResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "cacheTtlSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "limit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "planKey": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "remaining": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "reason",
+          "planKey",
+          "status",
+          "cacheTtlSeconds"
+        ],
+        "type": "object"
+      },
       "EnvironmentAccountWebhook": {
         "additionalProperties": false,
         "properties": {
@@ -52095,6 +53396,30 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "EvaluatedFeatureFlag": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "flagKey": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "flagKey",
+          "enabled",
+          "source",
+          "description"
+        ],
         "type": "object"
       },
       "EvaluationResponse": {
@@ -53109,6 +54434,75 @@
           "attempts",
           "maxAttempts",
           "failedAt"
+        ],
+        "type": "object"
+      },
+      "FeatureFlag": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "defaultEnabled": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "flagKey": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "orgOverrides": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "rolloutPercent": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "flagKey",
+          "description",
+          "defaultEnabled",
+          "orgOverrides",
+          "rolloutPercent",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "FeatureFlagListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureFlag"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "environmentId",
+          "flags"
         ],
         "type": "object"
       },
@@ -54406,6 +55800,85 @@
           "recentFailures",
           "outboxes",
           "realtimeEvents"
+        ],
+        "type": "object"
+      },
+      "KeyListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/KeySummary"
+            },
+            "type": "array"
+          },
+          "organisationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "organisationId",
+          "keys"
+        ],
+        "type": "object"
+      },
+      "KeySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "keyPrefix": {
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "organisationId",
+          "name",
+          "keyPrefix",
+          "scopes",
+          "createdBy",
+          "createdAt"
         ],
         "type": "object"
       },
@@ -59544,6 +61017,410 @@
         ],
         "type": "object"
       },
+      "OrgAuditEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actorSubject": {
+            "type": "string"
+          },
+          "changedFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "resourceType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "action",
+          "resourceType",
+          "outcome",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "OrgAuditListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/OrgAuditEvent"
+            },
+            "type": "array"
+          },
+          "organisationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "organisationId",
+          "events"
+        ],
+        "type": "object"
+      },
+      "OrgFeatureFlagsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluatedFeatureFlag"
+            },
+            "type": "array"
+          },
+          "organisationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "organisationId",
+          "flags"
+        ],
+        "type": "object"
+      },
+      "OrgInvitation": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "invitationId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invitationId",
+          "email",
+          "role",
+          "roles",
+          "state",
+          "expiresAt",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "OrgInvitationCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actorPermissions": {
+            "description": "Calling end-user permissions.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "actorRole": {
+            "description": "Calling end-user role for escalation checks.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email address to invite.",
+            "type": "string"
+          },
+          "expiresInSeconds": {
+            "format": "int64",
+            "maximum": 2592000,
+            "minimum": 300,
+            "type": "integer"
+          },
+          "role": {
+            "description": "Primary role slug to grant.",
+            "type": "string"
+          },
+          "roles": {
+            "description": "Optional list of role slugs to grant.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "OrgInvitationCreated": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "invitation": {
+            "$ref": "#/components/schemas/OrgInvitation"
+          },
+          "inviteToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invitation",
+          "inviteToken",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "OrgMember": {
+        "additionalProperties": false,
+        "properties": {
+          "joinedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "membershipId": {
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "role": {
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "subject",
+          "role",
+          "roles",
+          "permissions",
+          "joinedAt"
+        ],
+        "type": "object"
+      },
+      "OrgMemberListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "invitations": {
+            "items": {
+              "$ref": "#/components/schemas/OrgInvitation"
+            },
+            "type": "array"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/OrgMember"
+            },
+            "type": "array"
+          },
+          "organisationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "organisationId",
+          "members",
+          "invitations"
+        ],
+        "type": "object"
+      },
+      "OrgMemberRolesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "role": {
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "membershipId",
+          "organisationId",
+          "role",
+          "roles",
+          "permissions"
+        ],
+        "type": "object"
+      },
+      "OrgMemberRolesUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actorPermissions": {
+            "description": "Calling end-user permissions.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "actorRole": {
+            "description": "Calling end-user role for escalation checks.",
+            "type": "string"
+          },
+          "role": {
+            "description": "Primary role to assign.",
+            "type": "string"
+          },
+          "roles": {
+            "description": "Role slugs to assign to the member.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "OrgPlanView": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/AppPlan"
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/OrgSubscription"
+          }
+        },
+        "required": [
+          "subscription"
+        ],
+        "type": "object"
+      },
+      "OrgSubscription": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currentPeriodEnd": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "planKey": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trialEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "environmentId",
+          "organisationId",
+          "planKey",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "OrganisationPolicyUpdateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -60762,6 +62639,67 @@
           "row",
           "email",
           "status"
+        ],
+        "type": "object"
+      },
+      "PrincipalOrganisation": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "role": {
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisationId",
+          "slug",
+          "name",
+          "role",
+          "roles",
+          "permissions"
+        ],
+        "type": "object"
+      },
+      "PrincipalOrganisationsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "organisations": {
+            "items": {
+              "$ref": "#/components/schemas/PrincipalOrganisation"
+            },
+            "type": "array"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "subject",
+          "organisations"
         ],
         "type": "object"
       },
@@ -77745,12 +79683,12 @@
           }
         },
         "required": [
-          "companyUuid",
           "projectId",
           "environmentId",
           "purpose",
           "revision",
           "desired",
+          "companyUuid",
           "reconciled",
           "reconcileNote",
           "loginReady",
@@ -80367,6 +82305,126 @@
         ],
         "type": "object"
       },
+      "UpsertFeatureFlagRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultEnabled": {
+            "type": "boolean"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "orgOverrides": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "rolloutPercent": {
+            "format": "int64",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "UpsertOrgPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "currentPeriodEnd": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "planKey": {
+            "description": "Plan key to assign to the organisation.",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "trialing",
+              "active",
+              "past_due",
+              "cancelled",
+              "read_only"
+            ],
+            "type": "string"
+          },
+          "trialEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planKey"
+        ],
+        "type": "object"
+      },
+      "UpsertPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "failedPaymentAction": {
+            "enum": [
+              "grace",
+              "downgrade",
+              "read_only"
+            ],
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "gracePeriodDays": {
+            "format": "int64",
+            "maximum": 90,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "limits": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "monthlyPriceCents": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "description": "Display name of the plan.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "trialDays": {
+            "format": "int64",
+            "maximum": 365,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "UserContext": {
         "additionalProperties": false,
         "properties": {
@@ -80383,6 +82441,62 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "VerifyKeyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "description": "Raw customer API key to verify.",
+            "maxLength": 256,
+            "minLength": 16,
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      },
+      "VerifyKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "keyId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "reason"
+        ],
         "type": "object"
       },
       "Version": {

@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "events": [
+      {
+        "action": "example",
+        "actorSubject": "example",
+        "changedFields": [
+          "example"
+        ],
+        "createdAt": "2026-11-20T06:00:00Z",
+        "eventId": "example",
+        "occurredAt": "example",
+        "outcome": "example",
+        "resourceId": "example",
+        "resourceType": "example"
+      }
+    ],
+    "organisationId": "example"
+  },
+  "minimal": {
+    "environmentId": "example",
+    "events": [],
+    "organisationId": "example"
+  }
+}

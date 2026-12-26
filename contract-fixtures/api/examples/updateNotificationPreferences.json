@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "channelPrefs": {
+      "key": true
+    },
+    "environmentId": "example",
+    "locale": "example",
+    "quietHoursEnabled": true,
+    "quietHoursEnd": "example",
+    "quietHoursStart": "example",
+    "recipientSubject": "example",
+    "timezone": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "channelPrefs": {},
+    "environmentId": "example",
+    "locale": "example",
+    "quietHoursEnabled": true,
+    "recipientSubject": "example",
+    "timezone": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  }
+}

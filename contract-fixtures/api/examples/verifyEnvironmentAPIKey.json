@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "environmentId": "example",
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "keyId": "example",
+    "name": "example",
+    "organisationId": "example",
+    "reason": "example",
+    "scopes": [
+      "example"
+    ],
+    "valid": true
+  },
+  "minimal": {
+    "reason": "example",
+    "valid": true
+  }
+}

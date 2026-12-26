@@ -1,0 +1,40 @@
+{
+  "maximal": {
+    "committedAt": "2026-11-20T06:00:00Z",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "errorRows": 1,
+    "filename": "example",
+    "headers": [
+      "example"
+    ],
+    "importId": "example",
+    "mapping": {
+      "key": "example"
+    },
+    "schema": [
+      {
+        "name": "example",
+        "required": true,
+        "type": "example"
+      }
+    ],
+    "status": "example",
+    "totalRows": 1,
+    "undoneAt": "2026-11-20T06:00:00Z",
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "validRows": 1
+  },
+  "minimal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "errorRows": 1,
+    "filename": "example",
+    "headers": null,
+    "importId": "example",
+    "mapping": {},
+    "schema": null,
+    "status": "example",
+    "totalRows": 1,
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "validRows": 1
+  }
+}

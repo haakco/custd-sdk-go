@@ -171,6 +171,128 @@ func (v CreateAppNotificationTemplateRequest) MarshalJSON() ([]byte, error) {
 	return json.Marshal(plain(v))
 }
 
+type CreateWebhookRequest struct {
+	URL     string   `json:"url"`
+	Events  []string `json:"events"`
+	Enabled *bool    `json:"enabled,omitempty"`
+}
+
+// MarshalJSON sends a list that is not set as an empty one.
+func (v CreateWebhookRequest) MarshalJSON() ([]byte, error) {
+	type plain CreateWebhookRequest
+	if v.Events == nil {
+		v.Events = []string{}
+	}
+	return json.Marshal(plain(v))
+}
+
+type CreateWebhookResponse struct {
+	SigningSecret  string    `json:"signingSecret"`
+	ID             string    `json:"id"`
+	EnvironmentID  string    `json:"environmentId"`
+	OrganisationID string    `json:"organisationId"`
+	URL            string    `json:"url"`
+	Events         []string  `json:"events"`
+	Enabled        bool      `json:"enabled"`
+	CreatedAt      time.Time `json:"createdAt"`
+	UpdatedAt      time.Time `json:"updatedAt"`
+}
+
+// String hides the secrets the value holds.
+func (v CreateWebhookResponse) String() string {
+	type plain CreateWebhookResponse
+	v.SigningSecret = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v CreateWebhookResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v CreateWebhookResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type CustomerWebhook struct {
+	ID             string    `json:"id"`
+	EnvironmentID  string    `json:"environmentId"`
+	OrganisationID string    `json:"organisationId"`
+	URL            string    `json:"url"`
+	Events         []string  `json:"events"`
+	Enabled        bool      `json:"enabled"`
+	CreatedAt      time.Time `json:"createdAt"`
+	UpdatedAt      time.Time `json:"updatedAt"`
+}
+
+type DurableJob struct {
+	ID             string         `json:"id"`
+	EnvironmentID  string         `json:"environmentId"`
+	CreatedAt      time.Time      `json:"createdAt"`
+	UpdatedAt      time.Time      `json:"updatedAt"`
+	JobKey         string         `json:"jobKey"`
+	TargetURL      string         `json:"targetUrl"`
+	Status         string         `json:"status"`
+	Attempts       int64          `json:"attempts"`
+	MaxAttempts    int64          `json:"maxAttempts"`
+	RunAfter       time.Time      `json:"runAfter"`
+	CompletedAt    *time.Time     `json:"completedAt,omitempty"`
+	IdempotencyKey string         `json:"idempotencyKey,omitempty"`
+	LastError      string         `json:"lastError,omitempty"`
+	OrganisationID string         `json:"organisationId,omitempty"`
+	Output         map[string]any `json:"output,omitzero"`
+	Payload        map[string]any `json:"payload,omitzero"`
+}
+
+type EmitWebhookRequest struct {
+	EventType string         `json:"eventType"`
+	Payload   map[string]any `json:"payload"`
+	EventID   string         `json:"eventId,omitempty"`
+}
+
+// MarshalJSON sends a list that is not set as an empty one.
+func (v EmitWebhookRequest) MarshalJSON() ([]byte, error) {
+	type plain EmitWebhookRequest
+	if v.Payload == nil {
+		v.Payload = map[string]any{}
+	}
+	return json.Marshal(plain(v))
+}
+
+type EmitWebhookResponse struct {
+	EventID      string            `json:"eventId"`
+	MatchedCount int64             `json:"matchedCount"`
+	Deliveries   []WebhookDelivery `json:"deliveries"`
+}
+
+type EnqueueJobRequest struct {
+	JobKey         string         `json:"jobKey"`
+	TargetURL      string         `json:"targetUrl"`
+	IdempotencyKey string         `json:"idempotencyKey,omitempty"`
+	MaxAttempts    *int64         `json:"maxAttempts,omitempty"`
+	OrganisationID string         `json:"organisationId,omitempty"`
+	Payload        map[string]any `json:"payload,omitzero"`
+	RunAfter       *time.Time     `json:"runAfter,omitempty"`
+}
+
+type InAppNotification struct {
+	ID               string         `json:"id"`
+	EnvironmentID    string         `json:"environmentId"`
+	RecipientSubject string         `json:"recipientSubject"`
+	EventKey         string         `json:"eventKey"`
+	Title            string         `json:"title"`
+	Body             string         `json:"body"`
+	Urgent           bool           `json:"urgent"`
+	CreatedAt        time.Time      `json:"createdAt"`
+	ActionURL        string         `json:"actionUrl,omitempty"`
+	ArchivedAt       *time.Time     `json:"archivedAt,omitempty"`
+	Metadata         map[string]any `json:"metadata,omitzero"`
+	OrganisationID   string         `json:"organisationId,omitempty"`
+	ReadAt           *time.Time     `json:"readAt,omitempty"`
+}
+
+type InboxResponse struct {
+	Items       []InAppNotification `json:"items"`
+	UnreadCount int64               `json:"unreadCount"`
+}
+
 // ListAppNotificationTemplatesResponse: List app templates response.
 type ListAppNotificationTemplatesResponse struct {
 	Templates []AppNotificationTemplate `json:"templates"`
@@ -188,6 +310,87 @@ type ListCapturedMessagesResponse struct {
 	Messages []CapturedMessage `json:"messages"`
 }
 
+type ListDeliveriesResponse struct {
+	Deliveries []WebhookDelivery `json:"deliveries"`
+}
+
+// ListDurableJobsStatus: Optional status filter.
+type ListDurableJobsStatus string
+
+const (
+	ListDurableJobsStatusQueued         ListDurableJobsStatus = "queued"
+	ListDurableJobsStatusRunning        ListDurableJobsStatus = "running"
+	ListDurableJobsStatusCompleted      ListDurableJobsStatus = "completed"
+	ListDurableJobsStatusNeedsAttention ListDurableJobsStatus = "needs_attention"
+	ListDurableJobsStatusCancelled      ListDurableJobsStatus = "cancelled"
+)
+
+type ListJobsResponse struct {
+	Jobs []DurableJob `json:"jobs"`
+}
+
+type ListWebhooksResponse struct {
+	Webhooks []CustomerWebhook `json:"webhooks"`
+}
+
+type MarkAllReadRequest struct {
+	OrganisationID string `json:"organisationId,omitempty"`
+}
+
+type MarkAllReadResult struct {
+	UpdatedCount int64     `json:"updatedCount"`
+	ReadAt       time.Time `json:"readAt"`
+}
+
+type MarkReadResult struct {
+	NotificationID string    `json:"notificationId"`
+	ReadAt         time.Time `json:"readAt"`
+}
+
+type NotificationPreferences struct {
+	EnvironmentID     string          `json:"environmentId"`
+	RecipientSubject  string          `json:"recipientSubject"`
+	Locale            string          `json:"locale"`
+	ChannelPrefs      map[string]bool `json:"channelPrefs"`
+	UpdatedAt         time.Time       `json:"updatedAt"`
+	QuietHoursEnabled bool            `json:"quietHoursEnabled"`
+	Timezone          string          `json:"timezone"`
+	QuietHoursEnd     string          `json:"quietHoursEnd,omitempty"`
+	QuietHoursStart   string          `json:"quietHoursStart,omitempty"`
+}
+
+type NotifyAttempt struct {
+	Channel    string `json:"channel"`
+	Outcome    string `json:"outcome"`
+	DeliveryID string `json:"deliveryId,omitempty"`
+	Reason     string `json:"reason,omitempty"`
+}
+
+type NotifyRequest struct {
+	SourceKey         string         `json:"sourceKey"`
+	RecipientSubject  string         `json:"recipientSubject"`
+	EventKey          string         `json:"eventKey"`
+	Title             string         `json:"title"`
+	Body              string         `json:"body"`
+	ActionURL         string         `json:"actionUrl,omitempty"`
+	Metadata          map[string]any `json:"metadata,omitzero"`
+	OrganisationID    string         `json:"organisationId,omitempty"`
+	PreferredChannels []string       `json:"preferredChannels,omitzero"`
+	RecipientEmail    string         `json:"recipientEmail,omitempty"`
+	RecipientPhone    string         `json:"recipientPhone,omitempty"`
+	TemplateKey       string         `json:"templateKey,omitempty"`
+	Urgent            *bool          `json:"urgent,omitempty"`
+	Variables         map[string]any `json:"variables,omitzero"`
+}
+
+type NotifyResult struct {
+	Status         string          `json:"status"`
+	Attempts       []NotifyAttempt `json:"attempts"`
+	ChosenChannel  string          `json:"chosenChannel,omitempty"`
+	DelayedUntil   *time.Time      `json:"delayedUntil,omitempty"`
+	NotificationID string          `json:"notificationId,omitempty"`
+}
+
 // RenderedAppNotificationTemplate: Rendered app template.
 type RenderedAppNotificationTemplate struct {
 	Channel string `json:"channel"`
@@ -195,6 +398,47 @@ type RenderedAppNotificationTemplate struct {
 	HTML    string `json:"html,omitempty"`
 	Subject string `json:"subject,omitempty"`
 }
+
+type UpdatePreferencesRequest struct {
+	QuietHoursEnabled bool            `json:"quietHoursEnabled"`
+	Timezone          string          `json:"timezone"`
+	ChannelPrefs      map[string]bool `json:"channelPrefs,omitzero"`
+	Locale            string          `json:"locale,omitempty"`
+	QuietHoursEnd     string          `json:"quietHoursEnd,omitempty"`
+	QuietHoursStart   string          `json:"quietHoursStart,omitempty"`
+}
+
+type UpdateWebhookRequest struct {
+	Enabled      *bool    `json:"enabled,omitempty"`
+	Events       []string `json:"events,omitzero"`
+	RotateSecret *bool    `json:"rotateSecret,omitempty"`
+	URL          string   `json:"url,omitempty"`
+}
+
+type UpdateWebhookResponse struct {
+	ID             string    `json:"id"`
+	EnvironmentID  string    `json:"environmentId"`
+	OrganisationID string    `json:"organisationId"`
+	URL            string    `json:"url"`
+	Events         []string  `json:"events"`
+	Enabled        bool      `json:"enabled"`
+	CreatedAt      time.Time `json:"createdAt"`
+	UpdatedAt      time.Time `json:"updatedAt"`
+	SigningSecret  string    `json:"signingSecret,omitempty"`
+}
+
+// String hides the secrets the value holds.
+func (v UpdateWebhookResponse) String() string {
+	type plain UpdateWebhookResponse
+	v.SigningSecret = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v UpdateWebhookResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v UpdateWebhookResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
 
 type UpsertAppSMSProviderRequest struct {
 	ProviderSlug       string `json:"providerSlug"`
@@ -205,4 +449,21 @@ type UpsertAppSMSProviderRequest struct {
 	RateLimitPerMinute *int64 `json:"rateLimitPerMinute,omitempty"`
 	RotateCallback     *bool  `json:"rotateCallback,omitempty"`
 	SenderID           string `json:"senderId,omitempty"`
+}
+
+type WebhookDelivery struct {
+	ID             string         `json:"id"`
+	EnvironmentID  string         `json:"environmentId"`
+	OrganisationID string         `json:"organisationId"`
+	WebhookID      string         `json:"webhookId"`
+	EventType      string         `json:"eventType"`
+	EventID        string         `json:"eventId"`
+	Status         string         `json:"status"`
+	Attempts       int64          `json:"attempts"`
+	CreatedAt      time.Time      `json:"createdAt"`
+	DeliveredAt    *time.Time     `json:"deliveredAt,omitempty"`
+	LastError      string         `json:"lastError,omitempty"`
+	LastStatusCode *int64         `json:"lastStatusCode,omitempty"`
+	NextAttemptAt  *time.Time     `json:"nextAttemptAt,omitempty"`
+	Payload        map[string]any `json:"payload,omitzero"`
 }

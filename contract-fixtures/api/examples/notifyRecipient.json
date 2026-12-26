@@ -1,0 +1,20 @@
+{
+  "maximal": {
+    "attempts": [
+      {
+        "channel": "example",
+        "deliveryId": "example",
+        "outcome": "example",
+        "reason": "example"
+      }
+    ],
+    "chosenChannel": "example",
+    "delayedUntil": "2026-11-20T06:00:00Z",
+    "notificationId": "example",
+    "status": "example"
+  },
+  "minimal": {
+    "attempts": [],
+    "status": "example"
+  }
+}

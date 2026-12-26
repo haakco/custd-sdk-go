@@ -75,6 +75,243 @@ func (c *AppNotificationsClient) GetAppNotificationStatus(ctx context.Context, e
 	})
 }
 
+// ListRecipientInbox sends GET /v1/notifications/environments/{environmentId}/inbox/{recipientSubject}: list
+// in-app notifications and unread count for a recipient.
+func (c *AppNotificationsClient) ListRecipientInbox(
+	ctx context.Context,
+	environmentID string,
+	recipientSubject string,
+	organisationID string,
+	unreadOnly bool,
+	limit int64,
+) (*InboxResponse, error) {
+	return callFor[InboxResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}",
+		values: []string{environmentID, recipientSubject},
+		query: url.Values{
+			"organisationId": queryText(organisationID),
+			"unreadOnly":     queryFlag(unreadOnly),
+			"limit":          queryInteger(limit),
+		},
+	})
+}
+
+// MarkAllInboxNotificationsRead sends POST
+// /v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/read-all: mark all unread in-app
+// notifications as read for a recipient.
+func (c *AppNotificationsClient) MarkAllInboxNotificationsRead(
+	ctx context.Context,
+	environmentID string,
+	recipientSubject string,
+	organisationID string,
+	req MarkAllReadRequest,
+) (*MarkAllReadResult, error) {
+	return callFor[MarkAllReadResult](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/read-all",
+		values: []string{environmentID, recipientSubject},
+		query: url.Values{
+			"organisationId": queryText(organisationID),
+		},
+		body: req,
+	})
+}
+
+// MarkInboxNotificationRead sends POST
+// /v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/{notificationId}/read: mark one in-
+// app notification as read.
+func (c *AppNotificationsClient) MarkInboxNotificationRead(ctx context.Context, environmentID string, recipientSubject string, notificationID string) (*MarkReadResult, error) {
+	return callFor[MarkReadResult](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/{notificationId}/read",
+		values: []string{environmentID, recipientSubject, notificationID},
+	})
+}
+
+// EnqueueDurableJob sends POST /v1/notifications/environments/{environmentId}/jobs: enqueue an immediate or
+// delayed durable single-step job.
+func (c *AppNotificationsClient) EnqueueDurableJob(ctx context.Context, environmentID string, req EnqueueJobRequest) (*DurableJob, error) {
+	return callFor[DurableJob](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/jobs",
+		values: []string{environmentID},
+		body:   req,
+	})
+}
+
+// ListDurableJobs sends GET /v1/notifications/environments/{environmentId}/jobs: list durable jobs for an
+// environment.
+func (c *AppNotificationsClient) ListDurableJobs(
+	ctx context.Context,
+	environmentID string,
+	status ListDurableJobsStatus,
+	organisationID string,
+	jobKey string,
+	limit int64,
+) (*ListJobsResponse, error) {
+	return callFor[ListJobsResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/jobs",
+		values: []string{environmentID},
+		query: url.Values{
+			"status":         queryText(status),
+			"organisationId": queryText(organisationID),
+			"jobKey":         queryText(jobKey),
+			"limit":          queryInteger(limit),
+		},
+	})
+}
+
+// GetDurableJob sends GET /v1/notifications/environments/{environmentId}/jobs/{jobId}: get a durable job by
+// ID.
+func (c *AppNotificationsClient) GetDurableJob(ctx context.Context, environmentID string, jobID string) (*DurableJob, error) {
+	return callFor[DurableJob](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/jobs/{jobId}",
+		values: []string{environmentID, jobID},
+	})
+}
+
+// CancelDurableJob sends POST /v1/notifications/environments/{environmentId}/jobs/{jobId}/cancel: cancel a
+// queued or needs_attention durable job.
+func (c *AppNotificationsClient) CancelDurableJob(ctx context.Context, environmentID string, jobID string) (*DurableJob, error) {
+	return callFor[DurableJob](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/jobs/{jobId}/cancel",
+		values: []string{environmentID, jobID},
+	})
+}
+
+// RetryDurableJob sends POST /v1/notifications/environments/{environmentId}/jobs/{jobId}/retry: reset a
+// needs_attention durable job back to queued immediately.
+func (c *AppNotificationsClient) RetryDurableJob(ctx context.Context, environmentID string, jobID string) (*DurableJob, error) {
+	return callFor[DurableJob](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/jobs/{jobId}/retry",
+		values: []string{environmentID, jobID},
+	})
+}
+
+// NotifyRecipient sends POST /v1/notifications/environments/{environmentId}/notify: route a notification to a
+// person honouring preferences, quiet hours, and fallback.
+func (c *AppNotificationsClient) NotifyRecipient(ctx context.Context, environmentID string, req NotifyRequest) (*NotifyResult, error) {
+	return callFor[NotifyResult](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/notify",
+		values: []string{environmentID},
+		body:   req,
+	})
+}
+
+// CreateCustomerWebhook sends POST
+// /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks: create an
+// organisation customer webhook and return its signing secret once.
+func (c *AppNotificationsClient) CreateCustomerWebhook(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	req CreateWebhookRequest,
+) (*CreateWebhookResponse, error) {
+	return callFor[CreateWebhookResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks",
+		values: []string{environmentID, organisationID},
+		body:   req,
+	})
+}
+
+// ListCustomerWebhooks sends GET
+// /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks: list customer
+// webhooks for an organisation.
+func (c *AppNotificationsClient) ListCustomerWebhooks(ctx context.Context, environmentID string, organisationID string) (*ListWebhooksResponse, error) {
+	return callFor[ListWebhooksResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks",
+		values: []string{environmentID, organisationID},
+	})
+}
+
+// ReplayCustomerWebhookDelivery sends POST /v1/notifications/environments/{environmentId}/organisations/{orga
+// nisationId}/webhooks/deliveries/{deliveryId}/replay: re-queue a customer webhook delivery immediately.
+func (c *AppNotificationsClient) ReplayCustomerWebhookDelivery(ctx context.Context, environmentID string, organisationID string, deliveryID string) (*WebhookDelivery, error) {
+	return callFor[WebhookDelivery](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/deliveries/{deliveryId}/replay",
+		values: []string{environmentID, organisationID, deliveryID},
+	})
+}
+
+// EmitCustomerWebhookEvent sends POST
+// /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/emit: emit a signed
+// event to matching enabled organisation customer webhooks.
+func (c *AppNotificationsClient) EmitCustomerWebhookEvent(ctx context.Context, environmentID string, organisationID string, req EmitWebhookRequest) (*EmitWebhookResponse, error) {
+	return callFor[EmitWebhookResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/emit",
+		values: []string{environmentID, organisationID},
+		body:   req,
+	})
+}
+
+// UpdateCustomerWebhook sends PATCH
+// /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}: update
+// a customer webhook or rotate its signing secret.
+func (c *AppNotificationsClient) UpdateCustomerWebhook(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	webhookID string,
+	req UpdateWebhookRequest,
+) (*UpdateWebhookResponse, error) {
+	return callFor[UpdateWebhookResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPatch, path: "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}",
+		values: []string{environmentID, organisationID, webhookID},
+		body:   req,
+	})
+}
+
+// DeleteCustomerWebhook sends DELETE
+// /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}: delete
+// an organisation customer webhook.
+func (c *AppNotificationsClient) DeleteCustomerWebhook(ctx context.Context, environmentID string, organisationID string, webhookID string) error {
+	return callNothing(ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodDelete, path: "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}",
+		values: []string{environmentID, organisationID, webhookID},
+	})
+}
+
+// ListCustomerWebhookDeliveries sends GET /v1/notifications/environments/{environmentId}/organisations/{organ
+// isationId}/webhooks/{webhookId}/deliveries: list durable deliveries for one customer webhook.
+func (c *AppNotificationsClient) ListCustomerWebhookDeliveries(
+	ctx context.Context,
+	environmentID string,
+	organisationID string,
+	webhookID string,
+	limit int64,
+) (*ListDeliveriesResponse, error) {
+	return callFor[ListDeliveriesResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}/deliveries",
+		values: []string{environmentID, organisationID, webhookID},
+		query: url.Values{
+			"limit": queryInteger(limit),
+		},
+	})
+}
+
+// GetNotificationPreferences sends GET
+// /v1/notifications/environments/{environmentId}/preferences/{recipientSubject}: get a recipient's
+// notification preferences and quiet hours.
+func (c *AppNotificationsClient) GetNotificationPreferences(ctx context.Context, environmentID string, recipientSubject string) (*NotificationPreferences, error) {
+	return callFor[NotificationPreferences](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/preferences/{recipientSubject}",
+		values: []string{environmentID, recipientSubject},
+	})
+}
+
+// UpdateNotificationPreferences sends PUT
+// /v1/notifications/environments/{environmentId}/preferences/{recipientSubject}: update a recipient's
+// notification preferences and quiet hours.
+func (c *AppNotificationsClient) UpdateNotificationPreferences(
+	ctx context.Context,
+	environmentID string,
+	recipientSubject string,
+	req UpdatePreferencesRequest,
+) (*NotificationPreferences, error) {
+	return callFor[NotificationPreferences](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPut, path: "/v1/notifications/environments/{environmentId}/preferences/{recipientSubject}",
+		values: []string{environmentID, recipientSubject},
+		body:   req,
+	})
+}
+
 // PreviewAppNotificationTemplate sends POST /v1/notifications/environments/{environmentId}/preview: preview
 // rendering a notification template.
 func (c *AppNotificationsClient) PreviewAppNotificationTemplate(ctx context.Context, environmentID string, req AppNotificationPreviewRequest) (*RenderedAppNotificationTemplate, error) {

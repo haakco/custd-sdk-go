@@ -176,6 +176,7 @@ type FakeCustd struct {
 	auditSeen           map[string]struct{}
 	usageFacts          []RecordedUsageFact
 	usageSeen           map[string]struct{}
+	s26                 *fakeSteps2To6State
 }
 
 // NewFakeCustd creates a new in-memory FakeCustd with an ephemeral RS256 RSA-2048 keypair.
@@ -241,6 +242,7 @@ func NewFakeCustd(opts ...Options) *FakeCustd {
 		realtimeAccepted:    make(map[string]int64),
 		auditSeen:           make(map[string]struct{}),
 		usageSeen:           make(map[string]struct{}),
+		s26:                 newFakeSteps2To6State(),
 	}
 }
 
@@ -569,6 +571,8 @@ func (f *FakeCustd) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case (strings.HasPrefix(path, "/api/v1/admin/apps/") || strings.HasPrefix(path, "/api/v1/admin/environments/")) &&
 		strings.HasSuffix(path, "/usage") && r.Method == http.MethodPost:
 		f.handleUsage(w, r, body)
+	case strings.HasPrefix(path, "/api/v1/admin/environments/"):
+		f.handleAdminEnvironmentSteps2To5(w, r, body)
 	default:
 		writeUnsupportedRoute(w, r.Method, path)
 	}
@@ -924,7 +928,7 @@ func (f *FakeCustd) handleNotifications(w http.ResponseWriter, r *http.Request, 
 	case len(parts) == 3 && parts[1] == "captured-messages" && r.Method == http.MethodGet:
 		f.handleCapturedMessageGet(w, envID, parts[2])
 	default:
-		writeUnsupportedRoute(w, r.Method, r.URL.Path)
+		f.handleNotificationsSteps3To4(w, r, envID, parts, body)
 	}
 }
 
@@ -1106,7 +1110,7 @@ func (f *FakeCustd) handleNotificationCancel(w http.ResponseWriter, envID string
 	})
 }
 
-func (f *FakeCustd) handleProcessing(w http.ResponseWriter, r *http.Request, _ []byte) {
+func (f *FakeCustd) handleProcessing(w http.ResponseWriter, r *http.Request, body []byte) {
 	rel := strings.TrimPrefix(r.URL.Path, "/api/v1/processing/environments/")
 	parts := splitPath(rel)
 	if len(parts) == 2 && parts[1] == "status" && r.Method == http.MethodGet {
@@ -1117,7 +1121,7 @@ func (f *FakeCustd) handleProcessing(w http.ResponseWriter, r *http.Request, _ [
 		})
 		return
 	}
-	writeUnsupportedRoute(w, r.Method, r.URL.Path)
+	f.handleProcessingStep6(w, r, parts, body)
 }
 
 func (f *FakeCustd) handleRealtime(w http.ResponseWriter, r *http.Request, body []byte) {

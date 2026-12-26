@@ -2,14 +2,14 @@
   "source": {
     "apiReviewedAt": "2026-12-25",
     "sha256": {
-      "admin-api.openapi.yaml": "46fd4e78b929d67e858246788f84fe1da6676fc8f47e3b3555105a8a3d14e5fc",
+      "admin-api.openapi.yaml": "eed8b94092f83de280cab9e415e6e248765555b63e7fcbf92296ff787ad8eee9",
       "analytics-api.openapi.yaml": "7ee933ff4ab8830e61b89227fce1950238dc20515847fc3e901ae4f7a7c184f1",
-      "api-operations.json": "220ff987db22507656915ff0d706019b415d650bcf0af89d0d3901979883d9ef",
+      "api-operations.json": "6bb88a485dd9e485a210f9efaf7ce484d485d6b957e678d831fac511e2ab648b",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
-      "notification-api.openapi.yaml": "bf9cd1cdd860d9bbb446ed550c0211c242bce276a96d033a7b380a3e988d411d",
-      "processing-api.openapi.yaml": "02a3a77827494603a2b6085e7b112dd8be238bbcd24bea900415ac071ab34cb7",
+      "notification-api.openapi.yaml": "ab3f8ab5a46a740f54afc8cf1b82bc36391b207cfc3925eabdad76a4be0347d6",
+      "processing-api.openapi.yaml": "86ef5a5be50b132d860de6d8592b9fe5fd0c70e3d894b84695b1f9a52abaa87a",
       "project-secrets.openapi.yaml": "a3d54c8a454788b50cacff0687c4a98ae47b956f2df7fdd7114da2dd76000af6",
       "schema-registry.openapi.yaml": "eb7f1e2cd3ffcca497321ef2f0e1828a61e438bd699be60d0821b0a068e5c20c",
       "support-api.openapi.yaml": "4adf34d748eaba1194f5bdee89d2468f91068d784c2f380c0c34f0d321908186"
@@ -271,6 +271,46 @@
       "path": "/api/v1/admin/environments/{environmentId}/dev-sessions/{clientId}",
       "sdk": "required",
       "operationId": "deleteEnvironmentDevSession"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/feature-flags/{flagKey}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/environments/{environmentId}/feature-flags/{flagKey}",
+      "sdk": "required",
+      "operationId": "deleteEnvironmentFeatureFlag"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys/{keyId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys/{keyId}",
+      "sdk": "required",
+      "operationId": "revokeEnvironmentOrgAPIKey"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}",
+      "sdk": "required",
+      "operationId": "revokeEnvironmentOrgInvitation"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}",
+      "sdk": "required",
+      "operationId": "removeEnvironmentOrgMember"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/plans/{planKey}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/environments/{environmentId}/plans/{planKey}",
+      "sdk": "required",
+      "operationId": "deleteEnvironmentPlan"
     },
     {
       "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/server-credentials/{clientId}",
@@ -1641,6 +1681,96 @@
         }
       ],
       "example": "examples/getEnvironmentAlertRecipients.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/feature-flags",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/feature-flags",
+      "sdk": "required",
+      "operationId": "listEnvironmentFeatureFlags",
+      "example": "examples/listEnvironmentFeatureFlags.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys",
+      "sdk": "required",
+      "operationId": "listEnvironmentOrgAPIKeys",
+      "example": "examples/listEnvironmentOrgAPIKeys.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/audit-events",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/audit-events",
+      "sdk": "required",
+      "operationId": "listEnvironmentOrgAuditEvents",
+      "query": [
+        {
+          "name": "actorSubject",
+          "required": false
+        },
+        {
+          "name": "action",
+          "required": false
+        },
+        {
+          "name": "resourceType",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listEnvironmentOrgAuditEvents.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/feature-flags",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/feature-flags",
+      "sdk": "required",
+      "operationId": "listEnvironmentOrgFeatureFlags",
+      "example": "examples/listEnvironmentOrgFeatureFlags.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members",
+      "sdk": "required",
+      "operationId": "listEnvironmentOrgMembers",
+      "example": "examples/listEnvironmentOrgMembers.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan",
+      "sdk": "required",
+      "operationId": "getEnvironmentOrgPlan",
+      "example": "examples/getEnvironmentOrgPlan.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/plans",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/plans",
+      "sdk": "required",
+      "operationId": "listEnvironmentPlans",
+      "example": "examples/listEnvironmentPlans.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/environments/{environmentId}/principals/{subject}/organisations",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/environments/{environmentId}/principals/{subject}/organisations",
+      "sdk": "required",
+      "operationId": "listEnvironmentPrincipalOrganisations",
+      "example": "examples/listEnvironmentPrincipalOrganisations.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/environments/{environmentId}/server-credentials",
@@ -6928,6 +7058,21 @@
       "example": "examples/testSendEmailRelay.json"
     },
     {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/api-keys/verify",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/api-keys/verify",
+      "sdk": "required",
+      "operationId": "verifyEnvironmentAPIKey",
+      "body": [
+        {
+          "name": "key",
+          "required": true
+        }
+      ],
+      "example": "examples/verifyEnvironmentAPIKey.json"
+    },
+    {
       "id": "admin-api POST /api/v1/admin/environments/{environmentId}/audit-events",
       "service": "admin-api",
       "method": "POST",
@@ -6968,6 +7113,95 @@
         }
       ],
       "example": "examples/createEnvironmentDevSession.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys",
+      "sdk": "required",
+      "operationId": "createEnvironmentOrgAPIKey",
+      "body": [
+        {
+          "name": "createdBy",
+          "required": false
+        },
+        {
+          "name": "expiresAt",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "scopes",
+          "required": false
+        }
+      ],
+      "example": "examples/createEnvironmentOrgAPIKey.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/entitlements/check",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/entitlements/check",
+      "sdk": "required",
+      "operationId": "checkEnvironmentOrgEntitlement",
+      "body": [
+        {
+          "name": "currentUsage",
+          "required": false
+        },
+        {
+          "name": "feature",
+          "required": false
+        },
+        {
+          "name": "limitKey",
+          "required": false
+        },
+        {
+          "name": "writeOperation",
+          "required": false
+        }
+      ],
+      "example": "examples/checkEnvironmentOrgEntitlement.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations",
+      "sdk": "required",
+      "operationId": "createEnvironmentOrgInvitation",
+      "body": [
+        {
+          "name": "actorPermissions",
+          "required": false
+        },
+        {
+          "name": "actorRole",
+          "required": false
+        },
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "expiresInSeconds",
+          "required": false
+        },
+        {
+          "name": "role",
+          "required": false
+        },
+        {
+          "name": "roles",
+          "required": false
+        }
+      ],
+      "example": "examples/createEnvironmentOrgInvitation.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/environments/{environmentId}/principal-authority",
@@ -11782,6 +12016,134 @@
       "example": "examples/setEnvironmentErrorMessageCapture.json"
     },
     {
+      "id": "admin-api PUT /api/v1/admin/environments/{environmentId}/feature-flags/{flagKey}",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/environments/{environmentId}/feature-flags/{flagKey}",
+      "sdk": "required",
+      "operationId": "upsertEnvironmentFeatureFlag",
+      "body": [
+        {
+          "name": "defaultEnabled",
+          "required": false
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "orgOverrides",
+          "required": false
+        },
+        {
+          "name": "rolloutPercent",
+          "required": false
+        }
+      ],
+      "example": "examples/upsertEnvironmentFeatureFlag.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}/roles",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}/roles",
+      "sdk": "required",
+      "operationId": "updateEnvironmentOrgMemberRoles",
+      "body": [
+        {
+          "name": "actorPermissions",
+          "required": false
+        },
+        {
+          "name": "actorRole",
+          "required": false
+        },
+        {
+          "name": "role",
+          "required": false
+        },
+        {
+          "name": "roles",
+          "required": false
+        }
+      ],
+      "example": "examples/updateEnvironmentOrgMemberRoles.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/plan",
+      "sdk": "required",
+      "operationId": "upsertEnvironmentOrgPlan",
+      "body": [
+        {
+          "name": "currentPeriodEnd",
+          "required": false
+        },
+        {
+          "name": "graceEndsAt",
+          "required": false
+        },
+        {
+          "name": "planKey",
+          "required": true
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "trialEndsAt",
+          "required": false
+        }
+      ],
+      "example": "examples/upsertEnvironmentOrgPlan.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/admin/environments/{environmentId}/plans/{planKey}",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/admin/environments/{environmentId}/plans/{planKey}",
+      "sdk": "required",
+      "operationId": "upsertEnvironmentPlan",
+      "body": [
+        {
+          "name": "currency",
+          "required": false
+        },
+        {
+          "name": "failedPaymentAction",
+          "required": false
+        },
+        {
+          "name": "features",
+          "required": false
+        },
+        {
+          "name": "gracePeriodDays",
+          "required": false
+        },
+        {
+          "name": "limits",
+          "required": false
+        },
+        {
+          "name": "monthlyPriceCents",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "trialDays",
+          "required": false
+        }
+      ],
+      "example": "examples/upsertEnvironmentPlan.json"
+    },
+    {
       "id": "admin-api PUT /api/v1/admin/environments/{environmentId}/server-error-site/enabled",
       "service": "admin-api",
       "method": "PUT",
@@ -15984,6 +16346,14 @@
       "example": "examples/clearCapturedMessages.json"
     },
     {
+      "id": "notification-api DELETE /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}",
+      "service": "notification-api",
+      "method": "DELETE",
+      "path": "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}",
+      "sdk": "required",
+      "operationId": "deleteCustomerWebhook"
+    },
+    {
       "id": "notification-api GET /api/v1/campaign-email/archives/{companySlug}",
       "service": "notification-api",
       "method": "GET",
@@ -16245,6 +16615,98 @@
       "example": "examples/getEnvironmentNotificationDeliveryStatus.json"
     },
     {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/inbox/{recipientSubject}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}",
+      "sdk": "required",
+      "operationId": "listRecipientInbox",
+      "query": [
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "unreadOnly",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listRecipientInbox.json"
+    },
+    {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/jobs",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/jobs",
+      "sdk": "required",
+      "operationId": "listDurableJobs",
+      "query": [
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "jobKey",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listDurableJobs.json"
+    },
+    {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/jobs/{jobId}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/jobs/{jobId}",
+      "sdk": "required",
+      "operationId": "getDurableJob",
+      "example": "examples/getDurableJob.json"
+    },
+    {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks",
+      "sdk": "required",
+      "operationId": "listCustomerWebhooks",
+      "example": "examples/listCustomerWebhooks.json"
+    },
+    {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}/deliveries",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}/deliveries",
+      "sdk": "required",
+      "operationId": "listCustomerWebhookDeliveries",
+      "query": [
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listCustomerWebhookDeliveries.json"
+    },
+    {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/preferences/{recipientSubject}",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/preferences/{recipientSubject}",
+      "sdk": "required",
+      "operationId": "getNotificationPreferences",
+      "example": "examples/getNotificationPreferences.json"
+    },
+    {
       "id": "notification-api GET /v1/notifications/environments/{environmentId}/sms-provider",
       "service": "notification-api",
       "method": "GET",
@@ -16285,6 +16747,33 @@
       "sdk": "required",
       "operationId": "getEnvironmentNotificationTemplateVersion",
       "example": "examples/getEnvironmentNotificationTemplateVersion.json"
+    },
+    {
+      "id": "notification-api PATCH /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}",
+      "service": "notification-api",
+      "method": "PATCH",
+      "path": "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/{webhookId}",
+      "sdk": "required",
+      "operationId": "updateCustomerWebhook",
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "events",
+          "required": false
+        },
+        {
+          "name": "rotateSecret",
+          "required": false
+        },
+        {
+          "name": "url",
+          "required": false
+        }
+      ],
+      "example": "examples/updateCustomerWebhook.json"
     },
     {
       "id": "notification-api POST /api/v1/campaign-email/address-checks/{companySlug}",
@@ -16688,6 +17177,215 @@
       "example": "examples/cancelEnvironmentNotification.json"
     },
     {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/read-all",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/read-all",
+      "sdk": "required",
+      "operationId": "markAllInboxNotificationsRead",
+      "query": [
+        {
+          "name": "organisationId",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "organisationId",
+          "required": false
+        }
+      ],
+      "example": "examples/markAllInboxNotificationsRead.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/{notificationId}/read",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/inbox/{recipientSubject}/{notificationId}/read",
+      "sdk": "required",
+      "operationId": "markInboxNotificationRead",
+      "example": "examples/markInboxNotificationRead.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/jobs",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/jobs",
+      "sdk": "required",
+      "operationId": "enqueueDurableJob",
+      "body": [
+        {
+          "name": "idempotencyKey",
+          "required": false
+        },
+        {
+          "name": "jobKey",
+          "required": true
+        },
+        {
+          "name": "maxAttempts",
+          "required": false
+        },
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "payload",
+          "required": false
+        },
+        {
+          "name": "runAfter",
+          "required": false
+        },
+        {
+          "name": "targetUrl",
+          "required": true
+        }
+      ],
+      "example": "examples/enqueueDurableJob.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/jobs/{jobId}/cancel",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/jobs/{jobId}/cancel",
+      "sdk": "required",
+      "operationId": "cancelDurableJob",
+      "example": "examples/cancelDurableJob.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/jobs/{jobId}/retry",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/jobs/{jobId}/retry",
+      "sdk": "required",
+      "operationId": "retryDurableJob",
+      "example": "examples/retryDurableJob.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/notify",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/notify",
+      "sdk": "required",
+      "operationId": "notifyRecipient",
+      "body": [
+        {
+          "name": "actionUrl",
+          "required": false
+        },
+        {
+          "name": "body",
+          "required": true
+        },
+        {
+          "name": "eventKey",
+          "required": true
+        },
+        {
+          "name": "metadata",
+          "required": false
+        },
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "preferredChannels",
+          "required": false
+        },
+        {
+          "name": "recipientEmail",
+          "required": false
+        },
+        {
+          "name": "recipientPhone",
+          "required": false
+        },
+        {
+          "name": "recipientSubject",
+          "required": true
+        },
+        {
+          "name": "sourceKey",
+          "required": true
+        },
+        {
+          "name": "templateKey",
+          "required": false
+        },
+        {
+          "name": "title",
+          "required": true
+        },
+        {
+          "name": "urgent",
+          "required": false
+        },
+        {
+          "name": "variables",
+          "required": false
+        }
+      ],
+      "example": "examples/notifyRecipient.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks",
+      "sdk": "required",
+      "operationId": "createCustomerWebhook",
+      "body": [
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "events",
+          "required": true
+        },
+        {
+          "name": "url",
+          "required": true
+        }
+      ],
+      "example": "examples/createCustomerWebhook.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/deliveries/{deliveryId}/replay",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/deliveries/{deliveryId}/replay",
+      "sdk": "required",
+      "operationId": "replayCustomerWebhookDelivery",
+      "example": "examples/replayCustomerWebhookDelivery.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/emit",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/organisations/{organisationId}/webhooks/emit",
+      "sdk": "required",
+      "operationId": "emitCustomerWebhookEvent",
+      "body": [
+        {
+          "name": "eventId",
+          "required": false
+        },
+        {
+          "name": "eventType",
+          "required": true
+        },
+        {
+          "name": "payload",
+          "required": true
+        }
+      ],
+      "example": "examples/emitCustomerWebhookEvent.json"
+    },
+    {
       "id": "notification-api POST /v1/notifications/environments/{environmentId}/preview",
       "service": "notification-api",
       "method": "POST",
@@ -17036,6 +17734,41 @@
       "example": "examples/updateCampaignTrackingSettings.json"
     },
     {
+      "id": "notification-api PUT /v1/notifications/environments/{environmentId}/preferences/{recipientSubject}",
+      "service": "notification-api",
+      "method": "PUT",
+      "path": "/v1/notifications/environments/{environmentId}/preferences/{recipientSubject}",
+      "sdk": "required",
+      "operationId": "updateNotificationPreferences",
+      "body": [
+        {
+          "name": "channelPrefs",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "required": false
+        },
+        {
+          "name": "quietHoursEnabled",
+          "required": true
+        },
+        {
+          "name": "quietHoursEnd",
+          "required": false
+        },
+        {
+          "name": "quietHoursStart",
+          "required": false
+        },
+        {
+          "name": "timezone",
+          "required": true
+        }
+      ],
+      "example": "examples/updateNotificationPreferences.json"
+    },
+    {
       "id": "notification-api PUT /v1/notifications/environments/{environmentId}/sms-provider",
       "service": "notification-api",
       "method": "PUT",
@@ -17095,6 +17828,14 @@
       "reason": "router mount prefix with no operation at this exact path"
     },
     {
+      "id": "processing-api DELETE /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents/{docId}",
+      "service": "processing-api",
+      "method": "DELETE",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents/{docId}",
+      "sdk": "required",
+      "operationId": "deleteProcessingSearchDocument"
+    },
+    {
       "id": "processing-api GET /api/v1/processing/environments/{environmentId}/config",
       "service": "processing-api",
       "method": "GET",
@@ -17140,6 +17881,44 @@
         }
       ],
       "example": "examples/getProcessingJob.json"
+    },
+    {
+      "id": "processing-api GET /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}",
+      "sdk": "required",
+      "operationId": "getProcessingCSVImport",
+      "query": [
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        },
+        {
+          "name": "onlyErrors",
+          "required": false
+        }
+      ],
+      "example": "examples/getProcessingCSVImport.json"
+    },
+    {
+      "id": "processing-api GET /api/v1/processing/environments/{environmentId}/pdf/templates",
+      "service": "processing-api",
+      "method": "GET",
+      "path": "/api/v1/processing/environments/{environmentId}/pdf/templates",
+      "sdk": "required",
+      "operationId": "listProcessingPDFTemplates",
+      "query": [
+        {
+          "name": "templateKey",
+          "required": false
+        }
+      ],
+      "example": "examples/listProcessingPDFTemplates.json"
     },
     {
       "id": "processing-api GET /api/v1/processing/environments/{environmentId}/status",
@@ -17200,6 +17979,21 @@
       "path": "/metrics",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "processing-api PATCH /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/rows",
+      "service": "processing-api",
+      "method": "PATCH",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/rows",
+      "sdk": "required",
+      "operationId": "patchProcessingCSVImportRows",
+      "body": [
+        {
+          "name": "rows",
+          "required": true
+        }
+      ],
+      "example": "examples/patchProcessingCSVImportRows.json"
     },
     {
       "id": "processing-api POST /api/v1/processing/environments/{environmentId}/candidates/merge",
@@ -17272,6 +18066,185 @@
       "example": "examples/createProcessingJob.json"
     },
     {
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/exports/csv",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/exports/csv",
+      "sdk": "required",
+      "operationId": "exportProcessingCSV",
+      "body": [
+        {
+          "name": "columns",
+          "required": true
+        },
+        {
+          "name": "filename",
+          "required": false
+        },
+        {
+          "name": "neutralizeFormulas",
+          "required": true
+        },
+        {
+          "name": "rows",
+          "required": true
+        }
+      ],
+      "example": "examples/exportProcessingCSV.json"
+    },
+    {
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports",
+      "sdk": "required",
+      "operationId": "createProcessingCSVImport",
+      "body": [
+        {
+          "name": "csvContent",
+          "required": true
+        },
+        {
+          "name": "filename",
+          "required": true
+        },
+        {
+          "name": "mapping",
+          "required": false
+        },
+        {
+          "name": "previewLimit",
+          "required": false
+        },
+        {
+          "name": "schema",
+          "required": false
+        }
+      ],
+      "example": "examples/createProcessingCSVImport.json"
+    },
+    {
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/commit",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/commit",
+      "sdk": "required",
+      "operationId": "commitProcessingCSVImport",
+      "body": [
+        {
+          "name": "skipInvalid",
+          "required": false
+        }
+      ],
+      "example": "examples/commitProcessingCSVImport.json"
+    },
+    {
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/undo",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/undo",
+      "sdk": "required",
+      "operationId": "undoProcessingCSVImport",
+      "example": "examples/undoProcessingCSVImport.json"
+    },
+    {
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/query",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/query",
+      "sdk": "required",
+      "operationId": "queryProcessingSearch",
+      "body": [
+        {
+          "name": "callerPermissions",
+          "required": false
+        },
+        {
+          "name": "entityTypes",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        },
+        {
+          "name": "query",
+          "required": true
+        }
+      ],
+      "example": "examples/queryProcessingSearch.json"
+    },
+    {
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/pdf/render",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/processing/environments/{environmentId}/pdf/render",
+      "sdk": "required",
+      "operationId": "renderProcessingPDF",
+      "body": [
+        {
+          "name": "data",
+          "required": false
+        },
+        {
+          "name": "filename",
+          "required": false
+        },
+        {
+          "name": "organisationId",
+          "required": false
+        },
+        {
+          "name": "responseFormat",
+          "required": false
+        },
+        {
+          "name": "storeInFiles",
+          "required": false
+        },
+        {
+          "name": "templateKey",
+          "required": true
+        },
+        {
+          "name": "title",
+          "required": false
+        },
+        {
+          "name": "version",
+          "required": false
+        }
+      ],
+      "example": "examples/renderProcessingPDF.json"
+    },
+    {
+      "id": "processing-api POST /api/v1/processing/environments/{environmentId}/pdf/templates",
+      "service": "processing-api",
+      "method": "POST",
+      "path": "/api/v1/processing/environments/{environmentId}/pdf/templates",
+      "sdk": "required",
+      "operationId": "publishProcessingPDFTemplate",
+      "body": [
+        {
+          "name": "htmlTemplate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "templateKey",
+          "required": true
+        }
+      ],
+      "example": "examples/publishProcessingPDFTemplate.json"
+    },
+    {
       "id": "processing-api POST /internal/processing/fence",
       "service": "processing-api",
       "method": "POST",
@@ -17317,6 +18290,40 @@
         }
       ],
       "example": "examples/updateProcessingConfig.json"
+    },
+    {
+      "id": "processing-api PUT /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/mapping",
+      "service": "processing-api",
+      "method": "PUT",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/imports/{importId}/mapping",
+      "sdk": "required",
+      "operationId": "updateProcessingCSVImportMapping",
+      "body": [
+        {
+          "name": "mapping",
+          "required": true
+        },
+        {
+          "name": "schema",
+          "required": false
+        }
+      ],
+      "example": "examples/updateProcessingCSVImportMapping.json"
+    },
+    {
+      "id": "processing-api PUT /api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents",
+      "service": "processing-api",
+      "method": "PUT",
+      "path": "/api/v1/processing/environments/{environmentId}/organisations/{organisationId}/search/documents",
+      "sdk": "required",
+      "operationId": "indexProcessingSearchDocuments",
+      "body": [
+        {
+          "name": "documents",
+          "required": true
+        }
+      ],
+      "example": "examples/indexProcessingSearchDocuments.json"
     },
     {
       "id": "project-secrets DELETE /api/v1/project-secrets/projects/{projectId}/environments/{envId}/secrets/{secretId}",

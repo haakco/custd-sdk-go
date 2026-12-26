@@ -1,0 +1,14 @@
+{
+  "maximal": {
+    "importId": "example",
+    "status": "example",
+    "undoneAt": "2026-11-20T06:00:00Z",
+    "undoneRows": 1
+  },
+  "minimal": {
+    "importId": "example",
+    "status": "example",
+    "undoneAt": "2026-11-20T06:00:00Z",
+    "undoneRows": 1
+  }
+}

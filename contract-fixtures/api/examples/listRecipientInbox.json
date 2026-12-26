@@ -1,0 +1,28 @@
+{
+  "maximal": {
+    "items": [
+      {
+        "actionUrl": "example",
+        "archivedAt": "2026-11-20T06:00:00Z",
+        "body": "example",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "environmentId": "example",
+        "eventKey": "example",
+        "id": "example",
+        "metadata": {
+          "key": {}
+        },
+        "organisationId": "example",
+        "readAt": "2026-11-20T06:00:00Z",
+        "recipientSubject": "example",
+        "title": "example",
+        "urgent": true
+      }
+    ],
+    "unreadCount": 1
+  },
+  "minimal": {
+    "items": [],
+    "unreadCount": 1
+  }
+}

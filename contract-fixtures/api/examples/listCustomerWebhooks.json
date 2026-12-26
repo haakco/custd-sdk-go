@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "webhooks": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "enabled": true,
+        "environmentId": "example",
+        "events": [
+          "example"
+        ],
+        "id": "example",
+        "organisationId": "example",
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "url": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "webhooks": []
+  }
+}

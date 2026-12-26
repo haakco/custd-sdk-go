@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "byteSize": 1,
+    "contentType": "example",
+    "file": {
+      "byteSize": 1,
+      "currentVersionId": "example",
+      "detectedContentType": "example",
+      "fileId": "example",
+      "originalFilename": "example",
+      "sha256Hex": "example"
+    },
+    "filename": "example",
+    "pdfBase64": "example",
+    "templateKey": "example",
+    "version": 1
+  },
+  "minimal": {
+    "byteSize": 1,
+    "contentType": "example",
+    "filename": "example",
+    "templateKey": "example",
+    "version": 1
+  }
+}
