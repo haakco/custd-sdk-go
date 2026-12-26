@@ -2,6 +2,7 @@ package custd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -63,12 +64,12 @@ func (c *AppTeamsClient) UpdateMemberRoles(
 }
 
 // RemoveMember removes a member from an organisation (protecting the last owner).
-func (c *AppTeamsClient) RemoveMember(ctx context.Context, organisationID, membershipID string) error {
+func (c *AppTeamsClient) RemoveMember(ctx context.Context, organisationID, membershipID, actorSubject string) error {
 	envID, err := requireEnvID(c.environmentID, "teams remove member")
 	if err != nil {
 		return err
 	}
-	return c.client.Admin.AuthProjects.RemoveEnvironmentOrgMember(ctx, envID, organisationID, membershipID, AuthProjectRequestOptions{})
+	return c.client.Admin.AuthProjects.RemoveEnvironmentOrgMember(ctx, envID, organisationID, membershipID, actorSubject, AuthProjectRequestOptions{})
 }
 
 // ListPrincipalOrganisations lists organisations a principal belongs to in this environment.
@@ -129,7 +130,7 @@ type entitlementCacheEntry struct {
 	expiresAt time.Time
 }
 
-// AppEntitlementsClient manages plans, org subscriptions, and cached fail-open entitlement checks.
+// AppEntitlementsClient manages plans, org subscriptions, and cached entitlement checks.
 type AppEntitlementsClient struct {
 	client        *CustdClient
 	environmentID string
@@ -205,11 +206,18 @@ func (c *AppEntitlementsClient) Check(
 	return c.client.Admin.AuthProjects.CheckEnvironmentOrgEntitlement(ctx, envID, organisationID, req, AuthProjectRequestOptions{})
 }
 
-// CheckCached evaluates an entitlement with an in-memory cache honoring cacheTtlSeconds and
-// fail-open behavior so a slow or unreachable Custd never locks out a paying customer.
+// CheckCached evaluates an entitlement with an in-memory cache honoring cacheTtlSeconds.
+// On non-429 4xx responses (for example 401/403 revoked keys) or local validation errors, it never
+// serves cached data and returns the error immediately. On transient availability failures
+// (network errors, timeouts, HTTP 429 or 5xx), it returns a previously cached decision with
+// reason "stale_cache_unavailable" if one exists, or fails closed by returning the error on a cold
+// cache miss.
 func (c *AppEntitlementsClient) CheckCached(
 	ctx context.Context, organisationID string, req EntitlementCheckRequest,
-) EntitlementCheckResponse {
+) (EntitlementCheckResponse, error) {
+	if _, err := requireEnvID(c.environmentID, "entitlements check"); err != nil {
+		return EntitlementCheckResponse{}, err
+	}
 	key := entitlementCacheKey(c.environmentID, organisationID, req)
 	now := c.now()
 
@@ -217,22 +225,26 @@ func (c *AppEntitlementsClient) CheckCached(
 	cached, hasCached := c.cache[key]
 	c.mu.Unlock()
 	if hasCached && now.Before(cached.expiresAt) {
-		res := cached.response
-		return res
+		return cached.response, nil
 	}
 
 	resp, err := c.Check(ctx, organisationID, req)
-	if err != nil || resp == nil {
+	if err != nil {
+		if !isTransientEntitlementError(err) {
+			c.mu.Lock()
+			delete(c.cache, key)
+			c.mu.Unlock()
+			return EntitlementCheckResponse{}, err
+		}
 		if hasCached {
 			res := cached.response
-			return res
+			res.Reason = "stale_cache_unavailable"
+			return res, nil
 		}
-		return EntitlementCheckResponse{
-			Allowed:         true,
-			Reason:          "fail_open_unavailable",
-			Status:          "unknown",
-			CacheTTLSeconds: 0,
-		}
+		return EntitlementCheckResponse{}, err
+	}
+	if resp == nil {
+		return EntitlementCheckResponse{}, errors.New("custd: empty entitlement check response")
 	}
 
 	ttl := time.Duration(resp.CacheTTLSeconds) * time.Second
@@ -241,12 +253,28 @@ func (c *AppEntitlementsClient) CheckCached(
 		c.cache[key] = entitlementCacheEntry{response: *resp, expiresAt: now.Add(ttl)}
 		c.mu.Unlock()
 	}
-	return *resp
+	return *resp, nil
 }
 
-// May returns whether an organisation is entitled to a feature using CheckCached (fail-open).
-func (c *AppEntitlementsClient) May(ctx context.Context, organisationID, feature string) bool {
-	return c.CheckCached(ctx, organisationID, EntitlementCheckRequest{Feature: feature}).Allowed
+// May returns whether an organisation is entitled to a feature using CheckCached.
+func (c *AppEntitlementsClient) May(ctx context.Context, organisationID, feature string) (bool, error) {
+	decision, err := c.CheckCached(ctx, organisationID, EntitlementCheckRequest{Feature: feature})
+	if err != nil {
+		return false, err
+	}
+	return decision.Allowed, nil
+}
+
+func isTransientEntitlementError(err error) bool {
+	var valErr *ResponseValidationError
+	if errors.As(err, &valErr) {
+		return false
+	}
+	var reqErr *RequestError
+	if errors.As(err, &reqErr) {
+		return reqErr.Unavailable()
+	}
+	return true
 }
 
 // ClearCache drops cached entitlement decisions.

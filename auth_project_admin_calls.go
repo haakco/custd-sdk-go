@@ -711,11 +711,15 @@ func (c *AuthProjectAdminClient) RemoveEnvironmentOrgMember(
 	environmentID string,
 	organisationID string,
 	membershipID string,
+	actorSubject string,
 	options AuthProjectRequestOptions,
 ) error {
 	return callNothing(ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}",
-		values:  []string{environmentID, organisationID, membershipID},
+		values: []string{environmentID, organisationID, membershipID},
+		query: url.Values{
+			"actorSubject": queryText(actorSubject),
+		},
 		headers: options.headers(),
 	})
 }

@@ -2914,6 +2914,12 @@
           "body": {
             "type": "string"
           },
+          "channelTemplateKeys": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
           "eventKey": {
             "type": "string"
           },

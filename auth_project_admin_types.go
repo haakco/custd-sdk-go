@@ -1805,10 +1805,12 @@ type OrgInvitation struct {
 type OrgInvitationCreateRequest struct {
 	// Email address to invite.
 	Email string `json:"email"`
-	// Calling end-user permissions.
+	// Optional permissions narrowing DB authority.
 	ActorPermissions []string `json:"actorPermissions,omitzero"`
-	// Calling end-user role for escalation checks.
+	// Optional end-user role to narrow DB authority.
 	ActorRole string `json:"actorRole,omitempty"`
+	// Acting end-user subject (required for machine calls).
+	ActorSubject string `json:"actorSubject,omitempty"`
 	// 300 to 2592000.
 	ExpiresInSeconds *int64 `json:"expiresInSeconds,omitempty"`
 	// Primary role slug to grant.
@@ -1861,10 +1863,12 @@ type OrgMemberRolesResponse struct {
 }
 
 type OrgMemberRolesUpdateRequest struct {
-	// Calling end-user permissions.
+	// Optional permissions narrowing DB authority.
 	ActorPermissions []string `json:"actorPermissions,omitzero"`
-	// Calling end-user role for escalation checks.
+	// Optional end-user role to narrow DB authority.
 	ActorRole string `json:"actorRole,omitempty"`
+	// Acting end-user subject (required for machine calls).
+	ActorSubject string `json:"actorSubject,omitempty"`
 	// Primary role to assign.
 	Role string `json:"role,omitempty"`
 	// Role slugs to assign to the member.

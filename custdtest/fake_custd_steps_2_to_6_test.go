@@ -40,7 +40,7 @@ func TestFakeCustdSteps2To6EndToEnd(t *testing.T) {
 	if err := client.App.Teams.RevokeInvitation(ctx, orgID, inv.Invitation.InvitationID); err != nil {
 		t.Fatalf("revoke invitation: %v", err)
 	}
-	if err := client.App.Teams.RemoveMember(ctx, orgID, "mem-1"); err != nil {
+	if err := client.App.Teams.RemoveMember(ctx, orgID, "mem-1", ""); err != nil {
 		t.Fatalf("remove member: %v", err)
 	}
 
@@ -129,7 +129,7 @@ func TestFakeCustdSteps2To6EndToEnd(t *testing.T) {
 		t.Fatalf("retry job: %+v err=%v", retried, err)
 	}
 
-	// Step 5: Plans, Entitlements (including cached fail-open), Feature Flags
+	// Step 5: Plans, Entitlements, Feature Flags
 	if _, err := client.App.Entitlements.UpsertPlan(ctx, "pro", custd.UpsertPlanRequest{
 		Name: "Pro", Features: []string{"sso"}, Limits: map[string]int64{"seats": 5},
 	}); err != nil {
@@ -138,11 +138,11 @@ func TestFakeCustdSteps2To6EndToEnd(t *testing.T) {
 	if _, err := client.App.Entitlements.UpsertOrgPlan(ctx, orgID, custd.UpsertOrgPlanRequest{PlanKey: "pro"}); err != nil {
 		t.Fatalf("upsert org plan: %v", err)
 	}
-	if !client.App.Entitlements.May(ctx, orgID, "sso") {
-		t.Fatalf("expected sso entitled")
+	if allowed, err := client.App.Entitlements.May(ctx, orgID, "sso"); err != nil || !allowed {
+		t.Fatalf("expected sso entitled: allowed=%v err=%v", allowed, err)
 	}
-	if client.App.Entitlements.May(ctx, orgID, "enterprise_audit") {
-		t.Fatalf("expected enterprise_audit not entitled")
+	if allowed, err := client.App.Entitlements.May(ctx, orgID, "enterprise_audit"); err != nil || allowed {
+		t.Fatalf("expected enterprise_audit not entitled: allowed=%v err=%v", allowed, err)
 	}
 	defEnabled := false
 	if _, err := client.App.FeatureFlags.Upsert(ctx, "dark_mode", custd.UpsertFeatureFlagRequest{
@@ -201,7 +201,7 @@ func (failingDoer) Do(*http.Request) (*http.Response, error) {
 	return nil, context.DeadlineExceeded
 }
 
-func TestAppEntitlementsFailOpenWhenCustdUnavailable(t *testing.T) {
+func TestAppEntitlementsFailClosedOnColdCacheWhenCustdUnavailable(t *testing.T) {
 	client := custd.NewClient(&custd.ClientConfig{
 		BaseURL:       "https://custd.test",
 		APIKey:        "token",
@@ -209,8 +209,152 @@ func TestAppEntitlementsFailOpenWhenCustdUnavailable(t *testing.T) {
 		HTTPClient:    failingDoer{},
 		FlushInterval: time.Hour,
 	})
-	decision := client.App.Entitlements.CheckCached(context.Background(), "org-1", custd.EntitlementCheckRequest{Feature: "pro_reports"})
-	if !decision.Allowed || decision.Reason != "fail_open_unavailable" {
-		t.Fatalf("expected fail-open allow, got %+v", decision)
+	decision, err := client.App.Entitlements.CheckCached(context.Background(), "org-1", custd.EntitlementCheckRequest{Feature: "pro_reports"})
+	if err == nil || decision.Allowed {
+		t.Fatalf("expected cold-cache fail-closed error, got decision=%+v err=%v", decision, err)
+	}
+}
+
+func TestFakeCustdNotifyRealisticChannelRouting(t *testing.T) {
+	fake := NewFakeCustd(Options{
+		Now: func() time.Time { return time.Date(2026, 6, 1, 23, 30, 0, 0, time.UTC) },
+	})
+	client := fake.Client()
+	ctx := context.Background()
+
+	// Email missing recipientEmail skips and falls through to SMS, returning status="queued".
+	smsFallback, err := client.App.Inbox.Notify(ctx, custd.NotifyRequest{
+		SourceKey:         "src-sms-1",
+		RecipientSubject:  "patient-1",
+		EventKey:          "appointment.reminder",
+		Title:             "Reminder",
+		Body:              "Appointment tomorrow",
+		RecipientPhone:    "+27820001111",
+		PreferredChannels: []string{"email", "sms"},
+	})
+	if err != nil {
+		t.Fatalf("sms fallback notify failed: %v", err)
+	}
+	if smsFallback.Status != "queued" || smsFallback.ChosenChannel != "sms" || smsFallback.NotificationID == "" {
+		t.Fatalf("unexpected sms fallback result: %+v", smsFallback)
+	}
+	if len(smsFallback.Attempts) != 2 ||
+		smsFallback.Attempts[0].Channel != "email" || smsFallback.Attempts[0].Outcome != "skipped" || smsFallback.Attempts[0].Reason != "missing_recipient_email" ||
+		smsFallback.Attempts[1].Channel != "sms" || smsFallback.Attempts[1].Outcome != "queued" || smsFallback.Attempts[1].DeliveryID != smsFallback.NotificationID {
+		t.Fatalf("unexpected sms fallback attempts: %+v", smsFallback.Attempts)
+	}
+
+	// Email succeeds with status="queued" and deliveryId matching notificationId.
+	emailQueued, err := client.App.Inbox.Notify(ctx, custd.NotifyRequest{
+		SourceKey:         "src-email-1",
+		RecipientSubject:  "patient-2",
+		EventKey:          "appointment.reminder",
+		Title:             "Reminder",
+		Body:              "Appointment tomorrow",
+		RecipientEmail:    "patient@example.com",
+		PreferredChannels: []string{"email"},
+	})
+	if err != nil {
+		t.Fatalf("email notify failed: %v", err)
+	}
+	if emailQueued.Status != "queued" || emailQueued.ChosenChannel != "email" || emailQueued.NotificationID == "" {
+		t.Fatalf("unexpected email result: %+v", emailQueued)
+	}
+	if len(emailQueued.Attempts) != 1 || emailQueued.Attempts[0].Outcome != "queued" || emailQueued.Attempts[0].DeliveryID != emailQueued.NotificationID {
+		t.Fatalf("unexpected email attempts: %+v", emailQueued.Attempts)
+	}
+
+	// Missing templateKey and body skips both email and sms and returns status="failed" with empty chosenChannel/notificationId.
+	failed, err := client.App.Inbox.Notify(ctx, custd.NotifyRequest{
+		SourceKey:         "src-fail-1",
+		RecipientSubject:  "patient-3",
+		EventKey:          "appointment.reminder",
+		Title:             "Reminder",
+		RecipientEmail:    "patient@example.com",
+		RecipientPhone:    "+27820001111",
+		PreferredChannels: []string{"email", "sms"},
+	})
+	if err != nil {
+		t.Fatalf("failed notify returned transport error: %v", err)
+	}
+	if failed.Status != "failed" || failed.ChosenChannel != "" || failed.NotificationID != "" {
+		t.Fatalf("expected failed result with empty channel/id, got %+v", failed)
+	}
+	if len(failed.Attempts) != 2 || failed.Attempts[0].Reason != "missing_template" || failed.Attempts[1].Reason != "missing_template" {
+		t.Fatalf("expected missing_template skip reasons, got %+v", failed.Attempts)
+	}
+
+	// in_app delivers immediately with deliveryId == notificationId.
+	inApp, err := client.App.Inbox.Notify(ctx, custd.NotifyRequest{
+		SourceKey:         "src-inapp-1",
+		RecipientSubject:  "patient-4",
+		EventKey:          "welcome",
+		Title:             "Welcome",
+		Body:              "Hello",
+		PreferredChannels: []string{"in_app"},
+	})
+	if err != nil {
+		t.Fatalf("in_app notify failed: %v", err)
+	}
+	if inApp.Status != "delivered" || inApp.ChosenChannel != "in_app" || inApp.NotificationID == "" {
+		t.Fatalf("unexpected in_app result: %+v", inApp)
+	}
+	if len(inApp.Attempts) != 1 || inApp.Attempts[0].Outcome != "delivered" || inApp.Attempts[0].DeliveryID != inApp.NotificationID {
+		t.Fatalf("unexpected in_app attempts: %+v", inApp.Attempts)
+	}
+
+	// Quiet hours (non-urgent) schedules AT MOST ONE external channel (never both email and SMS).
+	if _, err := client.App.Inbox.UpdatePreferences(ctx, "patient-quiet", custd.UpdatePreferencesRequest{
+		QuietHoursEnabled: true,
+		QuietHoursStart:   "22:00",
+		QuietHoursEnd:     "07:00",
+		Timezone:          "UTC",
+	}); err != nil {
+		t.Fatalf("update quiet prefs: %v", err)
+	}
+	quietRes, err := client.App.Inbox.Notify(ctx, custd.NotifyRequest{
+		SourceKey:         "src-quiet-1",
+		RecipientSubject:  "patient-quiet",
+		EventKey:          "appointment.reminder",
+		Title:             "Reminder",
+		Body:              "See you soon",
+		RecipientEmail:    "quiet@example.com",
+		RecipientPhone:    "+27820002222",
+		PreferredChannels: []string{"email", "sms"},
+	})
+	if err != nil {
+		t.Fatalf("quiet notify failed: %v", err)
+	}
+	if quietRes.Status != "deferred_quiet_hours" || quietRes.DelayedUntil == nil {
+		t.Fatalf("expected deferred_quiet_hours with delayedUntil, got %+v", quietRes)
+	}
+	deferredCount := 0
+	for _, att := range quietRes.Attempts {
+		if att.Outcome == "deferred_quiet_hours" {
+			deferredCount++
+		}
+	}
+	if deferredCount != 1 || quietRes.ChosenChannel != "email" {
+		t.Fatalf("expected exactly one external channel scheduled during quiet hours, got %+v", quietRes)
+	}
+
+	// Urgent notification bypasses quiet hours.
+	urgentTrue := true
+	urgentRes, err := client.App.Inbox.Notify(ctx, custd.NotifyRequest{
+		SourceKey:         "src-quiet-urgent",
+		RecipientSubject:  "patient-quiet",
+		EventKey:          "security.alert",
+		Title:             "Urgent",
+		Body:              "Immediate action required",
+		RecipientEmail:    "quiet@example.com",
+		RecipientPhone:    "+27820002222",
+		Urgent:            &urgentTrue,
+		PreferredChannels: []string{"email", "sms"},
+	})
+	if err != nil {
+		t.Fatalf("urgent notify failed: %v", err)
+	}
+	if urgentRes.Status != "queued" || urgentRes.ChosenChannel != "email" {
+		t.Fatalf("expected urgent notify to bypass quiet hours and queue email, got %+v", urgentRes)
 	}
 }

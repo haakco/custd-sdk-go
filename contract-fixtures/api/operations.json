@@ -2,13 +2,13 @@
   "source": {
     "apiReviewedAt": "2026-12-25",
     "sha256": {
-      "admin-api.openapi.yaml": "1cc193c104baa521a74281ca025d4c6aa7e5f59797876de8b24963ba992a0080",
+      "admin-api.openapi.yaml": "7c843bac8c7793d7e96e0a3845b19061afb39e269ad6a38f23ea07e33ea1cf52",
       "analytics-api.openapi.yaml": "9555ec462c1f509710e4595553dcf9067f862bfcf4a8b3fcf4006f92769b9882",
       "api-operations.json": "d1a9d81c9b2ea6612d7c44e6fa5bb5e1d98e837bb20f85dc9df1d381eb5f251c",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
-      "notification-api.openapi.yaml": "ab3f8ab5a46a740f54afc8cf1b82bc36391b207cfc3925eabdad76a4be0347d6",
+      "notification-api.openapi.yaml": "8db48e0d3e964101b79edf78572f3c055d37e42a8e1a06eafbb34ca86bb3b61e",
       "processing-api.openapi.yaml": "86ef5a5be50b132d860de6d8592b9fe5fd0c70e3d894b84695b1f9a52abaa87a",
       "project-secrets.openapi.yaml": "a3d54c8a454788b50cacff0687c4a98ae47b956f2df7fdd7114da2dd76000af6",
       "schema-registry.openapi.yaml": "eb7f1e2cd3ffcca497321ef2f0e1828a61e438bd699be60d0821b0a068e5c20c",
@@ -302,7 +302,13 @@
       "method": "DELETE",
       "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}",
       "sdk": "required",
-      "operationId": "removeEnvironmentOrgMember"
+      "operationId": "removeEnvironmentOrgMember",
+      "query": [
+        {
+          "name": "actorSubject",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/plans/{planKey}",
@@ -7193,6 +7199,10 @@
           "required": false
         },
         {
+          "name": "actorSubject",
+          "required": false
+        },
+        {
           "name": "email",
           "required": true
         },
@@ -12064,6 +12074,10 @@
         },
         {
           "name": "actorRole",
+          "required": false
+        },
+        {
+          "name": "actorSubject",
           "required": false
         },
         {
@@ -17290,6 +17304,10 @@
         {
           "name": "body",
           "required": true
+        },
+        {
+          "name": "channelTemplateKeys",
+          "required": false
         },
         {
           "name": "eventKey",

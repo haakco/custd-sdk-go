@@ -367,20 +367,21 @@ type NotifyAttempt struct {
 }
 
 type NotifyRequest struct {
-	SourceKey         string         `json:"sourceKey"`
-	RecipientSubject  string         `json:"recipientSubject"`
-	EventKey          string         `json:"eventKey"`
-	Title             string         `json:"title"`
-	Body              string         `json:"body"`
-	ActionURL         string         `json:"actionUrl,omitempty"`
-	Metadata          map[string]any `json:"metadata,omitzero"`
-	OrganisationID    string         `json:"organisationId,omitempty"`
-	PreferredChannels []string       `json:"preferredChannels,omitzero"`
-	RecipientEmail    string         `json:"recipientEmail,omitempty"`
-	RecipientPhone    string         `json:"recipientPhone,omitempty"`
-	TemplateKey       string         `json:"templateKey,omitempty"`
-	Urgent            *bool          `json:"urgent,omitempty"`
-	Variables         map[string]any `json:"variables,omitzero"`
+	SourceKey           string            `json:"sourceKey"`
+	RecipientSubject    string            `json:"recipientSubject"`
+	EventKey            string            `json:"eventKey"`
+	Title               string            `json:"title"`
+	Body                string            `json:"body"`
+	ActionURL           string            `json:"actionUrl,omitempty"`
+	ChannelTemplateKeys map[string]string `json:"channelTemplateKeys,omitzero"`
+	Metadata            map[string]any    `json:"metadata,omitzero"`
+	OrganisationID      string            `json:"organisationId,omitempty"`
+	PreferredChannels   []string          `json:"preferredChannels,omitzero"`
+	RecipientEmail      string            `json:"recipientEmail,omitempty"`
+	RecipientPhone      string            `json:"recipientPhone,omitempty"`
+	TemplateKey         string            `json:"templateKey,omitempty"`
+	Urgent              *bool             `json:"urgent,omitempty"`
+	Variables           map[string]any    `json:"variables,omitzero"`
 }
 
 type NotifyResult struct {

@@ -10028,6 +10028,17 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "Acting end-user subject (required for machine calls).",
+            "explode": false,
+            "in": "query",
+            "name": "actorSubject",
+            "schema": {
+              "description": "Acting end-user subject (required for machine calls).",
+              "maxLength": 512,
+              "type": "string"
+            }
           }
         ],
         "security": [
@@ -61177,7 +61188,7 @@
         "additionalProperties": false,
         "properties": {
           "actorPermissions": {
-            "description": "Calling end-user permissions.",
+            "description": "Optional permissions narrowing DB authority.",
             "items": {
               "type": "string"
             },
@@ -61187,7 +61198,11 @@
             ]
           },
           "actorRole": {
-            "description": "Calling end-user role for escalation checks.",
+            "description": "Optional end-user role to narrow DB authority.",
+            "type": "string"
+          },
+          "actorSubject": {
+            "description": "Acting end-user subject (required for machine calls).",
             "type": "string"
           },
           "email": {
@@ -61348,7 +61363,7 @@
         "additionalProperties": false,
         "properties": {
           "actorPermissions": {
-            "description": "Calling end-user permissions.",
+            "description": "Optional permissions narrowing DB authority.",
             "items": {
               "type": "string"
             },
@@ -61358,7 +61373,11 @@
             ]
           },
           "actorRole": {
-            "description": "Calling end-user role for escalation checks.",
+            "description": "Optional end-user role to narrow DB authority.",
+            "type": "string"
+          },
+          "actorSubject": {
+            "description": "Acting end-user subject (required for machine calls).",
             "type": "string"
           },
           "role": {

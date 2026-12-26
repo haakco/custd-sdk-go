@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -606,6 +607,148 @@ func (f *FakeCustd) handleNotifyRecipient(w http.ResponseWriter, envID string, b
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	now := f.now().UTC()
+	channels := fakeCandidateChannels(req.PreferredChannels)
+	prefs, hasPrefs := f.s26.prefsBySub[req.RecipientSubject]
+	var prefsPtr *custd.NotificationPreferences
+	if hasPrefs {
+		prefsPtr = &prefs
+	}
+	inQuiet, quietEnd := fakeQuietHoursWindow(prefsPtr, now)
+	if inQuiet && !derefBool(req.Urgent) && fakeHasExternalChannel(channels) {
+		writeJSON(w, http.StatusOK, f.deferFakeNotifyQuietHoursLocked(envID, req, prefsPtr, channels, now, quietEnd))
+		return
+	}
+	writeJSON(w, http.StatusOK, f.dispatchFakeNotifyImmediateLocked(envID, req, prefsPtr, channels, now))
+}
+
+func (f *FakeCustd) deferFakeNotifyQuietHoursLocked(
+	envID string,
+	req custd.NotifyRequest,
+	prefs *custd.NotificationPreferences,
+	channels []string,
+	now, quietEnd time.Time,
+) custd.NotifyResult {
+	attempts := make([]custd.NotifyAttempt, 0, len(channels))
+	var chosenChannel, notificationID string
+	externalScheduled := false
+	inAppDelivered := false
+
+	for _, ch := range channels {
+		if !fakeChannelEnabled(prefs, ch) {
+			attempts = append(attempts, custd.NotifyAttempt{Channel: ch, Outcome: "skipped", Reason: "disabled_by_preference"})
+			continue
+		}
+		if ch == "in_app" {
+			itemID := f.insertFakeInAppLocked(envID, req, now)
+			inAppDelivered = true
+			notificationID = itemID
+			if chosenChannel == "" {
+				chosenChannel = "in_app"
+			}
+			attempts = append(attempts, custd.NotifyAttempt{Channel: "in_app", Outcome: "delivered", DeliveryID: itemID})
+			continue
+		}
+		if ch == "email" || ch == "sms" {
+			if externalScheduled {
+				continue
+			}
+			if reason := fakeExternalPrereqFailure(req, ch); reason != "" {
+				attempts = append(attempts, custd.NotifyAttempt{Channel: ch, Outcome: "skipped", Reason: reason})
+				continue
+			}
+			deliveryID := f.nextUUIDLocked("01950000-0000-7000-8900")
+			externalScheduled = true
+			if chosenChannel == "" {
+				chosenChannel = ch
+			}
+			if notificationID == "" {
+				notificationID = deliveryID
+			}
+			attempts = append(attempts, custd.NotifyAttempt{
+				Channel:    ch,
+				Outcome:    "deferred_quiet_hours",
+				Reason:     "quiet_hours",
+				DeliveryID: deliveryID,
+			})
+			continue
+		}
+		attempts = append(attempts, custd.NotifyAttempt{Channel: ch, Outcome: "skipped", Reason: "unsupported_channel"})
+	}
+
+	if externalScheduled {
+		ts := quietEnd
+		return custd.NotifyResult{
+			Status:         "deferred_quiet_hours",
+			ChosenChannel:  chosenChannel,
+			NotificationID: notificationID,
+			DelayedUntil:   &ts,
+			Attempts:       attempts,
+		}
+	}
+	if inAppDelivered {
+		return custd.NotifyResult{
+			Status:         "delivered",
+			ChosenChannel:  "in_app",
+			NotificationID: notificationID,
+			Attempts:       attempts,
+		}
+	}
+	return custd.NotifyResult{
+		Status:         "failed",
+		ChosenChannel:  "",
+		NotificationID: "",
+		Attempts:       attempts,
+	}
+}
+
+func (f *FakeCustd) dispatchFakeNotifyImmediateLocked(
+	envID string,
+	req custd.NotifyRequest,
+	prefs *custd.NotificationPreferences,
+	channels []string,
+	now time.Time,
+) custd.NotifyResult {
+	attempts := make([]custd.NotifyAttempt, 0, len(channels))
+	for _, ch := range channels {
+		if !fakeChannelEnabled(prefs, ch) {
+			attempts = append(attempts, custd.NotifyAttempt{Channel: ch, Outcome: "skipped", Reason: "disabled_by_preference"})
+			continue
+		}
+		if ch == "in_app" {
+			itemID := f.insertFakeInAppLocked(envID, req, now)
+			attempts = append(attempts, custd.NotifyAttempt{Channel: "in_app", Outcome: "delivered", DeliveryID: itemID})
+			return custd.NotifyResult{
+				Status:         "delivered",
+				ChosenChannel:  "in_app",
+				NotificationID: itemID,
+				Attempts:       attempts,
+			}
+		}
+		if ch == "email" || ch == "sms" {
+			if reason := fakeExternalPrereqFailure(req, ch); reason != "" {
+				attempts = append(attempts, custd.NotifyAttempt{Channel: ch, Outcome: "skipped", Reason: reason})
+				continue
+			}
+			deliveryID := f.nextUUIDLocked("01950000-0000-7000-8900")
+			attempts = append(attempts, custd.NotifyAttempt{Channel: ch, Outcome: "queued", DeliveryID: deliveryID})
+			return custd.NotifyResult{
+				Status:         "queued",
+				ChosenChannel:  ch,
+				NotificationID: deliveryID,
+				Attempts:       attempts,
+			}
+		}
+		attempts = append(attempts, custd.NotifyAttempt{Channel: ch, Outcome: "skipped", Reason: "unsupported_channel"})
+	}
+	return custd.NotifyResult{
+		Status:         "failed",
+		ChosenChannel:  "",
+		NotificationID: "",
+		Attempts:       attempts,
+	}
+}
+
+func (f *FakeCustd) insertFakeInAppLocked(envID string, req custd.NotifyRequest, now time.Time) string {
 	id := f.nextUUIDLocked("01950000-0000-7000-8900")
 	item := &custd.InAppNotification{
 		ID:               id,
@@ -620,12 +763,114 @@ func (f *FakeCustd) handleNotifyRecipient(w http.ResponseWriter, envID string, b
 		CreatedAt:        now,
 	}
 	f.s26.inboxBySub[req.RecipientSubject] = append(f.s26.inboxBySub[req.RecipientSubject], item)
-	writeJSON(w, http.StatusOK, custd.NotifyResult{
-		Status:         "delivered",
-		ChosenChannel:  "in_app",
-		NotificationID: id,
-		Attempts:       []custd.NotifyAttempt{{Channel: "in_app", Outcome: "delivered"}},
-	})
+	return id
+}
+
+func fakeCandidateChannels(preferred []string) []string {
+	out := make([]string, 0, len(preferred))
+	for _, raw := range preferred {
+		ch := strings.TrimSpace(raw)
+		if ch != "" && !slices.Contains(out, ch) {
+			out = append(out, ch)
+		}
+	}
+	if len(out) == 0 {
+		return []string{"in_app", "email", "sms"}
+	}
+	return out
+}
+
+func fakeHasExternalChannel(channels []string) bool {
+	return slices.Contains(channels, "email") || slices.Contains(channels, "sms")
+}
+
+func fakeChannelEnabled(prefs *custd.NotificationPreferences, ch string) bool {
+	if prefs == nil || prefs.ChannelPrefs == nil {
+		return ch != "push"
+	}
+	enabled, ok := prefs.ChannelPrefs[ch]
+	if !ok {
+		return ch != "push"
+	}
+	return enabled
+}
+
+func fakeExternalPrereqFailure(req custd.NotifyRequest, ch string) string {
+	switch ch {
+	case "email":
+		if strings.TrimSpace(req.RecipientEmail) == "" {
+			return "missing_recipient_email"
+		}
+		if strings.TrimSpace(req.TemplateKey) == "" && strings.TrimSpace(req.Body) == "" {
+			return "missing_template"
+		}
+		return ""
+	case "sms":
+		if strings.TrimSpace(req.RecipientPhone) == "" {
+			return "missing_recipient_phone"
+		}
+		if strings.TrimSpace(req.TemplateKey) == "" && strings.TrimSpace(req.Body) == "" {
+			return "missing_template"
+		}
+		return ""
+	default:
+		return "unsupported_channel"
+	}
+}
+
+func fakeQuietHoursWindow(prefs *custd.NotificationPreferences, now time.Time) (bool, time.Time) {
+	if prefs == nil || !prefs.QuietHoursEnabled {
+		return false, time.Time{}
+	}
+	startRaw := strings.TrimSpace(prefs.QuietHoursStart)
+	endRaw := strings.TrimSpace(prefs.QuietHoursEnd)
+	if startRaw == "" || endRaw == "" {
+		return true, now.Add(8 * time.Hour)
+	}
+	sh, sm, okS := fakeParseClock(startRaw)
+	eh, em, okE := fakeParseClock(endRaw)
+	if !okS || !okE {
+		return false, time.Time{}
+	}
+	startMins, endMins := sh*60+sm, eh*60+em
+	if startMins == endMins {
+		return false, time.Time{}
+	}
+	tz := strings.TrimSpace(prefs.Timezone)
+	if tz == "" {
+		tz = "UTC"
+	}
+	loc, err := time.LoadLocation(tz)
+	if err != nil {
+		loc = time.UTC
+	}
+	localNow := now.In(loc)
+	nowMins := localNow.Hour()*60 + localNow.Minute()
+	if startMins < endMins {
+		if nowMins >= startMins && nowMins < endMins {
+			return true, time.Date(localNow.Year(), localNow.Month(), localNow.Day(), eh, em, 0, 0, loc).UTC()
+		}
+		return false, time.Time{}
+	}
+	if nowMins >= startMins {
+		return true, time.Date(localNow.Year(), localNow.Month(), localNow.Day()+1, eh, em, 0, 0, loc).UTC()
+	}
+	if nowMins < endMins {
+		return true, time.Date(localNow.Year(), localNow.Month(), localNow.Day(), eh, em, 0, 0, loc).UTC()
+	}
+	return false, time.Time{}
+}
+
+func fakeParseClock(raw string) (int, int, bool) {
+	if len(raw) != 5 || raw[2] != ':' {
+		return 0, 0, false
+	}
+	h, errH := strconv.Atoi(raw[:2])
+	m, errM := strconv.Atoi(raw[3:])
+	if errH != nil || errM != nil || h < 0 || h > 23 || m < 0 || m > 59 {
+		return 0, 0, false
+	}
+	return h, m, true
 }
 
 func (f *FakeCustd) handleListInbox(w http.ResponseWriter, r *http.Request, sub string) {

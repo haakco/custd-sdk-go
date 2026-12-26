@@ -13,7 +13,7 @@ var steps2To6SurfaceRows = []surfaceRow{
 		return e.client.Admin.AuthProjects.RevokeEnvironmentOrgInvitation(context.Background(), "e1", "o1", "i1", AuthProjectRequestOptions{})
 	}},
 	{id: "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}", path: "/api/v1/admin/environments/e1/organisations/o1/members/m1", call: func(e *surfaceEnv) error {
-		return e.client.Admin.AuthProjects.RemoveEnvironmentOrgMember(context.Background(), "e1", "o1", "m1", AuthProjectRequestOptions{})
+		return e.client.Admin.AuthProjects.RemoveEnvironmentOrgMember(context.Background(), "e1", "o1", "m1", "u1", AuthProjectRequestOptions{})
 	}},
 	{id: "admin-api DELETE /api/v1/admin/environments/{environmentId}/plans/{planKey}", path: "/api/v1/admin/environments/e1/plans/pro", call: func(e *surfaceEnv) error {
 		return e.client.Admin.AuthProjects.DeleteEnvironmentPlan(context.Background(), "e1", "pro", AuthProjectRequestOptions{})
