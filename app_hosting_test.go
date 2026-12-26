@@ -224,3 +224,18 @@ func TestAppHostingBucketVersioningAndObjectRecovery(t *testing.T) {
 		t.Fatalf("resources = %+v", resources.Buckets)
 	}
 }
+
+func TestAppHostingDeclarationKeepsTheInstallCommand(t *testing.T) {
+	var response AppHostingDeclarationResponse
+	if err := json.Unmarshal([]byte(lifecycleExample(t, "declareAppHosting", "maximal")), &response); err != nil {
+		t.Fatal(err)
+	}
+	doer := newCaptureDoer(http.StatusOK, `{}`)
+	client := newAdminTestClient(t, doer, "http://localhost:8080")
+	if _, err := client.AppHosting.Declare(context.Background(), appHostingSurfaceEnv, response.Declaration); err != nil {
+		t.Fatal(err)
+	}
+	if body := string(doer.requests[0].Body); !strings.Contains(body, `"installCommand":["example"]`) {
+		t.Fatalf("the declared server lost its install command: %s", body)
+	}
+}

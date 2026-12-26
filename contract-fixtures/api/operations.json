@@ -2,7 +2,7 @@
   "source": {
     "apiReviewedAt": "2026-12-25",
     "sha256": {
-      "admin-api.openapi.yaml": "7c843bac8c7793d7e96e0a3845b19061afb39e269ad6a38f23ea07e33ea1cf52",
+      "admin-api.openapi.yaml": "ff100da5c85c7ded039b06a5482b175e5fb0d603347d27ba18dabb4d0f683caa",
       "analytics-api.openapi.yaml": "9555ec462c1f509710e4595553dcf9067f862bfcf4a8b3fcf4006f92769b9882",
       "api-operations.json": "d1a9d81c9b2ea6612d7c44e6fa5bb5e1d98e837bb20f85dc9df1d381eb5f251c",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",

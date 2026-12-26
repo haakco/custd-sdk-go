@@ -40694,6 +40694,18 @@
             "description": "The HTTP path that answers 2xx when the server is ready.",
             "type": "string"
           },
+          "installCommand": {
+            "description": "The command that installs dependencies in the source root before the build, such as [\"npx\", \"--yes\", \"pnpm@12.18.0\", \"install\", \"--frozen-lockfile\"]; left out, Hosting runs the runtime's default install step.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "packageSize": {
             "$ref": "#/components/schemas/AppHostingPackageSize",
             "description": "The server package size. Left out, it is 1x."

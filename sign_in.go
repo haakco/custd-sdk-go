@@ -31,6 +31,10 @@ import (
 
 const defaultNativeKeyringService = "custd-sdk"
 
+// probeTokenLength is larger than a real access token signed with a 4096-bit key, so the
+// probe meets the same size limits as the credential it stands for.
+const probeTokenLength = 4096
+
 var defaultNativeSignInScopes = []string{"openid", "profile", "offline_access"}
 
 // NativeStoredTokens is one native client's tokens, as stored. The access token is
@@ -54,7 +58,7 @@ type NativeTokenStore interface {
 
 // KeyringNativeTokenStore keeps tokens in the operating system's credential store (macOS
 // Keychain, Windows Credential Manager, or the Linux secret service), one entry per
-// native client id.
+// native client id. A credential too large for one entry is split across several.
 type KeyringNativeTokenStore struct {
 	// Service is the credential-store service name. Empty means "custd-sdk".
 	Service string
@@ -69,7 +73,7 @@ func (s KeyringNativeTokenStore) service() string {
 
 // Load reads the stored tokens, or nil when nobody has signed in on this machine.
 func (s KeyringNativeTokenStore) Load(account string) (*NativeStoredTokens, error) {
-	encoded, err := keyring.Get(s.service(), account)
+	encoded, err := loadCredential(keyringEntries{s.service()}, account)
 	if errors.Is(err, keyring.ErrNotFound) {
 		return nil, nil
 	}
@@ -89,7 +93,7 @@ func (s KeyringNativeTokenStore) Save(account string, tokens *NativeStoredTokens
 	if err != nil {
 		return fmt.Errorf("custd: encode the sign-in credential: %w", err)
 	}
-	if err := keyring.Set(s.service(), account, string(encoded)); err != nil {
+	if err := saveCredential(keyringEntries{s.service()}, account, string(encoded)); err != nil {
 		return fmt.Errorf("custd: store the sign-in credential in the operating system credential store: %w", err)
 	}
 	return nil
@@ -97,7 +101,7 @@ func (s KeyringNativeTokenStore) Save(account string, tokens *NativeStoredTokens
 
 // Clear removes the stored credential, if any.
 func (s KeyringNativeTokenStore) Clear(account string) error {
-	if err := keyring.Delete(s.service(), account); err != nil && !errors.Is(err, keyring.ErrNotFound) {
+	if err := clearCredential(keyringEntries{s.service()}, account); err != nil {
 		return fmt.Errorf("custd: clear the credential store: %w", err)
 	}
 	return nil
@@ -455,7 +459,7 @@ func (s *NativeSignIn) probeStore() error {
 	if _, err := s.Store.Load(probeAccount); err != nil {
 		return err
 	}
-	probe := &NativeStoredTokens{AccessToken: "probe", ExpiresAt: 0}
+	probe := &NativeStoredTokens{AccessToken: "probe" + strings.Repeat("-", probeTokenLength), ExpiresAt: 0}
 	if err := s.Store.Save(probeAccount, probe); err != nil {
 		return err
 	}

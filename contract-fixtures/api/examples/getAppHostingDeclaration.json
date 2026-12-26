@@ -30,6 +30,9 @@
         ],
         "extraStorageGib": 1,
         "healthPath": "example",
+        "installCommand": [
+          "example"
+        ],
         "packageSize": "1x",
         "port": 1,
         "repositorySelectionUuid": "0198a3b2-0000-7000-8000-000000000001",

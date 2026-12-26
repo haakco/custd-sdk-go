@@ -548,6 +548,7 @@ type probeTrackingStore struct {
 	inner     *MemoryNativeTokenStore
 	mu        sync.Mutex
 	onProbe   func()
+	onSave    func(*NativeStoredTokens)
 	probeDone bool
 	saves     []string
 	clears    []string
@@ -560,7 +561,10 @@ func (s *probeTrackingStore) Load(account string) (*NativeStoredTokens, error) {
 func (s *probeTrackingStore) Save(account string, tokens *NativeStoredTokens) error {
 	s.mu.Lock()
 	s.saves = append(s.saves, account)
-	trigger := tokens.AccessToken == "probe" && !s.probeDone && s.onProbe != nil
+	if s.onSave != nil {
+		s.onSave(tokens)
+	}
+	trigger := strings.HasPrefix(tokens.AccessToken, "probe") && !s.probeDone && s.onProbe != nil
 	if trigger {
 		s.probeDone = true
 	}
