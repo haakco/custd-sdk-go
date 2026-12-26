@@ -103,7 +103,7 @@ var (
 	captureReleasePattern     = regexp.MustCompile(`^[a-zA-Z0-9@._+-]{1,200}$`)
 	captureTypePattern        = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9_$.]{0,127}$`)
 	captureFilenamePattern    = regexp.MustCompile(`^(?:[A-Za-z0-9_.+\[\]-]+/)*[A-Za-z0-9_.+\[\]-]{1,128}\.(go|[cm]?js|jsx|tsx?|bundle)$`)
-	captureFunctionPattern    = regexp.MustCompile(`^[A-Za-z0-9_./*$\[\](){}-]{1,200}$`)
+	captureFunctionPattern    = regexp.MustCompile(`^[A-Za-z0-9_.$*/#<>(){}\[\]-]{1,200}$`)
 	captureIDPattern          = regexp.MustCompile(`^[a-f0-9]{32}$`)
 	captureSpanIDPattern      = regexp.MustCompile(`^[a-f0-9]{16}$`)
 	captureUserKeyHashPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)

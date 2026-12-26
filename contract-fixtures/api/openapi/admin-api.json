@@ -27891,6 +27891,28 @@
             }
           },
           {
+            "description": "Only issues whose newest own frame is in this file.",
+            "explode": false,
+            "in": "query",
+            "name": "codePath",
+            "schema": {
+              "description": "Only issues whose newest own frame is in this file.",
+              "maxLength": 1024,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only issues in this function: Type.Name, or Name for any type.",
+            "explode": false,
+            "in": "query",
+            "name": "codeFunction",
+            "schema": {
+              "description": "Only issues in this function: Type.Name, or Name for any type.",
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          {
             "description": "Most recently seen or most events first; default recent.",
             "explode": false,
             "in": "query",

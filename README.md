@@ -618,8 +618,11 @@ subject identifiers outside opaque IDs.
 
 ## Native error capture
 
-Error capture sends only exception types, bounded code filenames/line numbers and
-the configured commit straight to Custd. Messages, arguments, absolute paths, users, request bodies and
+Error capture sends only exception types, code locations and the configured commit
+straight to Custd. A location is a file, a line, the function with its receiver, and
+`in_app`: true for your own code, false for a dependency or the standard library, and
+absent when the build information cannot tell. Set `RepoRoot`: Custd counts an error on
+a function only when it has the file's path in the repository. Messages, arguments, absolute paths, users, request bodies and
 headers are excluded before transport. Keep local operational logs; optional
 capture is never the only copy of an operational failure.
 
@@ -668,7 +671,7 @@ application relay, never contain a server Site key. `CaptureEvent` and
 Site key. Reject unknown JSON fields at the application HTTP boundary and enforce
 its authentication and request-size limits. The DTO contains only optional
 32-hex `eventId`, required `platform` (`javascript` or `go`), `exceptionType`,
-`frames` (`filename`, `lineno`, optional `colno`), `mode` (`handled` or `unhandled`),
+`frames` (`filename`, `lineno`, optional `colno`, `function` and `in_app`), `mode` (`handled` or `unhandled`),
 `environment`, optional `release`, optional application ULID `correlationId`, optional
 `userKeyHash` and an optional `message` of at most 1024 characters. The relay scrubs
 `message` again and drops it unless `IncludeErrorMessage` is true. Scrubbing cannot

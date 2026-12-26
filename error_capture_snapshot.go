@@ -48,9 +48,8 @@ func snapshotError(request CaptureExceptionRequest, paths framePaths) ErrorCaptu
 		frame, more := iterator.Next()
 		base := filepath.Base(frame.File)
 		internal := strings.HasPrefix(frame.Function, "github.com/haakco/custd-sdk-go/v3.") && (base == "error_capture.go" || base == "error_capture_snapshot.go" || base == "error_capture_reporter.go")
-		filename := paths.name(frame.File)
-		if !internal && validFramePath(filename) && frame.Line > 0 && frame.Line <= 1000000 {
-			frames = append(frames, ErrorCaptureFrame{Filename: filename, Lineno: int64(frame.Line)})
+		if !internal && validFramePath(paths.name(frame.File)) && frame.Line > 0 && frame.Line <= 1000000 {
+			frames = append(frames, newErrorCaptureFrame(&frame, paths, readBuildModules()))
 		}
 		if !more {
 			break
@@ -85,6 +84,10 @@ func validRepoPath(path string) bool {
 		}
 	}
 	return captureRepoPathPattern.MatchString(path)
+}
+
+func (p framePaths) contains(file string) bool {
+	return p.root != "" && strings.HasPrefix(filepath.ToSlash(file), p.root)
 }
 
 func (p framePaths) name(file string) string {

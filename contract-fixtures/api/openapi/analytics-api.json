@@ -1346,43 +1346,20 @@
         }
       }
     },
-    "/api/v1/telemetry/health": {
-      "get": {
+    "/api/v1/telemetry/health/lookup": {
+      "post": {
         "operationId": "getTelemetryRuntimeHealth",
-        "summary": "Get route runtime health and coverage",
-        "parameters": [
-          {
-            "description": "Service to report on.",
-            "explode": false,
-            "in": "query",
-            "name": "service",
-            "schema": {
-              "description": "Service to report on.",
-              "type": "string"
+        "summary": "Look up how routes run and how much of that is known",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeHealthLookup"
+              }
             }
           },
-          {
-            "description": "Route to report on.",
-            "explode": false,
-            "in": "query",
-            "name": "route",
-            "schema": {
-              "description": "Route to report on.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Hours to look back, 1 to 720; any other value means 24.",
-            "explode": false,
-            "in": "query",
-            "name": "windowHours",
-            "schema": {
-              "description": "Hours to look back, 1 to 720; any other value means 24.",
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
+          "required": true
+        },
         "security": [
           {
             "bearerAuth": []
@@ -1393,7 +1370,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EnvelopeRuntimeHealth"
+                  "$ref": "#/components/schemas/RuntimeHealthResponse"
                 }
               }
             },
@@ -4761,34 +4738,6 @@
         ],
         "type": "object"
       },
-      "EnvelopeRuntimeHealth": {
-        "additionalProperties": false,
-        "properties": {
-          "count": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "cursor": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/RuntimeHealth"
-          },
-          "hasMore": {
-            "type": "boolean"
-          },
-          "source": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "data",
-          "count",
-          "hasMore",
-          "source"
-        ],
-        "type": "object"
-      },
       "EnvelopeSeriesQueryResult": {
         "additionalProperties": false,
         "properties": {
@@ -5127,7 +5076,14 @@
             ]
           },
           "health": {
-            "$ref": "#/components/schemas/RuntimeHealth"
+            "description": "One entry for each route, or the worst of a service.",
+            "items": {
+              "$ref": "#/components/schemas/RuntimeHealth"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "logs": {
             "items": {
@@ -9732,6 +9688,22 @@
         ],
         "type": "object"
       },
+      "RouteKey": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "description": "Empty means every method. In an answer UNKNOWN means none was recorded.",
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "route"
+        ],
+        "type": "object"
+      },
       "RunDetail": {
         "additionalProperties": false,
         "properties": {
@@ -9917,9 +9889,9 @@
             "format": "date-time",
             "type": "string"
           },
-          "openErrors": {
-            "format": "int64",
-            "type": "integer"
+          "method": {
+            "description": "Empty means every method. In an answer UNKNOWN means none was recorded.",
+            "type": "string"
           },
           "p95Ms": {
             "format": "int64",
@@ -9928,19 +9900,93 @@
           "route": {
             "type": "string"
           },
+          "sampledRequests": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "serverErrors": {
+            "format": "int64",
+            "type": "integer"
+          },
           "serviceName": {
             "type": "string"
           },
+          "slowRequests": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slowSql": {
+            "items": {
+              "$ref": "#/components/schemas/SlowSQLShape"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "telemetryCoverage": {
+            "enum": [
+              "instrumented",
+              "sampled",
+              "slow_only",
+              "no_recent_data",
+              "uninstrumented"
+            ],
             "type": "string"
           }
         },
         "required": [
           "serviceName",
-          "openErrors",
-          "errorRate",
-          "p95Ms",
-          "telemetryCoverage"
+          "telemetryCoverage",
+          "serverErrors",
+          "slowRequests",
+          "route"
+        ],
+        "type": "object"
+      },
+      "RuntimeHealthLookup": {
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteKey"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "windowHours": {
+            "description": "Hours to look back, 1 to 168; omitted means 24.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "routes"
+        ],
+        "type": "object"
+      },
+      "RuntimeHealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeHealth"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "routes"
         ],
         "type": "object"
       },
@@ -10418,6 +10464,33 @@
         ],
         "type": "object"
       },
+      "SlowSQLShape": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxMs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "meanMs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "shape": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shape",
+          "count",
+          "maxMs",
+          "meanMs"
+        ],
+        "type": "object"
+      },
       "SnapshotColumn": {
         "additionalProperties": false,
         "properties": {
@@ -10783,6 +10856,19 @@
       "SpanRecord": {
         "additionalProperties": false,
         "properties": {
+          "codeFunction": {
+            "type": "string"
+          },
+          "codeLine": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "codePath": {
+            "type": "string"
+          },
+          "commitSha": {
+            "type": "string"
+          },
           "dbSqlShape": {
             "type": "string"
           },
@@ -11079,6 +11165,10 @@
             "type": "integer"
           },
           "serviceName": {
+            "type": "string"
+          },
+          "siteUuid": {
+            "description": "Only traces of this site.",
             "type": "string"
           },
           "to": {

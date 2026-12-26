@@ -280,7 +280,7 @@ var operationsSurfaceRows = []surfaceRow{
 		id:   "admin-api GET /api/v1/error-issues",
 		path: "/api/v1/error-issues",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.ErrorIssues.List(context.Background(), ErrorIssueListOptions{SiteUUID: "a1", AppEnvironmentID: "a5", State: "a2", Sort: "a3", Limit: 5, Cursor: "a4"})
+			_, err := e.client.Admin.ErrorIssues.List(context.Background(), ErrorIssueListOptions{SiteUUID: "a1", AppEnvironmentID: "a5", State: "a2", CodePath: "a6", CodeFunction: "a7", Sort: "a3", Limit: 5, Cursor: "a4"})
 			return err
 		},
 	},

@@ -17,16 +17,6 @@ type TelemetryDependenciesOptions struct {
 	To time.Time
 }
 
-// TelemetryRuntimeHealthOptions carries parameters of TelemetryRuntimeHealth.
-type TelemetryRuntimeHealthOptions struct {
-	// Service to report on.
-	Service string
-	// Route to report on.
-	Route string
-	// Hours to look back, 1 to 720; any other value means 24.
-	WindowHours int64
-}
-
 // TelemetryMetricListOptions carries parameters of ListTelemetryMetrics.
 type TelemetryMetricListOptions struct {
 	// Part of a name, in any case.
@@ -144,15 +134,12 @@ func (c *AnalyticsEventClient) TelemetryEventCount(ctx context.Context, date str
 	})
 }
 
-// TelemetryRuntimeHealth sends GET /api/v1/telemetry/health: get route runtime health and coverage.
-func (c *AnalyticsEventClient) TelemetryRuntimeHealth(ctx context.Context, query TelemetryRuntimeHealthOptions) (*TelemetryRuntimeHealthEnvelope, error) {
-	return callFor[TelemetryRuntimeHealthEnvelope](ctx, c.client, apiCall{
-		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/health",
-		query: url.Values{
-			"service":     queryText(query.Service),
-			"route":       queryText(query.Route),
-			"windowHours": queryInteger(query.WindowHours),
-		},
+// TelemetryRuntimeHealth sends POST /api/v1/telemetry/health/lookup: look up how routes run and how much of
+// that is known.
+func (c *AnalyticsEventClient) TelemetryRuntimeHealth(ctx context.Context, req TelemetryRuntimeHealthLookup) (*TelemetryRuntimeHealthResponse, error) {
+	return callFor[TelemetryRuntimeHealthResponse](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodPost, path: "/api/v1/telemetry/health/lookup",
+		body: req,
 	})
 }
 

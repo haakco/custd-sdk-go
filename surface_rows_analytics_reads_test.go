@@ -66,11 +66,11 @@ var analyticsReadSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "analytics-api GET /api/v1/telemetry/health",
-		path: "/api/v1/telemetry/health",
+		id:   "analytics-api POST /api/v1/telemetry/health/lookup",
+		path: "/api/v1/telemetry/health/lookup",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Analytics.TelemetryRuntimeHealth(context.Background(), TelemetryRuntimeHealthOptions{
-				Service: "web", Route: "/orders", WindowHours: 48,
+			_, err := e.client.Analytics.TelemetryRuntimeHealth(context.Background(), TelemetryRuntimeHealthLookup{
+				Routes: []TelemetryRoute{{Route: "/orders"}},
 			})
 			return err
 		},

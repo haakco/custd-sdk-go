@@ -13,7 +13,7 @@ func TestCaptureMobileErrorSendsOnlyTheMobileKey(t *testing.T) {
 	event := ErrorCaptureEvent{
 		Platform: ErrorPlatformIOS, ExceptionType: "Error", Mode: ErrorCaptureHandled, Environment: "prod",
 		Message: "the intake accepts no message",
-		Frames:  []ErrorCaptureFrame{{Filename: "app.js", Lineno: 1}},
+		Frames:  []ErrorCaptureFrame{{Filename: "app.js", Lineno: 1, Function: "Case.close", InApp: new(true)}},
 	}
 	receipt, err := client.CaptureMobileError(context.Background(), "site_mk_test", event)
 	if err != nil || receipt.EventID != "e1" {
@@ -24,8 +24,12 @@ func TestCaptureMobileErrorSendsOnlyTheMobileKey(t *testing.T) {
 		t.Errorf("headers = %v", headers)
 	}
 	var sent ErrorCaptureEvent
-	if err := json.Unmarshal(doer.requests[0].Body, &sent); err != nil || sent.Platform != ErrorPlatformIOS || sent.Message != "" {
+	if err := json.Unmarshal(doer.requests[0].Body, &sent); err != nil || sent.Platform != ErrorPlatformIOS || sent.Message != "" ||
+		sent.Frames[0].Function != "Case.close" || sent.Frames[0].InApp != nil {
 		t.Errorf("sent = %+v, err = %v", sent, err)
+	}
+	if event.Frames[0].InApp == nil {
+		t.Error("changed the caller's frames")
 	}
 	if _, err := client.CaptureMobileError(context.Background(), "site_pk_test", event); err == nil {
 		t.Error("accepted a browser write key")

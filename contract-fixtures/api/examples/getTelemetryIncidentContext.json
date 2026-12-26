@@ -13,15 +13,28 @@
         "p99Ms": 1
       }
     ],
-    "health": {
-      "errorRate": 1.5,
-      "lastSeenAt": "2026-11-20T06:00:00Z",
-      "openErrors": 1,
-      "p95Ms": 1,
-      "route": "example",
-      "serviceName": "example",
-      "telemetryCoverage": "example"
-    },
+    "health": [
+      {
+        "errorRate": 1.5,
+        "lastSeenAt": "2026-11-20T06:00:00Z",
+        "method": "example",
+        "p95Ms": 1,
+        "route": "example",
+        "sampledRequests": 1,
+        "serverErrors": 1,
+        "serviceName": "example",
+        "slowRequests": 1,
+        "slowSql": [
+          {
+            "count": 1,
+            "maxMs": 1,
+            "meanMs": 1,
+            "shape": "example"
+          }
+        ],
+        "telemetryCoverage": "instrumented"
+      }
+    ],
     "logs": [
       {
         "body": "example",
@@ -48,6 +61,10 @@
       "source": "example",
       "spans": [
         {
+          "codeFunction": "example",
+          "codeLine": 1,
+          "codePath": "example",
+          "commitSha": "example",
           "dbSqlShape": "example",
           "dbSystem": "example",
           "durationMs": 1,

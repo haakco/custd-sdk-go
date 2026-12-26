@@ -62,13 +62,6 @@ type EventIngestResult struct {
 	Error     *Problem `json:"error,omitempty"`
 }
 
-type ErrorCaptureFrame struct {
-	Filename string `json:"filename"`
-	Lineno   int64  `json:"lineno"`
-	Colno    *int64 `json:"colno,omitempty"`
-	Function string `json:"function,omitempty"`
-}
-
 // EventIngestReceipt: Ingest response.
 type EventIngestReceipt struct {
 	Success   bool   `json:"success"`

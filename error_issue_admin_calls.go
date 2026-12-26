@@ -18,6 +18,10 @@ type ErrorIssueListOptions struct {
 	AppEnvironmentID string
 	// Issue state filter; default open.
 	State ErrorIssueStateFilter
+	// Only issues whose newest own frame is in this file. At most 1024 characters.
+	CodePath string
+	// Only issues in this function: Type.Name, or Name for any type. At most 512 characters.
+	CodeFunction string
 	// Most recently seen or most events first; default recent.
 	Sort ErrorIssueSort
 	// Page size; default 50. 1 to 200.
@@ -124,6 +128,8 @@ func (c *ErrorIssueAdminClient) List(ctx context.Context, query ErrorIssueListOp
 			"siteUuid":         queryText(query.SiteUUID),
 			"appEnvironmentId": queryText(query.AppEnvironmentID),
 			"state":            queryText(query.State),
+			"codePath":         queryText(query.CodePath),
+			"codeFunction":     queryText(query.CodeFunction),
 			"sort":             queryText(query.Sort),
 			"limit":            queryInteger(query.Limit),
 			"cursor":           queryText(query.Cursor),

@@ -3,6 +3,7 @@
 package custd
 
 import (
+	"encoding/json"
 	"time"
 )
 
@@ -270,15 +271,6 @@ type TelemetryMetricListEnvelope struct {
 	Cursor  string              `json:"cursor,omitempty"`
 }
 
-// TelemetryRuntimeHealthEnvelope: Envelope runtime health.
-type TelemetryRuntimeHealthEnvelope struct {
-	Data    TelemetryRuntimeHealth `json:"data"`
-	Count   int64                  `json:"count"`
-	HasMore bool                   `json:"hasMore"`
-	Source  string                 `json:"source"`
-	Cursor  string                 `json:"cursor,omitempty"`
-}
-
 // TelemetryMetricSeriesEnvelope: Envelope series query result.
 type TelemetryMetricSeriesEnvelope struct {
 	Data    TelemetryMetricSeries `json:"data"`
@@ -300,9 +292,10 @@ type TelemetryTraceDetailEnvelope struct {
 type TelemetryIncidentContext struct {
 	Anchor       string                       `json:"anchor"`
 	Dependencies []TelemetryServiceDependency `json:"dependencies,omitzero"`
-	Health       *TelemetryRuntimeHealth      `json:"health,omitempty"`
-	Logs         []TelemetryLogEntry          `json:"logs,omitzero"`
-	NextCalls    []string                     `json:"nextCalls,omitzero"`
+	// One entry for each route, or the worst of a service.
+	Health    []TelemetryRuntimeHealth `json:"health,omitzero"`
+	Logs      []TelemetryLogEntry      `json:"logs,omitzero"`
+	NextCalls []string                 `json:"nextCalls,omitzero"`
 	// Sources that are missing or need a caution, and why.
 	SourceNotes []TelemetrySourceNote `json:"sourceNotes,omitzero"`
 	Trace       *TelemetryTraceDetail `json:"trace,omitempty"`
@@ -420,15 +413,59 @@ type ResourceUsagePeaks struct {
 	MemoryBytes *float64 `json:"memoryBytes,omitempty"`
 }
 
-type TelemetryRuntimeHealth struct {
-	ServiceName       string     `json:"serviceName"`
-	OpenErrors        int64      `json:"openErrors"`
-	ErrorRate         float64    `json:"errorRate"`
-	P95MS             int64      `json:"p95Ms"`
-	TelemetryCoverage string     `json:"telemetryCoverage"`
-	LastSeenAt        *time.Time `json:"lastSeenAt,omitempty"`
-	Route             string     `json:"route,omitempty"`
+// TelemetryRoute: Route key.
+type TelemetryRoute struct {
+	Route string `json:"route"`
+	// Empty means every method. In an answer UNKNOWN means none was recorded.
+	Method string `json:"method,omitempty"`
 }
+
+type TelemetryRuntimeHealth struct {
+	ServiceName       string            `json:"serviceName"`
+	TelemetryCoverage TelemetryCoverage `json:"telemetryCoverage"`
+	ServerErrors      int64             `json:"serverErrors"`
+	SlowRequests      int64             `json:"slowRequests"`
+	Route             string            `json:"route"`
+	ErrorRate         *float64          `json:"errorRate,omitempty"`
+	LastSeenAt        *time.Time        `json:"lastSeenAt,omitempty"`
+	// Empty means every method. In an answer UNKNOWN means none was recorded.
+	Method          string             `json:"method,omitempty"`
+	P95MS           *int64             `json:"p95Ms,omitempty"`
+	SampledRequests *int64             `json:"sampledRequests,omitempty"`
+	SlowSQL         []TelemetrySlowSQL `json:"slowSql,omitzero"`
+}
+
+type TelemetryRuntimeHealthLookup struct {
+	// 1 to 10 items.
+	Routes      []TelemetryRoute `json:"routes"`
+	ServiceName string           `json:"serviceName,omitempty"`
+	// Hours to look back, 1 to 168; omitted means 24.
+	WindowHours *int64 `json:"windowHours,omitempty"`
+}
+
+// MarshalJSON sends a list that is not set as an empty one.
+func (v TelemetryRuntimeHealthLookup) MarshalJSON() ([]byte, error) {
+	type plain TelemetryRuntimeHealthLookup
+	if v.Routes == nil {
+		v.Routes = []TelemetryRoute{}
+	}
+	return json.Marshal(plain(v))
+}
+
+type TelemetryRuntimeHealthResponse struct {
+	Routes []TelemetryRuntimeHealth `json:"routes"`
+}
+
+// TelemetryCoverage: Runtime health telemetry coverage.
+type TelemetryCoverage string
+
+const (
+	TelemetryCoverageInstrumented   TelemetryCoverage = "instrumented"
+	TelemetryCoverageSampled        TelemetryCoverage = "sampled"
+	TelemetryCoverageSlowOnly       TelemetryCoverage = "slow_only"
+	TelemetryCoverageNoRecentData   TelemetryCoverage = "no_recent_data"
+	TelemetryCoverageUninstrumented TelemetryCoverage = "uninstrumented"
+)
 
 type TelemetrySavedQuery struct {
 	QueryUUID  string `json:"queryUuid"`
@@ -548,6 +585,14 @@ type TelemetryServiceDependency struct {
 	P99MS         int64  `json:"p99Ms"`
 }
 
+// TelemetrySlowSQL: Slow sql shape.
+type TelemetrySlowSQL struct {
+	Shape  string `json:"shape"`
+	Count  int64  `json:"count"`
+	MaxMS  int64  `json:"maxMs"`
+	MeanMS int64  `json:"meanMs"`
+}
+
 type TelemetrySourceNote struct {
 	Source TelemetrySourceNoteSource `json:"source"`
 	// A failed source is not evidence of no data.
@@ -592,6 +637,10 @@ type TelemetrySpan struct {
 	ServiceName  string    `json:"serviceName"`
 	StartTime    time.Time `json:"startTime"`
 	DurationMS   int64     `json:"durationMs"`
+	CodeFunction string    `json:"codeFunction,omitempty"`
+	CodeLine     *int64    `json:"codeLine,omitempty"`
+	CodePath     string    `json:"codePath,omitempty"`
+	CommitSHA    string    `json:"commitSha,omitempty"`
 	DBSQLShape   string    `json:"dbSqlShape,omitempty"`
 	DBSystem     string    `json:"dbSystem,omitempty"`
 	HTTPStatus   *int64    `json:"httpStatus,omitempty"`
@@ -627,6 +676,8 @@ type TelemetryTraceFilter struct {
 	Limit         *int64     `json:"limit,omitempty"`
 	MinDurationMS *int64     `json:"minDurationMs,omitempty"`
 	ServiceName   string     `json:"serviceName,omitempty"`
+	// Only traces of this site.
+	SiteUUID string `json:"siteUuid,omitempty"`
 	// End of the window; omitted means now.
 	To *time.Time `json:"to,omitempty"`
 }

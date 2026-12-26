@@ -6,6 +6,10 @@
       "source": "example",
       "spans": [
         {
+          "codeFunction": "example",
+          "codeLine": 1,
+          "codePath": "example",
+          "commitSha": "example",
           "dbSqlShape": "example",
           "dbSystem": "example",
           "durationMs": 1,

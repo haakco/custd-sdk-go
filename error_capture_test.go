@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -301,6 +303,69 @@ func TestFramePathIsRelativeToTheRepository(t *testing.T) {
 	}
 }
 
+func TestFrameFunctionKeepsItsReceiverWithoutItsPackage(t *testing.T) {
+	tests := []struct{ symbol, packagePath, function string }{
+		{"github.com/acme/shop/internal/store.(*Store).Pay.func1", "github.com/acme/shop/internal/store", "(*Store).Pay.func1"},
+		{"gopkg.in/yaml%2ev3.Marshal", "gopkg.in/yaml.v3", "Marshal"},
+		{"main.(*Set[...]).Add", "main", "(*Set[...]).Add"},
+		{"", "", ""},
+	}
+	for _, test := range tests {
+		packagePath, function := splitFunction(test.symbol)
+		if packagePath != test.packagePath || function != test.function {
+			t.Errorf("%s = %q, %q", test.symbol, packagePath, function)
+		}
+	}
+}
+
+func TestOwnCodeIsToldFromDependenciesAndTheStandardLibrary(t *testing.T) {
+	build := newBuildModules(&debug.BuildInfo{Main: debug.Module{Path: "shop/api"}, Deps: []*debug.Module{
+		{Path: "github.com/dep/released", Version: "v1.2.3"},
+		{Path: "github.com/dep/fork", Version: "v1.0.0", Replace: &debug.Module{Path: "github.com/acme/fork", Version: "v1.0.1"}},
+		{Path: "github.com/acme/libs", Version: "v0.0.0", Replace: &debug.Module{Path: "../libs"}},
+		{Path: "shop/workspace", Version: "(devel)"},
+	}})
+	tests := []struct {
+		packagePath  string
+		inRepository bool
+		want         *bool
+	}{
+		{"main", false, new(true)},
+		{"shop/api/internal/store", false, new(true)},
+		{"github.com/dep/released/sub", true, new(false)},
+		{"github.com/dep/fork", false, new(false)},
+		{"github.com/acme/libs/db", true, new(true)},
+		{"github.com/acme/libs/db", false, nil},
+		{"shop/workspace", true, new(true)},
+		{"net/http", false, new(false)},
+		{"runtime", true, new(false)},
+		{"github.com/unknown/module", true, nil},
+	}
+	for _, test := range tests {
+		if got := build.ownsCode(test.packagePath, test.inRepository); !reflect.DeepEqual(got, test.want) {
+			t.Errorf("%s in the repository %t: got %v", test.packagePath, test.inRepository, got)
+		}
+	}
+	if got := buildModules(nil).ownsCode("main", true); got != nil {
+		t.Errorf("a program without build information: got %v", *got)
+	}
+}
+
+func TestRelayedFrameKeepsItsFunctionAndOwnCode(t *testing.T) {
+	event := ErrorCaptureEvent{Platform: ErrorPlatformJavaScript, ExceptionType: "Error", Mode: ErrorCaptureHandled, Environment: "test"}
+	event.Frames = []ErrorCaptureFrame{{Filename: "src/cases.ts", Lineno: 1, Function: "Object.<anonymous>", InApp: new(true)}, {Filename: "a.js", Lineno: 1, Function: "Case.#close"}}
+	if !validErrorCaptureEvent(event) {
+		t.Fatal("valid relayed frames refused")
+	}
+	frames, err := json.Marshal(newErrorEnvelopeEvent("id", event).Exception.Values[0].Stacktrace.Frames)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `"in_app":true},{"filename":"a.js","lineno":1,"function":"Case.#close"}]`; !strings.HasSuffix(string(frames), want) {
+		t.Fatalf("frames = %s", frames)
+	}
+}
+
 // captureOwnError sends one error raised here through CaptureException or Report and returns the envelope event.
 func captureOwnError(t *testing.T, config ErrorCaptureConfig, useReporter bool) string {
 	t.Helper()
@@ -348,8 +413,13 @@ func TestOwnErrorsCarryTheCommitAndRepositoryPath(t *testing.T) {
 			if !strings.Contains(event, `"filename":"sdk-go/error_capture_test.go"`) || !strings.Contains(event, `"tags":{"commit":"`+commit+`"}`) {
 				t.Fatalf("missing repository path or commit: %s", event)
 			}
-			if strings.Contains(event, `"function"`) || strings.Contains(event, root) {
-				t.Fatalf("function name or local path sent: %s", event)
+			if strings.Contains(event, root) || strings.Contains(event, "github.com/") {
+				t.Fatalf("local or package path sent: %s", event)
+			}
+			for _, want := range []string{`"function":"captureOwnError","in_app":true`, `"function":"tRunner","in_app":false`} {
+				if !strings.Contains(event, want) {
+					t.Fatalf("missing %s: %s", want, event)
+				}
 			}
 			event = captureOwnError(t, ErrorCaptureConfig{Commit: "main"}, useReporter)
 			if strings.Contains(event, `"tags"`) {
