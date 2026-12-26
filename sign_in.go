@@ -35,6 +35,10 @@ const defaultNativeKeyringService = "custd-sdk"
 // probe meets the same size limits as the credential it stands for.
 const probeTokenLength = 4096
 
+const refreshTimeout = 30 * time.Second
+
+var errNotSignedIn = errors.New("custd: not signed in: call SignIn first")
+
 var defaultNativeSignInScopes = []string{"openid", "profile", "offline_access"}
 
 // NativeStoredTokens is one native client's tokens, as stored. The access token is
@@ -71,7 +75,8 @@ func (s KeyringNativeTokenStore) service() string {
 	return defaultNativeKeyringService
 }
 
-// Load reads the stored tokens, or nil when nobody has signed in on this machine.
+// Load reads the stored tokens, or nil when nobody has signed in on this machine. A credential
+// that cannot be read counts as signed out: the next sign-in replaces it.
 func (s KeyringNativeTokenStore) Load(account string) (*NativeStoredTokens, error) {
 	encoded, err := loadCredential(keyringEntries{s.service()}, account)
 	if errors.Is(err, keyring.ErrNotFound) {
@@ -80,11 +85,13 @@ func (s KeyringNativeTokenStore) Load(account string) (*NativeStoredTokens, erro
 	if err != nil {
 		return nil, fmt.Errorf("custd: read the credential store: %w", err)
 	}
-	var tokens NativeStoredTokens
-	if err := json.Unmarshal([]byte(encoded), &tokens); err != nil {
-		return nil, fmt.Errorf("custd: decode the stored sign-in credential: %w", err)
-	}
-	return &tokens, nil
+	return decodeStoredTokens(encoded), nil
+}
+
+// LockAccount takes the lock that every Custd SDK on this machine shares for the account.
+func (s KeyringNativeTokenStore) LockAccount(ctx context.Context, account string) (func(), error) {
+	path := credentialLockPath(s.service(), account)
+	return lockCredential(ctx, credentialLockWait, s.service()+"\n"+account, path)
 }
 
 // Save stores the tokens in the credential store.
@@ -165,8 +172,7 @@ type NativeSignIn struct {
 	// Timeout bounds a browser sign-in's wait for the callback. Zero means 3 minutes.
 	Timeout time.Duration
 
-	refreshMu sync.Mutex
-	now       func() time.Time
+	now func() time.Time
 }
 
 // NewNativeSignIn builds the session from an already-read native registration.
@@ -224,14 +230,19 @@ func (s *NativeSignIn) scopes() []string {
 
 func (s *NativeSignIn) account() string { return s.native.ClientID }
 
+// lock takes the stored login's lock. It must not be held while a person is signing in.
+func (s *NativeSignIn) lock(ctx context.Context) (func(), error) {
+	if store, ok := s.Store.(NativeTokenLocker); ok {
+		return store.LockAccount(ctx, s.account())
+	}
+	return lockCredential(ctx, credentialLockWait, s.account(), "")
+}
+
 // SignIn ensures a usable session exists and returns the access token. A stored refresh
 // token is exchanged first; only when there is none does the browser flow run — announce
 // receives the authorization URL for the caller to open in the system browser. On a
 // machine with no browser, call SignInDevice instead.
 func (s *NativeSignIn) SignIn(ctx context.Context, announce func(authorizationURL string)) (string, error) {
-	if err := s.probeStore(); err != nil {
-		return "", err
-	}
 	if access, handled, err := s.tryRefreshForSignIn(ctx); handled {
 		return access, err
 	}
@@ -239,8 +250,14 @@ func (s *NativeSignIn) SignIn(ctx context.Context, announce func(authorizationUR
 }
 
 func (s *NativeSignIn) tryRefreshForSignIn(ctx context.Context) (string, bool, error) {
-	s.refreshMu.Lock()
-	defer s.refreshMu.Unlock()
+	release, err := s.lock(ctx)
+	if err != nil {
+		return "", true, err
+	}
+	defer release()
+	if err := s.probeStore(); err != nil {
+		return "", true, err
+	}
 	stored, err := s.Store.Load(s.account())
 	if err != nil {
 		return "", true, err
@@ -248,11 +265,11 @@ func (s *NativeSignIn) tryRefreshForSignIn(ctx context.Context) (string, bool, e
 	if stored == nil || stored.RefreshToken == "" {
 		return "", false, nil
 	}
-	access, invalidGrant, err := s.refreshStored(ctx, stored)
+	access, signedOut, err := s.refreshStored(ctx, stored)
 	if err == nil {
 		return access, true, nil
 	}
-	if invalidGrant {
+	if signedOut {
 		return "", false, nil
 	}
 	return "", true, err
@@ -261,17 +278,12 @@ func (s *NativeSignIn) tryRefreshForSignIn(ctx context.Context) (string, bool, e
 // SignInDevice runs the RFC 8628 device flow for machines with no browser: announce
 // receives the verification address and user code to show the person.
 func (s *NativeSignIn) SignInDevice(ctx context.Context, announce func(NativeDeviceInstructions)) (string, error) {
-	if err := s.probeStore(); err != nil {
+	if err := s.probeStoreLocked(ctx); err != nil {
 		return "", err
 	}
-	var metadata struct {
-		DeviceAuthorizationEndpoint string `json:"device_authorization_endpoint"`
-	}
-	if err := s.getJSON(ctx, strings.TrimSuffix(s.native.Issuer, "/")+"/.well-known/openid-configuration", &metadata); err != nil {
+	endpoint, err := s.deviceEndpoint(ctx)
+	if err != nil {
 		return "", err
-	}
-	if metadata.DeviceAuthorizationEndpoint == "" {
-		return "", fmt.Errorf("custd: the issuer does not advertise device authorization")
 	}
 	form := url.Values{"client_id": {s.native.ClientID}, "scope": {strings.Join(s.scopes(), " ")}}
 	if s.native.Audience != "" {
@@ -284,7 +296,7 @@ func (s *NativeSignIn) SignInDevice(ctx context.Context, announce func(NativeDev
 		ExpiresIn       int64  `json:"expires_in"`
 		Interval        int64  `json:"interval"`
 	}
-	if err := s.postForm(ctx, metadata.DeviceAuthorizationEndpoint, form, &authorization); err != nil {
+	if err := s.postForm(ctx, endpoint, form, &authorization); err != nil {
 		return "", err
 	}
 	if announce != nil {
@@ -307,7 +319,7 @@ func (s *NativeSignIn) SignInDevice(ctx context.Context, announce func(NativeDev
 			"client_id":   {s.native.ClientID},
 		}, &token)
 		if err == nil {
-			return s.storeToken(&token)
+			return s.storeSignIn(ctx, &token)
 		}
 		switch nativeOAuthError(err) {
 		case "authorization_pending":
@@ -332,6 +344,24 @@ func (s *NativeSignIn) SignInDevice(ctx context.Context, announce func(NativeDev
 	}
 }
 
+// deviceEndpoint is the published device authorization endpoint, or the issuer's own when the
+// registration names none.
+func (s *NativeSignIn) deviceEndpoint(ctx context.Context) (string, error) {
+	if s.native.DeviceEndpoint != "" {
+		return s.native.DeviceEndpoint, nil
+	}
+	var metadata struct {
+		DeviceAuthorizationEndpoint string `json:"device_authorization_endpoint"`
+	}
+	if err := s.getJSON(ctx, strings.TrimSuffix(s.native.Issuer, "/")+"/.well-known/openid-configuration", &metadata); err != nil {
+		return "", err
+	}
+	if metadata.DeviceAuthorizationEndpoint == "" {
+		return "", fmt.Errorf("custd: the issuer does not advertise device authorization")
+	}
+	return metadata.DeviceAuthorizationEndpoint, nil
+}
+
 // AccessToken returns the current access token, refreshing it first when it is expired or
 // about to be. It errors when nobody is signed in; call SignIn then.
 func (s *NativeSignIn) AccessToken(ctx context.Context) (string, error) {
@@ -340,52 +370,60 @@ func (s *NativeSignIn) AccessToken(ctx context.Context) (string, error) {
 		return "", err
 	}
 	if stored == nil {
-		return "", fmt.Errorf("custd: not signed in: call SignIn first")
+		return "", errNotSignedIn
 	}
 	if !s.expiring(stored) {
 		return stored.AccessToken, nil
 	}
-	s.refreshMu.Lock()
-	defer s.refreshMu.Unlock()
-	// Another caller in this process may have refreshed while this one waited.
+	release, err := s.lock(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer release()
+	// Another session may have refreshed or signed out while this one waited.
 	stored, err = s.Store.Load(s.account())
 	if err != nil {
 		return "", err
 	}
 	if stored == nil {
-		return "", fmt.Errorf("custd: not signed in: call SignIn first")
+		return "", errNotSignedIn
 	}
 	if !s.expiring(stored) {
 		return stored.AccessToken, nil
 	}
 	if stored.RefreshToken == "" {
-		return "", fmt.Errorf("custd: not signed in: call SignIn first")
+		return "", errNotSignedIn
 	}
 	access, _, err := s.refreshStored(ctx, stored)
 	return access, err
 }
 
+// refreshStored exchanges the attempted login's refresh token, with the lock held. It saves the
+// answer only over that same login: a version of this SDK without the lock may have signed out
+// or signed in meanwhile. The flag reports that no usable login is left.
 func (s *NativeSignIn) refreshStored(ctx context.Context, attempted *NativeStoredTokens) (string, bool, error) {
 	token, err := s.refresh(ctx, attempted.RefreshToken)
-	if err == nil {
-		access, storeErr := s.storeToken(token)
-		return access, false, storeErr
-	}
-	if !isInvalidGrantError(err) {
+	if err != nil && !isInvalidGrantError(err) {
 		return "", false, err
 	}
-	reloaded, loadErr := s.Store.Load(s.account())
+	latest, loadErr := s.Store.Load(s.account())
 	if loadErr != nil {
 		return "", false, loadErr
 	}
-	if reloaded != nil {
-		if s.wasRefreshedElsewhere(attempted, reloaded) {
-			return reloaded.AccessToken, false, nil
-		}
-		if reloaded.RefreshToken == attempted.RefreshToken {
-			if clearErr := s.Store.Clear(s.account()); clearErr != nil {
-				return "", false, clearErr
-			}
+	unchanged := latest != nil && latest.RefreshToken == attempted.RefreshToken
+	if err == nil && unchanged {
+		access, storeErr := s.storeToken(token)
+		return access, false, storeErr
+	}
+	if s.wasRefreshedElsewhere(attempted, latest) {
+		return latest.AccessToken, false, nil
+	}
+	if err == nil {
+		return "", true, errNotSignedIn
+	}
+	if unchanged {
+		if clearErr := s.Store.Clear(s.account()); clearErr != nil {
+			return "", false, clearErr
 		}
 	}
 	return "", true, err
@@ -414,6 +452,11 @@ func (s *NativeSignIn) IsSignedIn() (bool, error) {
 // SignOut clears the stored credential. Ending the provider's session is the ordinary
 // end-session redirect, not this.
 func (s *NativeSignIn) SignOut() error {
+	release, err := s.lock(context.Background())
+	if err != nil {
+		return err
+	}
+	defer release()
 	return s.Store.Clear(s.account())
 }
 
@@ -422,6 +465,9 @@ func (s *NativeSignIn) expiring(stored *NativeStoredTokens) bool {
 }
 
 func (s *NativeSignIn) refresh(ctx context.Context, refreshToken string) (*nativeTokenResponse, error) {
+	// The lock is held here, so a request that hangs must end.
+	ctx, cancel := context.WithTimeout(ctx, refreshTimeout)
+	defer cancel()
 	var token nativeTokenResponse
 	err := s.postForm(ctx, s.native.TokenEndpoint, url.Values{
 		"grant_type":    {"refresh_token"},
@@ -435,6 +481,16 @@ func (s *NativeSignIn) refresh(ctx context.Context, refreshToken string) (*nativ
 		token.RefreshToken = refreshToken
 	}
 	return &token, nil
+}
+
+// storeSignIn stores the login of a finished browser or device sign-in.
+func (s *NativeSignIn) storeSignIn(ctx context.Context, token *nativeTokenResponse) (string, error) {
+	release, err := s.lock(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer release()
+	return s.storeToken(token)
 }
 
 func (s *NativeSignIn) storeToken(token *nativeTokenResponse) (string, error) {
@@ -464,6 +520,15 @@ func (s *NativeSignIn) probeStore() error {
 		return err
 	}
 	return s.Store.Clear(probeAccount)
+}
+
+func (s *NativeSignIn) probeStoreLocked(ctx context.Context) error {
+	release, err := s.lock(ctx)
+	if err != nil {
+		return err
+	}
+	defer release()
+	return s.probeStore()
 }
 
 type nativeTokenResponse struct {
@@ -512,6 +577,12 @@ func (s *NativeSignIn) signInBrowser(ctx context.Context, announce func(authoriz
 		err  error
 	}
 	result := make(chan callbackResult, 1)
+	finish := func(outcome callbackResult) {
+		select {
+		case result <- outcome:
+		default: // The browser repeated the callback.
+		}
+	}
 	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/callback" {
 			http.NotFound(w, r)
@@ -519,16 +590,16 @@ func (s *NativeSignIn) signInBrowser(ctx context.Context, announce func(authoriz
 		}
 		params := r.URL.Query()
 		if params.Get("state") != state {
-			result <- callbackResult{err: fmt.Errorf("custd: sign-in callback state does not match")}
-			http.Error(w, "sign-in failed", http.StatusBadRequest)
+			// Not this sign-in's answer. Any local page can send one, so keep waiting.
+			http.Error(w, "invalid callback", http.StatusBadRequest)
 			return
 		}
 		if problem := params.Get("error"); problem != "" {
-			result <- callbackResult{err: fmt.Errorf("custd: sign-in was refused (%s)", problem)}
+			finish(callbackResult{err: fmt.Errorf("custd: sign-in was refused (%s)", problem)})
 			http.Error(w, "sign-in refused", http.StatusBadRequest)
 			return
 		}
-		result <- callbackResult{code: params.Get("code")}
+		finish(callbackResult{code: params.Get("code")})
 		_, _ = io.WriteString(w, "Signed in. You can close this tab.")
 	})}
 	go func() { _ = server.Serve(listener) }()
@@ -558,7 +629,7 @@ func (s *NativeSignIn) signInBrowser(ctx context.Context, announce func(authoriz
 	}, &token); err != nil {
 		return "", err
 	}
-	return s.storeToken(&token)
+	return s.storeSignIn(ctx, &token)
 }
 
 // finishCallbackPage lets the browser receive the page it is being sent before the callback server closes, but never

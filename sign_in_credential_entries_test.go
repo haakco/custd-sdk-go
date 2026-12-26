@@ -106,8 +106,8 @@ func TestInterruptedSaveKeepsAWholeCredentialAndClearRemovesEveryPart(t *testing
 
 func TestCredentialWithADamagedPartReadsAsSignedOut(t *testing.T) {
 	for _, damage := range []func(map[string]string){
-		func(values map[string]string) { values["client#a#1"] = "mixed" },
-		func(values map[string]string) { delete(values, "client#a#1") },
+		func(values map[string]string) { values["client#c#1"] = "mixed" },
+		func(values map[string]string) { delete(values, "client#c#1") },
 	} {
 		entries := &limitedEntries{values: map[string]string{}}
 		if err := saveCredential(entries, "client", largeCredential("a")); err != nil {
@@ -150,5 +150,80 @@ func TestProbeIsAsLargeAsARealCredential(t *testing.T) {
 	}
 	if probeSize < 4096 {
 		t.Fatalf("probe token has %d characters; a real one can have over 3000", probeSize)
+	}
+}
+
+// hookedEntries runs hook before its hookAt-th write, as another process would.
+type hookedEntries struct {
+	*limitedEntries
+	hookAt int
+	hook   func()
+}
+
+func (e *hookedEntries) beforeWrite() {
+	e.hookAt--
+	if e.hookAt == 0 {
+		e.hook()
+	}
+}
+
+func (e *hookedEntries) set(account, value string) error {
+	e.beforeWrite()
+	return e.limitedEntries.set(account, value)
+}
+
+func (e *hookedEntries) remove(account string) error {
+	e.beforeWrite()
+	return e.limitedEntries.remove(account)
+}
+
+// saveAsV3203 is the save of v3.203.0, which takes no lock.
+func saveAsV3203(entries credentialEntries, account, credential string) error {
+	stored, err := entries.get(account)
+	if err != nil && !errors.Is(err, keyring.ErrNotFound) {
+		return err
+	}
+	slot, replaced := "a", "b"
+	if manifest, split := parseCredentialManifest(stored); split && manifest.Slot == slot {
+		slot, replaced = replaced, slot
+	}
+	manifest, err := writeCredentialParts(entries, account, slot, credential)
+	if err != nil {
+		return err
+	}
+	if err := entries.set(account, manifest); err != nil {
+		return err
+	}
+	return clearCredentialSlot(entries, account, replaced)
+}
+
+func TestSaveIsSafeAgainstAnEarlierVersionSavingAtTheSameTime(t *testing.T) {
+	type save func(credentialEntries, string, string) error
+	saves := map[string][2]save{
+		"this version paused":    {saveCredential, saveAsV3203},
+		"earlier version paused": {saveAsV3203, saveCredential},
+	}
+	for name, pair := range saves {
+		for before, first := range map[string]save{"earlier": saveAsV3203, "this": saveCredential} {
+			for hookAt, finished := 1, false; !finished; hookAt++ {
+				values := &limitedEntries{values: map[string]string{}}
+				if err := first(values, "client", largeCredential("0")); err != nil {
+					t.Fatal(err)
+				}
+				paused := &hookedEntries{limitedEntries: values, hookAt: hookAt, hook: func() {
+					if err := pair[1](values, "client", largeCredential("2")); err != nil {
+						t.Error(err)
+					}
+				}}
+				if err := pair[0](paused, "client", largeCredential("1")); err != nil {
+					t.Fatal(err)
+				}
+				finished = paused.hookAt > 0
+				got, err := loadCredential(values, "client")
+				if err != nil || got != largeCredential("1") && got != largeCredential("2") {
+					t.Fatalf("%s at write %d, login by %s version: credential lost (%v)", name, hookAt, before, err)
+				}
+			}
+		}
 	}
 }

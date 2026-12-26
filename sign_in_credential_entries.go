@@ -1,6 +1,7 @@
 package custd
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -17,12 +18,19 @@ import (
 // a 4096-bit key is larger, so a large credential is split across numbered part entries.
 //
 // The account's own entry is the commit point. It holds either the credential itself or a
-// manifest naming one of two slots and the checksum of its parts. A save writes the slot the
-// manifest does not name and only then replaces the manifest, so a crash at any moment
-// leaves the old credential or the new one, never a mix.
+// manifest naming a slot and the checksum of its parts. A save writes the slot the manifest does
+// not name and only then replaces the manifest, so a crash at any moment leaves the old
+// credential or the new one, never a mix.
+//
+// Savers hold the account's lock (sign_in_lock.go). Version 3.203.0 has no lock and may be
+// writing either of its slots at any moment, so a save never writes or removes those; only
+// clearing the credential does.
 const maxCredentialEntryLength = 1200
 
-var credentialSlots = [2]string{"a", "b"}
+var (
+	credentialSlots       = [2]string{"c", "d"}
+	legacyCredentialSlots = [2]string{"a", "b"}
+)
 
 // credentialLoadAttempts covers a load that meets another process replacing the credential.
 const credentialLoadAttempts = 3
@@ -162,7 +170,7 @@ func removeReplacedParts(entries credentialEntries, account string, slots ...str
 
 func clearCredential(entries credentialEntries, account string) error {
 	err := entries.remove(account)
-	for _, slot := range credentialSlots {
+	for _, slot := range append(credentialSlots[:], legacyCredentialSlots[:]...) {
 		err = errors.Join(err, clearCredentialSlot(entries, account, slot))
 	}
 	return err
@@ -187,4 +195,38 @@ func clearCredentialSlot(entries credentialEntries, account, slot string) error 
 		}
 	}
 	return nil
+}
+
+// storedCredential reads the shared format and what each SDK stored up to v3.203.0: JavaScript
+// kept milliseconds, Python kept fractions of a second and Rust used its own names.
+type storedCredential struct {
+	AccessToken      string   `json:"accessToken"`
+	RefreshToken     string   `json:"refreshToken"`
+	ExpiresAt        *float64 `json:"expiresAt"`
+	ExpiresAtMs      *float64 `json:"expiresAtMs"`
+	RustAccessToken  string   `json:"access_token"`
+	RustRefreshToken string   `json:"refresh_token"`
+	RustExpiresAt    *float64 `json:"expires_at_unix"`
+}
+
+// decodeStoredTokens returns nil for a credential that cannot be read.
+func decodeStoredTokens(encoded string) *NativeStoredTokens {
+	var stored storedCredential
+	if json.Unmarshal([]byte(encoded), &stored) != nil {
+		return nil
+	}
+	if stored.ExpiresAtMs != nil {
+		seconds := *stored.ExpiresAtMs / 1000
+		stored.ExpiresAtMs = &seconds
+	}
+	accessToken := cmp.Or(stored.AccessToken, stored.RustAccessToken)
+	expiresAt := cmp.Or(stored.ExpiresAt, stored.RustExpiresAt, stored.ExpiresAtMs)
+	if accessToken == "" || expiresAt == nil {
+		return nil
+	}
+	return &NativeStoredTokens{
+		AccessToken:  accessToken,
+		RefreshToken: cmp.Or(stored.RefreshToken, stored.RustRefreshToken),
+		ExpiresAt:    int64(*expiresAt),
+	}
 }
