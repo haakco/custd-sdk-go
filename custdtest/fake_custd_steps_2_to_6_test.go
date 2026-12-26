@@ -2,6 +2,7 @@ package custdtest
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -18,29 +19,34 @@ func TestFakeCustdSteps2To6EndToEnd(t *testing.T) {
 
 	// Step 2: Teams
 	fake.AddOrgMember(orgID, custd.OrgMember{
-		MembershipID: "mem-1", Subject: "user-1", Role: "owner", Roles: []string{"owner"},
+		MembershipID: "mem-1", Subject: "user-1", Role: "administrator", Roles: []string{"administrator"},
+		Permissions: []string{"*"}, Email: "ada@example.com", EmailVerified: true,
+	})
+	fake.AddOrgMember(orgID, custd.OrgMember{
+		MembershipID: "mem-2", Subject: "user-2", Role: "member", Roles: []string{"member"},
+		Email: "bob@example.com", EmailVerified: true,
 	})
 	inv, err := client.App.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
-		Email: "new@example.com", Role: "member",
+		Email: "new@example.com", Role: "member", ActorSubject: "user-1",
 	})
 	if err != nil || inv.InviteToken == "" {
 		t.Fatalf("create invitation failed: %v", err)
 	}
 	members, err := client.App.Teams.ListMembers(ctx, orgID)
-	if err != nil || len(members.Members) != 1 || len(members.Invitations) != 1 {
+	if err != nil || len(members.Members) != 2 || len(members.Invitations) != 1 {
 		t.Fatalf("list members unexpected: %+v err=%v", members, err)
 	}
-	if _, err := client.App.Teams.UpdateMemberRoles(ctx, orgID, "mem-1", custd.OrgMemberRolesUpdateRequest{Role: "admin"}); err != nil {
+	if _, err := client.App.Teams.UpdateMemberRoles(ctx, orgID, "mem-2", custd.OrgMemberRolesUpdateRequest{Role: "viewer", ActorSubject: "user-1"}); err != nil {
 		t.Fatalf("update member roles: %v", err)
 	}
 	orgs, err := client.App.Teams.ListPrincipalOrganisations(ctx, "user-1")
 	if err != nil || len(orgs.Organisations) != 1 {
 		t.Fatalf("list principal orgs: %+v err=%v", orgs, err)
 	}
-	if err := client.App.Teams.RevokeInvitation(ctx, orgID, inv.Invitation.InvitationID); err != nil {
+	if err := client.App.Teams.RevokeInvitation(ctx, orgID, inv.Invitation.InvitationID, "user-1"); err != nil {
 		t.Fatalf("revoke invitation: %v", err)
 	}
-	if err := client.App.Teams.RemoveMember(ctx, orgID, "mem-1", ""); err != nil {
+	if err := client.App.Teams.RemoveMember(ctx, orgID, "mem-2", "user-1"); err != nil {
 		t.Fatalf("remove member: %v", err)
 	}
 
@@ -72,7 +78,9 @@ func TestFakeCustdSteps2To6EndToEnd(t *testing.T) {
 	}
 
 	// Step 4: Customer API Keys, Org Audit, Webhooks, Durable Jobs
-	createdKey, err := client.App.APIKeys.Create(ctx, orgID, custd.CreateKeyRequest{Name: "CI", Scopes: []string{"read"}})
+	createdKey, err := client.App.APIKeys.Create(ctx, orgID, custd.CreateKeyRequest{
+		Name: "CI", Scopes: []string{"read"}, ActorSubject: "user-1",
+	})
 	if err != nil || createdKey.RawKey == "" {
 		t.Fatalf("create api key: %v", err)
 	}
@@ -80,7 +88,7 @@ func TestFakeCustdSteps2To6EndToEnd(t *testing.T) {
 	if err != nil || !verified.Valid {
 		t.Fatalf("verify api key: %+v err=%v", verified, err)
 	}
-	if err := client.App.APIKeys.Revoke(ctx, orgID, createdKey.Key.ID); err != nil {
+	if err := client.App.APIKeys.Revoke(ctx, orgID, createdKey.Key.ID, "user-1"); err != nil {
 		t.Fatalf("revoke api key: %v", err)
 	}
 	if v2, _ := client.App.APIKeys.Verify(ctx, createdKey.RawKey); v2.Valid {
@@ -357,4 +365,332 @@ func TestFakeCustdNotifyRealisticChannelRouting(t *testing.T) {
 	if urgentRes.Status != "queued" || urgentRes.ChosenChannel != "email" {
 		t.Fatalf("expected urgent notify to bypass quiet hours and queue email, got %+v", urgentRes)
 	}
+}
+
+func TestSearchRefusesADocumentThatDoesNotSayWhoMaySeeIt(t *testing.T) {
+	fake := NewFakeCustd()
+	client := fake.Client()
+	defer func() { _ = client.Close(context.Background()) }()
+	index := func(permissions []string) error {
+		_, err := client.App.Search.IndexDocuments(context.Background(), "org-1", custd.IndexSearchDocumentsRequest{
+			Documents: []custd.Document{{DocID: "d1", EntityType: "note", Title: "Plan", RequiredPermissions: permissions}},
+		})
+		return err
+	}
+
+	var refused *custd.RequestError
+	if err := index(nil); !errors.As(err, &refused) || refused.StatusCode != http.StatusUnprocessableEntity {
+		t.Fatalf("a document without permissions: err = %v, want 422", err)
+	}
+	if err := index([]string{}); err != nil {
+		t.Fatalf("a document for the whole organisation: %v", err)
+	}
+}
+
+func TestFakeCustdRefusesAnOrganisationChangeThatNamesNobody(t *testing.T) {
+	fake := NewFakeCustd()
+	fake.AddOrgMember("org-1", custd.OrgMember{MembershipID: "mem-1", Subject: "user-1", Role: "member", Permissions: []string{"read"}})
+	app, ctx := fake.Client().App, t.Context()
+
+	_, inviteErr := app.Teams.CreateInvitation(ctx, "org-1", custd.OrgInvitationCreateRequest{Email: "a@example.com"})
+	_, rolesErr := app.Teams.UpdateMemberRoles(ctx, "org-1", "mem-1", custd.OrgMemberRolesUpdateRequest{Role: "member"})
+	_, keyErr := app.APIKeys.Create(ctx, "org-1", custd.CreateKeyRequest{Name: "CI", Scopes: []string{"read"}})
+	_, scopeErr := app.APIKeys.Create(ctx, "org-1", custd.CreateKeyRequest{
+		Name: "CI", Scopes: []string{"read", "write"}, ActorSubject: "user-1",
+	})
+	for name, err := range map[string]error{
+		"invite": inviteErr, "roles": rolesErr, "key": keyErr, "key scope": scopeErr,
+		"remove": app.Teams.RemoveMember(ctx, "org-1", "mem-1", ""),
+	} {
+		var apiErr *custd.RequestError
+		if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden {
+			t.Errorf("%s: got %v, want a 403", name, err)
+		}
+	}
+	created, err := app.APIKeys.Create(ctx, "org-1", custd.CreateKeyRequest{Name: "CI", Scopes: []string{"read"}, ActorSubject: "user-1"})
+	if err != nil || created.Key.CreatedBy != "user-1" {
+		t.Fatalf("create key: %+v err=%v", created, err)
+	}
+}
+
+func TestFakeCustdKeepsAPlanInUseAndRotatesTheJobSecret(t *testing.T) {
+	app, ctx := NewFakeCustd().Client().App, t.Context()
+	if _, err := app.Entitlements.UpsertPlan(ctx, "pro", custd.UpsertPlanRequest{Name: "Pro"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := app.Entitlements.UpsertOrgPlan(ctx, "org-1", custd.UpsertOrgPlanRequest{PlanKey: "pro"}); err != nil {
+		t.Fatal(err)
+	}
+	var apiErr *custd.RequestError
+	if err := app.Entitlements.DeletePlan(ctx, "pro"); !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusConflict {
+		t.Fatalf("delete plan in use: %v", err)
+	}
+	before, beforeErr := app.Jobs.SigningSecret(ctx)
+	rotated, rotateErr := app.Jobs.RotateSigningSecret(ctx)
+	after, afterErr := app.Jobs.SigningSecret(ctx)
+	if err := errors.Join(beforeErr, rotateErr, afterErr); err != nil {
+		t.Fatal(err)
+	}
+	if rotated.SigningSecret == before.SigningSecret || after.SigningSecret != rotated.SigningSecret {
+		t.Fatal("rotating did not replace the signing secret")
+	}
+}
+
+func assertPrivilegeEscalationRefused(t *testing.T, label string, err error, wantDetail string) {
+	t.Helper()
+	var apiErr *custd.RequestError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden {
+		t.Errorf("%s: got %v, want 403 privilege_escalation_refused", label, err)
+		return
+	}
+	if apiErr.Problem == nil || apiErr.Problem.Code != "privilege_escalation_refused" {
+		t.Errorf("%s: problem = %+v, want code privilege_escalation_refused", label, apiErr.Problem)
+		return
+	}
+	if wantDetail != "" && apiErr.Problem.Detail != wantDetail {
+		t.Errorf("%s: detail = %q, want %q", label, apiErr.Problem.Detail, wantDetail)
+	}
+}
+
+func TestFakeCustdTeamWriteAuthorization(t *testing.T) {
+	const orgID = "01950000-0000-7000-8000-000000000301"
+
+	t.Run("viewer is refused on all team writes including viewer targets", func(t *testing.T) {
+		fake := NewFakeCustd()
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-admin", Subject: "admin-1", Role: "administrator"})
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-viewer", Subject: "viewer-1", Role: "viewer"})
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-target-viewer", Subject: "viewer-2", Role: "viewer"})
+		app, ctx := fake.Client().App, t.Context()
+
+		viewerInv, err := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "v@example.com", Role: "viewer", ActorSubject: "admin-1",
+		})
+		if err != nil {
+			t.Fatalf("seed viewer invitation: %v", err)
+		}
+
+		_, inviteErr := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "new-v@example.com", Role: "viewer", ActorSubject: "viewer-1",
+		})
+		revokeErr := app.Teams.RevokeInvitation(ctx, orgID, viewerInv.Invitation.InvitationID, "viewer-1")
+		_, updateErr := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-target-viewer", custd.OrgMemberRolesUpdateRequest{
+			Role: "viewer", ActorSubject: "viewer-1",
+		})
+		removeErr := app.Teams.RemoveMember(ctx, orgID, "mem-target-viewer", "viewer-1")
+
+		assertPrivilegeEscalationRefused(t, "viewer invite viewer", inviteErr, "actor may not manage team")
+		assertPrivilegeEscalationRefused(t, "viewer revoke viewer invitation", revokeErr, "actor may not manage team")
+		assertPrivilegeEscalationRefused(t, "viewer update viewer roles", updateErr, "actor may not manage team")
+		assertPrivilegeEscalationRefused(t, "viewer remove viewer", removeErr, "actor may not manage team")
+	})
+
+	t.Run("member without team.manage is refused on member and viewer writes but may manage own API keys", func(t *testing.T) {
+		fake := NewFakeCustd()
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-admin", Subject: "admin-1", Role: "administrator"})
+		fake.AddOrgMember(orgID, custd.OrgMember{
+			MembershipID: "mem-actor", Subject: "member-1", Role: "member", Permissions: []string{"read"},
+		})
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-target-member", Subject: "member-2", Role: "member"})
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-target-viewer", Subject: "viewer-1", Role: "viewer"})
+		app, ctx := fake.Client().App, t.Context()
+
+		memberInv, err := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "m@example.com", Role: "member", ActorSubject: "admin-1",
+		})
+		if err != nil {
+			t.Fatalf("seed member invitation: %v", err)
+		}
+		viewerInv, err := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "v@example.com", Role: "viewer", ActorSubject: "admin-1",
+		})
+		if err != nil {
+			t.Fatalf("seed viewer invitation: %v", err)
+		}
+
+		_, invMemberErr := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "m2@example.com", Role: "member", ActorSubject: "member-1",
+		})
+		_, invViewerErr := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "v2@example.com", Role: "viewer", ActorSubject: "member-1",
+		})
+		revMemberErr := app.Teams.RevokeInvitation(ctx, orgID, memberInv.Invitation.InvitationID, "member-1")
+		revViewerErr := app.Teams.RevokeInvitation(ctx, orgID, viewerInv.Invitation.InvitationID, "member-1")
+		_, updMemberErr := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-target-member", custd.OrgMemberRolesUpdateRequest{
+			Role: "viewer", ActorSubject: "member-1",
+		})
+		_, updViewerErr := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-target-viewer", custd.OrgMemberRolesUpdateRequest{
+			Role: "member", ActorSubject: "member-1",
+		})
+		remMemberErr := app.Teams.RemoveMember(ctx, orgID, "mem-target-member", "member-1")
+		remViewerErr := app.Teams.RemoveMember(ctx, orgID, "mem-target-viewer", "member-1")
+
+		for name, err := range map[string]error{
+			"invite member":            invMemberErr,
+			"invite viewer":            invViewerErr,
+			"revoke member invitation": revMemberErr,
+			"revoke viewer invitation": revViewerErr,
+			"update member roles":      updMemberErr,
+			"update viewer roles":      updViewerErr,
+			"remove member":            remMemberErr,
+			"remove viewer":            remViewerErr,
+		} {
+			assertPrivilegeEscalationRefused(t, name, err, "actor may not manage team")
+		}
+
+		key, err := app.APIKeys.Create(ctx, orgID, custd.CreateKeyRequest{
+			Name: "member-key", Scopes: []string{"read"}, ActorSubject: "member-1",
+		})
+		if err != nil {
+			t.Fatalf("regular member create bounded API key failed: %v", err)
+		}
+		if err := app.APIKeys.Revoke(ctx, orgID, key.Key.ID, "member-1"); err != nil {
+			t.Fatalf("regular member revoke API key failed: %v", err)
+		}
+	})
+
+	t.Run("member with team.manage may manage member and viewer but cannot escalate to or modify administrator", func(t *testing.T) {
+		fake := NewFakeCustd()
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-admin", Subject: "admin-1", Role: "administrator"})
+		fake.AddOrgMember(orgID, custd.OrgMember{
+			MembershipID: "mem-mgr", Subject: "mgr-1", Role: "member", Permissions: []string{"team.manage"},
+		})
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-target-member", Subject: "member-2", Role: "member"})
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-target-viewer", Subject: "viewer-1", Role: "viewer"})
+		app, ctx := fake.Client().App, t.Context()
+
+		adminInv, err := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "admin2@example.com", Role: "administrator", ActorSubject: "admin-1",
+		})
+		if err != nil {
+			t.Fatalf("seed admin invitation: %v", err)
+		}
+
+		// Allowed on member/viewer targets.
+		mInv, err := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "m@example.com", Role: "member", ActorSubject: "mgr-1",
+		})
+		if err != nil {
+			t.Fatalf("mgr invite member: %v", err)
+		}
+		vInv, err := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "v@example.com", Role: "viewer", ActorSubject: "mgr-1",
+		})
+		if err != nil {
+			t.Fatalf("mgr invite viewer: %v", err)
+		}
+		if err := app.Teams.RevokeInvitation(ctx, orgID, mInv.Invitation.InvitationID, "mgr-1"); err != nil {
+			t.Fatalf("mgr revoke member invitation: %v", err)
+		}
+		if err := app.Teams.RevokeInvitation(ctx, orgID, vInv.Invitation.InvitationID, "mgr-1"); err != nil {
+			t.Fatalf("mgr revoke viewer invitation: %v", err)
+		}
+		if _, err := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-target-viewer", custd.OrgMemberRolesUpdateRequest{
+			Role: "member", ActorSubject: "mgr-1",
+		}); err != nil {
+			t.Fatalf("mgr promote viewer to member: %v", err)
+		}
+		if _, err := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-target-member", custd.OrgMemberRolesUpdateRequest{
+			Role: "viewer", ActorSubject: "mgr-1",
+		}); err != nil {
+			t.Fatalf("mgr demote member to viewer: %v", err)
+		}
+		if err := app.Teams.RemoveMember(ctx, orgID, "mem-target-viewer", "mgr-1"); err != nil {
+			t.Fatalf("mgr remove viewer: %v", err)
+		}
+		if err := app.Teams.RemoveMember(ctx, orgID, "mem-target-member", "mgr-1"); err != nil {
+			t.Fatalf("mgr remove member: %v", err)
+		}
+
+		// Refused on administrator grants and targets.
+		_, invAdminErr := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "escalate@example.com", Role: "administrator", ActorSubject: "mgr-1",
+		})
+		_, invAdminRolesErr := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "escalate2@example.com", Role: "member", Roles: []string{"member", "administrator"}, ActorSubject: "mgr-1",
+		})
+		revAdminInvErr := app.Teams.RevokeInvitation(ctx, orgID, adminInv.Invitation.InvitationID, "mgr-1")
+		_, promoteSelfErr := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-mgr", custd.OrgMemberRolesUpdateRequest{
+			Role: "administrator", ActorSubject: "mgr-1",
+		})
+		_, demoteAdminErr := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-admin", custd.OrgMemberRolesUpdateRequest{
+			Role: "member", ActorSubject: "mgr-1",
+		})
+		removeAdminErr := app.Teams.RemoveMember(ctx, orgID, "mem-admin", "mgr-1")
+
+		for name, err := range map[string]error{
+			"invite administrator":            invAdminErr,
+			"invite administrator in roles":   invAdminRolesErr,
+			"revoke administrator invitation": revAdminInvErr,
+			"promote to administrator":        promoteSelfErr,
+			"demote administrator":            demoteAdminErr,
+			"remove administrator":            removeAdminErr,
+		} {
+			assertPrivilegeEscalationRefused(t, name, err, "")
+		}
+	})
+
+	t.Run("non-member actorSubject is refused on all team writes", func(t *testing.T) {
+		fake := NewFakeCustd()
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-admin", Subject: "admin-1", Role: "administrator"})
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-viewer", Subject: "viewer-1", Role: "viewer"})
+		app, ctx := fake.Client().App, t.Context()
+
+		inv, err := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "v@example.com", Role: "viewer", ActorSubject: "admin-1",
+		})
+		if err != nil {
+			t.Fatalf("seed invitation: %v", err)
+		}
+
+		_, inviteErr := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "outsider@example.com", Role: "viewer", ActorSubject: "outsider-1",
+		})
+		revokeErr := app.Teams.RevokeInvitation(ctx, orgID, inv.Invitation.InvitationID, "outsider-1")
+		_, updateErr := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-viewer", custd.OrgMemberRolesUpdateRequest{
+			Role: "viewer", ActorSubject: "outsider-1",
+		})
+		removeErr := app.Teams.RemoveMember(ctx, orgID, "mem-viewer", "outsider-1")
+
+		for name, err := range map[string]error{
+			"invite": inviteErr,
+			"revoke": revokeErr,
+			"update": updateErr,
+			"remove": removeErr,
+		} {
+			assertPrivilegeEscalationRefused(t, "non-member "+name, err, "")
+		}
+	})
+
+	t.Run("administrator is allowed on all team writes including administrator targets", func(t *testing.T) {
+		fake := NewFakeCustd()
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-admin-1", Subject: "admin-1", Role: "administrator"})
+		fake.AddOrgMember(orgID, custd.OrgMember{
+			MembershipID: "mem-admin-2", Subject: "admin-2", Role: "member", Roles: []string{"member", "administrator"},
+		})
+		fake.AddOrgMember(orgID, custd.OrgMember{MembershipID: "mem-member", Subject: "member-1", Role: "member"})
+		app, ctx := fake.Client().App, t.Context()
+
+		inv, err := app.Teams.CreateInvitation(ctx, orgID, custd.OrgInvitationCreateRequest{
+			Email: "new-admin@example.com", Role: "administrator", ActorSubject: "admin-2",
+		})
+		if err != nil {
+			t.Fatalf("admin (via roles slice) invite administrator: %v", err)
+		}
+		if err := app.Teams.RevokeInvitation(ctx, orgID, inv.Invitation.InvitationID, "admin-1"); err != nil {
+			t.Fatalf("admin revoke administrator invitation: %v", err)
+		}
+		if _, err := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-member", custd.OrgMemberRolesUpdateRequest{
+			Role: "administrator", ActorSubject: "admin-1",
+		}); err != nil {
+			t.Fatalf("admin promote member to administrator: %v", err)
+		}
+		if _, err := app.Teams.UpdateMemberRoles(ctx, orgID, "mem-admin-2", custd.OrgMemberRolesUpdateRequest{
+			Role: "member", ActorSubject: "admin-1",
+		}); err != nil {
+			t.Fatalf("admin demote administrator: %v", err)
+		}
+		if err := app.Teams.RemoveMember(ctx, orgID, "mem-member", "admin-1"); err != nil {
+			t.Fatalf("admin remove administrator: %v", err)
+		}
+	})
 }

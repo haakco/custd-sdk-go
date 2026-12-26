@@ -400,6 +400,24 @@ type RenderedAppNotificationTemplate struct {
 	Subject string `json:"subject,omitempty"`
 }
 
+type SigningSecretResponse struct {
+	// Verify X-Custd-Job-Signature with this secret. Keep it on your server.
+	SigningSecret string `json:"signingSecret"`
+}
+
+// String hides the secrets the value holds.
+func (v SigningSecretResponse) String() string {
+	type plain SigningSecretResponse
+	v.SigningSecret = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SigningSecretResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SigningSecretResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
 type UpdatePreferencesRequest struct {
 	QuietHoursEnabled bool            `json:"quietHoursEnabled"`
 	Timezone          string          `json:"timezone"`

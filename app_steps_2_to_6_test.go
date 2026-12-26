@@ -114,6 +114,45 @@ func TestAppEntitlementsCheckCachedSecurityAndFallback(t *testing.T) {
 		}
 	})
 
+	t.Run("an outage is reported instead of an expired denial, and at most 10,000 decisions are kept", func(t *testing.T) {
+		current := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
+		up, calls := true, 0
+		client := NewClient(&ClientConfig{
+			BaseURL: "https://custd.test", APIKey: "token", EnvironmentID: "env-1", FlushInterval: time.Hour,
+			HTTPClient: stubEntitlementDoer{fn: func(*http.Request) (*http.Response, error) {
+				calls++
+				if !up {
+					return jsonHTTPResponse(http.StatusServiceUnavailable, `{"status":503}`), nil
+				}
+				return jsonHTTPResponse(http.StatusOK, `{"allowed":false,"reason":"not_in_plan","planKey":"pro","status":"active","cacheTtlSeconds":60}`), nil
+			}},
+		})
+		client.App.Entitlements.now = func() time.Time { return current }
+		check := func(usage int64) error {
+			_, err := client.App.Entitlements.CheckCached(context.Background(), "org-1",
+				EntitlementCheckRequest{LimitKey: "seats", CurrentUsage: &usage})
+			return err
+		}
+
+		for usage := range int64(maxCachedEntitlements + 1) {
+			if err := check(usage); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if kept := len(client.App.Entitlements.cache); kept != maxCachedEntitlements {
+			t.Fatalf("cache holds %d decisions, want %d", kept, maxCachedEntitlements)
+		}
+		calls = 0
+		if err := check(maxCachedEntitlements); err != nil || calls != 0 {
+			t.Fatalf("the newest decision was not cached: calls=%d err=%v", calls, err)
+		}
+
+		up, current = false, current.Add(61*time.Second)
+		if err := check(maxCachedEntitlements); err == nil {
+			t.Fatal("an expired denial was served during an outage")
+		}
+	})
+
 	t.Run("503 and network error with cold cache fail closed", func(t *testing.T) {
 		for _, mode := range []string{"503", "network"} {
 			mode := mode

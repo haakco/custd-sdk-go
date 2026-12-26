@@ -7,10 +7,10 @@ var steps2To6SurfaceRows = []surfaceRow{
 		return e.client.Admin.AuthProjects.DeleteEnvironmentFeatureFlag(context.Background(), "e1", "dark_mode", AuthProjectRequestOptions{})
 	}},
 	{id: "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys/{keyId}", path: "/api/v1/admin/environments/e1/organisations/o1/api-keys/k1", call: func(e *surfaceEnv) error {
-		return e.client.Admin.AuthProjects.RevokeEnvironmentOrgAPIKey(context.Background(), "e1", "o1", "k1", AuthProjectRequestOptions{})
+		return e.client.Admin.AuthProjects.RevokeEnvironmentOrgAPIKey(context.Background(), "e1", "o1", "k1", "u1", AuthProjectRequestOptions{})
 	}},
 	{id: "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}", path: "/api/v1/admin/environments/e1/organisations/o1/invitations/i1", call: func(e *surfaceEnv) error {
-		return e.client.Admin.AuthProjects.RevokeEnvironmentOrgInvitation(context.Background(), "e1", "o1", "i1", AuthProjectRequestOptions{})
+		return e.client.Admin.AuthProjects.RevokeEnvironmentOrgInvitation(context.Background(), "e1", "o1", "i1", "u1", AuthProjectRequestOptions{})
 	}},
 	{id: "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}", path: "/api/v1/admin/environments/e1/organisations/o1/members/m1", call: func(e *surfaceEnv) error {
 		return e.client.Admin.AuthProjects.RemoveEnvironmentOrgMember(context.Background(), "e1", "o1", "m1", "u1", AuthProjectRequestOptions{})
@@ -127,6 +127,14 @@ var steps2To6SurfaceRows = []surfaceRow{
 	}},
 	{id: "notification-api POST /v1/notifications/environments/{environmentId}/jobs/{jobId}/cancel", path: "/v1/notifications/environments/e1/jobs/j1/cancel", call: func(e *surfaceEnv) error {
 		_, err := e.client.AppNotifications.CancelDurableJob(context.Background(), "e1", "j1")
+		return err
+	}},
+	{id: "notification-api GET /v1/notifications/environments/{environmentId}/jobs/signing-secret", path: "/v1/notifications/environments/e1/jobs/signing-secret", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppNotifications.GetDurableJobSigningSecret(context.Background(), "e1")
+		return err
+	}},
+	{id: "notification-api POST /v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate", path: "/v1/notifications/environments/e1/jobs/signing-secret/rotate", call: func(e *surfaceEnv) error {
+		_, err := e.client.AppNotifications.RotateDurableJobSigningSecret(context.Background(), "e1")
 		return err
 	}},
 	{id: "notification-api POST /v1/notifications/environments/{environmentId}/jobs/{jobId}/retry", path: "/v1/notifications/environments/e1/jobs/j1/retry", call: func(e *surfaceEnv) error {

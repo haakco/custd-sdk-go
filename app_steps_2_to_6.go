@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"strings"
 	"sync"
 	"time"
@@ -43,13 +44,14 @@ func (c *AppTeamsClient) CreateInvitation(
 	return c.client.Admin.AuthProjects.CreateEnvironmentOrgInvitation(ctx, envID, organisationID, req, AuthProjectRequestOptions{})
 }
 
-// RevokeInvitation revokes a pending organisation invitation.
-func (c *AppTeamsClient) RevokeInvitation(ctx context.Context, organisationID, invitationID string) error {
+// RevokeInvitation revokes a pending organisation invitation. actorSubject is the signed-in person
+// withdrawing it: Custd refuses a server that names nobody.
+func (c *AppTeamsClient) RevokeInvitation(ctx context.Context, organisationID, invitationID, actorSubject string) error {
 	envID, err := requireEnvID(c.environmentID, "teams revoke invitation")
 	if err != nil {
 		return err
 	}
-	return c.client.Admin.AuthProjects.RevokeEnvironmentOrgInvitation(ctx, envID, organisationID, invitationID, AuthProjectRequestOptions{})
+	return c.client.Admin.AuthProjects.RevokeEnvironmentOrgInvitation(ctx, envID, organisationID, invitationID, actorSubject, AuthProjectRequestOptions{})
 }
 
 // UpdateMemberRoles updates a member's roles with escalation guardrails.
@@ -63,7 +65,8 @@ func (c *AppTeamsClient) UpdateMemberRoles(
 	return c.client.Admin.AuthProjects.UpdateEnvironmentOrgMemberRoles(ctx, envID, organisationID, membershipID, req, AuthProjectRequestOptions{})
 }
 
-// RemoveMember removes a member from an organisation (protecting the last owner).
+// RemoveMember removes a member from an organisation (protecting the last owner). actorSubject is the
+// signed-in person removing them: Custd refuses a server that names nobody.
 func (c *AppTeamsClient) RemoveMember(ctx context.Context, organisationID, membershipID, actorSubject string) error {
 	envID, err := requireEnvID(c.environmentID, "teams remove member")
 	if err != nil {
@@ -107,13 +110,14 @@ func (c *AppAPIKeysClient) List(ctx context.Context, organisationID string) (*Ke
 	return c.client.Admin.AuthProjects.ListEnvironmentOrgAPIKeys(ctx, envID, organisationID, AuthProjectRequestOptions{})
 }
 
-// Revoke revokes a customer API key.
-func (c *AppAPIKeysClient) Revoke(ctx context.Context, organisationID, keyID string) error {
+// Revoke revokes a customer API key. actorSubject is the signed-in person revoking it: Custd refuses a
+// server that names nobody.
+func (c *AppAPIKeysClient) Revoke(ctx context.Context, organisationID, keyID, actorSubject string) error {
 	envID, err := requireEnvID(c.environmentID, "api keys revoke")
 	if err != nil {
 		return err
 	}
-	return c.client.Admin.AuthProjects.RevokeEnvironmentOrgAPIKey(ctx, envID, organisationID, keyID, AuthProjectRequestOptions{})
+	return c.client.Admin.AuthProjects.RevokeEnvironmentOrgAPIKey(ctx, envID, organisationID, keyID, actorSubject, AuthProjectRequestOptions{})
 }
 
 // Verify verifies a raw customer API key.
@@ -124,6 +128,8 @@ func (c *AppAPIKeysClient) Verify(ctx context.Context, rawKey string) (*VerifyKe
 	}
 	return c.client.Admin.AuthProjects.VerifyEnvironmentAPIKey(ctx, envID, VerifyKeyRequest{Key: rawKey}, AuthProjectRequestOptions{})
 }
+
+const maxCachedEntitlements = 10_000
 
 type entitlementCacheEntry struct {
 	response  EntitlementCheckResponse
@@ -209,9 +215,9 @@ func (c *AppEntitlementsClient) Check(
 // CheckCached evaluates an entitlement with an in-memory cache honoring cacheTtlSeconds.
 // On non-429 4xx responses (for example 401/403 revoked keys) or local validation errors, it never
 // serves cached data and returns the error immediately. On transient availability failures
-// (network errors, timeouts, HTTP 429 or 5xx), it returns a previously cached decision with
-// reason "stale_cache_unavailable" if one exists, or fails closed by returning the error on a cold
-// cache miss.
+// (network errors, timeouts, HTTP 429 or 5xx), it returns a previously cached allow with
+// reason "stale_cache_unavailable". Without one it returns the error: an expired denial says nothing
+// about now. The cache holds at most 10,000 decisions.
 func (c *AppEntitlementsClient) CheckCached(
 	ctx context.Context, organisationID string, req EntitlementCheckRequest,
 ) (EntitlementCheckResponse, error) {
@@ -236,7 +242,7 @@ func (c *AppEntitlementsClient) CheckCached(
 			c.mu.Unlock()
 			return EntitlementCheckResponse{}, err
 		}
-		if hasCached {
+		if hasCached && cached.response.Allowed {
 			res := cached.response
 			res.Reason = "stale_cache_unavailable"
 			return res, nil
@@ -249,11 +255,33 @@ func (c *AppEntitlementsClient) CheckCached(
 
 	ttl := time.Duration(resp.CacheTTLSeconds) * time.Second
 	if ttl > 0 {
-		c.mu.Lock()
-		c.cache[key] = entitlementCacheEntry{response: *resp, expiresAt: now.Add(ttl)}
-		c.mu.Unlock()
+		c.remember(key, entitlementCacheEntry{response: *resp, expiresAt: now.Add(ttl)}, now)
 	}
 	return *resp, nil
+}
+
+// remember makes room by dropping expired decisions, then the one that expires first.
+func (c *AppEntitlementsClient) remember(key string, entry entitlementCacheEntry, now time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, replaces := c.cache[key]; !replaces && len(c.cache) >= maxCachedEntitlements {
+		maps.DeleteFunc(c.cache, func(_ string, old entitlementCacheEntry) bool { return !now.Before(old.expiresAt) })
+		if len(c.cache) >= maxCachedEntitlements {
+			delete(c.cache, c.firstToExpire())
+		}
+	}
+	c.cache[key] = entry
+}
+
+func (c *AppEntitlementsClient) firstToExpire() string {
+	var first string
+	var expiresAt time.Time
+	for key, entry := range c.cache {
+		if first == "" || entry.expiresAt.Before(expiresAt) {
+			first, expiresAt = key, entry.expiresAt
+		}
+	}
+	return first
 }
 
 // May returns whether an organisation is entitled to a feature using CheckCached.
@@ -552,6 +580,24 @@ func (c *AppJobsClient) Retry(ctx context.Context, jobID string) (*DurableJob, e
 		return nil, err
 	}
 	return c.client.AppNotifications.RetryDurableJob(ctx, envID, jobID)
+}
+
+// SigningSecret returns the secret that signs X-Custd-Job-Signature. Keep it on your server.
+func (c *AppJobsClient) SigningSecret(ctx context.Context) (*SigningSecretResponse, error) {
+	envID, err := requireEnvID(c.environmentID, "jobs signing secret")
+	if err != nil {
+		return nil, err
+	}
+	return c.client.AppNotifications.GetDurableJobSigningSecret(ctx, envID)
+}
+
+// RotateSigningSecret replaces the secret that signs X-Custd-Job-Signature.
+func (c *AppJobsClient) RotateSigningSecret(ctx context.Context) (*SigningSecretResponse, error) {
+	envID, err := requireEnvID(c.environmentID, "jobs rotate signing secret")
+	if err != nil {
+		return nil, err
+	}
+	return c.client.AppNotifications.RotateDurableJobSigningSecret(ctx, envID)
 }
 
 // AppSearchClient indexes, deletes, and queries org-scoped full-text search documents.

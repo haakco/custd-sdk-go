@@ -542,6 +542,10 @@ func (f *FakeCustd) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Unlock()
 
 	path := r.URL.Path
+	if refusesApplicationUser(path, r.Header.Get("Authorization")) {
+		writeProblem(w, http.StatusUnauthorized, "unauthorized", "caller token is invalid or withdrawn", r.Method, path)
+		return
+	}
 	switch {
 	case r.Method == http.MethodGet && path == "/.well-known/jwks.json":
 		f.handleJWKS(w)
@@ -576,6 +580,29 @@ func (f *FakeCustd) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeUnsupportedRoute(w, r.Method, path)
 	}
+}
+
+// refusesApplicationUser mirrors real Custd: an app user's own token is refused
+// on routes that only the app server's credential may call.
+func refusesApplicationUser(path, authorization string) bool {
+	if !strings.HasPrefix(path, "/api/v1/admin/") && !strings.HasPrefix(path, "/v1/notifications/") &&
+		!strings.HasPrefix(path, "/api/v1/processing/") {
+		return false
+	}
+	parts := strings.Split(authorization, ".")
+	if len(parts) != 3 {
+		return false
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return false
+	}
+	var claims struct {
+		Extension struct {
+			PrincipalKind string `json:"principal_kind"`
+		} `json:"ext"`
+	}
+	return json.Unmarshal(payload, &claims) == nil && claims.Extension.PrincipalKind == "application"
 }
 
 func (f *FakeCustd) handleJWKS(w http.ResponseWriter) {

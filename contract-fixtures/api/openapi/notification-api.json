@@ -686,6 +686,78 @@
         }
       }
     },
+    "/v1/notifications/environments/{environmentId}/jobs/signing-secret": {
+      "get": {
+        "operationId": "getDurableJobSigningSecret",
+        "summary": "Get the secret that verifies durable job calls",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningSecretResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate": {
+      "post": {
+        "operationId": "rotateDurableJobSigningSecret",
+        "summary": "Replace the durable job signing secret",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningSecretResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/v1/notifications/environments/{environmentId}/jobs/{jobId}": {
       "get": {
         "operationId": "getDurableJob",
@@ -3022,6 +3094,19 @@
         "required": [
           "channel",
           "text"
+        ],
+        "type": "object"
+      },
+      "SigningSecretResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "signingSecret": {
+            "description": "Verify X-Custd-Job-Signature with this secret. Keep it on your server.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signingSecret"
         ],
         "type": "object"
       },

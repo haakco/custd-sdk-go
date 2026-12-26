@@ -583,18 +583,22 @@ func (c *AuthProjectAdminClient) RevokeEnvironmentOrgAPIKey(
 	environmentID string,
 	organisationID string,
 	keyID string,
+	actorSubject string,
 	options AuthProjectRequestOptions,
 ) error {
 	return callNothing(ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys/{keyId}",
-		values:  []string{environmentID, organisationID, keyID},
+		values: []string{environmentID, organisationID, keyID},
+		query: url.Values{
+			"actorSubject": queryText(actorSubject),
+		},
 		headers: options.headers(),
 	})
 }
 
 // ListEnvironmentOrgAuditEvents sends GET
-// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/audit-events: list organisation-
-// scoped application audit events.
+// /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/audit-events: list an
+// organisation's audit events.
 func (c *AuthProjectAdminClient) ListEnvironmentOrgAuditEvents(
 	ctx context.Context,
 	environmentID string,
@@ -678,11 +682,15 @@ func (c *AuthProjectAdminClient) RevokeEnvironmentOrgInvitation(
 	environmentID string,
 	organisationID string,
 	invitationID string,
+	actorSubject string,
 	options AuthProjectRequestOptions,
 ) error {
 	return callNothing(ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}",
-		values:  []string{environmentID, organisationID, invitationID},
+		values: []string{environmentID, organisationID, invitationID},
+		query: url.Values{
+			"actorSubject": queryText(actorSubject),
+		},
 		headers: options.headers(),
 	})
 }

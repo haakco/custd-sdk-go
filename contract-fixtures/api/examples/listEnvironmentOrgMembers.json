@@ -16,6 +16,8 @@
     ],
     "members": [
       {
+        "email": "example",
+        "emailVerified": true,
         "joinedAt": "2026-11-20T06:00:00Z",
         "membershipId": "example",
         "permissions": [

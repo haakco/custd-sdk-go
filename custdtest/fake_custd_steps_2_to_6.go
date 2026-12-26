@@ -2,6 +2,7 @@ package custdtest
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
@@ -46,6 +47,7 @@ type fakeSteps2To6State struct {
 	searchDocsByOrg map[string]map[string]custd.Document
 	importsByOrg    map[string]map[string]*fakeCSVImport
 	pdfTemplates    []custd.TemplateRecord
+	jobSecret       string
 }
 
 func newFakeSteps2To6State() *fakeSteps2To6State {
@@ -64,6 +66,7 @@ func newFakeSteps2To6State() *fakeSteps2To6State {
 		jobs:            make(map[string]*custd.DurableJob),
 		searchDocsByOrg: make(map[string]map[string]custd.Document),
 		importsByOrg:    make(map[string]map[string]*fakeCSVImport),
+		jobSecret:       "jobsec_fake",
 	}
 }
 
@@ -96,10 +99,7 @@ func (f *FakeCustd) handleAdminEnvironmentSteps2To5(w http.ResponseWriter, r *ht
 	case len(parts) == 3 && parts[1] == "plans" && r.Method == http.MethodPut:
 		f.handleUpsertPlan(w, envID, parts[2], body)
 	case len(parts) == 3 && parts[1] == "plans" && r.Method == http.MethodDelete:
-		f.mu.Lock()
-		delete(f.s26.plans, parts[2])
-		f.mu.Unlock()
-		w.WriteHeader(http.StatusNoContent)
+		f.handleDeletePlan(w, parts[2])
 	case len(parts) == 2 && parts[1] == "feature-flags" && r.Method == http.MethodGet:
 		f.handleListFeatureFlags(w, envID)
 	case len(parts) == 3 && parts[1] == "feature-flags" && r.Method == http.MethodPut:
@@ -118,7 +118,194 @@ func (f *FakeCustd) handleAdminEnvironmentSteps2To5(w http.ResponseWriter, r *ht
 	}
 }
 
+func (f *FakeCustd) handleDeletePlan(w http.ResponseWriter, planKey string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, subscription := range f.s26.orgPlans {
+		if subscription.PlanKey == planKey {
+			writeProblem(w, http.StatusConflict, "plan_in_use", "an organisation is on this plan", http.MethodDelete, planKey)
+			return
+		}
+	}
+	delete(f.s26.plans, planKey)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+type fakeOrgWriteRequest struct {
+	ActorSubject string   `json:"actorSubject"`
+	Role         string   `json:"role"`
+	Roles        []string `json:"roles"`
+	Scopes       []string `json:"scopes"`
+}
+
+// refusedActor says why Custd would refuse who is acting. A server must name the person acting on
+// members, invitations and keys. Team writes enforce active membership, team-management authority,
+// and non-administrator privilege-escalation bounds; API keys stay bounded by member permissions.
+func (f *FakeCustd) refusedActor(r *http.Request, orgID string, sub []string, body []byte) string {
+	if r.Method == http.MethodGet || !slices.Contains([]string{"members", "invitations", "api-keys"}, sub[0]) {
+		return ""
+	}
+	var req fakeOrgWriteRequest
+	_ = json.Unmarshal(body, &req)
+	subject := strings.TrimSpace(cmp.Or(req.ActorSubject, r.URL.Query().Get("actorSubject")))
+	if subject == "" {
+		return "actorSubject is required"
+	}
+	if sub[0] == "api-keys" {
+		if f.exceedsMember(orgID, subject, req.Scopes) {
+			return "a key cannot do more than the person creating it"
+		}
+		return ""
+	}
+	return f.refusedTeamWrite(r.Method, orgID, sub, subject, &req)
+}
+
+func (f *FakeCustd) refusedTeamWrite(method, orgID string, sub []string, subject string, req *fakeOrgWriteRequest) string {
+	if !isTeamWriteRoute(method, sub) {
+		return ""
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	actor, ok := f.findOrgMemberLocked(orgID, subject)
+	if !ok {
+		return "actor is not an active member of organisation"
+	}
+	if !canManageTeam(actor) {
+		return "actor may not manage team"
+	}
+	if isTeamAdministrator(actor) {
+		return ""
+	}
+	actorRank := highestBuiltInRoleRank(actor.Role, actor.Roles)
+	return f.refusedTeamPrivilegeEscalationLocked(method, orgID, sub, actorRank, req)
+}
+
+func isTeamWriteRoute(method string, sub []string) bool {
+	switch {
+	case len(sub) == 1 && sub[0] == "invitations" && method == http.MethodPost:
+		return true
+	case len(sub) == 2 && sub[0] == "invitations" && method == http.MethodDelete:
+		return true
+	case len(sub) == 3 && sub[0] == "members" && sub[2] == "roles" && method == http.MethodPut:
+		return true
+	case len(sub) == 2 && sub[0] == "members" && method == http.MethodDelete:
+		return true
+	default:
+		return false
+	}
+}
+
+func (f *FakeCustd) findOrgMemberLocked(orgID, subject string) (custd.OrgMember, bool) {
+	for _, member := range f.s26.membersByOrg[orgID] {
+		if member.Subject == subject {
+			return member, true
+		}
+	}
+	return custd.OrgMember{}, false
+}
+
+func builtInRoleRank(role string) int {
+	switch strings.ToLower(strings.TrimSpace(role)) {
+	case "viewer":
+		return 1
+	case "member":
+		return 2
+	case "administrator":
+		return 3
+	default:
+		return 0
+	}
+}
+
+func highestBuiltInRoleRank(primary string, roles []string) int {
+	best := builtInRoleRank(primary)
+	for _, role := range roles {
+		if rank := builtInRoleRank(role); rank > best {
+			best = rank
+		}
+	}
+	return best
+}
+
+func isTeamAdministrator(member custd.OrgMember) bool {
+	return highestBuiltInRoleRank(member.Role, member.Roles) >= builtInRoleRank("administrator")
+}
+
+func canManageTeam(member custd.OrgMember) bool {
+	if isTeamAdministrator(member) {
+		return true
+	}
+	for _, perm := range member.Permissions {
+		switch strings.TrimSpace(perm) {
+		case "team.manage", "*":
+			return true
+		}
+	}
+	return false
+}
+
+func effectiveInviteRoles(role string, roles []string) (string, []string) {
+	resolvedRoles := roles
+	if len(resolvedRoles) == 0 && role != "" {
+		resolvedRoles = []string{role}
+	}
+	resolvedRole := role
+	if resolvedRole == "" && len(resolvedRoles) > 0 {
+		resolvedRole = resolvedRoles[0]
+	}
+	if resolvedRole == "" {
+		resolvedRole = "member"
+		resolvedRoles = []string{resolvedRole}
+	}
+	return resolvedRole, resolvedRoles
+}
+
+func (f *FakeCustd) refusedTeamPrivilegeEscalationLocked(
+	method, orgID string, sub []string, actorRank int, req *fakeOrgWriteRequest,
+) string {
+	switch {
+	case len(sub) == 1 && sub[0] == "invitations" && method == http.MethodPost:
+		role, roles := effectiveInviteRoles(req.Role, req.Roles)
+		if highestBuiltInRoleRank(role, roles) > actorRank {
+			return "cannot grant a role above actor authority"
+		}
+	case len(sub) == 2 && sub[0] == "invitations" && method == http.MethodDelete:
+		if inv, ok := f.s26.invitesByOrg[orgID][sub[1]]; ok && highestBuiltInRoleRank(inv.Role, inv.Roles) > actorRank {
+			return "cannot revoke an invitation above actor authority"
+		}
+	case len(sub) == 3 && sub[0] == "members" && sub[2] == "roles" && method == http.MethodPut:
+		if target, ok := f.s26.membersByOrg[orgID][sub[1]]; ok && highestBuiltInRoleRank(target.Role, target.Roles) > actorRank {
+			return "cannot modify a member above actor authority"
+		}
+		if highestBuiltInRoleRank(req.Role, req.Roles) > actorRank {
+			return "cannot grant a role above actor authority"
+		}
+	case len(sub) == 2 && sub[0] == "members" && method == http.MethodDelete:
+		if target, ok := f.s26.membersByOrg[orgID][sub[1]]; ok && highestBuiltInRoleRank(target.Role, target.Roles) > actorRank {
+			return "cannot remove a member above actor authority"
+		}
+	}
+	return ""
+}
+
+func (f *FakeCustd) exceedsMember(orgID, subject string, scopes []string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, member := range f.s26.membersByOrg[orgID] {
+		if member.Subject == subject {
+			held := member.Permissions
+			return !slices.Contains(held, "*") &&
+				slices.ContainsFunc(scopes, func(scope string) bool { return !slices.Contains(held, scope) })
+		}
+	}
+	return false
+}
+
 func (f *FakeCustd) handleAdminOrgSteps2To5(w http.ResponseWriter, r *http.Request, envID, orgID string, sub []string, body []byte) {
+	if refusal := f.refusedActor(r, orgID, sub, body); refusal != "" {
+		writeProblem(w, http.StatusForbidden, "privilege_escalation_refused", refusal, r.Method, r.URL.Path)
+		return
+	}
 	switch {
 	case len(sub) == 1 && sub[0] == "members" && r.Method == http.MethodGet:
 		f.handleListOrgMembers(w, envID, orgID)
@@ -211,14 +398,7 @@ func (f *FakeCustd) handleCreateOrgInvite(w http.ResponseWriter, orgID string, b
 	now := f.now().UTC()
 	exp := now.Add(72 * time.Hour)
 	id := f.nextUUIDLocked("01950000-0000-7000-8500")
-	role := req.Role
-	if role == "" {
-		role = "member"
-	}
-	roles := req.Roles
-	if len(roles) == 0 {
-		roles = []string{role}
-	}
+	role, roles := effectiveInviteRoles(req.Role, req.Roles)
 	inv := custd.OrgInvitation{
 		InvitationID: id,
 		Email:        req.Email,
@@ -279,7 +459,7 @@ func (f *FakeCustd) handleCreateAPIKey(w http.ResponseWriter, envID, orgID strin
 		Name:           req.Name,
 		KeyPrefix:      raw[:12],
 		Scopes:         slices.Clone(req.Scopes),
-		CreatedBy:      req.CreatedBy,
+		CreatedBy:      req.ActorSubject,
 		ExpiresAt:      req.ExpiresAt,
 		CreatedAt:      now,
 	}
@@ -588,6 +768,10 @@ func (f *FakeCustd) handleNotificationsSteps3To4(w http.ResponseWriter, r *http.
 		f.handleEnqueueJob(w, envID, body)
 	case len(parts) == 2 && parts[1] == "jobs" && r.Method == http.MethodGet:
 		f.handleListJobs(w)
+	case len(parts) == 3 && parts[1] == "jobs" && parts[2] == "signing-secret" && r.Method == http.MethodGet:
+		f.handleJobSigningSecret(w, false)
+	case len(parts) == 4 && parts[1] == "jobs" && parts[2] == "signing-secret" && parts[3] == "rotate" && r.Method == http.MethodPost:
+		f.handleJobSigningSecret(w, true)
 	case len(parts) == 3 && parts[1] == "jobs" && r.Method == http.MethodGet:
 		f.handleGetJob(w, parts[2])
 	case len(parts) == 4 && parts[1] == "jobs" && parts[3] == "cancel" && r.Method == http.MethodPost:
@@ -1002,6 +1186,15 @@ func (f *FakeCustd) handleListJobs(w http.ResponseWriter) {
 	writeJSON(w, http.StatusOK, custd.ListJobsResponse{Jobs: jobs})
 }
 
+func (f *FakeCustd) handleJobSigningSecret(w http.ResponseWriter, rotate bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if rotate {
+		f.s26.jobSecret = "jobsec_" + f.nextUUIDLocked("rotated")
+	}
+	writeJSON(w, http.StatusOK, custd.SigningSecretResponse{SigningSecret: f.s26.jobSecret})
+}
+
 func (f *FakeCustd) handleGetJob(w http.ResponseWriter, jobID string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -1308,6 +1501,12 @@ func (f *FakeCustd) handleProcessingOrgStep6(w http.ResponseWriter, r *http.Requ
 func (f *FakeCustd) handleSearchIndex(w http.ResponseWriter, orgID string, body []byte) {
 	var req custd.IndexSearchDocumentsRequest
 	_ = json.Unmarshal(body, &req)
+	if slices.ContainsFunc(req.Documents, func(doc custd.Document) bool { return doc.RequiredPermissions == nil }) {
+		writeProblem(w, http.StatusUnprocessableEntity, "search_permissions_required",
+			"every document must set requiredPermissions; use [] to show it to the whole organisation",
+			http.MethodPut, "search/documents")
+		return
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.s26.searchDocsByOrg[orgID] == nil {

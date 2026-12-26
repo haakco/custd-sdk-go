@@ -1,14 +1,14 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-25",
+    "apiReviewedAt": "2026-12-26",
     "sha256": {
-      "admin-api.openapi.yaml": "ff100da5c85c7ded039b06a5482b175e5fb0d603347d27ba18dabb4d0f683caa",
+      "admin-api.openapi.yaml": "e969a09ff3ecc2f509a19651086f1205adc6b40ad659f493df6ee2febb236b25",
       "analytics-api.openapi.yaml": "9555ec462c1f509710e4595553dcf9067f862bfcf4a8b3fcf4006f92769b9882",
-      "api-operations.json": "d1a9d81c9b2ea6612d7c44e6fa5bb5e1d98e837bb20f85dc9df1d381eb5f251c",
+      "api-operations.json": "207362080d2b836db35de6e9f5336586302ac0e7a04bab5c1148acb09fc7e026",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
-      "notification-api.openapi.yaml": "8db48e0d3e964101b79edf78572f3c055d37e42a8e1a06eafbb34ca86bb3b61e",
+      "notification-api.openapi.yaml": "6a8a9f23104076a67a792e0838125b982103a393df10cbc2e820681137fc0979",
       "processing-api.openapi.yaml": "86ef5a5be50b132d860de6d8592b9fe5fd0c70e3d894b84695b1f9a52abaa87a",
       "project-secrets.openapi.yaml": "a3d54c8a454788b50cacff0687c4a98ae47b956f2df7fdd7114da2dd76000af6",
       "schema-registry.openapi.yaml": "eb7f1e2cd3ffcca497321ef2f0e1828a61e438bd699be60d0821b0a068e5c20c",
@@ -286,7 +286,13 @@
       "method": "DELETE",
       "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/api-keys/{keyId}",
       "sdk": "required",
-      "operationId": "revokeEnvironmentOrgAPIKey"
+      "operationId": "revokeEnvironmentOrgAPIKey",
+      "query": [
+        {
+          "name": "actorSubject",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}",
@@ -294,7 +300,13 @@
       "method": "DELETE",
       "path": "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/invitations/{invitationId}",
       "sdk": "required",
-      "operationId": "revokeEnvironmentOrgInvitation"
+      "operationId": "revokeEnvironmentOrgInvitation",
+      "query": [
+        {
+          "name": "actorSubject",
+          "required": false
+        }
+      ]
     },
     {
       "id": "admin-api DELETE /api/v1/admin/environments/{environmentId}/organisations/{organisationId}/members/{membershipId}",
@@ -7137,7 +7149,7 @@
       "operationId": "createEnvironmentOrgAPIKey",
       "body": [
         {
-          "name": "createdBy",
+          "name": "actorSubject",
           "required": false
         },
         {
@@ -16691,6 +16703,15 @@
       "example": "examples/listDurableJobs.json"
     },
     {
+      "id": "notification-api GET /v1/notifications/environments/{environmentId}/jobs/signing-secret",
+      "service": "notification-api",
+      "method": "GET",
+      "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret",
+      "sdk": "required",
+      "operationId": "getDurableJobSigningSecret",
+      "example": "examples/getDurableJobSigningSecret.json"
+    },
+    {
       "id": "notification-api GET /v1/notifications/environments/{environmentId}/jobs/{jobId}",
       "service": "notification-api",
       "method": "GET",
@@ -17270,6 +17291,15 @@
         }
       ],
       "example": "examples/enqueueDurableJob.json"
+    },
+    {
+      "id": "notification-api POST /v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate",
+      "service": "notification-api",
+      "method": "POST",
+      "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate",
+      "sdk": "required",
+      "operationId": "rotateDurableJobSigningSecret",
+      "example": "examples/rotateDurableJobSigningSecret.json"
     },
     {
       "id": "notification-api POST /v1/notifications/environments/{environmentId}/jobs/{jobId}/cancel",

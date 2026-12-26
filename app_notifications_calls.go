@@ -158,6 +158,24 @@ func (c *AppNotificationsClient) ListDurableJobs(
 	})
 }
 
+// GetDurableJobSigningSecret sends GET /v1/notifications/environments/{environmentId}/jobs/signing-secret:
+// get the secret that verifies durable job calls.
+func (c *AppNotificationsClient) GetDurableJobSigningSecret(ctx context.Context, environmentID string) (*SigningSecretResponse, error) {
+	return callFor[SigningSecretResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodGet, path: "/v1/notifications/environments/{environmentId}/jobs/signing-secret",
+		values: []string{environmentID},
+	})
+}
+
+// RotateDurableJobSigningSecret sends POST /v1/notifications/environments/{environmentId}/jobs/signing-
+// secret/rotate: replace the durable job signing secret.
+func (c *AppNotificationsClient) RotateDurableJobSigningSecret(ctx context.Context, environmentID string) (*SigningSecretResponse, error) {
+	return callFor[SigningSecretResponse](ctx, c.client, apiCall{
+		surface: appNotificationsSurface, method: http.MethodPost, path: "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate",
+		values: []string{environmentID},
+	})
+}
+
 // GetDurableJob sends GET /v1/notifications/environments/{environmentId}/jobs/{jobId}: get a durable job by
 // ID.
 func (c *AppNotificationsClient) GetDurableJob(ctx context.Context, environmentID string, jobID string) (*DurableJob, error) {

@@ -9625,6 +9625,17 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "Acting end-user subject (required for machine calls).",
+            "explode": false,
+            "in": "query",
+            "name": "actorSubject",
+            "schema": {
+              "description": "Acting end-user subject (required for machine calls).",
+              "maxLength": 512,
+              "type": "string"
+            }
           }
         ],
         "security": [
@@ -9642,7 +9653,7 @@
     "/api/v1/admin/environments/{environmentId}/organisations/{organisationId}/audit-events": {
       "get": {
         "operationId": "listEnvironmentOrgAuditEvents",
-        "summary": "List organisation-scoped application audit events",
+        "summary": "List an organisation's audit events",
         "parameters": [
           {
             "description": "Project environment UUID.",
@@ -9678,23 +9689,23 @@
             }
           },
           {
-            "description": "Optional app action filter.",
+            "description": "Optional action: the app's own, or Custd's (org_member.remove).",
             "explode": false,
             "in": "query",
             "name": "action",
             "schema": {
-              "description": "Optional app action filter.",
+              "description": "Optional action: the app's own, or Custd's (org_member.remove).",
               "maxLength": 64,
               "type": "string"
             }
           },
           {
-            "description": "Optional app resourceType filter.",
+            "description": "Optional resource type: the app's own, or Custd's (org_member).",
             "explode": false,
             "in": "query",
             "name": "resourceType",
             "schema": {
-              "description": "Optional app resourceType filter.",
+              "description": "Optional resource type: the app's own, or Custd's (org_member).",
               "maxLength": 64,
               "type": "string"
             }
@@ -9928,6 +9939,17 @@
             "schema": {
               "description": "Invitation UUID to revoke.",
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Acting end-user subject (required for machine calls).",
+            "explode": false,
+            "in": "query",
+            "name": "actorSubject",
+            "schema": {
+              "description": "Acting end-user subject (required for machine calls).",
+              "maxLength": 512,
               "type": "string"
             }
           }
@@ -47980,9 +48002,9 @@
       "CreateKeyRequest": {
         "additionalProperties": false,
         "properties": {
-          "createdBy": {
-            "description": "Optional creator subject or label.",
-            "maxLength": 128,
+          "actorSubject": {
+            "description": "Acting user; required for machines.",
+            "maxLength": 512,
             "type": "string"
           },
           "expiresAt": {
@@ -47997,7 +48019,7 @@
             "type": "string"
           },
           "scopes": {
-            "description": "Optional application scopes granted.",
+            "description": "Scopes, each a permission the actor holds.",
             "items": {
               "type": "string"
             },
@@ -61271,6 +61293,14 @@
       "OrgMember": {
         "additionalProperties": false,
         "properties": {
+          "email": {
+            "description": "Primary sign-in address. Absent when the directory holds none.",
+            "type": "string"
+          },
+          "emailVerified": {
+            "description": "Whether the member proved they own it. Never match on an unverified one.",
+            "type": "boolean"
+          },
           "joinedAt": {
             "format": "date-time",
             "type": "string"
@@ -61300,6 +61330,7 @@
         "required": [
           "membershipId",
           "subject",
+          "emailVerified",
           "role",
           "roles",
           "permissions",

@@ -1,0 +1,166 @@
+{
+  "description": "X-Custd-Webhook-Signature and X-Custd-Job-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, t + \".\" + raw body)>. Every SDK must reach the same answer without throwing.",
+  "cases": [
+    {
+      "name": "accepts a signature over the raw body",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": true
+    },
+    {
+      "name": "accepts bytes that are not UTF-8",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=5a6402ef256f0e6c386bcd0d626258f4f7be2d5387906dcf294159b5ef269ae0",
+      "bodyBase64": "//4AcmF3",
+      "nowUnix": 1797600000,
+      "valid": true
+    },
+    {
+      "name": "accepts an empty body",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=049f9c4313890e1d6c3626688258ca7667d950d0011b4be8bf9df5cc7eb5451d",
+      "bodyBase64": "",
+      "nowUnix": 1797600000,
+      "valid": true
+    },
+    {
+      "name": "accepts the edge of the default five minutes",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600300,
+      "valid": true
+    },
+    {
+      "name": "refuses an old signature",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600301,
+      "valid": false
+    },
+    {
+      "name": "refuses a signature from the future",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797599699,
+      "valid": false
+    },
+    {
+      "name": "uses the caller's tolerance",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600011,
+      "valid": false,
+      "toleranceSeconds": 10
+    },
+    {
+      "name": "refuses a changed body",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0g",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses another secret",
+      "secret": "jobsec_other",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a changed time",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600001,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses an empty secret",
+      "secret": "",
+      "header": "t=1797600000,v1=8b7be44e9abf0241080bb31da96f7eec38f0b8151d61dfe6968bce1199826a1a",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses an empty header",
+      "secret": "jobsec_test-secret",
+      "header": "",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a missing time",
+      "secret": "jobsec_test-secret",
+      "header": "v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a missing signature",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a time that is not a number",
+      "secret": "jobsec_test-secret",
+      "header": "t=now,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a time that does not fit",
+      "secret": "jobsec_test-secret",
+      "header": "t=99999999999999999999999,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a signature that is not hex",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a short signature",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a repeated part",
+      "secret": "jobsec_test-secret",
+      "header": "t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface,t=1797600000,v1=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses an unknown shape",
+      "secret": "jobsec_test-secret",
+      "header": "sha256=4b2ec9e35ec3200cf83a34aae8b136de6da4ee39e0cc26fe93352f0b1d6aface",
+      "bodyBase64": "eyJqb2JJZCI6ImpvYi0xIiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    }
+  ]
+}

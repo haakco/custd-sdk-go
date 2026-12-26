@@ -1,0 +1,2810 @@
+{
+  "description": "The app-user gateway's shared contract. Every SDK mints a token for the case's role, answers the listed upstream calls in order, and must return the listed response. Fields that are null and fields that are absent are equal.",
+  "prefix": "/api/custd",
+  "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+  "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+  "subject": "0190f1a2-0000-7000-8000-000000000001",
+  "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+  "serverCredentialRoutes": [
+    "/api/v1/admin/",
+    "/v1/notifications/",
+    "/api/v1/processing/"
+  ],
+  "importFields": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "label": "Task title"
+    },
+    {
+      "name": "dueOn",
+      "type": "date",
+      "label": "Due date"
+    }
+  ],
+  "messages": {
+    "unauthorized": "Sign in again to continue.",
+    "sign_in_unavailable": "Sign-in could not be checked. Try again shortly.",
+    "not_found": "Not found.",
+    "body_too_large": "The request is too large.",
+    "invalid_request": "The request is not valid.",
+    "import_not_allowed": "Your role does not allow importing data.",
+    "import_handler_failed": "The import was saved but the app could not finish it. Try again.",
+    "conflict": "This was changed by someone else. Reload and try again.",
+    "rate_limited": "Too many requests. Try again shortly.",
+    "custd_unavailable": "This is unavailable right now. Try again shortly.",
+    "organisation_not_found": "This organisation no longer exists.",
+    "membership_not_found": "This person is no longer a member.",
+    "invitation_not_found": "This invitation no longer exists.",
+    "invitation_conflict": "This person is already a member or already invited.",
+    "role_unknown": "This role does not exist.",
+    "privilege_escalation_refused": "Your role does not allow this change.",
+    "last_administrator_protected": "The last administrator cannot be changed or removed.",
+    "import_not_found": "This import no longer exists.",
+    "import_row_not_found": "This row no longer exists in the import.",
+    "import_has_errors": "Fix or skip the rows with errors before importing.",
+    "invalid_import_state": "This import can no longer be changed.",
+    "invalid_csv_import": "This CSV file or its column mapping is not valid."
+  },
+  "cases": [
+    {
+      "name": "lists the signed-in person's organisations and names the one the token is for",
+      "role": "viewer",
+      "request": {
+        "method": "GET",
+        "path": "/organisations"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/principals/0190f1a2-0000-7000-8000-000000000001/organisations",
+          "status": 200,
+          "response": {
+            "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "subject": "0190f1a2-0000-7000-8000-000000000001",
+            "organisations": [
+              {
+                "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+                "slug": "alpha",
+                "name": "Alpha",
+                "role": "administrator",
+                "roles": [
+                  "administrator"
+                ],
+                "permissions": [
+                  "team.manage"
+                ]
+              },
+              {
+                "organisationId": "0190f1a2-0000-7000-8000-0000000000cc",
+                "slug": "beta",
+                "name": "Beta",
+                "role": "viewer",
+                "roles": [
+                  "viewer"
+                ],
+                "permissions": []
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+          "subject": "0190f1a2-0000-7000-8000-000000000001",
+          "organisations": [
+            {
+              "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+              "slug": "alpha",
+              "name": "Alpha",
+              "role": "administrator",
+              "roles": [
+                "administrator"
+              ],
+              "permissions": [
+                "team.manage"
+              ]
+            },
+            {
+              "organisationId": "0190f1a2-0000-7000-8000-0000000000cc",
+              "slug": "beta",
+              "name": "Beta",
+              "role": "viewer",
+              "roles": [
+                "viewer"
+              ],
+              "permissions": []
+            }
+          ],
+          "currentOrganisationId": "0190f1a2-0000-7000-8000-0000000000bb"
+        }
+      }
+    },
+    {
+      "name": "lists the roster of the token's organisation, ignoring an organisation in the query",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/team/members",
+        "query": {
+          "organisationId": "0190f1a2-0000-7000-8000-0000000000cc"
+        }
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/members",
+          "status": 200,
+          "response": {
+            "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+            "members": [
+              {
+                "membershipId": "0190f1a2-0000-7000-8000-0000000000d1",
+                "subject": "0190f1a2-0000-7000-8000-000000000001",
+                "role": "administrator",
+                "roles": [
+                  "administrator"
+                ],
+                "permissions": [
+                  "team.manage"
+                ],
+                "joinedAt": "2026-12-01T00:00:00Z",
+                "email": "ada@example.test",
+                "emailVerified": true
+              }
+            ],
+            "invitations": [
+              {
+                "invitationId": "0190f1a2-0000-7000-8000-0000000000e1",
+                "email": "new@example.test",
+                "role": "member",
+                "roles": [
+                  "member"
+                ],
+                "state": "pending",
+                "expiresAt": "2026-12-03T00:00:00Z",
+                "createdAt": "2026-12-01T00:00:00Z"
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+          "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+          "members": [
+            {
+              "membershipId": "0190f1a2-0000-7000-8000-0000000000d1",
+              "subject": "0190f1a2-0000-7000-8000-000000000001",
+              "role": "administrator",
+              "roles": [
+                "administrator"
+              ],
+              "permissions": [
+                "team.manage"
+              ],
+              "joinedAt": "2026-12-01T00:00:00Z",
+              "email": "ada@example.test",
+              "emailVerified": true
+            }
+          ],
+          "invitations": [
+            {
+              "invitationId": "0190f1a2-0000-7000-8000-0000000000e1",
+              "email": "new@example.test",
+              "role": "member",
+              "roles": [
+                "member"
+              ],
+              "state": "pending",
+              "expiresAt": "2026-12-03T00:00:00Z",
+              "createdAt": "2026-12-01T00:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "invites as the signed-in person and never returns the invite token",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/team/invitations",
+        "body": {
+          "email": "new@example.test",
+          "role": "member",
+          "roles": [
+            "member"
+          ],
+          "actorSubject": "someone-else",
+          "actorRole": "administrator",
+          "organisationId": "0190f1a2-0000-7000-8000-0000000000cc"
+        }
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/invitations",
+          "body": {
+            "email": "new@example.test",
+            "role": "member",
+            "roles": [
+              "member"
+            ],
+            "actorSubject": "0190f1a2-0000-7000-8000-000000000001"
+          },
+          "status": 201,
+          "response": {
+            "invitation": {
+              "invitationId": "0190f1a2-0000-7000-8000-0000000000e1",
+              "email": "new@example.test",
+              "role": "member",
+              "roles": [
+                "member"
+              ],
+              "state": "pending",
+              "expiresAt": "2026-12-03T00:00:00Z",
+              "createdAt": "2026-12-01T00:00:00Z"
+            },
+            "inviteToken": "raw-invite-token",
+            "expiresAt": "2026-12-03T00:00:00Z"
+          }
+        }
+      ],
+      "response": {
+        "status": 201,
+        "body": {
+          "invitation": {
+            "invitationId": "0190f1a2-0000-7000-8000-0000000000e1",
+            "email": "new@example.test",
+            "role": "member",
+            "roles": [
+              "member"
+            ],
+            "state": "pending",
+            "expiresAt": "2026-12-03T00:00:00Z",
+            "createdAt": "2026-12-01T00:00:00Z"
+          },
+          "expiresAt": "2026-12-03T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "passes on Custd's refusal of a role the person may not grant",
+      "role": "member",
+      "request": {
+        "method": "POST",
+        "path": "/team/invitations",
+        "body": {
+          "email": "new@example.test",
+          "role": "administrator"
+        }
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/invitations",
+          "body": {
+            "email": "new@example.test",
+            "role": "administrator",
+            "actorSubject": "0190f1a2-0000-7000-8000-000000000001"
+          },
+          "status": 403,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 403,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "privilege_escalation_refused"
+          }
+        }
+      ],
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "privilege_escalation_refused",
+          "message": "Your role does not allow this change."
+        }
+      }
+    },
+    {
+      "name": "refuses an invitation body with the wrong types",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/team/invitations",
+        "body": {
+          "email": [
+            "new@example.test"
+          ],
+          "role": "member"
+        }
+      },
+      "upstream": [],
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "invalid_request",
+          "message": "The request is not valid."
+        }
+      }
+    },
+    {
+      "name": "withdraws an invitation as the signed-in person",
+      "role": "administrator",
+      "request": {
+        "method": "DELETE",
+        "path": "/team/invitations/0190f1a2-0000-7000-8000-0000000000e1"
+      },
+      "upstream": [
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/invitations/0190f1a2-0000-7000-8000-0000000000e1",
+          "query": {
+            "actorSubject": "0190f1a2-0000-7000-8000-000000000001"
+          },
+          "status": 204
+        }
+      ],
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "name": "passes on Custd's refusal to let a member withdraw a stronger invitation",
+      "role": "member",
+      "request": {
+        "method": "DELETE",
+        "path": "/team/invitations/0190f1a2-0000-7000-8000-0000000000e1"
+      },
+      "upstream": [
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/invitations/0190f1a2-0000-7000-8000-0000000000e1",
+          "query": {
+            "actorSubject": "0190f1a2-0000-7000-8000-000000000001"
+          },
+          "status": 403,
+          "response": {
+            "status": 403,
+            "code": "privilege_escalation_refused",
+            "detail": "cannot act on a role above your own"
+          }
+        }
+      ],
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "privilege_escalation_refused",
+          "message": "Your role does not allow this change."
+        }
+      }
+    },
+    {
+      "name": "changes a member's roles as the signed-in person",
+      "role": "administrator",
+      "request": {
+        "method": "PUT",
+        "path": "/team/members/0190f1a2-0000-7000-8000-0000000000d1/roles",
+        "body": {
+          "role": "member",
+          "roles": [
+            "member"
+          ],
+          "actorSubject": "someone-else"
+        }
+      },
+      "upstream": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/members/0190f1a2-0000-7000-8000-0000000000d1/roles",
+          "body": {
+            "role": "member",
+            "roles": [
+              "member"
+            ],
+            "actorSubject": "0190f1a2-0000-7000-8000-000000000001"
+          },
+          "status": 200,
+          "response": {
+            "membershipId": "0190f1a2-0000-7000-8000-0000000000d1",
+            "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+            "role": "member",
+            "roles": [
+              "member"
+            ],
+            "permissions": []
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "membershipId": "0190f1a2-0000-7000-8000-0000000000d1",
+          "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+          "role": "member",
+          "roles": [
+            "member"
+          ],
+          "permissions": []
+        }
+      }
+    },
+    {
+      "name": "protects the last administrator",
+      "role": "administrator",
+      "request": {
+        "method": "PUT",
+        "path": "/team/members/0190f1a2-0000-7000-8000-0000000000d1/roles",
+        "body": {
+          "role": "member"
+        }
+      },
+      "upstream": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/members/0190f1a2-0000-7000-8000-0000000000d1/roles",
+          "body": {
+            "role": "member",
+            "actorSubject": "0190f1a2-0000-7000-8000-000000000001"
+          },
+          "status": 409,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 409,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "last_administrator_protected"
+          }
+        }
+      ],
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "last_administrator_protected",
+          "message": "The last administrator cannot be changed or removed."
+        }
+      }
+    },
+    {
+      "name": "removes a member as the signed-in person",
+      "role": "administrator",
+      "request": {
+        "method": "DELETE",
+        "path": "/team/members/0190f1a2-0000-7000-8000-0000000000d1"
+      },
+      "upstream": [
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/members/0190f1a2-0000-7000-8000-0000000000d1",
+          "query": {
+            "actorSubject": "0190f1a2-0000-7000-8000-000000000001"
+          },
+          "status": 204
+        }
+      ],
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "name": "lists the signed-in person's inbox for the token's organisation",
+      "role": "viewer",
+      "request": {
+        "method": "GET",
+        "path": "/notifications/inbox",
+        "query": {
+          "unreadOnly": "true",
+          "limit": "10",
+          "organisationId": "0190f1a2-0000-7000-8000-0000000000cc"
+        }
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/inbox/0190f1a2-0000-7000-8000-000000000001",
+          "query": {
+            "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+            "unreadOnly": "true",
+            "limit": "10"
+          },
+          "status": 200,
+          "response": {
+            "items": [
+              {
+                "id": "0190f1a2-0000-7000-8000-0000000000a1",
+                "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+                "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+                "recipientSubject": "0190f1a2-0000-7000-8000-000000000001",
+                "eventKey": "task.reminder",
+                "title": "Reminder",
+                "body": "Do it",
+                "urgent": false,
+                "metadata": {
+                  "taskId": "task-1"
+                },
+                "createdAt": "2026-12-01T00:00:00Z"
+              }
+            ],
+            "unreadCount": 1
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "0190f1a2-0000-7000-8000-0000000000a1",
+              "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+              "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+              "recipientSubject": "0190f1a2-0000-7000-8000-000000000001",
+              "eventKey": "task.reminder",
+              "title": "Reminder",
+              "body": "Do it",
+              "urgent": false,
+              "metadata": {
+                "taskId": "task-1"
+              },
+              "createdAt": "2026-12-01T00:00:00Z"
+            }
+          ],
+          "unreadCount": 1
+        }
+      }
+    },
+    {
+      "name": "refuses a limit that is not a number",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/notifications/inbox",
+        "query": {
+          "limit": "ten"
+        }
+      },
+      "upstream": [],
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "invalid_request",
+          "message": "The request is not valid."
+        }
+      }
+    },
+    {
+      "name": "marks one notification read",
+      "role": "viewer",
+      "request": {
+        "method": "POST",
+        "path": "/notifications/inbox/0190f1a2-0000-7000-8000-0000000000a1/read"
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/inbox/0190f1a2-0000-7000-8000-000000000001/0190f1a2-0000-7000-8000-0000000000a1/read",
+          "status": 200,
+          "response": {
+            "notificationId": "0190f1a2-0000-7000-8000-0000000000a1",
+            "readAt": "2026-12-01T00:00:00Z"
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "notificationId": "0190f1a2-0000-7000-8000-0000000000a1",
+          "readAt": "2026-12-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "marks the inbox of the token's organisation read",
+      "role": "viewer",
+      "request": {
+        "method": "POST",
+        "path": "/notifications/inbox/read-all"
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/inbox/0190f1a2-0000-7000-8000-000000000001/read-all",
+          "query": {
+            "organisationId": "0190f1a2-0000-7000-8000-0000000000bb"
+          },
+          "status": 200,
+          "response": {
+            "updatedCount": 3,
+            "readAt": "2026-12-01T00:00:00Z"
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "updatedCount": 3,
+          "readAt": "2026-12-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "reads the signed-in person's preferences",
+      "role": "viewer",
+      "request": {
+        "method": "GET",
+        "path": "/notifications/preferences"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/preferences/0190f1a2-0000-7000-8000-000000000001",
+          "status": 200,
+          "response": {
+            "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "recipientSubject": "0190f1a2-0000-7000-8000-000000000001",
+            "locale": "en-GB",
+            "timezone": "UTC",
+            "quietHoursEnabled": true,
+            "quietHoursStart": "22:00",
+            "quietHoursEnd": "07:00",
+            "channelPrefs": {
+              "email": true,
+              "sms": false
+            },
+            "updatedAt": "2026-12-01T00:00:00Z"
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+          "recipientSubject": "0190f1a2-0000-7000-8000-000000000001",
+          "locale": "en-GB",
+          "timezone": "UTC",
+          "quietHoursEnabled": true,
+          "quietHoursStart": "22:00",
+          "quietHoursEnd": "07:00",
+          "channelPrefs": {
+            "email": true,
+            "sms": false
+          },
+          "updatedAt": "2026-12-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "saves the preferences a component loaded, without the fields Custd refuses",
+      "role": "viewer",
+      "request": {
+        "method": "PUT",
+        "path": "/notifications/preferences",
+        "body": {
+          "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+          "recipientSubject": "someone-else",
+          "locale": "en-GB",
+          "timezone": "UTC",
+          "quietHoursEnabled": true,
+          "quietHoursStart": "22:00",
+          "quietHoursEnd": "07:00",
+          "channelPrefs": {
+            "email": true,
+            "sms": false
+          },
+          "updatedAt": "2026-12-01T00:00:00Z"
+        }
+      },
+      "upstream": [
+        {
+          "method": "PUT",
+          "path": "/v1/notifications/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/preferences/0190f1a2-0000-7000-8000-000000000001",
+          "body": {
+            "locale": "en-GB",
+            "timezone": "UTC",
+            "quietHoursEnabled": true,
+            "quietHoursStart": "22:00",
+            "quietHoursEnd": "07:00",
+            "channelPrefs": {
+              "email": true,
+              "sms": false
+            }
+          },
+          "status": 200,
+          "response": {
+            "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "recipientSubject": "0190f1a2-0000-7000-8000-000000000001",
+            "locale": "en-GB",
+            "timezone": "UTC",
+            "quietHoursEnabled": true,
+            "quietHoursStart": "22:00",
+            "quietHoursEnd": "07:00",
+            "channelPrefs": {
+              "email": true,
+              "sms": false
+            },
+            "updatedAt": "2026-12-01T00:00:00Z"
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+          "recipientSubject": "0190f1a2-0000-7000-8000-000000000001",
+          "locale": "en-GB",
+          "timezone": "UTC",
+          "quietHoursEnabled": true,
+          "quietHoursStart": "22:00",
+          "quietHoursEnd": "07:00",
+          "channelPrefs": {
+            "email": true,
+            "sms": false
+          },
+          "updatedAt": "2026-12-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "reads the current plan",
+      "role": "viewer",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plan"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/plan",
+          "status": 200,
+          "response": {
+            "plan": {
+              "id": "0190f1a2-0000-7000-8000-0000000000b1",
+              "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+              "planKey": "starter",
+              "name": "Starter",
+              "monthlyPriceCents": 1900,
+              "currency": "USD",
+              "trialDays": 14,
+              "gracePeriodDays": 7,
+              "failedPaymentAction": "read_only",
+              "features": [
+                "import"
+              ],
+              "limits": {
+                "seats": 5
+              },
+              "createdAt": "2026-12-01T00:00:00Z",
+              "updatedAt": "2026-12-01T00:00:00Z"
+            },
+            "subscription": {
+              "id": "0190f1a2-0000-7000-8000-0000000000b2",
+              "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+              "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+              "planKey": "starter",
+              "status": "active",
+              "createdAt": "2026-12-01T00:00:00Z",
+              "updatedAt": "2026-12-01T00:00:00Z"
+            }
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "plan": {
+            "id": "0190f1a2-0000-7000-8000-0000000000b1",
+            "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "planKey": "starter",
+            "name": "Starter",
+            "monthlyPriceCents": 1900,
+            "currency": "USD",
+            "trialDays": 14,
+            "gracePeriodDays": 7,
+            "failedPaymentAction": "read_only",
+            "features": [
+              "import"
+            ],
+            "limits": {
+              "seats": 5
+            },
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z"
+          },
+          "subscription": {
+            "id": "0190f1a2-0000-7000-8000-0000000000b2",
+            "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "organisationId": "0190f1a2-0000-7000-8000-0000000000bb",
+            "planKey": "starter",
+            "status": "active",
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "lists the plans",
+      "role": "viewer",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plans"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/plans",
+          "status": 200,
+          "response": {
+            "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "plans": [
+              {
+                "id": "0190f1a2-0000-7000-8000-0000000000b1",
+                "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+                "planKey": "starter",
+                "name": "Starter",
+                "monthlyPriceCents": 1900,
+                "currency": "USD",
+                "trialDays": 14,
+                "gracePeriodDays": 7,
+                "failedPaymentAction": "read_only",
+                "features": [
+                  "import"
+                ],
+                "limits": {
+                  "seats": 5
+                },
+                "createdAt": "2026-12-01T00:00:00Z",
+                "updatedAt": "2026-12-01T00:00:00Z"
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+          "plans": [
+            {
+              "id": "0190f1a2-0000-7000-8000-0000000000b1",
+              "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+              "planKey": "starter",
+              "name": "Starter",
+              "monthlyPriceCents": 1900,
+              "currency": "USD",
+              "trialDays": 14,
+              "gracePeriodDays": 7,
+              "failedPaymentAction": "read_only",
+              "features": [
+                "import"
+              ],
+              "limits": {
+                "seats": 5
+              },
+              "createdAt": "2026-12-01T00:00:00Z",
+              "updatedAt": "2026-12-01T00:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "offers no way to change the plan",
+      "role": "administrator",
+      "request": {
+        "method": "PUT",
+        "path": "/billing/plan",
+        "body": {
+          "planKey": "growth"
+        }
+      },
+      "upstream": [],
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not_found",
+          "message": "Not found."
+        }
+      }
+    },
+    {
+      "name": "creates an import with the server's own schema and labels",
+      "role": "member",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports",
+        "body": {
+          "filename": "tasks.csv",
+          "csvContent": "Title\nPack boxes\n\"\"\n",
+          "schema": [
+            {
+              "name": "title",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports",
+          "body": {
+            "filename": "tasks.csv",
+            "csvContent": "Title\nPack boxes\n\"\"\n",
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "previewLimit": 100
+          },
+          "status": 201,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "preview",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": null
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 201,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "filename": "tasks.csv",
+          "status": "preview",
+          "headers": [
+            "Title"
+          ],
+          "mapping": {
+            "title": "Title"
+          },
+          "schema": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "label": "Task title"
+            },
+            {
+              "name": "dueOn",
+              "type": "date",
+              "label": "Due date"
+            }
+          ],
+          "totalRows": 2,
+          "validRows": 1,
+          "errorRows": 1,
+          "createdAt": "2026-12-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "rows": [
+            {
+              "rowNumber": 1,
+              "raw": {
+                "Title": "Pack boxes"
+              },
+              "mapped": {
+                "title": "Pack boxes"
+              },
+              "valid": true,
+              "errors": []
+            },
+            {
+              "rowNumber": 2,
+              "raw": {
+                "Title": ""
+              },
+              "mapped": {},
+              "valid": false,
+              "errors": [
+                {
+                  "field": "title",
+                  "code": "required",
+                  "message": "title is required"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "refuses imports to a viewer",
+      "role": "viewer",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports",
+        "body": {
+          "filename": "tasks.csv",
+          "csvContent": "Title\n"
+        }
+      },
+      "upstream": [],
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "import_not_allowed",
+          "message": "Your role does not allow importing data."
+        }
+      }
+    },
+    {
+      "name": "refuses reading an import to a viewer",
+      "role": "viewer",
+      "request": {
+        "method": "GET",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1"
+      },
+      "upstream": [],
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "import_not_allowed",
+          "message": "Your role does not allow importing data."
+        }
+      }
+    },
+    {
+      "name": "refuses an unknown role unless it is configured",
+      "role": "bookkeeper",
+      "request": {
+        "method": "GET",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1"
+      },
+      "upstream": [],
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "import_not_allowed",
+          "message": "Your role does not allow importing data."
+        }
+      }
+    },
+    {
+      "name": "lets a configured permission import, instead of the default roles",
+      "role": "viewer",
+      "request": {
+        "method": "GET",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "100"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "preview",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "filename": "tasks.csv",
+          "status": "preview",
+          "headers": [
+            "Title"
+          ],
+          "mapping": {
+            "title": "Title"
+          },
+          "schema": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "label": "Task title"
+            },
+            {
+              "name": "dueOn",
+              "type": "date",
+              "label": "Due date"
+            }
+          ],
+          "totalRows": 2,
+          "validRows": 1,
+          "errorRows": 1,
+          "createdAt": "2026-12-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "rows": [
+            {
+              "rowNumber": 1,
+              "raw": {
+                "Title": "Pack boxes"
+              },
+              "mapped": {
+                "title": "Pack boxes"
+              },
+              "valid": true,
+              "errors": []
+            },
+            {
+              "rowNumber": 2,
+              "raw": {
+                "Title": ""
+              },
+              "mapped": {},
+              "valid": false,
+              "errors": [
+                {
+                  "field": "title",
+                  "code": "required",
+                  "message": "title is required"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "permissions": [
+        "data.import"
+      ],
+      "importPermissions": [
+        "data.import"
+      ]
+    },
+    {
+      "name": "a configured permission replaces the default roles",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1"
+      },
+      "upstream": [],
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "import_not_allowed",
+          "message": "Your role does not allow importing data."
+        }
+      },
+      "importPermissions": [
+        "data.import"
+      ]
+    },
+    {
+      "name": "reads one page of an import",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1",
+        "query": {
+          "limit": "20",
+          "offset": "40",
+          "onlyErrors": "true"
+        }
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "20",
+            "offset": "40",
+            "onlyErrors": "true"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "preview",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "filename": "tasks.csv",
+          "status": "preview",
+          "headers": [
+            "Title"
+          ],
+          "mapping": {
+            "title": "Title"
+          },
+          "schema": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "label": "Task title"
+            },
+            {
+              "name": "dueOn",
+              "type": "date",
+              "label": "Due date"
+            }
+          ],
+          "totalRows": 2,
+          "validRows": 1,
+          "errorRows": 1,
+          "createdAt": "2026-12-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "rows": [
+            {
+              "rowNumber": 1,
+              "raw": {
+                "Title": "Pack boxes"
+              },
+              "mapped": {
+                "title": "Pack boxes"
+              },
+              "valid": true,
+              "errors": []
+            },
+            {
+              "rowNumber": 2,
+              "raw": {
+                "Title": ""
+              },
+              "mapped": {},
+              "valid": false,
+              "errors": [
+                {
+                  "field": "title",
+                  "code": "required",
+                  "message": "title is required"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "maps columns and returns the import with its rows",
+      "role": "administrator",
+      "request": {
+        "method": "PUT",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/mapping",
+        "body": {
+          "mapping": {
+            "title": "Title"
+          }
+        }
+      },
+      "upstream": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/mapping",
+          "body": {
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ]
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "preview",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "100"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "preview",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "filename": "tasks.csv",
+          "status": "preview",
+          "headers": [
+            "Title"
+          ],
+          "mapping": {
+            "title": "Title"
+          },
+          "schema": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "label": "Task title"
+            },
+            {
+              "name": "dueOn",
+              "type": "date",
+              "label": "Due date"
+            }
+          ],
+          "totalRows": 2,
+          "validRows": 1,
+          "errorRows": 1,
+          "createdAt": "2026-12-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "rows": [
+            {
+              "rowNumber": 1,
+              "raw": {
+                "Title": "Pack boxes"
+              },
+              "mapped": {
+                "title": "Pack boxes"
+              },
+              "valid": true,
+              "errors": []
+            },
+            {
+              "rowNumber": 2,
+              "raw": {
+                "Title": ""
+              },
+              "mapped": {},
+              "valid": false,
+              "errors": [
+                {
+                  "field": "title",
+                  "code": "required",
+                  "message": "title is required"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "fixes rows and returns the import with its rows",
+      "role": "administrator",
+      "request": {
+        "method": "PATCH",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/rows",
+        "body": {
+          "rows": [
+            {
+              "rowNumber": 2,
+              "values": {
+                "Title": "Call"
+              }
+            }
+          ]
+        }
+      },
+      "upstream": [
+        {
+          "method": "PATCH",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/rows",
+          "body": {
+            "rows": [
+              {
+                "rowNumber": 2,
+                "values": {
+                  "Title": "Call"
+                }
+              }
+            ]
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "preview",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "100"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "preview",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "filename": "tasks.csv",
+          "status": "preview",
+          "headers": [
+            "Title"
+          ],
+          "mapping": {
+            "title": "Title"
+          },
+          "schema": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "label": "Task title"
+            },
+            {
+              "name": "dueOn",
+              "type": "date",
+              "label": "Due date"
+            }
+          ],
+          "totalRows": 2,
+          "validRows": 1,
+          "errorRows": 1,
+          "createdAt": "2026-12-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "rows": [
+            {
+              "rowNumber": 1,
+              "raw": {
+                "Title": "Pack boxes"
+              },
+              "mapped": {
+                "title": "Pack boxes"
+              },
+              "valid": true,
+              "errors": []
+            },
+            {
+              "rowNumber": 2,
+              "raw": {
+                "Title": ""
+              },
+              "mapped": {},
+              "valid": false,
+              "errors": [
+                {
+                  "field": "title",
+                  "code": "required",
+                  "message": "title is required"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "commits and hands the app the valid rows",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+        "body": {
+          "skipInvalid": true
+        }
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+          "body": {
+            "skipInvalid": true
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "batchId": "0190f1a2-0000-7000-8000-0000000000c1",
+            "status": "committed",
+            "committedRows": 1,
+            "skippedRows": 1,
+            "committedAt": "2026-12-01T00:00:00Z"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "500"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "committed",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "committedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "batchId": "0190f1a2-0000-7000-8000-0000000000c1",
+          "status": "committed",
+          "committedRows": 1,
+          "skippedRows": 1,
+          "committedAt": "2026-12-01T00:00:00Z"
+        }
+      },
+      "appRows": [
+        {
+          "rowNumber": 1,
+          "values": {
+            "title": "Pack boxes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keeps the rows with errors out of a commit unless the person chose to skip them",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/commit"
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+          "body": {
+            "skipInvalid": false
+          },
+          "status": 422,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 422,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "import_has_errors"
+          }
+        }
+      ],
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "import_has_errors",
+          "message": "Fix or skip the rows with errors before importing."
+        }
+      }
+    },
+    {
+      "name": "finishes a commit that Custd already has, so a failed handover can be retried",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+        "body": {
+          "skipInvalid": true
+        }
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+          "body": {
+            "skipInvalid": true
+          },
+          "status": 409,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 409,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "invalid_import_state"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "1"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "committed",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "committedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "500"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "committed",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "committedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "status": "committed",
+          "committedRows": 1,
+          "skippedRows": 1,
+          "committedAt": "2026-12-01T00:00:00Z"
+        }
+      },
+      "appRows": [
+        {
+          "rowNumber": 1,
+          "values": {
+            "title": "Pack boxes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuses to commit an import that was undone",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+        "body": {
+          "skipInvalid": true
+        }
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+          "body": {
+            "skipInvalid": true
+          },
+          "status": 409,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 409,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "invalid_import_state"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "1"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "undone",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "committedAt": "2026-12-01T00:00:00Z",
+            "undoneAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "invalid_import_state",
+          "message": "This import can no longer be changed."
+        }
+      }
+    },
+    {
+      "name": "reports a failed app handover without its reason",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+        "body": {
+          "skipInvalid": true
+        }
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/commit",
+          "body": {
+            "skipInvalid": true
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "batchId": "0190f1a2-0000-7000-8000-0000000000c1",
+            "status": "committed",
+            "committedRows": 1,
+            "skippedRows": 1,
+            "committedAt": "2026-12-01T00:00:00Z"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "500"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "committed",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "committedAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 500,
+        "body": {
+          "error": "import_handler_failed",
+          "message": "The import was saved but the app could not finish it. Try again."
+        }
+      },
+      "appFails": true
+    },
+    {
+      "name": "undoes an import and tells the app",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/undo"
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/undo",
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "status": "undone",
+            "undoneRows": 1,
+            "undoneAt": "2026-12-01T00:00:00Z"
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "status": "undone",
+          "undoneRows": 1,
+          "undoneAt": "2026-12-01T00:00:00Z"
+        }
+      },
+      "appUndone": true
+    },
+    {
+      "name": "finishes an undo that Custd already has",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/csv-imports/0190f1a2-0000-7000-8000-0000000000f1/undo"
+      },
+      "upstream": [
+        {
+          "method": "POST",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1/undo",
+          "status": 409,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 409,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "invalid_import_state"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/processing/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/imports/0190f1a2-0000-7000-8000-0000000000f1",
+          "query": {
+            "limit": "1"
+          },
+          "status": 200,
+          "response": {
+            "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+            "filename": "tasks.csv",
+            "status": "undone",
+            "headers": [
+              "Title"
+            ],
+            "mapping": {
+              "title": "Title"
+            },
+            "schema": [
+              {
+                "name": "title",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "dueOn",
+                "type": "date"
+              }
+            ],
+            "totalRows": 2,
+            "validRows": 1,
+            "errorRows": 1,
+            "createdAt": "2026-12-01T00:00:00Z",
+            "updatedAt": "2026-12-01T00:00:00Z",
+            "committedAt": "2026-12-01T00:00:00Z",
+            "undoneAt": "2026-12-01T00:00:00Z",
+            "rows": [
+              {
+                "rowNumber": 1,
+                "raw": {
+                  "Title": "Pack boxes"
+                },
+                "mapped": {
+                  "title": "Pack boxes"
+                },
+                "valid": true,
+                "errors": []
+              },
+              {
+                "rowNumber": 2,
+                "raw": {
+                  "Title": ""
+                },
+                "mapped": {},
+                "valid": false,
+                "errors": [
+                  {
+                    "field": "title",
+                    "code": "required",
+                    "message": "title is required"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "status": 200,
+        "body": {
+          "importId": "0190f1a2-0000-7000-8000-0000000000f1",
+          "status": "undone",
+          "undoneRows": 1,
+          "undoneAt": "2026-12-01T00:00:00Z"
+        }
+      },
+      "appUndone": true
+    },
+    {
+      "name": "needs a sign-in",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/team/members",
+        "token": "none"
+      },
+      "upstream": [],
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "unauthorized",
+          "message": "Sign in again to continue."
+        }
+      }
+    },
+    {
+      "name": "refuses a token that is not signed by Custd",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/team/members",
+        "token": "forged"
+      },
+      "upstream": [],
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "unauthorized",
+          "message": "Sign in again to continue."
+        }
+      }
+    },
+    {
+      "name": "refuses a token from another environment",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/team/members",
+        "token": "otherEnvironment"
+      },
+      "upstream": [],
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "unauthorized",
+          "message": "Sign in again to continue."
+        }
+      }
+    },
+    {
+      "name": "answers an unknown path with 404",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/admin/tenants"
+      },
+      "upstream": [],
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not_found",
+          "message": "Not found."
+        }
+      }
+    },
+    {
+      "name": "does not follow a path out of the allowed ones",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/team/members/../../plans"
+      },
+      "upstream": [],
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not_found",
+          "message": "Not found."
+        }
+      }
+    },
+    {
+      "name": "does not accept an encoded path in an identifier",
+      "role": "administrator",
+      "request": {
+        "method": "DELETE",
+        "path": "/team/members/..%2F..%2Fplans"
+      },
+      "upstream": [],
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not_found",
+          "message": "Not found."
+        }
+      }
+    },
+    {
+      "name": "does not accept a query in an identifier",
+      "role": "administrator",
+      "request": {
+        "method": "DELETE",
+        "path": "/team/members/a?b"
+      },
+      "upstream": [],
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not_found",
+          "message": "Not found."
+        }
+      }
+    },
+    {
+      "name": "answers a method that is not allowed with 404",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/team/members",
+        "body": {}
+      },
+      "upstream": [],
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not_found",
+          "message": "Not found."
+        }
+      }
+    },
+    {
+      "name": "refuses a body that is too large",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/team/invitations",
+        "bodyBytes": 1048577
+      },
+      "upstream": [],
+      "response": {
+        "status": 413,
+        "body": {
+          "error": "body_too_large",
+          "message": "The request is too large."
+        }
+      }
+    },
+    {
+      "name": "refuses a body that is not a JSON object",
+      "role": "administrator",
+      "request": {
+        "method": "POST",
+        "path": "/team/invitations",
+        "body": [
+          "a"
+        ]
+      },
+      "upstream": [],
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "invalid_request",
+          "message": "The request is not valid."
+        }
+      }
+    },
+    {
+      "name": "hides that the server's own credential was refused",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plan"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/plan",
+          "status": 401,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 401,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "unauthorized"
+          }
+        }
+      ],
+      "response": {
+        "status": 502,
+        "body": {
+          "error": "custd_unavailable",
+          "message": "This is unavailable right now. Try again shortly."
+        }
+      }
+    },
+    {
+      "name": "hides a refusal that is not about the person",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plan"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/plan",
+          "status": 403,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 403,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "machine_access_blocked"
+          }
+        }
+      ],
+      "response": {
+        "status": 502,
+        "body": {
+          "error": "custd_unavailable",
+          "message": "This is unavailable right now. Try again shortly."
+        }
+      }
+    },
+    {
+      "name": "maps an unknown conflict",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plan"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/plan",
+          "status": 409,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 409,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "something_new"
+          }
+        }
+      ],
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "conflict",
+          "message": "This was changed by someone else. Reload and try again."
+        }
+      }
+    },
+    {
+      "name": "maps an unknown validation refusal",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plan"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/plan",
+          "status": 422,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 422,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "something_new"
+          }
+        }
+      ],
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "invalid_request",
+          "message": "The request is not valid."
+        }
+      }
+    },
+    {
+      "name": "maps a missing resource",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plan"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/plan",
+          "status": 404,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 404,
+            "detail": "internal host db-1.internal secret detail"
+          }
+        }
+      ],
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not_found",
+          "message": "Not found."
+        }
+      }
+    },
+    {
+      "name": "maps a rate limit",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plan"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/plan",
+          "status": 429,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 429,
+            "detail": "internal host db-1.internal secret detail"
+          }
+        }
+      ],
+      "response": {
+        "status": 429,
+        "body": {
+          "error": "rate_limited",
+          "message": "Too many requests. Try again shortly."
+        }
+      }
+    },
+    {
+      "name": "maps a Custd failure",
+      "role": "administrator",
+      "request": {
+        "method": "GET",
+        "path": "/billing/plan"
+      },
+      "upstream": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/environments/01a104c3-fd1a-7f1e-8cf4-442b200c62dc/organisations/0190f1a2-0000-7000-8000-0000000000bb/plan",
+          "status": 500,
+          "response": {
+            "type": "about:blank",
+            "title": "Refused",
+            "status": 500,
+            "detail": "internal host db-1.internal secret detail",
+            "code": "internal_error"
+          }
+        }
+      ],
+      "response": {
+        "status": 502,
+        "body": {
+          "error": "custd_unavailable",
+          "message": "This is unavailable right now. Try again shortly."
+        }
+      }
+    }
+  ]
+}
