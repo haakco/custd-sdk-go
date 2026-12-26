@@ -244,7 +244,7 @@ func (s *NativeSignIn) tryRefreshForSignIn(ctx context.Context) (string, bool, e
 	if stored == nil || stored.RefreshToken == "" {
 		return "", false, nil
 	}
-	access, invalidGrant, err := s.refreshStored(ctx, stored.RefreshToken)
+	access, invalidGrant, err := s.refreshStored(ctx, stored)
 	if err == nil {
 		return access, true, nil
 	}
@@ -357,12 +357,12 @@ func (s *NativeSignIn) AccessToken(ctx context.Context) (string, error) {
 	if stored.RefreshToken == "" {
 		return "", fmt.Errorf("custd: not signed in: call SignIn first")
 	}
-	access, _, err := s.refreshStored(ctx, stored.RefreshToken)
+	access, _, err := s.refreshStored(ctx, stored)
 	return access, err
 }
 
-func (s *NativeSignIn) refreshStored(ctx context.Context, attemptedRefreshToken string) (string, bool, error) {
-	token, err := s.refresh(ctx, attemptedRefreshToken)
+func (s *NativeSignIn) refreshStored(ctx context.Context, attempted *NativeStoredTokens) (string, bool, error) {
+	token, err := s.refresh(ctx, attempted.RefreshToken)
 	if err == nil {
 		access, storeErr := s.storeToken(token)
 		return access, false, storeErr
@@ -375,17 +375,26 @@ func (s *NativeSignIn) refreshStored(ctx context.Context, attemptedRefreshToken 
 		return "", false, loadErr
 	}
 	if reloaded != nil {
-		rotated := reloaded.RefreshToken != "" && reloaded.RefreshToken != attemptedRefreshToken
-		if rotated || !s.expiring(reloaded) {
+		if s.wasRefreshedElsewhere(attempted, reloaded) {
 			return reloaded.AccessToken, false, nil
 		}
-		if reloaded.RefreshToken == attemptedRefreshToken {
+		if reloaded.RefreshToken == attempted.RefreshToken {
 			if clearErr := s.Store.Clear(s.account()); clearErr != nil {
 				return "", false, clearErr
 			}
 		}
 	}
 	return "", true, err
+}
+
+func (s *NativeSignIn) wasRefreshedElsewhere(attempted, reloaded *NativeStoredTokens) bool {
+	if reloaded == nil || reloaded.AccessToken == "" {
+		return false
+	}
+	if reloaded.RefreshToken != "" && reloaded.RefreshToken != attempted.RefreshToken {
+		return true
+	}
+	return reloaded.AccessToken != attempted.AccessToken && !s.expiring(reloaded)
 }
 
 // IsSignedIn reports whether a credential is stored. It may still be expired;
@@ -436,21 +445,21 @@ func (s *NativeSignIn) storeToken(token *nativeTokenResponse) (string, error) {
 	return stored.AccessToken, nil
 }
 
+func (s *NativeSignIn) probeAccount() string { return s.account() + "-probe" }
+
 // probeStore fails before any browser opens when this machine has no usable credential
-// store, so a sign-in never ends with a token that has nowhere safe to live.
+// store, so a sign-in never ends with a token that has nowhere safe to live. Uses a
+// dedicated probe entry so probing never touches or overwrites a concurrent login.
 func (s *NativeSignIn) probeStore() error {
-	previous, err := s.Store.Load(s.account())
-	if err != nil {
+	probeAccount := s.probeAccount()
+	if _, err := s.Store.Load(probeAccount); err != nil {
 		return err
 	}
 	probe := &NativeStoredTokens{AccessToken: "probe", ExpiresAt: 0}
-	if err := s.Store.Save(s.account(), probe); err != nil {
+	if err := s.Store.Save(probeAccount, probe); err != nil {
 		return err
 	}
-	if previous != nil {
-		return s.Store.Save(s.account(), previous)
-	}
-	return s.Store.Clear(s.account())
+	return s.Store.Clear(probeAccount)
 }
 
 type nativeTokenResponse struct {

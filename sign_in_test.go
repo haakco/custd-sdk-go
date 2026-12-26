@@ -480,3 +480,141 @@ func TestNativeSignInRefreshReloadsBeforeClearingOnInvalidGrant(t *testing.T) {
 		}
 	})
 }
+
+func TestNativeSignInClearsRevokedUnexpiredCredentialOnInvalidGrant(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := r.ParseForm(); err != nil {
+			t.Errorf("parse form: %v", err)
+		}
+		if r.Form.Get("grant_type") == "refresh_token" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = io.WriteString(w, `{"error":"invalid_grant"}`)
+			return
+		}
+		writeTestJSON(w, map[string]any{
+			"access_token": "at-from-browser", "refresh_token": "rt-fresh", "token_type": "bearer", "expires_in": 3600,
+		})
+	}))
+	t.Cleanup(server.Close)
+
+	store := &MemoryNativeTokenStore{}
+	// Access token is NOT expiring yet, but its refresh token has been revoked.
+	if err := store.Save(nativeTestClientID, &NativeStoredTokens{
+		AccessToken: "at-revoked-unexpired", RefreshToken: "rt-revoked", ExpiresAt: time.Now().Add(time.Hour).Unix(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	session := NewNativeSignIn(nativeRegistration(server.URL), store)
+
+	browserOpened := false
+	announcedCh := make(chan string, 1)
+	go func() {
+		announced := <-announcedCh
+		// Before the browser completes, the revoked credential must already have been cleared.
+		if stored, err := store.Load(nativeTestClientID); err != nil || stored != nil {
+			t.Errorf("revoked stored credential before browser completion = %+v, %v; want nil", stored, err)
+		}
+		parsed, err := url.Parse(announced)
+		if err != nil {
+			t.Errorf("authorization URL: %v", err)
+			return
+		}
+		callback := parsed.Query().Get("redirect_uri") + "?code=code-1&state=" + parsed.Query().Get("state")
+		resp, err := http.Get(callback)
+		if err != nil {
+			t.Errorf("callback get: %v", err)
+			return
+		}
+		_ = resp.Body.Close()
+	}()
+
+	access, err := session.SignIn(context.Background(), func(authorizationURL string) {
+		browserOpened = true
+		announcedCh <- authorizationURL
+	})
+	if err != nil {
+		t.Fatalf("SignIn: %v", err)
+	}
+	if !browserOpened {
+		t.Fatal("SignIn returned the revoked login instead of opening the browser")
+	}
+	if access != "at-from-browser" {
+		t.Fatalf("SignIn access = %q, want at-from-browser", access)
+	}
+}
+
+type probeTrackingStore struct {
+	inner     *MemoryNativeTokenStore
+	mu        sync.Mutex
+	onProbe   func()
+	probeDone bool
+	saves     []string
+	clears    []string
+}
+
+func (s *probeTrackingStore) Load(account string) (*NativeStoredTokens, error) {
+	return s.inner.Load(account)
+}
+
+func (s *probeTrackingStore) Save(account string, tokens *NativeStoredTokens) error {
+	s.mu.Lock()
+	s.saves = append(s.saves, account)
+	trigger := tokens.AccessToken == "probe" && !s.probeDone && s.onProbe != nil
+	if trigger {
+		s.probeDone = true
+	}
+	s.mu.Unlock()
+	if err := s.inner.Save(account, tokens); err != nil {
+		return err
+	}
+	if trigger {
+		s.onProbe()
+	}
+	return nil
+}
+
+func (s *probeTrackingStore) Clear(account string) error {
+	s.mu.Lock()
+	s.clears = append(s.clears, account)
+	s.mu.Unlock()
+	return s.inner.Clear(account)
+}
+
+func TestNativeSignInProbeStoreUsesDedicatedKeyAndNeverClobbersConcurrentLogin(t *testing.T) {
+	server := nativeSignInTestServer(t)
+	inner := &MemoryNativeTokenStore{}
+	tracker := &probeTrackingStore{inner: inner}
+	tracker.onProbe = func() {
+		// Simulate a concurrent login/refresh writing to the real credential key during probeStore.
+		_ = inner.Save(nativeTestClientID, &NativeStoredTokens{
+			AccessToken:  "at-concurrent-login",
+			RefreshToken: "rt-concurrent",
+			ExpiresAt:    time.Now().Add(time.Hour).Unix(),
+		})
+	}
+	session := NewNativeSignIn(nativeRegistration(server.URL), tracker)
+	if err := session.probeStore(); err != nil {
+		t.Fatalf("probeStore: %v", err)
+	}
+	// The concurrent login on the real account must remain intact.
+	stored, err := inner.Load(nativeTestClientID)
+	if err != nil || stored == nil || stored.AccessToken != "at-concurrent-login" || stored.RefreshToken != "rt-concurrent" {
+		t.Fatalf("real credential after probeStore = %+v, %v; want concurrent login preserved", stored, err)
+	}
+	// probeStore must never have written or cleared the real account key.
+	for _, acct := range tracker.saves {
+		if acct == nativeTestClientID {
+			t.Fatalf("probeStore saved to the real credential account %q; saves=%v", acct, tracker.saves)
+		}
+	}
+	for _, acct := range tracker.clears {
+		if acct == nativeTestClientID {
+			t.Fatalf("probeStore cleared the real credential account %q; clears=%v", acct, tracker.clears)
+		}
+	}
+	// And the probe entry itself must be cleaned up.
+	if probeEntry, err := inner.Load(nativeTestClientID + "-probe"); err != nil || probeEntry != nil {
+		t.Fatalf("probe entry leftover = %+v, %v; want nil", probeEntry, err)
+	}
+}
