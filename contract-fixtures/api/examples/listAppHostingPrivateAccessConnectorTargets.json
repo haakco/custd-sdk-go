@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "connectorTargets": [
+      {
+        "connectorUuid": "example",
+        "createdAt": "example",
+        "environmentUuid": "example",
+        "label": "example",
+        "listenPort": 1,
+        "protocol": "example",
+        "remoteHost": "example",
+        "remotePort": 1,
+        "targetIp": "example",
+        "uuid": "example",
+        "workloadUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "connectorTargets": null
+  }
+}

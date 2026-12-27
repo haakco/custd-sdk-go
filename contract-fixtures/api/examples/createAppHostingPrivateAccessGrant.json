@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "createdAt": "example",
+    "deviceUuid": "example",
+    "environmentUuid": "example",
+    "expiresAt": "example",
+    "revokedAt": "example",
+    "targetIp": "example",
+    "targetPort": 1,
+    "targetProtocol": "example",
+    "targetUuid": "example",
+    "uuid": "example"
+  },
+  "minimal": {
+    "createdAt": "example",
+    "deviceUuid": "example",
+    "environmentUuid": "example",
+    "expiresAt": "example",
+    "revokedAt": "example",
+    "targetIp": "example",
+    "targetPort": 1,
+    "targetProtocol": "example",
+    "targetUuid": "example",
+    "uuid": "example"
+  }
+}

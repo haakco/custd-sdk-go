@@ -719,3 +719,19 @@ mobile queue entries.
 Caller deadlines also bound OAuth token acquisition and refresh. Valid producer
 tokens are reused, and a slow refresh never holds another request behind a cache
 mutex. Token endpoint redirects are refused.
+
+## Local development tunneling (`custdctl apps dev`)
+
+Webhook and durable job URLs that target `localhost` are tunneled over the open `custdctl apps dev` WebSocket, so no
+public URL is needed locally. The request path comes from your declared `localhost` URL and the port comes from
+`apps dev`. If multiple developers share a dev environment, the last-connected developer wins.
+
+Verify the raw request body with `custd.VerifySignature` before parsing JSON:
+
+```go
+ok := custd.VerifySignature(custd.SignatureInput{
+    Secret: secret,
+    Header: r.Header.Get(custd.JobSignatureHeader), // or custd.WebhookSignatureHeader
+    Body:   rawBody,
+})
+```

@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "devices": [
+      {
+        "createdAt": "example",
+        "deviceIp": "example",
+        "environmentUuid": "example",
+        "externalOwnerId": "example",
+        "externalOwnerLabel": "example",
+        "label": "example",
+        "publicKey": "example",
+        "revokedAt": "example",
+        "status": "example",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "devices": null
+  }
+}

@@ -23724,6 +23724,921 @@
         }
       }
     },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access": {
+      "get": {
+        "operationId": "getAppHostingPrivateAccess",
+        "summary": "Read private access overview",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessOverview"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connector-targets": {
+      "get": {
+        "operationId": "listAppHostingPrivateAccessConnectorTargets",
+        "summary": "List site connector targets",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessConnectorTargetList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAppHostingPrivateAccessConnectorTarget",
+        "summary": "Create a site connector target",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessCreateConnectorTargetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessConnectorTarget"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connector-targets/{connectorTargetUuid}": {
+      "delete": {
+        "operationId": "deleteAppHostingPrivateAccessConnectorTarget",
+        "summary": "Remove a site connector target",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Connector target UUID.",
+            "in": "path",
+            "name": "connectorTargetUuid",
+            "required": true,
+            "schema": {
+              "description": "Connector target UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connectors": {
+      "get": {
+        "operationId": "listAppHostingPrivateAccessConnectors",
+        "summary": "List private access connectors",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessConnectorList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAppHostingPrivateAccessConnector",
+        "summary": "Enroll a site connector",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessCreateConnectorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessConnector"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connectors/{connectorUuid}": {
+      "delete": {
+        "operationId": "deleteAppHostingPrivateAccessConnector",
+        "summary": "Revoke a site connector",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Connector UUID.",
+            "in": "path",
+            "name": "connectorUuid",
+            "required": true,
+            "schema": {
+              "description": "Connector UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices": {
+      "get": {
+        "operationId": "listAppHostingPrivateAccessDevices",
+        "summary": "List private access devices",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional owner filter.",
+            "explode": false,
+            "in": "query",
+            "name": "externalOwnerId",
+            "schema": {
+              "description": "Optional owner filter.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessDeviceList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "enrollAppHostingPrivateAccessDevice",
+        "summary": "Enroll a private access device",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessEnrollDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessDevice"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices/revoke-owner": {
+      "post": {
+        "operationId": "revokeAppHostingPrivateAccessOwnerDevices",
+        "summary": "Revoke devices by owner",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessRevokeOwnerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessBulkRevoke"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices/{deviceUuid}": {
+      "delete": {
+        "operationId": "revokeAppHostingPrivateAccessDevice",
+        "summary": "Revoke a private access device",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Device UUID.",
+            "in": "path",
+            "name": "deviceUuid",
+            "required": true,
+            "schema": {
+              "description": "Device UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessDevice"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/grants": {
+      "get": {
+        "operationId": "listAppHostingPrivateAccessGrants",
+        "summary": "List private access grants",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessGrantList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAppHostingPrivateAccessGrant",
+        "summary": "Grant private access",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessCreateGrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessGrant"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/grants/{grantUuid}": {
+      "delete": {
+        "operationId": "deleteAppHostingPrivateAccessGrant",
+        "summary": "Revoke a private access grant",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Grant UUID.",
+            "in": "path",
+            "name": "grantUuid",
+            "required": true,
+            "schema": {
+              "description": "Grant UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/reconcile": {
+      "post": {
+        "operationId": "reconcileAppHostingPrivateAccess",
+        "summary": "Reconcile private access",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessOverview"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets": {
+      "get": {
+        "operationId": "listAppHostingPrivateAccessTargets",
+        "summary": "List private access targets",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessTargetList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAppHostingPrivateAccessTarget",
+        "summary": "Expose a private access target",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessCreateTargetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessTarget"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets/{targetUuid}": {
+      "delete": {
+        "operationId": "deleteAppHostingPrivateAccessTarget",
+        "summary": "Remove a private access target",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Target UUID.",
+            "in": "path",
+            "name": "targetUuid",
+            "required": true,
+            "schema": {
+              "description": "Target UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/resources": {
       "get": {
         "operationId": "getAppHostingResources",
@@ -40356,6 +41271,823 @@
           "memoryRequestMib",
           "memoryLimitMib",
           "storageLimitMib"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessBulkRevoke": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentUuid": {
+            "type": "string"
+          },
+          "externalOwnerId": {
+            "type": "string"
+          },
+          "revokedDeviceCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revokedGrantCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "environmentUuid",
+          "externalOwnerId",
+          "revokedDeviceCount",
+          "revokedGrantCount"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessConnector": {
+        "additionalProperties": false,
+        "properties": {
+          "connectorIp": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "externalOwnerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalOwnerLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tunnelPort": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "environmentUuid",
+          "label",
+          "publicKey",
+          "connectorIp",
+          "tunnelPort",
+          "externalOwnerId",
+          "externalOwnerLabel",
+          "createdAt",
+          "revokedAt"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessConnectorList": {
+        "additionalProperties": false,
+        "properties": {
+          "connectors": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessConnector"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "connectors"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessConnectorTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "connectorUuid": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "listenPort": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "remoteHost": {
+            "type": "string"
+          },
+          "remotePort": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "targetIp": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "workloadUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "environmentUuid",
+          "connectorUuid",
+          "workloadUuid",
+          "label",
+          "targetIp",
+          "listenPort",
+          "remoteHost",
+          "remotePort",
+          "protocol",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessConnectorTargetList": {
+        "additionalProperties": false,
+        "properties": {
+          "connectorTargets": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessConnectorTarget"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "connectorTargets"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessCreateConnectorRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "description": "Human-readable site connector name.",
+            "type": "string"
+          },
+          "publicKey": {
+            "description": "Base64-encoded WireGuard Curve25519 public key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "publicKey"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessCreateConnectorTargetRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "connectorUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "label": {
+            "description": "Human-readable target label.",
+            "type": "string"
+          },
+          "protocol": {
+            "description": "Transport protocol (tcp).",
+            "enum": [
+              "tcp"
+            ],
+            "type": "string"
+          },
+          "remoteHost": {
+            "description": "Destination IP or hostname reachable from the site connector.",
+            "type": "string"
+          },
+          "remotePort": {
+            "description": "Destination port on remoteHost.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "workloadUuid": {
+            "description": "Workload UUID; defaults to the environment's app server.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectorUuid",
+          "label",
+          "remoteHost",
+          "remotePort"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessCreateGrantRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "Optional RFC 3339 expiry timestamp.",
+            "type": "string"
+          },
+          "targetUuid": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceUuid",
+          "targetUuid"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessCreateTargetRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "accessMode": {
+            "description": "Access mode for the target.",
+            "type": "string"
+          },
+          "databaseUuid": {
+            "description": "Database UUID when kind is database.",
+            "type": "string"
+          },
+          "hostname": {
+            "description": "Hostname when kind is website.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Target type: database, website, or app.",
+            "enum": [
+              "database",
+              "website",
+              "app"
+            ],
+            "type": "string"
+          },
+          "port": {
+            "description": "Target TCP or UDP port.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "portName": {
+            "description": "Named workload port when kind is app.",
+            "type": "string"
+          },
+          "protocol": {
+            "description": "Transport protocol.",
+            "enum": [
+              "tcp",
+              "udp"
+            ],
+            "type": "string"
+          },
+          "workloadUuid": {
+            "description": "Workload UUID when kind is app; defaults to the app server.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessDatabaseConnection": {
+        "additionalProperties": false,
+        "properties": {
+          "caFileName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "caPem": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "databaseName": {
+            "type": "string"
+          },
+          "databaseUuid": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "port": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tunnelIp": {
+            "type": "string"
+          },
+          "verifyCaMode": {
+            "type": "string"
+          },
+          "verifyFullHost": {
+            "type": "string"
+          },
+          "verifyFullMode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "databaseUuid",
+          "engine",
+          "databaseName",
+          "tunnelIp",
+          "port",
+          "verifyCaMode",
+          "verifyFullHost",
+          "verifyFullMode",
+          "caPem",
+          "caFileName"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessDatabaseOption": {
+        "additionalProperties": false,
+        "properties": {
+          "configurationKey": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "engine"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessDevice": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "type": "string"
+          },
+          "deviceIp": {
+            "type": "string"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "externalOwnerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalOwnerLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "environmentUuid",
+          "label",
+          "publicKey",
+          "deviceIp",
+          "status",
+          "externalOwnerId",
+          "externalOwnerLabel",
+          "createdAt",
+          "revokedAt"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessDeviceList": {
+        "additionalProperties": false,
+        "properties": {
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessDevice"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "devices"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessEnrollDeviceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "description": "Human-readable device label, such as MacBook Pro.",
+            "type": "string"
+          },
+          "publicKey": {
+            "description": "Base64-encoded WireGuard Curve25519 public key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "publicKey"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessGrant": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "type": "string"
+          },
+          "deviceUuid": {
+            "type": "string"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetIp": {
+            "type": "string"
+          },
+          "targetPort": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "targetProtocol": {
+            "type": "string"
+          },
+          "targetUuid": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "environmentUuid",
+          "deviceUuid",
+          "targetUuid",
+          "targetIp",
+          "targetPort",
+          "targetProtocol",
+          "expiresAt",
+          "createdAt",
+          "revokedAt"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessGrantList": {
+        "additionalProperties": false,
+        "properties": {
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessGrant"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "grants"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessOverview": {
+        "additionalProperties": false,
+        "properties": {
+          "appliedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "appliedGeneration": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "connectorCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "connectorTargets": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessConnectorTarget"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "connectors": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessConnector"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "databases": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessDatabaseOption"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "defaultWorkloadUuid": {
+            "type": "string"
+          },
+          "desiredGeneration": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "deviceCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessDevice"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "endpointHostname": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "environmentName": {
+            "type": "string"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "gatewayPublicKey": {
+            "type": "string"
+          },
+          "grantCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessGrant"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "lastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "listenPort": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "mtu": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "synced": {
+            "type": "boolean"
+          },
+          "targetCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessTarget"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "environmentUuid",
+          "environmentName",
+          "endpointHostname",
+          "listenPort",
+          "mtu",
+          "gatewayPublicKey",
+          "desiredGeneration",
+          "appliedGeneration",
+          "synced",
+          "appliedAt",
+          "lastError",
+          "deviceCount",
+          "targetCount",
+          "grantCount",
+          "connectorCount",
+          "databases",
+          "devices",
+          "targets",
+          "grants",
+          "connectors",
+          "connectorTargets"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessRevokeOwnerRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "externalOwnerId": {
+            "description": "Custd user UUID or machine client ID whose devices should be revoked.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalOwnerId"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "accessMode": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "databaseConnection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessDatabaseConnection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "databaseUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "database",
+              "website",
+              "app"
+            ],
+            "type": "string"
+          },
+          "port": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "portName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protocol": {
+            "enum": [
+              "tcp",
+              "udp"
+            ],
+            "type": "string"
+          },
+          "targetIp": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "workloadUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "uuid",
+          "environmentUuid",
+          "kind",
+          "targetIp",
+          "protocol",
+          "port",
+          "accessMode",
+          "databaseUuid",
+          "workloadUuid",
+          "hostname",
+          "portName",
+          "databaseConnection",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessTargetList": {
+        "additionalProperties": false,
+        "properties": {
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessTarget"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "targets"
         ],
         "type": "object"
       },

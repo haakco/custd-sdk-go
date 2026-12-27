@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "grants": [
+      {
+        "createdAt": "example",
+        "deviceUuid": "example",
+        "environmentUuid": "example",
+        "expiresAt": "example",
+        "revokedAt": "example",
+        "targetIp": "example",
+        "targetPort": 1,
+        "targetProtocol": "example",
+        "targetUuid": "example",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "grants": null
+  }
+}

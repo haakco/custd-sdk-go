@@ -1,0 +1,136 @@
+{
+  "maximal": {
+    "appliedAt": "example",
+    "appliedGeneration": 1,
+    "connectorCount": 1,
+    "connectorTargets": [
+      {
+        "connectorUuid": "example",
+        "createdAt": "example",
+        "environmentUuid": "example",
+        "label": "example",
+        "listenPort": 1,
+        "protocol": "example",
+        "remoteHost": "example",
+        "remotePort": 1,
+        "targetIp": "example",
+        "uuid": "example",
+        "workloadUuid": "example"
+      }
+    ],
+    "connectors": [
+      {
+        "connectorIp": "example",
+        "createdAt": "example",
+        "environmentUuid": "example",
+        "externalOwnerId": "example",
+        "externalOwnerLabel": "example",
+        "label": "example",
+        "publicKey": "example",
+        "revokedAt": "example",
+        "tunnelPort": 1,
+        "uuid": "example"
+      }
+    ],
+    "databases": [
+      {
+        "configurationKey": "example",
+        "engine": "example",
+        "name": "example",
+        "uuid": "example"
+      }
+    ],
+    "defaultWorkloadUuid": "example",
+    "desiredGeneration": 1,
+    "deviceCount": 1,
+    "devices": [
+      {
+        "createdAt": "example",
+        "deviceIp": "example",
+        "environmentUuid": "example",
+        "externalOwnerId": "example",
+        "externalOwnerLabel": "example",
+        "label": "example",
+        "publicKey": "example",
+        "revokedAt": "example",
+        "status": "example",
+        "uuid": "example"
+      }
+    ],
+    "endpointHostname": "example",
+    "environmentName": "example",
+    "environmentUuid": "example",
+    "gatewayPublicKey": "example",
+    "grantCount": 1,
+    "grants": [
+      {
+        "createdAt": "example",
+        "deviceUuid": "example",
+        "environmentUuid": "example",
+        "expiresAt": "example",
+        "revokedAt": "example",
+        "targetIp": "example",
+        "targetPort": 1,
+        "targetProtocol": "example",
+        "targetUuid": "example",
+        "uuid": "example"
+      }
+    ],
+    "lastError": "example",
+    "listenPort": 1,
+    "mtu": 1,
+    "synced": true,
+    "targetCount": 1,
+    "targets": [
+      {
+        "accessMode": "example",
+        "createdAt": "example",
+        "databaseConnection": {
+          "caFileName": "example",
+          "caPem": "example",
+          "databaseName": "example",
+          "databaseUuid": "example",
+          "engine": "example",
+          "port": 1,
+          "tunnelIp": "example",
+          "verifyCaMode": "example",
+          "verifyFullHost": "example",
+          "verifyFullMode": "example"
+        },
+        "databaseUuid": "example",
+        "environmentUuid": "example",
+        "hostname": "example",
+        "kind": "database",
+        "port": 1,
+        "portName": "example",
+        "protocol": "tcp",
+        "targetIp": "example",
+        "uuid": "example",
+        "workloadUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "appliedAt": "example",
+    "appliedGeneration": 1,
+    "connectorCount": 1,
+    "connectorTargets": null,
+    "connectors": null,
+    "databases": null,
+    "desiredGeneration": 1,
+    "deviceCount": 1,
+    "devices": null,
+    "endpointHostname": "example",
+    "environmentName": "example",
+    "environmentUuid": "example",
+    "gatewayPublicKey": "example",
+    "grantCount": 1,
+    "grants": null,
+    "lastError": "example",
+    "listenPort": 1,
+    "mtu": 1,
+    "synced": true,
+    "targetCount": 1,
+    "targets": null
+  }
+}

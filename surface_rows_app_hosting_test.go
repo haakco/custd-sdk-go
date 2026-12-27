@@ -234,4 +234,172 @@ var appHostingSurfaceRows = []surfaceRow{
 			return err
 		},
 	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access",
+		path: appHostingSurfacePath + "/private-access",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.GetAppHostingPrivateAccess(context.Background(), appHostingSurfaceEnv)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/reconcile",
+		path: appHostingSurfacePath + "/private-access/reconcile",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ReconcileAppHostingPrivateAccess(context.Background(), appHostingSurfaceEnv)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices",
+		path: appHostingSurfacePath + "/private-access/devices",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ListAppHostingPrivateAccessDevices(context.Background(), appHostingSurfaceEnv, "owner-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices",
+		path: appHostingSurfacePath + "/private-access/devices",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.EnrollAppHostingPrivateAccessDevice(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessEnrollDeviceRequest{
+				Label:     "MacBook Pro",
+				PublicKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices/{deviceUuid}",
+		path: appHostingSurfacePath + "/private-access/devices/dev-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.RevokeAppHostingPrivateAccessDevice(context.Background(), appHostingSurfaceEnv, "dev-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices/revoke-owner",
+		path: appHostingSurfacePath + "/private-access/devices/revoke-owner",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.RevokeAppHostingPrivateAccessOwnerDevices(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessRevokeOwnerRequest{
+				ExternalOwnerID: "owner-1",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets",
+		path: appHostingSurfacePath + "/private-access/targets",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ListAppHostingPrivateAccessTargets(context.Background(), appHostingSurfaceEnv)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets",
+		path: appHostingSurfacePath + "/private-access/targets",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CreateAppHostingPrivateAccessTarget(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessCreateTargetRequest{
+				Kind:         AppHostingPrivateAccessCreateTargetRequestKindDatabase,
+				AccessMode:   "read-only",
+				DatabaseUUID: "db-1",
+				Hostname:     "internal.example.com",
+				Port:         new(int64(5432)),
+				PortName:     "pg",
+				Protocol:     AppHostingPrivateAccessCreateTargetRequestProtocolTcp,
+				WorkloadUUID: "wl-1",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets/{targetUuid}",
+		path: appHostingSurfacePath + "/private-access/targets/tgt-1",
+		call: func(e *surfaceEnv) error {
+			return e.client.AppHosting.DeleteAppHostingPrivateAccessTarget(context.Background(), appHostingSurfaceEnv, "tgt-1")
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/grants",
+		path: appHostingSurfacePath + "/private-access/grants",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ListAppHostingPrivateAccessGrants(context.Background(), appHostingSurfaceEnv)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/grants",
+		path: appHostingSurfacePath + "/private-access/grants",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CreateAppHostingPrivateAccessGrant(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessCreateGrantRequest{
+				DeviceUUID: "dev-1",
+				TargetUUID: "tgt-1",
+				ExpiresAt:  "2026-12-31T23:59:59Z",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/grants/{grantUuid}",
+		path: appHostingSurfacePath + "/private-access/grants/gnt-1",
+		call: func(e *surfaceEnv) error {
+			return e.client.AppHosting.DeleteAppHostingPrivateAccessGrant(context.Background(), appHostingSurfaceEnv, "gnt-1")
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connectors",
+		path: appHostingSurfacePath + "/private-access/connectors",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ListAppHostingPrivateAccessConnectors(context.Background(), appHostingSurfaceEnv)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connectors",
+		path: appHostingSurfacePath + "/private-access/connectors",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CreateAppHostingPrivateAccessConnector(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessCreateConnectorRequest{
+				Label:     "HQ Connector",
+				PublicKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connectors/{connectorUuid}",
+		path: appHostingSurfacePath + "/private-access/connectors/conn-1",
+		call: func(e *surfaceEnv) error {
+			return e.client.AppHosting.DeleteAppHostingPrivateAccessConnector(context.Background(), appHostingSurfaceEnv, "conn-1")
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connector-targets",
+		path: appHostingSurfacePath + "/private-access/connector-targets",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ListAppHostingPrivateAccessConnectorTargets(context.Background(), appHostingSurfaceEnv)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connector-targets",
+		path: appHostingSurfacePath + "/private-access/connector-targets",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CreateAppHostingPrivateAccessConnectorTarget(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessCreateConnectorTargetRequest{
+				ConnectorUUID: "conn-1",
+				Label:         "ERP DB",
+				Protocol:      AppHostingPrivateAccessCreateConnectorTargetRequestProtocolTcp,
+				RemoteHost:    "10.0.1.10",
+				RemotePort:    5432,
+				WorkloadUUID:  "wl-1",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/connector-targets/{connectorTargetUuid}",
+		path: appHostingSurfacePath + "/private-access/connector-targets/ctgt-1",
+		call: func(e *surfaceEnv) error {
+			return e.client.AppHosting.DeleteAppHostingPrivateAccessConnectorTarget(context.Background(), appHostingSurfaceEnv, "ctgt-1")
+		},
+	},
 }

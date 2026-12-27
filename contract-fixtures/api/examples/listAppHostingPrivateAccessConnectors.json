@@ -1,0 +1,21 @@
+{
+  "maximal": {
+    "connectors": [
+      {
+        "connectorIp": "example",
+        "createdAt": "example",
+        "environmentUuid": "example",
+        "externalOwnerId": "example",
+        "externalOwnerLabel": "example",
+        "label": "example",
+        "publicKey": "example",
+        "revokedAt": "example",
+        "tunnelPort": 1,
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "connectors": null
+  }
+}

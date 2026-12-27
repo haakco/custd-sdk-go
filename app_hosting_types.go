@@ -600,6 +600,245 @@ type AppHostingPoolBudget struct {
 	StorageLimitMib      int64 `json:"storageLimitMib"`
 }
 
+type AppHostingPrivateAccessBulkRevoke struct {
+	EnvironmentUUID    string `json:"environmentUuid"`
+	ExternalOwnerID    string `json:"externalOwnerId"`
+	RevokedDeviceCount int64  `json:"revokedDeviceCount"`
+	RevokedGrantCount  int64  `json:"revokedGrantCount"`
+}
+
+type AppHostingPrivateAccessConnector struct {
+	UUID               string  `json:"uuid"`
+	EnvironmentUUID    string  `json:"environmentUuid"`
+	Label              string  `json:"label"`
+	PublicKey          string  `json:"publicKey"`
+	ConnectorIP        string  `json:"connectorIp"`
+	TunnelPort         int64   `json:"tunnelPort"`
+	ExternalOwnerID    *string `json:"externalOwnerId"`
+	ExternalOwnerLabel *string `json:"externalOwnerLabel"`
+	CreatedAt          string  `json:"createdAt"`
+	RevokedAt          *string `json:"revokedAt"`
+}
+
+type AppHostingPrivateAccessConnectorList struct {
+	Connectors []AppHostingPrivateAccessConnector `json:"connectors"`
+}
+
+type AppHostingPrivateAccessConnectorTarget struct {
+	UUID            string `json:"uuid"`
+	EnvironmentUUID string `json:"environmentUuid"`
+	ConnectorUUID   string `json:"connectorUuid"`
+	WorkloadUUID    string `json:"workloadUuid"`
+	Label           string `json:"label"`
+	TargetIP        string `json:"targetIp"`
+	ListenPort      int64  `json:"listenPort"`
+	RemoteHost      string `json:"remoteHost"`
+	RemotePort      int64  `json:"remotePort"`
+	Protocol        string `json:"protocol"`
+	CreatedAt       string `json:"createdAt"`
+}
+
+type AppHostingPrivateAccessConnectorTargetList struct {
+	ConnectorTargets []AppHostingPrivateAccessConnectorTarget `json:"connectorTargets"`
+}
+
+type AppHostingPrivateAccessCreateConnectorRequest struct {
+	// Human-readable site connector name.
+	Label string `json:"label"`
+	// Base64-encoded WireGuard Curve25519 public key.
+	PublicKey string `json:"publicKey"`
+}
+
+type AppHostingPrivateAccessCreateConnectorTargetRequest struct {
+	ConnectorUUID string `json:"connectorUuid"`
+	// Human-readable target label.
+	Label string `json:"label"`
+	// Destination IP or hostname reachable from the site connector.
+	RemoteHost string `json:"remoteHost"`
+	// Destination port on remoteHost.
+	RemotePort int64 `json:"remotePort"`
+	// Transport protocol (tcp).
+	Protocol AppHostingPrivateAccessCreateConnectorTargetRequestProtocol `json:"protocol,omitempty"`
+	// Workload UUID; defaults to the environment's app server.
+	WorkloadUUID string `json:"workloadUuid,omitempty"`
+}
+
+// AppHostingPrivateAccessCreateConnectorTargetRequestProtocol: Transport protocol (tcp).
+type AppHostingPrivateAccessCreateConnectorTargetRequestProtocol string
+
+const (
+	AppHostingPrivateAccessCreateConnectorTargetRequestProtocolTcp AppHostingPrivateAccessCreateConnectorTargetRequestProtocol = "tcp"
+)
+
+type AppHostingPrivateAccessCreateGrantRequest struct {
+	DeviceUUID string `json:"deviceUuid"`
+	TargetUUID string `json:"targetUuid"`
+	// Optional RFC 3339 expiry timestamp.
+	ExpiresAt string `json:"expiresAt,omitempty"`
+}
+
+type AppHostingPrivateAccessCreateTargetRequest struct {
+	// Target type: database, website, or app.
+	Kind AppHostingPrivateAccessCreateTargetRequestKind `json:"kind"`
+	// Access mode for the target.
+	AccessMode string `json:"accessMode,omitempty"`
+	// Database UUID when kind is database.
+	DatabaseUUID string `json:"databaseUuid,omitempty"`
+	// Hostname when kind is website.
+	Hostname string `json:"hostname,omitempty"`
+	// Target TCP or UDP port.
+	Port *int64 `json:"port,omitempty"`
+	// Named workload port when kind is app.
+	PortName string `json:"portName,omitempty"`
+	// Transport protocol.
+	Protocol AppHostingPrivateAccessCreateTargetRequestProtocol `json:"protocol,omitempty"`
+	// Workload UUID when kind is app; defaults to the app server.
+	WorkloadUUID string `json:"workloadUuid,omitempty"`
+}
+
+// AppHostingPrivateAccessCreateTargetRequestKind: Target type: database, website, or app.
+type AppHostingPrivateAccessCreateTargetRequestKind string
+
+const (
+	AppHostingPrivateAccessCreateTargetRequestKindDatabase AppHostingPrivateAccessCreateTargetRequestKind = "database"
+	AppHostingPrivateAccessCreateTargetRequestKindWebsite  AppHostingPrivateAccessCreateTargetRequestKind = "website"
+	AppHostingPrivateAccessCreateTargetRequestKindApp      AppHostingPrivateAccessCreateTargetRequestKind = "app"
+)
+
+// AppHostingPrivateAccessCreateTargetRequestProtocol: Transport protocol.
+type AppHostingPrivateAccessCreateTargetRequestProtocol string
+
+const (
+	AppHostingPrivateAccessCreateTargetRequestProtocolTcp AppHostingPrivateAccessCreateTargetRequestProtocol = "tcp"
+	AppHostingPrivateAccessCreateTargetRequestProtocolUdp AppHostingPrivateAccessCreateTargetRequestProtocol = "udp"
+)
+
+type AppHostingPrivateAccessDatabaseConnection struct {
+	DatabaseUUID   string  `json:"databaseUuid"`
+	Engine         string  `json:"engine"`
+	DatabaseName   string  `json:"databaseName"`
+	TunnelIP       string  `json:"tunnelIp"`
+	Port           int64   `json:"port"`
+	VerifyCaMode   string  `json:"verifyCaMode"`
+	VerifyFullHost string  `json:"verifyFullHost"`
+	VerifyFullMode string  `json:"verifyFullMode"`
+	CaPem          *string `json:"caPem"`
+	CaFileName     *string `json:"caFileName"`
+}
+
+type AppHostingPrivateAccessDatabaseOption struct {
+	UUID             string `json:"uuid"`
+	Name             string `json:"name"`
+	Engine           string `json:"engine"`
+	ConfigurationKey string `json:"configurationKey,omitempty"`
+}
+
+type AppHostingPrivateAccessDevice struct {
+	UUID               string  `json:"uuid"`
+	EnvironmentUUID    string  `json:"environmentUuid"`
+	Label              string  `json:"label"`
+	PublicKey          string  `json:"publicKey"`
+	DeviceIP           string  `json:"deviceIp"`
+	Status             string  `json:"status"`
+	ExternalOwnerID    *string `json:"externalOwnerId"`
+	ExternalOwnerLabel *string `json:"externalOwnerLabel"`
+	CreatedAt          string  `json:"createdAt"`
+	RevokedAt          *string `json:"revokedAt"`
+}
+
+type AppHostingPrivateAccessDeviceList struct {
+	Devices []AppHostingPrivateAccessDevice `json:"devices"`
+}
+
+type AppHostingPrivateAccessEnrollDeviceRequest struct {
+	// Human-readable device label, such as MacBook Pro.
+	Label string `json:"label"`
+	// Base64-encoded WireGuard Curve25519 public key.
+	PublicKey string `json:"publicKey"`
+}
+
+type AppHostingPrivateAccessGrant struct {
+	UUID            string  `json:"uuid"`
+	EnvironmentUUID string  `json:"environmentUuid"`
+	DeviceUUID      string  `json:"deviceUuid"`
+	TargetUUID      string  `json:"targetUuid"`
+	TargetIP        string  `json:"targetIp"`
+	TargetPort      int64   `json:"targetPort"`
+	TargetProtocol  string  `json:"targetProtocol"`
+	ExpiresAt       *string `json:"expiresAt"`
+	CreatedAt       string  `json:"createdAt"`
+	RevokedAt       *string `json:"revokedAt"`
+}
+
+type AppHostingPrivateAccessGrantList struct {
+	Grants []AppHostingPrivateAccessGrant `json:"grants"`
+}
+
+type AppHostingPrivateAccessOverview struct {
+	EnvironmentUUID     string                                   `json:"environmentUuid"`
+	EnvironmentName     string                                   `json:"environmentName"`
+	EndpointHostname    *string                                  `json:"endpointHostname"`
+	ListenPort          int64                                    `json:"listenPort"`
+	Mtu                 int64                                    `json:"mtu"`
+	GatewayPublicKey    string                                   `json:"gatewayPublicKey"`
+	DesiredGeneration   int64                                    `json:"desiredGeneration"`
+	AppliedGeneration   int64                                    `json:"appliedGeneration"`
+	Synced              bool                                     `json:"synced"`
+	AppliedAt           *string                                  `json:"appliedAt"`
+	LastError           *string                                  `json:"lastError"`
+	DeviceCount         int64                                    `json:"deviceCount"`
+	TargetCount         int64                                    `json:"targetCount"`
+	GrantCount          int64                                    `json:"grantCount"`
+	ConnectorCount      int64                                    `json:"connectorCount"`
+	Databases           []AppHostingPrivateAccessDatabaseOption  `json:"databases"`
+	Devices             []AppHostingPrivateAccessDevice          `json:"devices"`
+	Targets             []AppHostingPrivateAccessTarget          `json:"targets"`
+	Grants              []AppHostingPrivateAccessGrant           `json:"grants"`
+	Connectors          []AppHostingPrivateAccessConnector       `json:"connectors"`
+	ConnectorTargets    []AppHostingPrivateAccessConnectorTarget `json:"connectorTargets"`
+	DefaultWorkloadUUID string                                   `json:"defaultWorkloadUuid,omitempty"`
+}
+
+type AppHostingPrivateAccessRevokeOwnerRequest struct {
+	// Custd user UUID or machine client ID whose devices should be revoked.
+	ExternalOwnerID string `json:"externalOwnerId"`
+}
+
+type AppHostingPrivateAccessTarget struct {
+	UUID               string                                     `json:"uuid"`
+	EnvironmentUUID    string                                     `json:"environmentUuid"`
+	Kind               AppHostingPrivateAccessTargetKind          `json:"kind"`
+	TargetIP           string                                     `json:"targetIp"`
+	Protocol           AppHostingPrivateAccessTargetProtocol      `json:"protocol"`
+	Port               int64                                      `json:"port"`
+	AccessMode         string                                     `json:"accessMode"`
+	DatabaseUUID       *string                                    `json:"databaseUuid"`
+	WorkloadUUID       *string                                    `json:"workloadUuid"`
+	Hostname           *string                                    `json:"hostname"`
+	PortName           *string                                    `json:"portName"`
+	DatabaseConnection *AppHostingPrivateAccessDatabaseConnection `json:"databaseConnection"`
+	CreatedAt          string                                     `json:"createdAt"`
+}
+
+type AppHostingPrivateAccessTargetKind string
+
+const (
+	AppHostingPrivateAccessTargetKindDatabase AppHostingPrivateAccessTargetKind = "database"
+	AppHostingPrivateAccessTargetKindWebsite  AppHostingPrivateAccessTargetKind = "website"
+	AppHostingPrivateAccessTargetKindApp      AppHostingPrivateAccessTargetKind = "app"
+)
+
+type AppHostingPrivateAccessTargetList struct {
+	Targets []AppHostingPrivateAccessTarget `json:"targets"`
+}
+
+type AppHostingPrivateAccessTargetProtocol string
+
+const (
+	AppHostingPrivateAccessTargetProtocolTcp AppHostingPrivateAccessTargetProtocol = "tcp"
+	AppHostingPrivateAccessTargetProtocolUdp AppHostingPrivateAccessTargetProtocol = "udp"
+)
+
 type AppHostingRemovalReceipt struct {
 	Reference            string     `json:"reference"`
 	DataRecoverableUntil *time.Time `json:"dataRecoverableUntil,omitempty"`
