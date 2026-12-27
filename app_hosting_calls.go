@@ -6,6 +6,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 // AppHostingEnvironment carries parameters of Remove, Declaration, Declare, Deploy, AddDomain, Domains,
@@ -13,11 +14,15 @@ import (
 // Repository, LogHistory, Logs, GetAppHostingPrivateAccess, CreateAppHostingPrivateAccessConnectorTarget,
 // ListAppHostingPrivateAccessConnectorTargets, DeleteAppHostingPrivateAccessConnectorTarget,
 // CreateAppHostingPrivateAccessConnector, ListAppHostingPrivateAccessConnectors,
-// DeleteAppHostingPrivateAccessConnector, EnrollAppHostingPrivateAccessDevice,
-// ListAppHostingPrivateAccessDevices, RevokeAppHostingPrivateAccessOwnerDevices,
-// RevokeAppHostingPrivateAccessDevice, CreateAppHostingPrivateAccessGrant, ListAppHostingPrivateAccessGrants,
-// DeleteAppHostingPrivateAccessGrant, ReconcileAppHostingPrivateAccess, CreateAppHostingPrivateAccessTarget,
-// ListAppHostingPrivateAccessTargets, DeleteAppHostingPrivateAccessTarget, Resources, Schedules,
+// DeleteAppHostingPrivateAccessConnector, GetAppHostingPrivateAccessCurrentAccess,
+// EnrollAppHostingPrivateAccessDevice, ListAppHostingPrivateAccessDevices,
+// RevokeAppHostingPrivateAccessOwnerDevices, RevokeAppHostingPrivateAccessDevice,
+// CreateAppHostingPrivateAccessGrant, ListAppHostingPrivateAccessGrants, DeleteAppHostingPrivateAccessGrant,
+// GetAppHostingPrivateAccessHistory, ReconcileAppHostingPrivateAccess, CreateAppHostingPrivateAccessRequest,
+// ListAppHostingPrivateAccessRequests, ApproveAppHostingPrivateAccessRequest,
+// CancelAppHostingPrivateAccessRequest, DenyAppHostingPrivateAccessRequest,
+// CreateAppHostingPrivateAccessTarget, ListAppHostingPrivateAccessTargets,
+// UpdateAppHostingPrivateAccessTargetMode, DeleteAppHostingPrivateAccessTarget, Resources, Schedules,
 // ScheduleRunLog, PauseSchedule, ResumeSchedule, RunScheduleNow, SetSecret, GiveServerCredential, Status,
 // Usage, UsageLive, RestoreBucketObject, BucketVersions, DatabaseBackupSources, RefreshDatabaseBackupSources,
 // RequestDatabaseExport, DatabaseExports, DownloadDatabaseExport, RequestDatabaseRestore, DatabaseRestore,
@@ -335,6 +340,16 @@ func (c *AppHostingClient) DeleteAppHostingPrivateAccessConnector(ctx context.Co
 	})
 }
 
+// GetAppHostingPrivateAccessCurrentAccess sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/current-access: read
+// current private access.
+func (c *AppHostingClient) GetAppHostingPrivateAccessCurrentAccess(ctx context.Context, target AppHostingEnvironment) (*AppHostingPrivateAccessCurrentAccess, error) {
+	return callFor[AppHostingPrivateAccessCurrentAccess](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/current-access",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+	})
+}
+
 // EnrollAppHostingPrivateAccessDevice sends POST /api/v1/app-
 // hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices: enroll a
 // private access device.
@@ -423,6 +438,27 @@ func (c *AppHostingClient) DeleteAppHostingPrivateAccessGrant(ctx context.Contex
 	})
 }
 
+// GetAppHostingPrivateAccessHistory sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history: read private
+// access history.
+func (c *AppHostingClient) GetAppHostingPrivateAccessHistory(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	since time.Time,
+	until time.Time,
+	limit int64,
+) (*AppHostingPrivateAccessHistory, error) {
+	return callFor[AppHostingPrivateAccessHistory](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		query: url.Values{
+			"since": queryTime(since),
+			"until": queryTime(until),
+			"limit": queryInteger(limit),
+		},
+	})
+}
+
 // ReconcileAppHostingPrivateAccess sends POST /api/v1/app-
 // hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/reconcile: reconcile
 // private access.
@@ -430,6 +466,86 @@ func (c *AppHostingClient) ReconcileAppHostingPrivateAccess(ctx context.Context,
 	return callFor[AppHostingPrivateAccessOverview](ctx, c.client, apiCall{
 		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/reconcile",
 		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+	})
+}
+
+// CreateAppHostingPrivateAccessRequest sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests: request
+// temporary private access.
+func (c *AppHostingClient) CreateAppHostingPrivateAccessRequest(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	req AppHostingPrivateAccessCreateRequestBody,
+) (*AppHostingPrivateAccessRequest, error) {
+	return callFor[AppHostingPrivateAccessRequest](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		body:   req,
+	})
+}
+
+// ListAppHostingPrivateAccessRequests sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests: list private
+// access requests.
+func (c *AppHostingClient) ListAppHostingPrivateAccessRequests(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	status ListAppHostingPrivateAccessRequestsStatus,
+) (*AppHostingPrivateAccessRequestList, error) {
+	return callFor[AppHostingPrivateAccessRequestList](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		query: url.Values{
+			"status": queryText(status),
+		},
+	})
+}
+
+// ApproveAppHostingPrivateAccessRequest sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-
+// access/requests/{requestUuid}/approve: approve private access request.
+func (c *AppHostingClient) ApproveAppHostingPrivateAccessRequest(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	requestUUID string,
+	req AppHostingPrivateAccessApproveRequestBody,
+) (*AppHostingPrivateAccessRequest, error) {
+	return callFor[AppHostingPrivateAccessRequest](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/approve",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, requestUUID},
+		body:   req,
+	})
+}
+
+// CancelAppHostingPrivateAccessRequest sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-
+// access/requests/{requestUuid}/cancel: cancel private access request.
+func (c *AppHostingClient) CancelAppHostingPrivateAccessRequest(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	requestUUID string,
+	req AppHostingPrivateAccessDecisionNoteBody,
+) (*AppHostingPrivateAccessRequest, error) {
+	return callFor[AppHostingPrivateAccessRequest](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/cancel",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, requestUUID},
+		body:   req,
+	})
+}
+
+// DenyAppHostingPrivateAccessRequest sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-
+// access/requests/{requestUuid}/deny: deny private access request.
+func (c *AppHostingClient) DenyAppHostingPrivateAccessRequest(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	requestUUID string,
+	req AppHostingPrivateAccessDecisionNoteBody,
+) (*AppHostingPrivateAccessRequest, error) {
+	return callFor[AppHostingPrivateAccessRequest](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/deny",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, requestUUID},
+		body:   req,
 	})
 }
 
@@ -455,6 +571,22 @@ func (c *AppHostingClient) ListAppHostingPrivateAccessTargets(ctx context.Contex
 	return callFor[AppHostingPrivateAccessTargetList](ctx, c.client, apiCall{
 		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets",
 		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+	})
+}
+
+// UpdateAppHostingPrivateAccessTargetMode sends PATCH /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets/{targetUuid}:
+// update private access target mode.
+func (c *AppHostingClient) UpdateAppHostingPrivateAccessTargetMode(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	targetUUID string,
+	req AppHostingPrivateAccessTargetModeRequest,
+) (*AppHostingPrivateAccessTargetModeResult, error) {
+	return callFor[AppHostingPrivateAccessTargetModeResult](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPatch, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets/{targetUuid}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, targetUUID},
+		body:   req,
 	})
 }
 

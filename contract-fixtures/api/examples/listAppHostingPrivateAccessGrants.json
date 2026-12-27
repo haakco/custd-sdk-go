@@ -6,6 +6,7 @@
         "deviceUuid": "example",
         "environmentUuid": "example",
         "expiresAt": "example",
+        "remainingSeconds": 1,
         "revokedAt": "example",
         "scope": "target",
         "targetIp": "example",

@@ -600,6 +600,13 @@ type AppHostingPoolBudget struct {
 	StorageLimitMib      int64 `json:"storageLimitMib"`
 }
 
+type AppHostingPrivateAccessApproveRequestBody struct {
+	// Optional shorter duration in minutes.
+	ApprovedDurationMinutes *int64 `json:"approvedDurationMinutes,omitempty"`
+	// Optional note recorded with the approval.
+	DecisionNote string `json:"decisionNote,omitempty"`
+}
+
 type AppHostingPrivateAccessBulkRevoke struct {
 	EnvironmentUUID    string `json:"environmentUuid"`
 	ExternalOwnerID    string `json:"externalOwnerId"`
@@ -688,6 +695,26 @@ const (
 	AppHostingPrivateAccessCreateGrantRequestScopeEnvironment AppHostingPrivateAccessCreateGrantRequestScope = "environment"
 )
 
+type AppHostingPrivateAccessCreateRequestBody struct {
+	DeviceUUID string `json:"deviceUuid"`
+	// Requested access duration in minutes.
+	RequestedDurationMinutes int64 `json:"requestedDurationMinutes"`
+	// Reason for requesting temporary access.
+	Reason string `json:"reason"`
+	// Access scope: target (default) or environment.
+	Scope AppHostingPrivateAccessCreateRequestBodyScope `json:"scope,omitempty"`
+	// Target UUID when scope is target.
+	TargetUUID string `json:"targetUuid,omitempty"`
+}
+
+// AppHostingPrivateAccessCreateRequestBodyScope: Access scope: target (default) or environment.
+type AppHostingPrivateAccessCreateRequestBodyScope string
+
+const (
+	AppHostingPrivateAccessCreateRequestBodyScopeTarget      AppHostingPrivateAccessCreateRequestBodyScope = "target"
+	AppHostingPrivateAccessCreateRequestBodyScopeEnvironment AppHostingPrivateAccessCreateRequestBodyScope = "environment"
+)
+
 type AppHostingPrivateAccessCreateTargetRequest struct {
 	// Target type: database, website, app, or service.
 	Kind AppHostingPrivateAccessCreateTargetRequestKind `json:"kind"`
@@ -725,6 +752,12 @@ const (
 	AppHostingPrivateAccessCreateTargetRequestProtocolUdp AppHostingPrivateAccessCreateTargetRequestProtocol = "udp"
 )
 
+type AppHostingPrivateAccessCurrentAccess struct {
+	GeneratedAt     string                           `json:"generatedAt"`
+	ActiveGrants    []AppHostingPrivateAccessGrant   `json:"activeGrants"`
+	PendingRequests []AppHostingPrivateAccessRequest `json:"pendingRequests"`
+}
+
 type AppHostingPrivateAccessDatabaseConnection struct {
 	DatabaseUUID   string  `json:"databaseUuid"`
 	Engine         string  `json:"engine"`
@@ -743,6 +776,11 @@ type AppHostingPrivateAccessDatabaseOption struct {
 	Name             string `json:"name"`
 	Engine           string `json:"engine"`
 	ConfigurationKey string `json:"configurationKey,omitempty"`
+}
+
+type AppHostingPrivateAccessDecisionNoteBody struct {
+	// Optional note recorded with the decision.
+	DecisionNote string `json:"decisionNote,omitempty"`
 }
 
 type AppHostingPrivateAccessDevice struct {
@@ -770,17 +808,18 @@ type AppHostingPrivateAccessEnrollDeviceRequest struct {
 }
 
 type AppHostingPrivateAccessGrant struct {
-	UUID            string                            `json:"uuid"`
-	EnvironmentUUID string                            `json:"environmentUuid"`
-	DeviceUUID      string                            `json:"deviceUuid"`
-	Scope           AppHostingPrivateAccessGrantScope `json:"scope"`
-	ExpiresAt       *string                           `json:"expiresAt"`
-	CreatedAt       string                            `json:"createdAt"`
-	RevokedAt       *string                           `json:"revokedAt"`
-	TargetUUID      *string                           `json:"targetUuid"`
-	TargetIP        *string                           `json:"targetIp"`
-	TargetPort      *int64                            `json:"targetPort"`
-	TargetProtocol  *string                           `json:"targetProtocol"`
+	UUID             string                            `json:"uuid"`
+	EnvironmentUUID  string                            `json:"environmentUuid"`
+	DeviceUUID       string                            `json:"deviceUuid"`
+	Scope            AppHostingPrivateAccessGrantScope `json:"scope"`
+	ExpiresAt        *string                           `json:"expiresAt"`
+	RemainingSeconds *int64                            `json:"remainingSeconds"`
+	CreatedAt        string                            `json:"createdAt"`
+	RevokedAt        *string                           `json:"revokedAt"`
+	TargetUUID       *string                           `json:"targetUuid"`
+	TargetIP         *string                           `json:"targetIp"`
+	TargetPort       *int64                            `json:"targetPort"`
+	TargetProtocol   *string                           `json:"targetProtocol"`
 }
 
 type AppHostingPrivateAccessGrantList struct {
@@ -794,13 +833,29 @@ const (
 	AppHostingPrivateAccessGrantScopeEnvironment AppHostingPrivateAccessGrantScope = "environment"
 )
 
+type AppHostingPrivateAccessHistory struct {
+	Items           []AppHostingPrivateAccessHistoryItem `json:"items"`
+	EventsQueued    *int64                               `json:"eventsQueued"`
+	EventsSent      *int64                               `json:"eventsSent"`
+	EventsDropped   *int64                               `json:"eventsDropped"`
+	EventsLastError *string                              `json:"eventsLastError"`
+}
+
+type AppHostingPrivateAccessHistoryItem struct {
+	ID         string  `json:"id"`
+	EventType  string  `json:"eventType"`
+	Outcome    string  `json:"outcome"`
+	OccurredAt string  `json:"occurredAt"`
+	ActorLabel *string `json:"actorLabel"`
+	DeviceUUID *string `json:"deviceUuid"`
+	TargetUUID *string `json:"targetUuid"`
+	GrantUUID  *string `json:"grantUuid"`
+	Summary    string  `json:"summary"`
+	DenyReason *string `json:"denyReason"`
+}
+
 type AppHostingPrivateAccessOverview struct {
 	Databases           []AppHostingPrivateAccessDatabaseOption  `json:"databases"`
-	Devices             []AppHostingPrivateAccessDevice          `json:"devices"`
-	Targets             []AppHostingPrivateAccessTarget          `json:"targets"`
-	Grants              []AppHostingPrivateAccessGrant           `json:"grants"`
-	Connectors          []AppHostingPrivateAccessConnector       `json:"connectors"`
-	ConnectorTargets    []AppHostingPrivateAccessConnectorTarget `json:"connectorTargets"`
 	EnvironmentUUID     string                                   `json:"environmentUuid"`
 	EnvironmentName     string                                   `json:"environmentName"`
 	EndpointHostname    *string                                  `json:"endpointHostname"`
@@ -818,8 +873,61 @@ type AppHostingPrivateAccessOverview struct {
 	TargetCount         int64                                    `json:"targetCount"`
 	GrantCount          int64                                    `json:"grantCount"`
 	ConnectorCount      int64                                    `json:"connectorCount"`
+	PendingRequestCount int64                                    `json:"pendingRequestCount"`
+	EventsQueued        *int64                                   `json:"eventsQueued"`
+	EventsSent          *int64                                   `json:"eventsSent"`
+	EventsDropped       *int64                                   `json:"eventsDropped"`
+	EventsLastError     *string                                  `json:"eventsLastError"`
+	Devices             []AppHostingPrivateAccessDevice          `json:"devices"`
+	Targets             []AppHostingPrivateAccessTarget          `json:"targets"`
+	Grants              []AppHostingPrivateAccessGrant           `json:"grants"`
+	Requests            []AppHostingPrivateAccessRequest         `json:"requests"`
+	Connectors          []AppHostingPrivateAccessConnector       `json:"connectors"`
+	ConnectorTargets    []AppHostingPrivateAccessConnectorTarget `json:"connectorTargets"`
 	DefaultWorkloadUUID string                                   `json:"defaultWorkloadUuid,omitempty"`
 }
+
+type AppHostingPrivateAccessRequest struct {
+	UUID                     string                               `json:"uuid"`
+	EnvironmentUUID          string                               `json:"environmentUuid"`
+	DeviceUUID               string                               `json:"deviceUuid"`
+	Scope                    AppHostingPrivateAccessRequestScope  `json:"scope"`
+	TargetUUID               *string                              `json:"targetUuid"`
+	Status                   AppHostingPrivateAccessRequestStatus `json:"status"`
+	RequestedDurationMinutes int64                                `json:"requestedDurationMinutes"`
+	Reason                   string                               `json:"reason"`
+	CreatedAt                string                               `json:"createdAt"`
+	ApprovedDurationMinutes  *int64                               `json:"approvedDurationMinutes"`
+	DecisionNote             *string                              `json:"decisionNote"`
+	ExternalRequesterID      *string                              `json:"externalRequesterId"`
+	ExternalRequesterLabel   *string                              `json:"externalRequesterLabel"`
+	ExternalDeciderID        *string                              `json:"externalDeciderId"`
+	ExternalDeciderLabel     *string                              `json:"externalDeciderLabel"`
+	GrantUUID                *string                              `json:"grantUuid"`
+	ExpiresAt                *string                              `json:"expiresAt"`
+	DecidedAt                *string                              `json:"decidedAt"`
+}
+
+type AppHostingPrivateAccessRequestList struct {
+	Requests []AppHostingPrivateAccessRequest `json:"requests"`
+}
+
+type AppHostingPrivateAccessRequestScope string
+
+const (
+	AppHostingPrivateAccessRequestScopeTarget      AppHostingPrivateAccessRequestScope = "target"
+	AppHostingPrivateAccessRequestScopeEnvironment AppHostingPrivateAccessRequestScope = "environment"
+)
+
+type AppHostingPrivateAccessRequestStatus string
+
+const (
+	AppHostingPrivateAccessRequestStatusPending   AppHostingPrivateAccessRequestStatus = "pending"
+	AppHostingPrivateAccessRequestStatusApproved  AppHostingPrivateAccessRequestStatus = "approved"
+	AppHostingPrivateAccessRequestStatusDenied    AppHostingPrivateAccessRequestStatus = "denied"
+	AppHostingPrivateAccessRequestStatusCancelled AppHostingPrivateAccessRequestStatus = "cancelled"
+	AppHostingPrivateAccessRequestStatusLapsed    AppHostingPrivateAccessRequestStatus = "lapsed"
+)
 
 type AppHostingPrivateAccessRevokeOwnerRequest struct {
 	// Custd user UUID or machine client ID whose devices should be revoked.
@@ -856,6 +964,37 @@ const (
 type AppHostingPrivateAccessTargetList struct {
 	Targets []AppHostingPrivateAccessTarget `json:"targets"`
 }
+
+type AppHostingPrivateAccessTargetModeRequest struct {
+	// Target access mode: standing or request_only.
+	AccessMode AppHostingPrivateAccessTargetModeRequestAccessMode `json:"accessMode"`
+	// When true, previews affected grants without modifying them.
+	DryRun bool `json:"dryRun"`
+}
+
+// AppHostingPrivateAccessTargetModeRequestAccessMode: Target access mode: standing or request_only.
+type AppHostingPrivateAccessTargetModeRequestAccessMode string
+
+const (
+	AppHostingPrivateAccessTargetModeRequestAccessModeStanding    AppHostingPrivateAccessTargetModeRequestAccessMode = "standing"
+	AppHostingPrivateAccessTargetModeRequestAccessModeRequestOnly AppHostingPrivateAccessTargetModeRequestAccessMode = "request_only"
+)
+
+type AppHostingPrivateAccessTargetModeResult struct {
+	TargetUUID                string                                            `json:"targetUuid"`
+	AccessMode                AppHostingPrivateAccessTargetModeResultAccessMode `json:"accessMode"`
+	DryRun                    bool                                              `json:"dryRun"`
+	AffectedStandingGrants    int64                                             `json:"affectedStandingGrants"`
+	AffectedEnvironmentGrants int64                                             `json:"affectedEnvironmentGrants"`
+	RevokedGrantCount         int64                                             `json:"revokedGrantCount"`
+}
+
+type AppHostingPrivateAccessTargetModeResultAccessMode string
+
+const (
+	AppHostingPrivateAccessTargetModeResultAccessModeStanding    AppHostingPrivateAccessTargetModeResultAccessMode = "standing"
+	AppHostingPrivateAccessTargetModeResultAccessModeRequestOnly AppHostingPrivateAccessTargetModeResultAccessMode = "request_only"
+)
 
 type AppHostingPrivateAccessTargetProtocol string
 
@@ -1117,3 +1256,22 @@ type AppHostingStorageVolume struct {
 	// 1 to 1048576.
 	SizeMib int64 `json:"sizeMib"`
 }
+
+// ExportAppHostingPrivateAccessHistoryFormat: Export format: csv or json.
+type ExportAppHostingPrivateAccessHistoryFormat string
+
+const (
+	ExportAppHostingPrivateAccessHistoryFormatCSV  ExportAppHostingPrivateAccessHistoryFormat = "csv"
+	ExportAppHostingPrivateAccessHistoryFormatJSON ExportAppHostingPrivateAccessHistoryFormat = "json"
+)
+
+// ListAppHostingPrivateAccessRequestsStatus: Optional request status filter.
+type ListAppHostingPrivateAccessRequestsStatus string
+
+const (
+	ListAppHostingPrivateAccessRequestsStatusPending   ListAppHostingPrivateAccessRequestsStatus = "pending"
+	ListAppHostingPrivateAccessRequestsStatusApproved  ListAppHostingPrivateAccessRequestsStatus = "approved"
+	ListAppHostingPrivateAccessRequestsStatusDenied    ListAppHostingPrivateAccessRequestsStatus = "denied"
+	ListAppHostingPrivateAccessRequestsStatusCancelled ListAppHostingPrivateAccessRequestsStatus = "cancelled"
+	ListAppHostingPrivateAccessRequestsStatusLapsed    ListAppHostingPrivateAccessRequestsStatus = "lapsed"
+)

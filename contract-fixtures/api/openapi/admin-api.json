@@ -24070,6 +24070,52 @@
         }
       }
     },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/current-access": {
+      "get": {
+        "operationId": "getAppHostingPrivateAccessCurrentAccess",
+        "summary": "Read current private access",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessCurrentAccess"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/devices": {
       "get": {
         "operationId": "listAppHostingPrivateAccessDevices",
@@ -24443,6 +24489,181 @@
         }
       }
     },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history": {
+      "get": {
+        "operationId": "getAppHostingPrivateAccessHistory",
+        "summary": "Read private access history",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional inclusive RFC 3339 lower bound.",
+            "explode": false,
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "description": "Optional inclusive RFC 3339 lower bound.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional inclusive RFC 3339 upper bound.",
+            "explode": false,
+            "in": "query",
+            "name": "until",
+            "schema": {
+              "description": "Optional inclusive RFC 3339 upper bound.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional maximum number of entries to return.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Optional maximum number of entries to return.",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessHistory"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history/export": {
+      "get": {
+        "operationId": "exportAppHostingPrivateAccessHistory",
+        "summary": "Export private access history",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Export format: csv or json.",
+            "explode": false,
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "csv",
+              "description": "Export format: csv or json.",
+              "enum": [
+                "csv",
+                "json"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional inclusive RFC 3339 lower bound.",
+            "explode": false,
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "description": "Optional inclusive RFC 3339 lower bound.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional inclusive RFC 3339 upper bound.",
+            "explode": false,
+            "in": "query",
+            "name": "until",
+            "schema": {
+              "description": "Optional inclusive RFC 3339 upper bound.",
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessHistory"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "description": "Attachment filename for the exported history.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/reconcile": {
       "post": {
         "operationId": "reconcileAppHostingPrivateAccess",
@@ -24481,6 +24702,324 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AppHostingPrivateAccessOverview"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests": {
+      "get": {
+        "operationId": "listAppHostingPrivateAccessRequests",
+        "summary": "List private access requests",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional request status filter.",
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "description": "Optional request status filter.",
+              "enum": [
+                "pending",
+                "approved",
+                "denied",
+                "cancelled",
+                "lapsed"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessRequestList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAppHostingPrivateAccessRequest",
+        "summary": "Request temporary private access",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessCreateRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessRequest"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/approve": {
+      "post": {
+        "operationId": "approveAppHostingPrivateAccessRequest",
+        "summary": "Approve private access request",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Access request UUID.",
+            "in": "path",
+            "name": "requestUuid",
+            "required": true,
+            "schema": {
+              "description": "Access request UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessApproveRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessRequest"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/cancel": {
+      "post": {
+        "operationId": "cancelAppHostingPrivateAccessRequest",
+        "summary": "Cancel private access request",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Access request UUID.",
+            "in": "path",
+            "name": "requestUuid",
+            "required": true,
+            "schema": {
+              "description": "Access request UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessDecisionNoteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessRequest"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/deny": {
+      "post": {
+        "operationId": "denyAppHostingPrivateAccessRequest",
+        "summary": "Deny private access request",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Access request UUID.",
+            "in": "path",
+            "name": "requestUuid",
+            "required": true,
+            "schema": {
+              "description": "Access request UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessDecisionNoteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessRequest"
                 }
               }
             },
@@ -24635,6 +25174,71 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateAppHostingPrivateAccessTargetMode",
+        "summary": "Update private access target mode",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Target UUID.",
+            "in": "path",
+            "name": "targetUuid",
+            "required": true,
+            "schema": {
+              "description": "Target UUID.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingPrivateAccessTargetModeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingPrivateAccessTargetModeResult"
+                }
+              }
+            },
+            "description": "OK"
           }
         }
       }
@@ -41274,6 +41878,21 @@
         ],
         "type": "object"
       },
+      "AppHostingPrivateAccessApproveRequestBody": {
+        "additionalProperties": false,
+        "properties": {
+          "approvedDurationMinutes": {
+            "description": "Optional shorter duration in minutes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "decisionNote": {
+            "description": "Optional note recorded with the approval.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "AppHostingPrivateAccessBulkRevoke": {
         "additionalProperties": false,
         "properties": {
@@ -41536,6 +42155,43 @@
         ],
         "type": "object"
       },
+      "AppHostingPrivateAccessCreateRequestBody": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Reason for requesting temporary access.",
+            "type": "string"
+          },
+          "requestedDurationMinutes": {
+            "description": "Requested access duration in minutes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "scope": {
+            "description": "Access scope: target (default) or environment.",
+            "enum": [
+              "target",
+              "environment"
+            ],
+            "type": "string"
+          },
+          "targetUuid": {
+            "description": "Target UUID when scope is target.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceUuid",
+          "requestedDurationMinutes",
+          "reason"
+        ],
+        "type": "object"
+      },
       "AppHostingPrivateAccessCreateTargetRequest": {
         "additionalProperties": false,
         "properties": {
@@ -41585,6 +42241,38 @@
         },
         "required": [
           "kind"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessCurrentAccess": {
+        "additionalProperties": false,
+        "properties": {
+          "activeGrants": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessGrant"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "generatedAt": {
+            "type": "string"
+          },
+          "pendingRequests": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessRequest"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "generatedAt",
+          "activeGrants",
+          "pendingRequests"
         ],
         "type": "object"
       },
@@ -41664,6 +42352,16 @@
           "name",
           "engine"
         ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessDecisionNoteBody": {
+        "additionalProperties": false,
+        "properties": {
+          "decisionNote": {
+            "description": "Optional note recorded with the decision.",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "AppHostingPrivateAccessDevice": {
@@ -41777,6 +42475,13 @@
               "null"
             ]
           },
+          "remainingSeconds": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "revokedAt": {
             "type": [
               "string",
@@ -41825,6 +42530,7 @@
           "deviceUuid",
           "scope",
           "expiresAt",
+          "remainingSeconds",
           "createdAt",
           "revokedAt",
           "targetUuid",
@@ -41849,6 +42555,118 @@
         },
         "required": [
           "grants"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "eventsDropped": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "eventsLastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventsQueued": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "eventsSent": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessHistoryItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "eventsQueued",
+          "eventsSent",
+          "eventsDropped",
+          "eventsLastError"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessHistoryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "actorLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "denyReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deviceUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "grantUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "targetUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "eventType",
+          "outcome",
+          "occurredAt",
+          "actorLabel",
+          "deviceUuid",
+          "targetUuid",
+          "grantUuid",
+          "summary",
+          "denyReason"
         ],
         "type": "object"
       },
@@ -41934,6 +42752,33 @@
           "environmentUuid": {
             "type": "string"
           },
+          "eventsDropped": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "eventsLastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventsQueued": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "eventsSent": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "gatewayPublicKey": {
             "type": "string"
           },
@@ -41964,6 +42809,19 @@
             "format": "int64",
             "type": "integer"
           },
+          "pendingRequestCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessRequest"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "synced": {
             "type": "boolean"
           },
@@ -41983,11 +42841,6 @@
         },
         "required": [
           "databases",
-          "devices",
-          "targets",
-          "grants",
-          "connectors",
-          "connectorTargets",
           "environmentUuid",
           "environmentName",
           "endpointHostname",
@@ -42004,7 +42857,159 @@
           "deviceCount",
           "targetCount",
           "grantCount",
-          "connectorCount"
+          "connectorCount",
+          "pendingRequestCount",
+          "eventsQueued",
+          "eventsSent",
+          "eventsDropped",
+          "eventsLastError",
+          "devices",
+          "targets",
+          "grants",
+          "requests",
+          "connectors",
+          "connectorTargets"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "approvedDurationMinutes": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decisionNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deviceUuid": {
+            "type": "string"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalDeciderId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalDeciderLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalRequesterId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalRequesterLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "grantUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestedDurationMinutes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "scope": {
+            "enum": [
+              "target",
+              "environment"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "denied",
+              "cancelled",
+              "lapsed"
+            ],
+            "type": "string"
+          },
+          "targetUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "environmentUuid",
+          "deviceUuid",
+          "scope",
+          "targetUuid",
+          "status",
+          "requestedDurationMinutes",
+          "reason",
+          "createdAt",
+          "approvedDurationMinutes",
+          "decisionNote",
+          "externalRequesterId",
+          "externalRequesterLabel",
+          "externalDeciderId",
+          "externalDeciderLabel",
+          "grantUuid",
+          "expiresAt",
+          "decidedAt"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessRequestList": {
+        "additionalProperties": false,
+        "properties": {
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingPrivateAccessRequest"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "requests"
         ],
         "type": "object"
       },
@@ -42143,6 +43148,67 @@
         },
         "required": [
           "targets"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessTargetModeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "accessMode": {
+            "description": "Target access mode: standing or request_only.",
+            "enum": [
+              "standing",
+              "request_only"
+            ],
+            "type": "string"
+          },
+          "dryRun": {
+            "description": "When true, previews affected grants without modifying them.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accessMode",
+          "dryRun"
+        ],
+        "type": "object"
+      },
+      "AppHostingPrivateAccessTargetModeResult": {
+        "additionalProperties": false,
+        "properties": {
+          "accessMode": {
+            "enum": [
+              "standing",
+              "request_only"
+            ],
+            "type": "string"
+          },
+          "affectedEnvironmentGrants": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "affectedStandingGrants": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "revokedGrantCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "targetUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "targetUuid",
+          "accessMode",
+          "dryRun",
+          "affectedStandingGrants",
+          "affectedEnvironmentGrants",
+          "revokedGrantCount"
         ],
         "type": "object"
       },

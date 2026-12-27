@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "accessMode": "standing",
+    "affectedEnvironmentGrants": 1,
+    "affectedStandingGrants": 1,
+    "dryRun": true,
+    "revokedGrantCount": 1,
+    "targetUuid": "example"
+  },
+  "minimal": {
+    "accessMode": "standing",
+    "affectedEnvironmentGrants": 1,
+    "affectedStandingGrants": 1,
+    "dryRun": true,
+    "revokedGrantCount": 1,
+    "targetUuid": "example"
+  }
+}

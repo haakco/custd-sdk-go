@@ -1,0 +1,42 @@
+{
+  "maximal": {
+    "approvedDurationMinutes": 1,
+    "createdAt": "example",
+    "decidedAt": "example",
+    "decisionNote": "example",
+    "deviceUuid": "example",
+    "environmentUuid": "example",
+    "expiresAt": "example",
+    "externalDeciderId": "example",
+    "externalDeciderLabel": "example",
+    "externalRequesterId": "example",
+    "externalRequesterLabel": "example",
+    "grantUuid": "example",
+    "reason": "example",
+    "requestedDurationMinutes": 1,
+    "scope": "target",
+    "status": "pending",
+    "targetUuid": "example",
+    "uuid": "example"
+  },
+  "minimal": {
+    "approvedDurationMinutes": 1,
+    "createdAt": "example",
+    "decidedAt": "example",
+    "decisionNote": "example",
+    "deviceUuid": "example",
+    "environmentUuid": "example",
+    "expiresAt": "example",
+    "externalDeciderId": "example",
+    "externalDeciderLabel": "example",
+    "externalRequesterId": "example",
+    "externalRequesterLabel": "example",
+    "grantUuid": "example",
+    "reason": "example",
+    "requestedDurationMinutes": 1,
+    "scope": "target",
+    "status": "pending",
+    "targetUuid": "example",
+    "uuid": "example"
+  }
+}

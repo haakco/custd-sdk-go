@@ -1,6 +1,9 @@
 package custd
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 const appHostingSurfacePath = "/api/v1/app-hosting/companies/acme/environments/env-1"
 
@@ -401,6 +404,101 @@ var appHostingSurfaceRows = []surfaceRow{
 		path: appHostingSurfacePath + "/private-access/connector-targets/ctgt-1",
 		call: func(e *surfaceEnv) error {
 			return e.client.AppHosting.DeleteAppHostingPrivateAccessConnectorTarget(context.Background(), appHostingSurfaceEnv, "ctgt-1")
+		},
+	},
+	{
+		id:   "app-delivery PATCH /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/targets/{targetUuid}",
+		path: appHostingSurfacePath + "/private-access/targets/tgt-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.UpdateAppHostingPrivateAccessTargetMode(context.Background(), appHostingSurfaceEnv, "tgt-1", AppHostingPrivateAccessTargetModeRequest{
+				AccessMode: AppHostingPrivateAccessTargetModeRequestAccessModeRequestOnly,
+				DryRun:     true,
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests",
+		path: appHostingSurfacePath + "/private-access/requests",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ListAppHostingPrivateAccessRequests(context.Background(), appHostingSurfaceEnv, ListAppHostingPrivateAccessRequestsStatusPending)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests",
+		path: appHostingSurfacePath + "/private-access/requests",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CreateAppHostingPrivateAccessRequest(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessCreateRequestBody{
+				DeviceUUID:               "dev-1",
+				RequestedDurationMinutes: 60,
+				Reason:                   "Investigate prod incident",
+				Scope:                    AppHostingPrivateAccessCreateRequestBodyScopeTarget,
+				TargetUUID:               "tgt-1",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/approve",
+		path: appHostingSurfacePath + "/private-access/requests/req-1/approve",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ApproveAppHostingPrivateAccessRequest(context.Background(), appHostingSurfaceEnv, "req-1", AppHostingPrivateAccessApproveRequestBody{
+				ApprovedDurationMinutes: new(int64(30)),
+				DecisionNote:            "Approved for incident triage",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/deny",
+		path: appHostingSurfacePath + "/private-access/requests/req-1/deny",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.DenyAppHostingPrivateAccessRequest(context.Background(), appHostingSurfaceEnv, "req-1", AppHostingPrivateAccessDecisionNoteBody{
+				DecisionNote: "Use staging instead",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/requests/{requestUuid}/cancel",
+		path: appHostingSurfacePath + "/private-access/requests/req-1/cancel",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CancelAppHostingPrivateAccessRequest(context.Background(), appHostingSurfaceEnv, "req-1", AppHostingPrivateAccessDecisionNoteBody{
+				DecisionNote: "No longer needed",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/current-access",
+		path: appHostingSurfacePath + "/private-access/current-access",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.GetAppHostingPrivateAccessCurrentAccess(context.Background(), appHostingSurfaceEnv)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history",
+		path: appHostingSurfacePath + "/private-access/history",
+		call: func(e *surfaceEnv) error {
+			since := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+			until := time.Date(2026, 12, 31, 23, 59, 59, 0, time.UTC)
+			_, err := e.client.AppHosting.GetAppHostingPrivateAccessHistory(context.Background(), appHostingSurfaceEnv, since, until, 50)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history/export",
+		path: appHostingSurfacePath + "/private-access/history/export",
+		call: func(e *surfaceEnv) error {
+			since := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+			until := time.Date(2026, 12, 31, 23, 59, 59, 0, time.UTC)
+			exp, err := e.client.AppHosting.ExportAppHostingPrivateAccessHistory(context.Background(), appHostingSurfaceEnv, ExportAppHostingPrivateAccessHistoryFormatJSON, since, until)
+			if err != nil {
+				return err
+			}
+			return exp.Body.Close()
 		},
 	},
 }

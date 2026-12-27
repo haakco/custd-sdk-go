@@ -1,6 +1,13 @@
 package custd
 
-import "errors"
+import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"net/url"
+	"time"
+)
 
 // Problem codes app hosting answers with, beyond the generic ones.
 const (
@@ -81,4 +88,52 @@ func (q AppHostingBucketVersionQuery) Validate() error {
 // Validate refuses a restore that does not name the object and its version.
 func (r AppHostingBucketObjectRestoreRequest) Validate() error {
 	return errors.Join(requireText("key", r.Key), requireText("versionId", r.VersionID))
+}
+
+// AppHostingPrivateAccessHistoryExport is a streamed private-access history export (CSV or JSON).
+type AppHostingPrivateAccessHistoryExport struct {
+	// Body carries the exported payload. The caller closes it.
+	Body io.ReadCloser
+	// ContentType carries the server's response content type.
+	ContentType string
+	// ContentDisposition carries the attachment filename header when sent.
+	ContentDisposition string
+	// Metadata carries the server's request identifier.
+	Metadata ResponseMetadata
+}
+
+// ExportAppHostingPrivateAccessHistory sends GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history/export:
+// streams the private-access history as CSV or JSON.
+func (c *AppHostingClient) ExportAppHostingPrivateAccessHistory(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	format ExportAppHostingPrivateAccessHistoryFormat,
+	since time.Time,
+	until time.Time,
+) (*AppHostingPrivateAccessHistoryExport, error) {
+	accept := "text/csv, application/json, application/problem+json"
+	if format == ExportAppHostingPrivateAccessHistoryFormatJSON {
+		accept = "application/json, application/problem+json"
+	}
+	file, err := c.client.openDownload(ctx, apiCall{
+		surface: appHostingSurface,
+		method:  http.MethodGet,
+		path:    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history/export",
+		values:  []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		query: url.Values{
+			"format": queryText(format),
+			"since":  queryTime(since),
+			"until":  queryTime(until),
+		},
+		headers: map[string]string{"Accept": accept},
+	}, "private access history export")
+	if err != nil {
+		return nil, err
+	}
+	return &AppHostingPrivateAccessHistoryExport{
+		Body:               file.body,
+		ContentType:        file.header.Get("Content-Type"),
+		ContentDisposition: file.header.Get("Content-Disposition"),
+		Metadata:           file.metadata,
+	}, nil
 }

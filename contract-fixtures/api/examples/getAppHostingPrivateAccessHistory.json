@@ -1,0 +1,29 @@
+{
+  "maximal": {
+    "eventsDropped": 1,
+    "eventsLastError": "example",
+    "eventsQueued": 1,
+    "eventsSent": 1,
+    "items": [
+      {
+        "actorLabel": "example",
+        "denyReason": "example",
+        "deviceUuid": "example",
+        "eventType": "example",
+        "grantUuid": "example",
+        "id": "example",
+        "occurredAt": "example",
+        "outcome": "example",
+        "summary": "example",
+        "targetUuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "eventsDropped": 1,
+    "eventsLastError": "example",
+    "eventsQueued": 1,
+    "eventsSent": 1,
+    "items": null
+  }
+}
