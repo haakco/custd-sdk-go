@@ -19,6 +19,11 @@ type nativeCredentialFixture struct {
 		Account string `json:"account"`
 		File    string `json:"file"`
 	} `json:"lock"`
+	WindowsTarget struct {
+		Service string `json:"service"`
+		Account string `json:"account"`
+		Target  string `json:"target"`
+	} `json:"windowsTarget"`
 	Tokens                 NativeStoredTokens `json:"tokens"`
 	Readable               map[string]string  `json:"readable"`
 	ReadableWithoutRefresh map[string]string  `json:"readableWithoutRefresh"`

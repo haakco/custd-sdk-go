@@ -333,6 +333,7 @@ var appHostingSurfaceRows = []surfaceRow{
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.AppHosting.CreateAppHostingPrivateAccessGrant(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessCreateGrantRequest{
 				DeviceUUID: "dev-1",
+				Scope:      AppHostingPrivateAccessCreateGrantRequestScopeTarget,
 				TargetUUID: "tgt-1",
 				ExpiresAt:  "2026-12-31T23:59:59Z",
 			})

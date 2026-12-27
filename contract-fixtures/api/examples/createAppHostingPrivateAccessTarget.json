@@ -15,6 +15,10 @@
       "verifyFullMode": "example"
     },
     "databaseUuid": "example",
+    "dnsAliases": [
+      "example"
+    ],
+    "dnsName": "example",
     "environmentUuid": "example",
     "hostname": "example",
     "kind": "database",
@@ -41,6 +45,8 @@
       "verifyFullMode": "example"
     },
     "databaseUuid": "example",
+    "dnsAliases": null,
+    "dnsName": "example",
     "environmentUuid": "example",
     "hostname": "example",
     "kind": "database",

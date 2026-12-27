@@ -69,6 +69,12 @@ func credentialPartAccount(account, slot string, index int) string {
 	return fmt.Sprintf("%s#%s#%d", account, slot, index)
 }
 
+// windowsCredentialTarget returns the canonical Windows Credential Manager target name shared
+// by every Custd SDK. Matches github.com/zalando/go-keyring, which always writes service:account.
+func windowsCredentialTarget(service, account string) string {
+	return service + ":" + account
+}
+
 // loadCredential returns the stored credential. One whose parts are missing or do not match
 // their checksum counts as not found: the person signs in again, which replaces it.
 func loadCredential(entries credentialEntries, account string) (string, error) {

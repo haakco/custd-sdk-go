@@ -120,6 +120,14 @@ func TestCredentialWithADamagedPartReadsAsSignedOut(t *testing.T) {
 	}
 }
 
+func TestWindowsCredentialTargetMatchesContract(t *testing.T) {
+	fixture := readNativeCredentialFixture(t)
+	got := windowsCredentialTarget(fixture.WindowsTarget.Service, fixture.WindowsTarget.Account)
+	if got != fixture.WindowsTarget.Target {
+		t.Fatalf("windowsCredentialTarget(%q, %q) = %q, want %q", fixture.WindowsTarget.Service, fixture.WindowsTarget.Account, got, fixture.WindowsTarget.Target)
+	}
+}
+
 func TestKeyringStoreSplitsALargeCredential(t *testing.T) {
 	keyring.MockInit()
 	store := KeyringNativeTokenStore{Service: "custd-sdk-test"}

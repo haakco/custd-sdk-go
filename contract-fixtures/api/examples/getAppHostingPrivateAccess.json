@@ -57,6 +57,8 @@
         "uuid": "example"
       }
     ],
+    "dnsDomain": "example",
+    "dnsServerIp": "example",
     "endpointHostname": "example",
     "environmentName": "example",
     "environmentUuid": "example",
@@ -69,6 +71,7 @@
         "environmentUuid": "example",
         "expiresAt": "example",
         "revokedAt": "example",
+        "scope": "target",
         "targetIp": "example",
         "targetPort": 1,
         "targetProtocol": "example",
@@ -98,6 +101,10 @@
           "verifyFullMode": "example"
         },
         "databaseUuid": "example",
+        "dnsAliases": [
+          "example"
+        ],
+        "dnsName": "example",
         "environmentUuid": "example",
         "hostname": "example",
         "kind": "database",
@@ -120,6 +127,8 @@
     "desiredGeneration": 1,
     "deviceCount": 1,
     "devices": null,
+    "dnsDomain": "example",
+    "dnsServerIp": "example",
     "endpointHostname": "example",
     "environmentName": "example",
     "environmentUuid": "example",

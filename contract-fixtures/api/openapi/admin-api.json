@@ -41421,12 +41421,12 @@
           "connectorUuid",
           "workloadUuid",
           "label",
+          "createdAt",
           "targetIp",
           "listenPort",
           "remoteHost",
           "remotePort",
-          "protocol",
-          "createdAt"
+          "protocol"
         ],
         "type": "object"
       },
@@ -41517,14 +41517,22 @@
             "description": "Optional RFC 3339 expiry timestamp.",
             "type": "string"
           },
+          "scope": {
+            "description": "Grant scope: target (default) or environment.",
+            "enum": [
+              "target",
+              "environment"
+            ],
+            "type": "string"
+          },
           "targetUuid": {
+            "description": "Target UUID when scope is target; omitted for environment.",
             "format": "uuid",
             "type": "string"
           }
         },
         "required": [
-          "deviceUuid",
-          "targetUuid"
+          "deviceUuid"
         ],
         "type": "object"
       },
@@ -41544,11 +41552,12 @@
             "type": "string"
           },
           "kind": {
-            "description": "Target type: database, website, or app.",
+            "description": "Target type: database, website, app, or service.",
             "enum": [
               "database",
               "website",
-              "app"
+              "app",
+              "service"
             ],
             "type": "string"
           },
@@ -41558,7 +41567,7 @@
             "type": "integer"
           },
           "portName": {
-            "description": "Named workload port when kind is app.",
+            "description": "Named workload port when kind is app or service.",
             "type": "string"
           },
           "protocol": {
@@ -41570,7 +41579,7 @@
             "type": "string"
           },
           "workloadUuid": {
-            "description": "Workload UUID when kind is app; defaults to the app server.",
+            "description": "Workload UUID for app or service; defaults to app server.",
             "type": "string"
           }
         },
@@ -41774,18 +41783,37 @@
               "null"
             ]
           },
-          "targetIp": {
+          "scope": {
+            "enum": [
+              "target",
+              "environment"
+            ],
             "type": "string"
+          },
+          "targetIp": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "targetPort": {
             "format": "int64",
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "targetProtocol": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "targetUuid": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "uuid": {
             "type": "string"
@@ -41795,13 +41823,14 @@
           "uuid",
           "environmentUuid",
           "deviceUuid",
+          "scope",
+          "expiresAt",
+          "createdAt",
+          "revokedAt",
           "targetUuid",
           "targetIp",
           "targetPort",
-          "targetProtocol",
-          "expiresAt",
-          "createdAt",
-          "revokedAt"
+          "targetProtocol"
         ],
         "type": "object"
       },
@@ -41887,6 +41916,12 @@
               "null"
             ]
           },
+          "dnsDomain": {
+            "type": "string"
+          },
+          "dnsServerIp": {
+            "type": "string"
+          },
           "endpointHostname": {
             "type": [
               "string",
@@ -41947,12 +41982,20 @@
           }
         },
         "required": [
+          "databases",
+          "devices",
+          "targets",
+          "grants",
+          "connectors",
+          "connectorTargets",
           "environmentUuid",
           "environmentName",
           "endpointHostname",
           "listenPort",
           "mtu",
           "gatewayPublicKey",
+          "dnsServerIp",
+          "dnsDomain",
           "desiredGeneration",
           "appliedGeneration",
           "synced",
@@ -41961,13 +42004,7 @@
           "deviceCount",
           "targetCount",
           "grantCount",
-          "connectorCount",
-          "databases",
-          "devices",
-          "targets",
-          "grants",
-          "connectors",
-          "connectorTargets"
+          "connectorCount"
         ],
         "type": "object"
       },
@@ -42009,6 +42046,21 @@
               "null"
             ]
           },
+          "dnsAliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "dnsName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "environmentUuid": {
             "type": "string"
           },
@@ -42022,7 +42074,8 @@
             "enum": [
               "database",
               "website",
-              "app"
+              "app",
+              "service"
             ],
             "type": "string"
           },
@@ -42059,17 +42112,19 @@
         "required": [
           "uuid",
           "environmentUuid",
-          "kind",
-          "targetIp",
-          "protocol",
-          "port",
-          "accessMode",
           "databaseUuid",
           "workloadUuid",
           "hostname",
           "portName",
           "databaseConnection",
-          "createdAt"
+          "createdAt",
+          "kind",
+          "targetIp",
+          "protocol",
+          "port",
+          "accessMode",
+          "dnsName",
+          "dnsAliases"
         ],
         "type": "object"
       },
@@ -42413,6 +42468,14 @@
         "properties": {
           "branch": {
             "description": "Left out, the repository's default branch.",
+            "type": "string"
+          },
+          "deployTrigger": {
+            "description": "When GitHub pushes deploy the server; manual waits for an explicit deploy call.",
+            "enum": [
+              "push",
+              "manual"
+            ],
             "type": "string"
           },
           "buildCommand": {

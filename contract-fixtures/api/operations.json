@@ -15178,8 +15178,12 @@
           "required": false
         },
         {
+          "name": "scope",
+          "required": false
+        },
+        {
           "name": "targetUuid",
-          "required": true
+          "required": false
         }
       ],
       "example": "examples/createAppHostingPrivateAccessGrant.json"

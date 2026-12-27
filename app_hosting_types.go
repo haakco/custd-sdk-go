@@ -630,12 +630,12 @@ type AppHostingPrivateAccessConnectorTarget struct {
 	ConnectorUUID   string `json:"connectorUuid"`
 	WorkloadUUID    string `json:"workloadUuid"`
 	Label           string `json:"label"`
+	CreatedAt       string `json:"createdAt"`
 	TargetIP        string `json:"targetIp"`
 	ListenPort      int64  `json:"listenPort"`
 	RemoteHost      string `json:"remoteHost"`
 	RemotePort      int64  `json:"remotePort"`
 	Protocol        string `json:"protocol"`
-	CreatedAt       string `json:"createdAt"`
 }
 
 type AppHostingPrivateAccessConnectorTargetList struct {
@@ -672,13 +672,24 @@ const (
 
 type AppHostingPrivateAccessCreateGrantRequest struct {
 	DeviceUUID string `json:"deviceUuid"`
-	TargetUUID string `json:"targetUuid"`
 	// Optional RFC 3339 expiry timestamp.
 	ExpiresAt string `json:"expiresAt,omitempty"`
+	// Grant scope: target (default) or environment.
+	Scope AppHostingPrivateAccessCreateGrantRequestScope `json:"scope,omitempty"`
+	// Target UUID when scope is target; omitted for environment.
+	TargetUUID string `json:"targetUuid,omitempty"`
 }
 
+// AppHostingPrivateAccessCreateGrantRequestScope: Grant scope: target (default) or environment.
+type AppHostingPrivateAccessCreateGrantRequestScope string
+
+const (
+	AppHostingPrivateAccessCreateGrantRequestScopeTarget      AppHostingPrivateAccessCreateGrantRequestScope = "target"
+	AppHostingPrivateAccessCreateGrantRequestScopeEnvironment AppHostingPrivateAccessCreateGrantRequestScope = "environment"
+)
+
 type AppHostingPrivateAccessCreateTargetRequest struct {
-	// Target type: database, website, or app.
+	// Target type: database, website, app, or service.
 	Kind AppHostingPrivateAccessCreateTargetRequestKind `json:"kind"`
 	// Access mode for the target.
 	AccessMode string `json:"accessMode,omitempty"`
@@ -688,21 +699,22 @@ type AppHostingPrivateAccessCreateTargetRequest struct {
 	Hostname string `json:"hostname,omitempty"`
 	// Target TCP or UDP port.
 	Port *int64 `json:"port,omitempty"`
-	// Named workload port when kind is app.
+	// Named workload port when kind is app or service.
 	PortName string `json:"portName,omitempty"`
 	// Transport protocol.
 	Protocol AppHostingPrivateAccessCreateTargetRequestProtocol `json:"protocol,omitempty"`
-	// Workload UUID when kind is app; defaults to the app server.
+	// Workload UUID for app or service; defaults to app server.
 	WorkloadUUID string `json:"workloadUuid,omitempty"`
 }
 
-// AppHostingPrivateAccessCreateTargetRequestKind: Target type: database, website, or app.
+// AppHostingPrivateAccessCreateTargetRequestKind: Target type: database, website, app, or service.
 type AppHostingPrivateAccessCreateTargetRequestKind string
 
 const (
 	AppHostingPrivateAccessCreateTargetRequestKindDatabase AppHostingPrivateAccessCreateTargetRequestKind = "database"
 	AppHostingPrivateAccessCreateTargetRequestKindWebsite  AppHostingPrivateAccessCreateTargetRequestKind = "website"
 	AppHostingPrivateAccessCreateTargetRequestKindApp      AppHostingPrivateAccessCreateTargetRequestKind = "app"
+	AppHostingPrivateAccessCreateTargetRequestKindService  AppHostingPrivateAccessCreateTargetRequestKind = "service"
 )
 
 // AppHostingPrivateAccessCreateTargetRequestProtocol: Transport protocol.
@@ -758,29 +770,45 @@ type AppHostingPrivateAccessEnrollDeviceRequest struct {
 }
 
 type AppHostingPrivateAccessGrant struct {
-	UUID            string  `json:"uuid"`
-	EnvironmentUUID string  `json:"environmentUuid"`
-	DeviceUUID      string  `json:"deviceUuid"`
-	TargetUUID      string  `json:"targetUuid"`
-	TargetIP        string  `json:"targetIp"`
-	TargetPort      int64   `json:"targetPort"`
-	TargetProtocol  string  `json:"targetProtocol"`
-	ExpiresAt       *string `json:"expiresAt"`
-	CreatedAt       string  `json:"createdAt"`
-	RevokedAt       *string `json:"revokedAt"`
+	UUID            string                            `json:"uuid"`
+	EnvironmentUUID string                            `json:"environmentUuid"`
+	DeviceUUID      string                            `json:"deviceUuid"`
+	Scope           AppHostingPrivateAccessGrantScope `json:"scope"`
+	ExpiresAt       *string                           `json:"expiresAt"`
+	CreatedAt       string                            `json:"createdAt"`
+	RevokedAt       *string                           `json:"revokedAt"`
+	TargetUUID      *string                           `json:"targetUuid"`
+	TargetIP        *string                           `json:"targetIp"`
+	TargetPort      *int64                            `json:"targetPort"`
+	TargetProtocol  *string                           `json:"targetProtocol"`
 }
 
 type AppHostingPrivateAccessGrantList struct {
 	Grants []AppHostingPrivateAccessGrant `json:"grants"`
 }
 
+type AppHostingPrivateAccessGrantScope string
+
+const (
+	AppHostingPrivateAccessGrantScopeTarget      AppHostingPrivateAccessGrantScope = "target"
+	AppHostingPrivateAccessGrantScopeEnvironment AppHostingPrivateAccessGrantScope = "environment"
+)
+
 type AppHostingPrivateAccessOverview struct {
+	Databases           []AppHostingPrivateAccessDatabaseOption  `json:"databases"`
+	Devices             []AppHostingPrivateAccessDevice          `json:"devices"`
+	Targets             []AppHostingPrivateAccessTarget          `json:"targets"`
+	Grants              []AppHostingPrivateAccessGrant           `json:"grants"`
+	Connectors          []AppHostingPrivateAccessConnector       `json:"connectors"`
+	ConnectorTargets    []AppHostingPrivateAccessConnectorTarget `json:"connectorTargets"`
 	EnvironmentUUID     string                                   `json:"environmentUuid"`
 	EnvironmentName     string                                   `json:"environmentName"`
 	EndpointHostname    *string                                  `json:"endpointHostname"`
 	ListenPort          int64                                    `json:"listenPort"`
 	Mtu                 int64                                    `json:"mtu"`
 	GatewayPublicKey    string                                   `json:"gatewayPublicKey"`
+	DNSServerIP         string                                   `json:"dnsServerIp"`
+	DNSDomain           string                                   `json:"dnsDomain"`
 	DesiredGeneration   int64                                    `json:"desiredGeneration"`
 	AppliedGeneration   int64                                    `json:"appliedGeneration"`
 	Synced              bool                                     `json:"synced"`
@@ -790,12 +818,6 @@ type AppHostingPrivateAccessOverview struct {
 	TargetCount         int64                                    `json:"targetCount"`
 	GrantCount          int64                                    `json:"grantCount"`
 	ConnectorCount      int64                                    `json:"connectorCount"`
-	Databases           []AppHostingPrivateAccessDatabaseOption  `json:"databases"`
-	Devices             []AppHostingPrivateAccessDevice          `json:"devices"`
-	Targets             []AppHostingPrivateAccessTarget          `json:"targets"`
-	Grants              []AppHostingPrivateAccessGrant           `json:"grants"`
-	Connectors          []AppHostingPrivateAccessConnector       `json:"connectors"`
-	ConnectorTargets    []AppHostingPrivateAccessConnectorTarget `json:"connectorTargets"`
 	DefaultWorkloadUUID string                                   `json:"defaultWorkloadUuid,omitempty"`
 }
 
@@ -807,17 +829,19 @@ type AppHostingPrivateAccessRevokeOwnerRequest struct {
 type AppHostingPrivateAccessTarget struct {
 	UUID               string                                     `json:"uuid"`
 	EnvironmentUUID    string                                     `json:"environmentUuid"`
-	Kind               AppHostingPrivateAccessTargetKind          `json:"kind"`
-	TargetIP           string                                     `json:"targetIp"`
-	Protocol           AppHostingPrivateAccessTargetProtocol      `json:"protocol"`
-	Port               int64                                      `json:"port"`
-	AccessMode         string                                     `json:"accessMode"`
 	DatabaseUUID       *string                                    `json:"databaseUuid"`
 	WorkloadUUID       *string                                    `json:"workloadUuid"`
 	Hostname           *string                                    `json:"hostname"`
 	PortName           *string                                    `json:"portName"`
 	DatabaseConnection *AppHostingPrivateAccessDatabaseConnection `json:"databaseConnection"`
 	CreatedAt          string                                     `json:"createdAt"`
+	Kind               AppHostingPrivateAccessTargetKind          `json:"kind"`
+	TargetIP           string                                     `json:"targetIp"`
+	Protocol           AppHostingPrivateAccessTargetProtocol      `json:"protocol"`
+	Port               int64                                      `json:"port"`
+	AccessMode         string                                     `json:"accessMode"`
+	DNSName            *string                                    `json:"dnsName"`
+	DNSAliases         []string                                   `json:"dnsAliases"`
 }
 
 type AppHostingPrivateAccessTargetKind string
@@ -826,6 +850,7 @@ const (
 	AppHostingPrivateAccessTargetKindDatabase AppHostingPrivateAccessTargetKind = "database"
 	AppHostingPrivateAccessTargetKindWebsite  AppHostingPrivateAccessTargetKind = "website"
 	AppHostingPrivateAccessTargetKindApp      AppHostingPrivateAccessTargetKind = "app"
+	AppHostingPrivateAccessTargetKindService  AppHostingPrivateAccessTargetKind = "service"
 )
 
 type AppHostingPrivateAccessTargetList struct {
@@ -964,6 +989,8 @@ type AppHostingServer struct {
 	Port       int64                     `json:"port"`
 	// Left out, the repository's default branch.
 	Branch string `json:"branch,omitempty"`
+	// When GitHub pushes deploy the server; manual waits for an explicit deploy call.
+	DeployTrigger AppHostingServerDeployTrigger `json:"deployTrigger,omitempty"`
 	// The command that builds the server in the source root, such as ["go", "build", "-o", "bin/server", "."]; a
 	// compiled runtime's build must write the executable runCommand names. 1 to 32 items.
 	BuildCommand []string `json:"buildCommand,omitzero"`
@@ -1010,6 +1037,15 @@ func (v AppHostingServer) MarshalJSON() ([]byte, error) {
 	}
 	return json.Marshal(plain(v))
 }
+
+// AppHostingServerDeployTrigger: When GitHub pushes deploy the server; manual waits for an explicit deploy
+// call.
+type AppHostingServerDeployTrigger string
+
+const (
+	AppHostingServerDeployTriggerPush   AppHostingServerDeployTrigger = "push"
+	AppHostingServerDeployTriggerManual AppHostingServerDeployTrigger = "manual"
+)
 
 type AppHostingServerResources struct {
 	CPURequestMillicores int64  `json:"cpuRequestMillicores"`
