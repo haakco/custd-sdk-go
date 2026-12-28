@@ -2,17 +2,17 @@
   "source": {
     "apiReviewedAt": "2026-12-28",
     "sha256": {
-      "admin-api.openapi.yaml": "f07c3c993e0b6608e7fa4c7e7dd43b600be86c2a3ec7981545997cd6efb4047b",
+      "admin-api.openapi.yaml": "ffc69b7da8b763ad0cfd5766a385dd5d96e46486f1e8fa25710b23c6170512c5",
       "analytics-api.openapi.yaml": "9555ec462c1f509710e4595553dcf9067f862bfcf4a8b3fcf4006f92769b9882",
-      "api-operations.json": "f6573842569a993c287bac4c6d65265df5255dad8db46b688708581683b4ff41",
+      "api-operations.json": "4fc95a9315569dc204fec425f4208e5ba17e7b81f01a5789068eaacc5e490268",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
-      "notification-api.openapi.yaml": "7d3c31348be7918b288ba6af32c8a5bfe604598d5722798e23c14c0bd5131dbd",
+      "notification-api.openapi.yaml": "c16aeec02a5b82cfe456e709cd5270f1afcd109eddc9cc9c6a2f4e3223080360",
       "processing-api.openapi.yaml": "86ef5a5be50b132d860de6d8592b9fe5fd0c70e3d894b84695b1f9a52abaa87a",
       "project-secrets.openapi.yaml": "a3d54c8a454788b50cacff0687c4a98ae47b956f2df7fdd7114da2dd76000af6",
       "schema-registry.openapi.yaml": "eb7f1e2cd3ffcca497321ef2f0e1828a61e438bd699be60d0821b0a068e5c20c",
-      "support-api.openapi.yaml": "4adf34d748eaba1194f5bdee89d2468f91068d784c2f380c0c34f0d321908186"
+      "support-api.openapi.yaml": "aaa9a4ffd46ab5b1984aae9912347e0e7811370b88ccc1db87dd126569a2ed0d"
     }
   },
   "operations": [
@@ -15809,6 +15809,14 @@
       "service": "app-delivery",
       "method": "POST",
       "path": "/internal/app-hosting/error-write-key",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "app-delivery POST /internal/app-hosting/private-access/owners",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/internal/app-hosting/private-access/owners",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
