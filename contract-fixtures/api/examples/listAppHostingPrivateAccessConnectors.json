@@ -8,6 +8,8 @@
         "externalOwnerId": "example",
         "externalOwnerLabel": "example",
         "label": "example",
+        "lastHandshakeAt": "example",
+        "online": true,
         "publicKey": "example",
         "revokedAt": "example",
         "tunnelPort": 1,

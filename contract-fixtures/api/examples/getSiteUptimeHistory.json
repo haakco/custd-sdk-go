@@ -20,6 +20,7 @@
       }
     ],
     "monitoredSince": "2026-11-20T06:00:00Z",
+    "region": "example",
     "responseDays": 1,
     "windows": {
       "last24h": {

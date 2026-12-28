@@ -90,8 +90,8 @@ func (r AppHostingBucketObjectRestoreRequest) Validate() error {
 	return errors.Join(requireText("key", r.Key), requireText("versionId", r.VersionID))
 }
 
-// AppHostingPrivateAccessHistoryExport is a streamed private-access history export (CSV or JSON).
-type AppHostingPrivateAccessHistoryExport struct {
+// AppHostingPrivateAccessExport is a streamed private-access export (CSV or JSON).
+type AppHostingPrivateAccessExport struct {
 	// Body carries the exported payload. The caller closes it.
 	Body io.ReadCloser
 	// ContentType carries the server's response content type.
@@ -110,27 +110,42 @@ func (c *AppHostingClient) ExportAppHostingPrivateAccessHistory(
 	format ExportAppHostingPrivateAccessHistoryFormat,
 	since time.Time,
 	until time.Time,
-) (*AppHostingPrivateAccessHistoryExport, error) {
-	accept := "text/csv, application/json, application/problem+json"
-	if format == ExportAppHostingPrivateAccessHistoryFormatJSON {
-		accept = "application/json, application/problem+json"
-	}
-	file, err := c.client.openDownload(ctx, apiCall{
-		surface: appHostingSurface,
-		method:  http.MethodGet,
-		path:    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history/export",
-		values:  []string{target.CompanySlug, target.ProjectEnvironmentUUID},
-		query: url.Values{
-			"format": queryText(format),
-			"since":  queryTime(since),
-			"until":  queryTime(until),
-		},
-		headers: map[string]string{"Accept": accept},
+) (*AppHostingPrivateAccessExport, error) {
+	return c.exportPrivateAccess(ctx, apiCall{
+		path:   "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/history/export",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		query:  url.Values{"format": queryText(format), "since": queryTime(since), "until": queryTime(until)},
 	}, "private access history export")
+}
+
+// ExportAppHostingPrivateAccessCurrentAccess sends GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/current-access/export:
+// streams who has private access now as CSV or JSON.
+func (c *AppHostingClient) ExportAppHostingPrivateAccessCurrentAccess(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	format ExportAppHostingPrivateAccessCurrentAccessFormat,
+) (*AppHostingPrivateAccessExport, error) {
+	return c.exportPrivateAccess(ctx, apiCall{
+		path:   "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/current-access/export",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		query:  url.Values{"format": queryText(format)},
+	}, "private access export")
+}
+
+// exportPrivateAccess opens an export; the server sends CSV unless the query asks for JSON.
+func (c *AppHostingClient) exportPrivateAccess(
+	ctx context.Context, call apiCall, name string,
+) (*AppHostingPrivateAccessExport, error) {
+	call.surface, call.method = appHostingSurface, http.MethodGet
+	call.headers = map[string]string{"Accept": "text/csv, application/json, application/problem+json"}
+	if call.query.Get("format") == "json" {
+		call.headers["Accept"] = "application/json, application/problem+json"
+	}
+	file, err := c.client.openDownload(ctx, call, name)
 	if err != nil {
 		return nil, err
 	}
-	return &AppHostingPrivateAccessHistoryExport{
+	return &AppHostingPrivateAccessExport{
 		Body:               file.body,
 		ContentType:        file.header.Get("Content-Type"),
 		ContentDisposition: file.header.Get("Content-Disposition"),

@@ -25,6 +25,7 @@
           "kind": "markup"
         },
         "rule": "crawl.page-status",
+        "searchEffect": "example",
         "severity": "high",
         "source": "example",
         "suggestion": {
@@ -57,6 +58,7 @@
           "kind": "markup"
         },
         "rule": "crawl.page-status",
+        "searchEffect": "example",
         "severity": "high",
         "source": "example",
         "suggestion": {
@@ -89,6 +91,7 @@
           "kind": "markup"
         },
         "rule": "crawl.page-status",
+        "searchEffect": "example",
         "severity": "high",
         "source": "example",
         "suggestion": {

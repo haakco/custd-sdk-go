@@ -1,0 +1,72 @@
+{
+  "maximal": {
+    "checkedAt": "2026-11-20T06:00:00Z",
+    "domainUuid": "example",
+    "endpoints": [
+      {
+        "advisories": [
+          {
+            "advisoryId": "quantum-key-exchange",
+            "verdict": "affected",
+            "version": 1
+          }
+        ],
+        "certificate": {
+          "authentication": "classical",
+          "expiresAt": "2026-11-20T06:00:00Z",
+          "issuer": "example",
+          "keyBits": 1,
+          "keyType": "example",
+          "problem": "example",
+          "signatures": [
+            "example"
+          ]
+        },
+        "failure": "example",
+        "host": "example",
+        "http": [
+          {
+            "answer": "accepted",
+            "evidence": "example",
+            "name": "example"
+          }
+        ],
+        "hybrid": {
+          "answer": "accepted",
+          "evidence": "example",
+          "name": "example"
+        },
+        "port": 1,
+        "service": "https",
+        "session": {
+          "cipherSuite": "example",
+          "keyExchange": "example",
+          "tlsVersion": "example"
+        },
+        "versions": [
+          {
+            "answer": "accepted",
+            "evidence": "example",
+            "name": "example"
+          }
+        ],
+        "weakness": {
+          "answer": "accepted",
+          "cipherSuites": [
+            "example"
+          ],
+          "keyExchanges": [
+            "example"
+          ]
+        }
+      }
+    ],
+    "profile": 1,
+    "state": "queued"
+  },
+  "minimal": {
+    "domainUuid": "example",
+    "endpoints": null,
+    "state": "queued"
+  }
+}

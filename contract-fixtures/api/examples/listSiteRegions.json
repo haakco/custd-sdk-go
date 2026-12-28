@@ -1,0 +1,58 @@
+{
+  "maximal": {
+    "domainUuid": "example",
+    "regions": [
+      {
+        "checks": [
+          {
+            "detail": {
+              "bytesRead": 1,
+              "cache": {
+                "age": "example",
+                "cacheControl": "example",
+                "cacheStatus": "example",
+                "server": "example",
+                "via": "example"
+              },
+              "files": [
+                {
+                  "bytes": 1,
+                  "longestGapMs": 1,
+                  "outcome": "complete",
+                  "totalMs": 1,
+                  "url": "example"
+                }
+              ],
+              "negotiatedProtocol": "example",
+              "offersHttp3": true,
+              "resolvedIp": "example",
+              "statusCode": 1,
+              "timings": {
+                "connectMs": 1,
+                "dnsMs": 1,
+                "firstByteMs": 1,
+                "tlsMs": 1,
+                "totalMs": 1
+              },
+              "tlsVersion": "example"
+            },
+            "kind": "uptime",
+            "lastCheckedAt": "2026-11-20T06:00:00Z",
+            "lastFailure": "example",
+            "protocol": "http1.1",
+            "responseMs": 1,
+            "status": "up"
+          }
+        ],
+        "enabled": true,
+        "name": "example",
+        "region": "example",
+        "status": "ready"
+      }
+    ]
+  },
+  "minimal": {
+    "domainUuid": "example",
+    "regions": null
+  }
+}

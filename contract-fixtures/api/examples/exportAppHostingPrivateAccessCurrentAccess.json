@@ -1,0 +1,48 @@
+{
+  "maximal": {
+    "activeGrants": [
+      {
+        "createdAt": "example",
+        "deviceUuid": "example",
+        "environmentUuid": "example",
+        "expiresAt": "example",
+        "remainingSeconds": 1,
+        "revokedAt": "example",
+        "scope": "target",
+        "targetIp": "example",
+        "targetPort": 1,
+        "targetProtocol": "example",
+        "targetUuid": "example",
+        "uuid": "example"
+      }
+    ],
+    "generatedAt": "example",
+    "pendingRequests": [
+      {
+        "approvedDurationMinutes": 1,
+        "createdAt": "example",
+        "decidedAt": "example",
+        "decisionNote": "example",
+        "deviceUuid": "example",
+        "environmentUuid": "example",
+        "expiresAt": "example",
+        "externalDeciderId": "example",
+        "externalDeciderLabel": "example",
+        "externalRequesterId": "example",
+        "externalRequesterLabel": "example",
+        "grantUuid": "example",
+        "reason": "example",
+        "requestedDurationMinutes": 1,
+        "scope": "target",
+        "status": "pending",
+        "targetUuid": "example",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "activeGrants": null,
+    "generatedAt": "example",
+    "pendingRequests": null
+  }
+}

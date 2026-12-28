@@ -608,10 +608,12 @@ type AppHostingPrivateAccessApproveRequestBody struct {
 }
 
 type AppHostingPrivateAccessBulkRevoke struct {
-	EnvironmentUUID    string `json:"environmentUuid"`
-	ExternalOwnerID    string `json:"externalOwnerId"`
-	RevokedDeviceCount int64  `json:"revokedDeviceCount"`
-	RevokedGrantCount  int64  `json:"revokedGrantCount"`
+	EnvironmentUUID       string `json:"environmentUuid"`
+	ExternalOwnerID       string `json:"externalOwnerId"`
+	RevokedDeviceCount    int64  `json:"revokedDeviceCount"`
+	RevokedGrantCount     int64  `json:"revokedGrantCount"`
+	RevokedConnectorCount int64  `json:"revokedConnectorCount"`
+	CancelledRequestCount int64  `json:"cancelledRequestCount"`
 }
 
 type AppHostingPrivateAccessConnector struct {
@@ -625,6 +627,8 @@ type AppHostingPrivateAccessConnector struct {
 	ExternalOwnerLabel *string `json:"externalOwnerLabel"`
 	CreatedAt          string  `json:"createdAt"`
 	RevokedAt          *string `json:"revokedAt"`
+	LastHandshakeAt    string  `json:"lastHandshakeAt,omitempty"`
+	Online             *bool   `json:"online,omitempty"`
 }
 
 type AppHostingPrivateAccessConnectorList struct {
@@ -643,6 +647,7 @@ type AppHostingPrivateAccessConnectorTarget struct {
 	RemoteHost      string `json:"remoteHost"`
 	RemotePort      int64  `json:"remotePort"`
 	Protocol        string `json:"protocol"`
+	ServiceHostname string `json:"serviceHostname,omitempty"`
 }
 
 type AppHostingPrivateAccessConnectorTargetList struct {
@@ -839,6 +844,7 @@ type AppHostingPrivateAccessHistory struct {
 	EventsSent      *int64                               `json:"eventsSent"`
 	EventsDropped   *int64                               `json:"eventsDropped"`
 	EventsLastError *string                              `json:"eventsLastError"`
+	Truncated       *bool                                `json:"truncated,omitempty"`
 }
 
 type AppHostingPrivateAccessHistoryItem struct {
@@ -1128,11 +1134,11 @@ type AppHostingServer struct {
 	Port       int64                     `json:"port"`
 	// Left out, the repository's default branch.
 	Branch string `json:"branch,omitempty"`
-	// When GitHub pushes deploy the server; manual waits for an explicit deploy call.
-	DeployTrigger AppHostingServerDeployTrigger `json:"deployTrigger,omitempty"`
 	// The command that builds the server in the source root, such as ["go", "build", "-o", "bin/server", "."]; a
 	// compiled runtime's build must write the executable runCommand names. 1 to 32 items.
 	BuildCommand []string `json:"buildCommand,omitzero"`
+	// When GitHub pushes deploy the server; manual waits for an explicit deploy call.
+	DeployTrigger AppHostingServerDeployTrigger `json:"deployTrigger,omitempty"`
 	// Public values; DATABASE_URL, S3_* and CUSTD_* are reserved.
 	Env []AppHostingEnvVar `json:"env,omitzero"`
 	// Extra two-copy NVMe storage added on top of the package's included storage, in whole GiB (rounded up to 10
@@ -1257,12 +1263,28 @@ type AppHostingStorageVolume struct {
 	SizeMib int64 `json:"sizeMib"`
 }
 
+// ExportAppHostingPrivateAccessCurrentAccessFormat: Export format: csv or json.
+type ExportAppHostingPrivateAccessCurrentAccessFormat string
+
+const (
+	ExportAppHostingPrivateAccessCurrentAccessFormatCSV  ExportAppHostingPrivateAccessCurrentAccessFormat = "csv"
+	ExportAppHostingPrivateAccessCurrentAccessFormatJSON ExportAppHostingPrivateAccessCurrentAccessFormat = "json"
+)
+
 // ExportAppHostingPrivateAccessHistoryFormat: Export format: csv or json.
 type ExportAppHostingPrivateAccessHistoryFormat string
 
 const (
 	ExportAppHostingPrivateAccessHistoryFormatCSV  ExportAppHostingPrivateAccessHistoryFormat = "csv"
 	ExportAppHostingPrivateAccessHistoryFormatJSON ExportAppHostingPrivateAccessHistoryFormat = "json"
+)
+
+// AppHostingPrivateAccessIncludeTLS: Include database TLS CA material (default true); false for polling.
+type AppHostingPrivateAccessIncludeTLS string
+
+const (
+	AppHostingPrivateAccessIncludeTLSTrue  AppHostingPrivateAccessIncludeTLS = "true"
+	AppHostingPrivateAccessIncludeTLSFalse AppHostingPrivateAccessIncludeTLS = "false"
 )
 
 // ListAppHostingPrivateAccessRequestsStatus: Optional request status filter.

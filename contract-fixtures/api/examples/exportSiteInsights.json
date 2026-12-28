@@ -44,6 +44,13 @@
           "failedChecks": 1,
           "incidentUuid": "example",
           "openedAt": "2026-11-20T06:00:00Z",
+          "regions": [
+            {
+              "name": "example",
+              "region": "example",
+              "status": "up"
+            }
+          ],
           "resolvedAt": "2026-11-20T06:00:00Z",
           "startedAt": "2026-11-20T06:00:00Z"
         },
@@ -115,6 +122,9 @@
         "verifiedAt": "2026-11-20T06:00:00Z",
         "verifiedBy": "dns"
       },
+      "previousUrls": [
+        "example"
+      ],
       "siteUuid": "example",
       "watch": "website"
     },
@@ -144,6 +154,7 @@
               "kind": "markup"
             },
             "rule": "crawl.page-status",
+            "searchEffect": "example",
             "severity": "high",
             "source": "example",
             "suggestion": {
@@ -163,6 +174,13 @@
             "failedChecks": 1,
             "incidentUuid": "example",
             "openedAt": "2026-11-20T06:00:00Z",
+            "regions": [
+              {
+                "name": "example",
+                "region": "example",
+                "status": "up"
+              }
+            ],
             "resolvedAt": "2026-11-20T06:00:00Z",
             "startedAt": "2026-11-20T06:00:00Z"
           }
@@ -257,6 +275,7 @@
           }
         ],
         "monitoredSince": "2026-11-20T06:00:00Z",
+        "region": "example",
         "responseDays": 1,
         "windows": {
           "last24h": {
@@ -614,6 +633,8 @@
             },
             "marketSampleEnabled": true,
             "name": "example",
+            "publishingDomain": "example",
+            "publishingDomainUuid": "example",
             "related": {
               "checkedAt": "2026-11-20T06:00:00Z",
               "from": "example",
@@ -716,6 +737,7 @@
         },
         "verified": true
       },
+      "previousUrls": null,
       "siteUuid": "example",
       "watch": "website"
     },

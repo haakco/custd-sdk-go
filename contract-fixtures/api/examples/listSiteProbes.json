@@ -11,7 +11,17 @@
             "server": "example",
             "via": "example"
           },
+          "files": [
+            {
+              "bytes": 1,
+              "longestGapMs": 1,
+              "outcome": "complete",
+              "totalMs": 1,
+              "url": "example"
+            }
+          ],
           "negotiatedProtocol": "example",
+          "offersHttp3": true,
           "resolvedIp": "example",
           "statusCode": 1,
           "timings": {

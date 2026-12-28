@@ -1,0 +1,80 @@
+{
+  "maximal": {
+    "domainUuid": "example",
+    "finishedAt": "2026-11-20T06:00:00Z",
+    "places": [
+      {
+        "checks": [
+          {
+            "detail": {
+              "bytesRead": 1,
+              "cache": {
+                "age": "example",
+                "cacheControl": "example",
+                "cacheStatus": "example",
+                "server": "example",
+                "via": "example"
+              },
+              "files": [
+                {
+                  "bytes": 1,
+                  "longestGapMs": 1,
+                  "outcome": "complete",
+                  "totalMs": 1,
+                  "url": "example"
+                }
+              ],
+              "negotiatedProtocol": "example",
+              "offersHttp3": true,
+              "resolvedIp": "example",
+              "statusCode": 1,
+              "timings": {
+                "connectMs": 1,
+                "dnsMs": 1,
+                "firstByteMs": 1,
+                "tlsMs": 1,
+                "totalMs": 1
+              },
+              "tlsVersion": "example"
+            },
+            "dns": {
+              "records": [
+                {
+                  "content": "example",
+                  "recordType": "A",
+                  "ttlSeconds": 1
+                }
+              ],
+              "status": "example"
+            },
+            "failure": "example",
+            "host": "example",
+            "kind": "uptime",
+            "port": 1,
+            "protocol": "http1.1",
+            "recordType": "A",
+            "responseMs": 1,
+            "server": "example",
+            "status": "up",
+            "tls": {
+              "issuer": "example",
+              "problem": "example",
+              "validTo": "2026-11-20T06:00:00Z"
+            }
+          }
+        ],
+        "name": "example",
+        "region": "example",
+        "status": "ready"
+      }
+    ],
+    "reason": "manual",
+    "requestedAt": "2026-11-20T06:00:00Z",
+    "state": "none"
+  },
+  "minimal": {
+    "domainUuid": "example",
+    "places": null,
+    "state": "none"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "maximal": {
+    "advisories": [
+      {
+        "affected": 1,
+        "endpoints": [
+          {
+            "checkedAt": "2026-11-20T06:00:00Z",
+            "domain": "example",
+            "domainUuid": "example",
+            "host": "example",
+            "port": 1,
+            "service": "https",
+            "verdict": "affected"
+          }
+        ],
+        "id": "quantum-key-exchange",
+        "source": "https://example.com/",
+        "title": "example",
+        "uncheckedDomains": 1,
+        "undecided": 1,
+        "version": 1
+      }
+    ]
+  },
+  "minimal": {
+    "advisories": null
+  }
+}

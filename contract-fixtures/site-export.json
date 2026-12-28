@@ -6,6 +6,7 @@
       "domainUuid": "0198a3b2-0000-7000-8000-000000000001",
       "siteUuid": "0198a3b2-0000-7000-8000-000000000100",
       "host": "example.com",
+      "previousUrls": ["https://old.example.com/"],
       "ownership": {
         "verified": true,
         "verifiedAt": "2026-11-10T09:00:00Z",

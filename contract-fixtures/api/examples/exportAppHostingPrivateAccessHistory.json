@@ -17,7 +17,8 @@
         "summary": "example",
         "targetUuid": "example"
       }
-    ]
+    ],
+    "truncated": true
   },
   "minimal": {
     "eventsDropped": 1,

@@ -4,6 +4,28 @@
       {
         "avgPosition": 1.5,
         "bingWeeklyImpressions": 1,
+        "brief": {
+          "label": "example",
+          "pageTypeSource": "deepseek_search",
+          "questions": [
+            {
+              "question": "example",
+              "source": "search_query"
+            }
+          ],
+          "rankingPageTypes": [
+            {
+              "count": 1,
+              "examples": [
+                "example"
+              ],
+              "pageType": "guide",
+              "share": 1.5
+            }
+          ],
+          "sampleQuery": "example",
+          "sampledAt": "2026-11-20T06:00:00Z"
+        },
         "clicks": 1,
         "cluster": "example",
         "impressions": 1,
@@ -32,6 +54,23 @@
     "metricsDays": 1,
     "metricsSource": "example",
     "name": "example",
+    "publishing": {
+      "domain": "example",
+      "domainUuid": "example",
+      "trackedRanks": [
+        {
+          "clicks": 1,
+          "domain": "example",
+          "domainUuid": "example",
+          "impressions": 1,
+          "keyword": "example",
+          "observedDay": "example",
+          "paused": true,
+          "position": 1.5,
+          "rankingUrl": "example"
+        }
+      ]
+    },
     "siteUuid": "example",
     "strikingDistance": [
       {

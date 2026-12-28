@@ -263,10 +263,17 @@ func (c *AppHostingClient) Logs(ctx context.Context, target AppHostingEnvironmen
 // GetAppHostingPrivateAccess sends GET /api/v1/app-
 // hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access: read private access
 // overview.
-func (c *AppHostingClient) GetAppHostingPrivateAccess(ctx context.Context, target AppHostingEnvironment) (*AppHostingPrivateAccessOverview, error) {
+func (c *AppHostingClient) GetAppHostingPrivateAccess(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	includeTLS AppHostingPrivateAccessIncludeTLS,
+) (*AppHostingPrivateAccessOverview, error) {
 	return callFor[AppHostingPrivateAccessOverview](ctx, c.client, apiCall{
 		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access",
 		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		query: url.Values{
+			"include_tls": queryText(includeTLS),
+		},
 	})
 }
 

@@ -10,6 +10,7 @@
         "protocol": "example",
         "remoteHost": "example",
         "remotePort": 1,
+        "serviceHostname": "example",
         "targetIp": "example",
         "uuid": "example",
         "workloadUuid": "example"

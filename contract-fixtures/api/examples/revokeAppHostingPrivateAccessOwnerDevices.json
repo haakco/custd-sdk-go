@@ -1,13 +1,17 @@
 {
   "maximal": {
+    "cancelledRequestCount": 1,
     "environmentUuid": "example",
     "externalOwnerId": "example",
+    "revokedConnectorCount": 1,
     "revokedDeviceCount": 1,
     "revokedGrantCount": 1
   },
   "minimal": {
+    "cancelledRequestCount": 1,
     "environmentUuid": "example",
     "externalOwnerId": "example",
+    "revokedConnectorCount": 1,
     "revokedDeviceCount": 1,
     "revokedGrantCount": 1
   }

@@ -1,0 +1,29 @@
+{
+  "maximal": {
+    "campaign": "example",
+    "createdCount": 1,
+    "existingCount": 1,
+    "links": [
+      {
+        "archivedAt": "2026-11-20T06:00:00Z",
+        "campaign": "example",
+        "content": "example",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "linkUuid": "example",
+        "medium": "example",
+        "source": "example",
+        "taggedUrl": "example",
+        "term": "example",
+        "url": "example"
+      }
+    ],
+    "url": "example"
+  },
+  "minimal": {
+    "campaign": "example",
+    "createdCount": 1,
+    "existingCount": 1,
+    "links": null,
+    "url": "example"
+  }
+}

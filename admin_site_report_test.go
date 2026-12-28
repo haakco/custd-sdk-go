@@ -41,7 +41,7 @@ func TestSiteUptimeAndLighthouseHistoryRoutes(t *testing.T) {
 	domains := newAdminTestClient(t, doer, "http://localhost:8080").Admin.SiteDomains
 	ctx := context.Background()
 
-	uptime, err := domains.GetUptimeHistory(ctx, "d-1", 7)
+	uptime, err := domains.GetUptimeHistory(ctx, "d-1", 7, "")
 	if err != nil || uptime.ResponseDays != 7 || uptime.MonitoredSince != nil || uptime.Hours[0].AvgMs != nil ||
 		uptime.Days[0].UpPercent != nil {
 		t.Fatalf("uptime = %+v, %v", uptime, err)

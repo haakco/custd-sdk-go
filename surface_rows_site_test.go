@@ -679,7 +679,7 @@ var siteDomainSurfaceRows = []surfaceRow{
 		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/uptime-history",
 		path: "/api/v1/site-domains/a1/uptime-history",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.Admin.SiteDomains.GetUptimeHistory(context.Background(), "a1", 2)
+			_, err := e.client.Admin.SiteDomains.GetUptimeHistory(context.Background(), "a1", 2, "uk")
 			return err
 		},
 	},
@@ -768,6 +768,78 @@ var siteDomainSurfaceRows = []surfaceRow{
 		path: "/api/v1/site-domains/a1/page-rechecks",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.Admin.SiteDomains.ListPageRechecks(context.Background(), "a1", []string{"a2"})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/regions",
+		path: "/api/v1/site-domains/a1/regions",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.ListRegions(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/site-domains/{domainUuid}/regions",
+		path: "/api/v1/site-domains/a1/regions",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.SetRegions(context.Background(), "a1", SiteRegionsRequest{Regions: []string{"uk"}})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/region-check",
+		path: "/api/v1/site-domains/a1/region-check",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.RequestRegionCheck(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/region-check",
+		path: "/api/v1/site-domains/a1/region-check",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.RegionCheck(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/certificate-history",
+		path: "/api/v1/site-domains/a1/certificate-history",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.CertificateHistory(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/{domainUuid}/encryption-check",
+		path: "/api/v1/site-domains/a1/encryption-check",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.EncryptionCheck(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/{domainUuid}/campaign-links/batch",
+		path: "/api/v1/site-domains/a1/campaign-links/batch",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.CreateCampaignLinksBatch(context.Background(), "a1", SiteCampaignLinkBatchRequest{URL: "https://example.com/", Campaign: "launch", Sources: []SiteCampaignLinkBatchItem{{Source: "news"}}})
+			return err
+		},
+	},
+	{
+		id:   "admin-api GET /api/v1/site-domains/encryption-advisories",
+		path: "/api/v1/site-domains/encryption-advisories",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.ListEncryptionAdvisories(context.Background(), EncryptionAdvisoryIDLegacyTLS)
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/site-domains/encryption-recheck",
+		path: "/api/v1/site-domains/encryption-recheck",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.SiteDomains.RecheckEncryption(context.Background(), EncryptionRecheckRequest{AdvisoryID: EncryptionAdvisoryIDLegacyTLS})
 			return err
 		},
 	},

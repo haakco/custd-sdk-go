@@ -1,0 +1,17 @@
+{
+  "maximal": {
+    "periods": [
+      {
+        "confirmedAt": "2026-11-20T06:00:00Z",
+        "endedAt": "2026-11-20T06:00:00Z",
+        "fromStart": true,
+        "issuer": "example",
+        "startedAt": "2026-11-20T06:00:00Z",
+        "validTo": "2026-11-20T06:00:00Z"
+      }
+    ]
+  },
+  "minimal": {
+    "periods": null
+  }
+}

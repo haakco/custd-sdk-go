@@ -45,6 +45,13 @@
             "failedChecks": 1,
             "incidentUuid": "example",
             "openedAt": "2026-11-20T06:00:00Z",
+            "regions": [
+              {
+                "name": "example",
+                "region": "example",
+                "status": "up"
+              }
+            ],
             "resolvedAt": "2026-11-20T06:00:00Z",
             "startedAt": "2026-11-20T06:00:00Z"
           },
@@ -116,6 +123,9 @@
           "verifiedAt": "2026-11-20T06:00:00Z",
           "verifiedBy": "dns"
         },
+        "previousUrls": [
+          "example"
+        ],
         "siteUuid": "example",
         "watch": "website"
       }

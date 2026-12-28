@@ -309,20 +309,11 @@ type ApplicationIdentityTrait struct {
 }
 
 type ApplicationMembershipChoice struct {
-	OrganisationID   string                    `json:"organisationId"`
-	OrganisationSlug string                    `json:"organisationSlug"`
-	OrganisationName string                    `json:"organisationName"`
-	Role             ApplicationMembershipRole `json:"role"`
+	OrganisationID   string `json:"organisationId"`
+	OrganisationSlug string `json:"organisationSlug"`
+	OrganisationName string `json:"organisationName"`
+	Role             string `json:"role"`
 }
-
-// ApplicationMembershipRole: Application membership choice role.
-type ApplicationMembershipRole string
-
-const (
-	ApplicationMembershipRoleAdministrator ApplicationMembershipRole = "administrator"
-	ApplicationMembershipRoleMember        ApplicationMembershipRole = "member"
-	ApplicationMembershipRoleViewer        ApplicationMembershipRole = "viewer"
-)
 
 type ApplicationMembershipContext struct {
 	ProjectID     string                        `json:"projectId"`
@@ -418,6 +409,15 @@ type ApplicationPrincipalMembershipView struct {
 	CreatedAt        string                    `json:"createdAt"`
 	RemovedAt        string                    `json:"removedAt,omitempty"`
 }
+
+// ApplicationMembershipRole: Application principal membership view role.
+type ApplicationMembershipRole string
+
+const (
+	ApplicationMembershipRoleAdministrator ApplicationMembershipRole = "administrator"
+	ApplicationMembershipRoleMember        ApplicationMembershipRole = "member"
+	ApplicationMembershipRoleViewer        ApplicationMembershipRole = "viewer"
+)
 
 type ApplicationPrincipalProfile struct {
 	ProjectID           string                     `json:"projectId"`

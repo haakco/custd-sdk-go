@@ -1,0 +1,12 @@
+{
+  "maximal": {
+    "advisoryId": "quantum-key-exchange",
+    "domainUuids": [
+      "example"
+    ]
+  },
+  "minimal": {
+    "advisoryId": "quantum-key-exchange",
+    "domainUuids": null
+  }
+}

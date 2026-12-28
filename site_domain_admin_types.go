@@ -51,6 +51,15 @@ type SiteBrowserCollectorRequest struct {
 	Environment string                   `json:"environment,omitempty"`
 }
 
+type SiteCertificatePeriod struct {
+	ValidTo     time.Time  `json:"validTo"`
+	FromStart   bool       `json:"fromStart"`
+	StartedAt   time.Time  `json:"startedAt"`
+	ConfirmedAt time.Time  `json:"confirmedAt"`
+	EndedAt     *time.Time `json:"endedAt,omitempty"`
+	Issuer      string     `json:"issuer,omitempty"`
+}
+
 // createPrivateUptimeRequest: Create private uptime monitor.
 type createPrivateUptimeRequest struct {
 	NetworkLabel string `json:"networkLabel"`
@@ -218,6 +227,22 @@ const (
 	AdminDNSLookupRecordTypeRRSIG  AdminDNSLookupRecordType = "RRSIG"
 )
 
+type SiteDNSOperator struct {
+	Role SiteDNSOperatorRole `json:"role"`
+	Name string              `json:"name"`
+	// The nameserver, alias, address or mail server that names it.
+	Evidence string `json:"evidence"`
+}
+
+type SiteDNSOperatorRole string
+
+const (
+	SiteDNSOperatorRoleDNS  SiteDNSOperatorRole = "dns"
+	SiteDNSOperatorRoleEdge SiteDNSOperatorRole = "edge"
+	SiteDNSOperatorRoleHost SiteDNSOperatorRole = "host"
+	SiteDNSOperatorRoleMail SiteDNSOperatorRole = "mail"
+)
+
 type AdminDNSPeriod struct {
 	Host       string             `json:"host"`
 	RecordKind AdminDNSRecordKind `json:"recordKind"`
@@ -287,7 +312,20 @@ type AdminDNSSnapshot struct {
 	CheckedAt time.Time        `json:"checkedAt"`
 	Lookups   []AdminDNSLookup `json:"lookups"`
 	Health    *AdminDNSHealth  `json:"health,omitempty"`
+	// Who runs the DNS, website edge or host, and mail, where a record shows it.
+	Operators []SiteDNSOperator `json:"operators,omitzero"`
+	// Hidden when an edge answers for the website.
+	Origin AdminDNSSnapshotOrigin `json:"origin,omitempty"`
 }
+
+// AdminDNSSnapshotOrigin: Hidden when an edge answers for the website.
+type AdminDNSSnapshotOrigin string
+
+const (
+	AdminDNSSnapshotOriginShown   AdminDNSSnapshotOrigin = "shown"
+	AdminDNSSnapshotOriginHidden  AdminDNSSnapshotOrigin = "hidden"
+	AdminDNSSnapshotOriginUnknown AdminDNSSnapshotOrigin = "unknown"
+)
 
 type AdminSiteDeliveryCache struct {
 	Age          string `json:"age,omitempty"`
@@ -379,6 +417,138 @@ const (
 	AdminDomainMoveWarningCodeRegressed     AdminDomainMoveWarningCode = "regressed"
 )
 
+type EncryptionAdvisoryEndpoint struct {
+	DomainUUID string                            `json:"domainUuid"`
+	Domain     string                            `json:"domain"`
+	Verdict    EncryptionAdvisoryEndpointVerdict `json:"verdict"`
+	CheckedAt  time.Time                         `json:"checkedAt"`
+	Service    EncryptionService                 `json:"service"`
+	Host       string                            `json:"host"`
+	Port       int64                             `json:"port"`
+}
+
+// EncryptionService: Encryption advisory endpoint service.
+type EncryptionService string
+
+const (
+	EncryptionServiceHTTPS EncryptionService = "https"
+	EncryptionServiceSmtp  EncryptionService = "smtp"
+	EncryptionServiceMail  EncryptionService = "mail"
+)
+
+type EncryptionAdvisoryEndpointVerdict string
+
+const (
+	EncryptionAdvisoryEndpointVerdictAffected EncryptionAdvisoryEndpointVerdict = "affected"
+	EncryptionAdvisoryEndpointVerdictUnknown  EncryptionAdvisoryEndpointVerdict = "unknown"
+)
+
+type EncryptionAdvisoryReport struct {
+	// Endpoints the advisory applies to.
+	Affected int64 `json:"affected"`
+	// Endpoints whose evidence is missing; check them again.
+	Undecided int64 `json:"undecided"`
+	// Domains whose encryption was not checked yet.
+	UncheckedDomains int64 `json:"uncheckedDomains"`
+	// The affected and undecided endpoints.
+	Endpoints []EncryptionAdvisoryEndpoint `json:"endpoints"`
+	ID        EncryptionAdvisoryID         `json:"id"`
+	// Grows when the question changes.
+	Version int64  `json:"version"`
+	Title   string `json:"title"`
+	Source  string `json:"source"`
+}
+
+// EncryptionAdvisoryID: Encryption advisory report id.
+type EncryptionAdvisoryID string
+
+const (
+	EncryptionAdvisoryIDQuantumKeyExchange    EncryptionAdvisoryID = "quantum-key-exchange"
+	EncryptionAdvisoryIDQuantumAuthentication EncryptionAdvisoryID = "quantum-authentication"
+	EncryptionAdvisoryIDLegacyTLS             EncryptionAdvisoryID = "legacy-tls"
+)
+
+type EncryptionAdvisoryReportList struct {
+	Advisories []EncryptionAdvisoryReport `json:"advisories"`
+}
+
+type EncryptionAdvisoryResult struct {
+	AdvisoryID EncryptionAdvisoryID `json:"advisoryId"`
+	Version    int64                `json:"version"`
+	Verdict    EncryptionVerdict    `json:"verdict"`
+}
+
+// EncryptionVerdict: Encryption advisory result verdict.
+type EncryptionVerdict string
+
+const (
+	EncryptionVerdictAffected    EncryptionVerdict = "affected"
+	EncryptionVerdictNotAffected EncryptionVerdict = "not-affected"
+	EncryptionVerdictUnknown     EncryptionVerdict = "unknown"
+)
+
+type EncryptionCertificate struct {
+	Authentication EncryptionCertificateAuthentication `json:"authentication"`
+	KeyType        string                              `json:"keyType"`
+	// How each certificate in the chain is signed, the endpoint's own first.
+	Signatures []string  `json:"signatures"`
+	Issuer     string    `json:"issuer"`
+	ExpiresAt  time.Time `json:"expiresAt"`
+	KeyBits    *int64    `json:"keyBits,omitempty"`
+	// Why the certificate is not trusted; absent when it is.
+	Problem string `json:"problem,omitempty"`
+}
+
+type EncryptionCertificateAuthentication string
+
+const (
+	EncryptionCertificateAuthenticationClassical   EncryptionCertificateAuthentication = "classical"
+	EncryptionCertificateAuthenticationPostQuantum EncryptionCertificateAuthentication = "post-quantum"
+	EncryptionCertificateAuthenticationUnknown     EncryptionCertificateAuthentication = "unknown"
+)
+
+type EncryptionOffer struct {
+	// A TLS version, an HTTP version or a key exchange group.
+	Name     string           `json:"name"`
+	Answer   EncryptionAnswer `json:"answer"`
+	Evidence string           `json:"evidence,omitempty"`
+}
+
+// EncryptionAnswer: Encryption offer answer.
+type EncryptionAnswer string
+
+const (
+	EncryptionAnswerAccepted EncryptionAnswer = "accepted"
+	EncryptionAnswerRefused  EncryptionAnswer = "refused"
+	EncryptionAnswerUnknown  EncryptionAnswer = "unknown"
+)
+
+type EncryptionRecheck struct {
+	AdvisoryID EncryptionAdvisoryID `json:"advisoryId"`
+	// Domains queued; one that is paused or not verified is left out.
+	DomainUUIDs []string `json:"domainUuids"`
+}
+
+type EncryptionRecheckRequest struct {
+	AdvisoryID EncryptionAdvisoryID `json:"advisoryId"`
+}
+
+type EncryptionSession struct {
+	TLSVersion  string `json:"tlsVersion"`
+	CipherSuite string `json:"cipherSuite"`
+	// Absent when the handshake ended before one was agreed.
+	KeyExchange string `json:"keyExchange,omitempty"`
+}
+
+type EncryptionWeakness struct {
+	// accepted when any weak choice was.
+	Answer EncryptionAnswer `json:"answer"`
+	// Suites with a broken cipher.
+	CipherSuites []string `json:"cipherSuites"`
+	// Suites whose recorded traffic a leaked key would open.
+	KeyExchanges []string `json:"keyExchanges"`
+}
+
 type SiteErrorAlertRoute struct {
 	Source         SiteErrorAlertRouteSource `json:"source"`
 	RecipientCount int64                     `json:"recipientCount"`
@@ -409,6 +579,8 @@ type AdminSitePageFinding struct {
 	Fix      string                   `json:"fix"`
 	Source   string                   `json:"source"`
 	Remedy   AdminSiteRemedy          `json:"remedy"`
+	// What an operational problem does to search.
+	SearchEffect string `json:"searchEffect,omitempty"`
 }
 
 // SiteRule: Finding rule.
@@ -519,8 +691,31 @@ const (
 	SiteRuleMailForwardDNS             SiteRule = "mail.forward-dns"
 	SiteRuleMailBlocklistNordSpam      SiteRule = "mail.blocklist-nordspam"
 	SiteRuleMailBlocklistPSBL          SiteRule = "mail.blocklist-psbl"
+	SiteRuleMailSPFRecord              SiteRule = "mail.spf-record"
+	SiteRuleMailSPFLookups             SiteRule = "mail.spf-lookups"
+	SiteRuleMailSPFSyntax              SiteRule = "mail.spf-syntax"
+	SiteRuleMailDMARCPolicy            SiteRule = "mail.dmarc-policy"
+	SiteRuleMailDMARCReports           SiteRule = "mail.dmarc-reports"
+	SiteRuleMailDKIMKey                SiteRule = "mail.dkim-key"
+	SiteRuleMailDKIMKeyLength          SiteRule = "mail.dkim-key-length"
+	SiteRuleMailDKIMKeyRevoked         SiteRule = "mail.dkim-key-revoked"
+	SiteRuleMailMtaSts                 SiteRule = "mail.mta-sts"
+	SiteRuleMailMtaStsPolicy           SiteRule = "mail.mta-sts-policy"
+	SiteRuleMailTLSRpt                 SiteRule = "mail.tls-rpt"
+	SiteRuleMailDane                   SiteRule = "mail.dane"
+	SiteRuleMailClientEncryption       SiteRule = "mail.client-encryption"
+	SiteRuleMailClientCleartext        SiteRule = "mail.client-cleartext"
+	SiteRuleTLSWeakVersion             SiteRule = "tls.weak-version"
+	SiteRuleTLSWeakCipher              SiteRule = "tls.weak-cipher"
+	SiteRuleTLSWeakKeyExchange         SiteRule = "tls.weak-key-exchange"
+	SiteRuleTLSVersionMissing          SiteRule = "tls.version-missing"
+	SiteRuleHTTPVersionMissing         SiteRule = "http.version-missing"
 	SiteRuleLogsCrawlerNotFound        SiteRule = "logs.crawler-not-found"
 	SiteRuleLogsSlowEndpoints          SiteRule = "logs.slow-endpoints"
+	SiteRuleLogsSlowDelivery           SiteRule = "logs.slow-delivery"
+	SiteRuleMoveHomeRedirectsAway      SiteRule = "move.home-redirects-away"
+	SiteRuleMoveSitemapOtherHost       SiteRule = "move.sitemap-other-host"
+	SiteRuleMoveOldAddress             SiteRule = "move.old-address"
 	SiteRuleLighthouseDesktopDrop      SiteRule = "lighthouse.desktop-score-drop"
 	SiteRuleLighthouseMobileDrop       SiteRule = "lighthouse.mobile-score-drop"
 	SiteRuleSearchLowCTR               SiteRule = "search.low-ctr"
@@ -726,6 +921,20 @@ const (
 	AdminMailCheckForwardDNS        AdminMailCheckKind = "forward-dns"
 	AdminMailCheckBlocklistNordSpam AdminMailCheckKind = "blocklist-nordspam"
 	AdminMailCheckBlocklistPSBL     AdminMailCheckKind = "blocklist-psbl"
+	AdminMailCheckSPFRecord         AdminMailCheckKind = "spf-record"
+	AdminMailCheckSPFLookups        AdminMailCheckKind = "spf-lookups"
+	AdminMailCheckSPFSyntax         AdminMailCheckKind = "spf-syntax"
+	AdminMailCheckDMARCPolicy       AdminMailCheckKind = "dmarc-policy"
+	AdminMailCheckDMARCReports      AdminMailCheckKind = "dmarc-reports"
+	AdminMailCheckDKIMKey           AdminMailCheckKind = "dkim-key"
+	AdminMailCheckDKIMKeyLength     AdminMailCheckKind = "dkim-key-length"
+	AdminMailCheckDKIMKeyRevoked    AdminMailCheckKind = "dkim-key-revoked"
+	AdminMailCheckMtaSts            AdminMailCheckKind = "mta-sts"
+	AdminMailCheckMtaStsPolicy      AdminMailCheckKind = "mta-sts-policy"
+	AdminMailCheckTLSRpt            AdminMailCheckKind = "tls-rpt"
+	AdminMailCheckDane              AdminMailCheckKind = "dane"
+	AdminMailCheckClientEncryption  AdminMailCheckKind = "client-encryption"
+	AdminMailCheckClientCleartext   AdminMailCheckKind = "client-cleartext"
 )
 
 type AdminMailCheckLastResult string
@@ -743,6 +952,51 @@ const (
 	AdminMailCheckUnknown AdminMailCheckResult = "unknown"
 )
 
+type SiteMailDKIMKey struct {
+	Selector string `json:"selector"`
+	KeyType  string `json:"keyType"`
+	// True when the record is there but its key was withdrawn.
+	Revoked bool `json:"revoked"`
+	// Absent for a withdrawn key or one that cannot be read.
+	Bits *int64 `json:"bits,omitempty"`
+}
+
+type SiteMailRecords struct {
+	Routing SiteMailRouting `json:"routing"`
+	// The brand logo record, for information.
+	Bimi string `json:"bimi,omitempty"`
+	// Keys at common selectors and those declared as expected records.
+	DKIM  []SiteMailDKIMKey `json:"dkim,omitzero"`
+	DMARC string            `json:"dmarc,omitempty"`
+	// The domain whose DMARC policy applies: this one, or one above it.
+	DMARCHost  string             `json:"dmarcHost,omitempty"`
+	MtaStsMode SiteMailMTASTSMode `json:"mtaStsMode,omitempty"`
+	SPF        []string           `json:"spf,omitzero"`
+	// DNS lookups a receiver makes to read the SPF record; ten are allowed.
+	SPFLookups *int64 `json:"spfLookups,omitempty"`
+	TLSReports string `json:"tlsReports,omitempty"`
+}
+
+// SiteMailMTASTSMode: Mail records mta sts mode.
+type SiteMailMTASTSMode string
+
+const (
+	SiteMailMTASTSModeEnforce SiteMailMTASTSMode = "enforce"
+	SiteMailMTASTSModeTesting SiteMailMTASTSMode = "testing"
+	SiteMailMTASTSModeNone    SiteMailMTASTSMode = "none"
+)
+
+// SiteMailRouting: Mail records routing.
+type SiteMailRouting string
+
+const (
+	SiteMailRoutingServers SiteMailRouting = "servers"
+	SiteMailRoutingNoMail  SiteMailRouting = "no-mail"
+	SiteMailRoutingAddress SiteMailRouting = "address"
+	SiteMailRoutingNowhere SiteMailRouting = "nowhere"
+	SiteMailRoutingUnknown SiteMailRouting = "unknown"
+)
+
 type AdminMailSender struct {
 	// A public IPv4 or IPv6 address.
 	Address string `json:"address"`
@@ -753,14 +1007,46 @@ type AdminMailSender struct {
 type AdminMailSnapshot struct {
 	CheckedAt time.Time          `json:"checkedAt"`
 	Subjects  []AdminMailSubject `json:"subjects"`
+	// What the domain publishes about its mail.
+	Records *SiteMailRecords `json:"records,omitempty"`
 }
 
 type AdminMailSubject struct {
 	Host   string           `json:"host"`
 	Checks []AdminMailCheck `json:"checks"`
-	// Set for a sending address; absent for a mail server.
+	// Set for a sending address; absent for anything else.
 	Address string `json:"address,omitempty"`
+	// Set for a port mail apps use.
+	Port *int64 `json:"port,omitempty"`
+	// Absent for a mail server or a sending address.
+	Role AdminMailSubjectRole `json:"role,omitempty"`
 }
+
+// AdminMailSubjectRole: Absent for a mail server or a sending address.
+type AdminMailSubjectRole string
+
+const (
+	AdminMailSubjectRoleDomain AdminMailSubjectRole = "domain"
+	AdminMailSubjectRoleClient AdminMailSubjectRole = "client"
+)
+
+type SitePageFile struct {
+	// The address without its query, which can carry sign-in tokens.
+	URL          string              `json:"url"`
+	Outcome      SitePageFileOutcome `json:"outcome"`
+	Bytes        int64               `json:"bytes"`
+	TotalMS      int64               `json:"totalMs"`
+	LongestGapMS int64               `json:"longestGapMs"`
+}
+
+type SitePageFileOutcome string
+
+const (
+	SitePageFileOutcomeComplete SitePageFileOutcome = "complete"
+	SitePageFileOutcomeCapped   SitePageFileOutcome = "capped"
+	SitePageFileOutcomeStalled  SitePageFileOutcome = "stalled"
+	SitePageFileOutcomeCutOff   SitePageFileOutcome = "cut-off"
+)
 
 type PrivateUptimeCredential struct {
 	Monitor    PrivateUptimeMonitor `json:"monitor"`
@@ -801,8 +1087,12 @@ const (
 type AdminSiteProbeDetail struct {
 	BytesRead *int64                  `json:"bytesRead,omitempty"`
 	Cache     *AdminSiteDeliveryCache `json:"cache,omitempty"`
-	// http/1.1 or h2.
+	// What a page probe read in full, the home page first.
+	Files []SitePageFile `json:"files,omitzero"`
+	// http/1.1 or h2; a page probe's requested protocol.
 	NegotiatedProtocol string `json:"negotiatedProtocol,omitempty"`
+	// The home page's Alt-Svc header offers HTTP/3; page probes only.
+	OffersHTTP3 *bool `json:"offersHttp3,omitempty"`
 	// The address connected to.
 	ResolvedIP string                    `json:"resolvedIp,omitempty"`
 	StatusCode *int64                    `json:"statusCode,omitempty"`
@@ -853,6 +1143,17 @@ type AdminSiteRegistrationPeriod struct {
 	ExpiresAt   *time.Time `json:"expiresAt,omitempty"`
 	Registrar   string     `json:"registrar,omitempty"`
 	Source      string     `json:"source,omitempty"`
+}
+
+type SiteRemoteReply struct {
+	Status  string           `json:"status"`
+	Records []AdminDNSRecord `json:"records"`
+}
+
+type SiteRemoteTLS struct {
+	Issuer  string     `json:"issuer,omitempty"`
+	Problem string     `json:"problem,omitempty"`
+	ValidTo *time.Time `json:"validTo,omitempty"`
 }
 
 // AdminSiteSavedReport: Saved site report.
@@ -1414,6 +1715,45 @@ type AdminSiteCampaignLink struct {
 	ArchivedAt *time.Time `json:"archivedAt,omitempty"`
 }
 
+type SiteCampaignLinkBatchItem struct {
+	// utm_source, such as linkedin, x or newsletter.
+	Source string `json:"source"`
+	// Optional utm_content override.
+	Content string `json:"content,omitempty"`
+	// Optional utm_medium override; defaults to batch medium or conventional medium for source.
+	Medium string `json:"medium,omitempty"`
+	// Optional utm_term override.
+	Term string `json:"term,omitempty"`
+}
+
+type SiteCampaignLinkBatchRequest struct {
+	// The page the links open, on the domain's host.
+	URL string `json:"url"`
+	// utm_campaign shared by every link in the batch.
+	Campaign string `json:"campaign"`
+	// 1 to 20 sources to tag for this page and campaign.
+	Sources []SiteCampaignLinkBatchItem `json:"sources"`
+	// Optional default utm_medium for items that omit medium.
+	Medium string `json:"medium,omitempty"`
+}
+
+// MarshalJSON sends a list that is not set as an empty one.
+func (v SiteCampaignLinkBatchRequest) MarshalJSON() ([]byte, error) {
+	type plain SiteCampaignLinkBatchRequest
+	if v.Sources == nil {
+		v.Sources = []SiteCampaignLinkBatchItem{}
+	}
+	return json.Marshal(plain(v))
+}
+
+type SiteCampaignLinkBatchResult struct {
+	URL           string                  `json:"url"`
+	Campaign      string                  `json:"campaign"`
+	CreatedCount  int64                   `json:"createdCount"`
+	ExistingCount int64                   `json:"existingCount"`
+	Links         []AdminSiteCampaignLink `json:"links"`
+}
+
 type AdminSiteCampaignLinkList struct {
 	Links []AdminSiteCampaignLink `json:"links"`
 	// How many active links a domain may keep.
@@ -1435,6 +1775,10 @@ type AdminSiteCampaignLinkRequest struct {
 	Content string `json:"content,omitempty"`
 	// utm_term, the paid keyword; optional.
 	Term string `json:"term,omitempty"`
+}
+
+type SiteCertificateHistory struct {
+	Periods []SiteCertificatePeriod `json:"periods"`
 }
 
 // AdminSiteCheckSettings: Site check settings request.
@@ -1465,6 +1809,41 @@ type AdminSiteChromeUXObservation struct {
 	INPMs     *float64  `json:"inpMs,omitempty"`
 	LCPMs     *float64  `json:"lcpMs,omitempty"`
 }
+
+type SiteClusterBrief struct {
+	// Human-readable phrase shared by keywords in the cluster.
+	Label          string                         `json:"label,omitempty"`
+	PageTypeSource SiteClusterBriefPageTypeSource `json:"pageTypeSource,omitempty"`
+	// Questions people ask in this cluster.
+	Questions []SiteClusterQuestion `json:"questions,omitzero"`
+	// Page formats observed ranking for this cluster.
+	RankingPageTypes []SiteRankingPageType `json:"rankingPageTypes,omitzero"`
+	// Representative query used for market sampling.
+	SampleQuery string `json:"sampleQuery,omitempty"`
+	// When DeepSeek sampling last observed this cluster.
+	SampledAt *time.Time `json:"sampledAt,omitempty"`
+}
+
+type SiteClusterBriefPageTypeSource string
+
+const (
+	SiteClusterBriefPageTypeSourceDeepseekSearch  SiteClusterBriefPageTypeSource = "deepseek_search"
+	SiteClusterBriefPageTypeSourceCompetitorPages SiteClusterBriefPageTypeSource = "competitor_pages"
+	SiteClusterBriefPageTypeSourceUnavailable     SiteClusterBriefPageTypeSource = "unavailable"
+)
+
+type SiteClusterQuestion struct {
+	Question string                    `json:"question"`
+	Source   SiteClusterQuestionSource `json:"source"`
+}
+
+type SiteClusterQuestionSource string
+
+const (
+	SiteClusterQuestionSourceSearchQuery    SiteClusterQuestionSource = "search_query"
+	SiteClusterQuestionSourceBingRelated    SiteClusterQuestionSource = "bing_related"
+	SiteClusterQuestionSourceDeepseekSearch SiteClusterQuestionSource = "deepseek_search"
+)
 
 type AdminSiteContentGap struct {
 	SiteUUID    string                   `json:"siteUuid"`
@@ -1586,10 +1965,12 @@ type AdminSiteDomain struct {
 	Host        string                     `json:"host"`
 	Watch       AdminSiteDomainWatch       `json:"watch"`
 	AddressKind AdminSiteDomainAddressKind `json:"addressKind"`
-	Ownership   AdminSiteDomainOwnership   `json:"ownership"`
-	Audit       AdminSiteDomainAudit       `json:"audit"`
-	Checks      AdminSiteDomainChecks      `json:"checks"`
-	CreatedAt   time.Time                  `json:"createdAt"`
+	// Addresses the site had before it moved, for the audit to follow.
+	PreviousURLs []string                 `json:"previousUrls"`
+	Ownership    AdminSiteDomainOwnership `json:"ownership"`
+	Audit        AdminSiteDomainAudit     `json:"audit"`
+	Checks       AdminSiteDomainChecks    `json:"checks"`
+	CreatedAt    time.Time                `json:"createdAt"`
 }
 
 type AdminSiteDomainAddressKind string
@@ -1693,6 +2074,8 @@ const (
 type AdminSiteDomainSettings struct {
 	// Host kind: canonical or temporary.
 	AddressKind AdminSiteDomainAddressKind `json:"addressKind,omitempty"`
+	// Full old addresses to follow; [] clears them. At most 20 items.
+	PreviousURLs []string `json:"previousUrls,omitzero"`
 	// Checks: website, uptime or records.
 	Watch AdminSiteDomainWatch `json:"watch,omitempty"`
 }
@@ -1704,6 +2087,41 @@ type AdminSiteDomainVerification struct {
 	DNSRecordDomain string `json:"dnsRecordDomain,omitempty"`
 	DNSRecordName   string `json:"dnsRecordName,omitempty"`
 	DNSRecordValue  string `json:"dnsRecordValue,omitempty"`
+}
+
+type SiteEncryptionCheck struct {
+	DomainUUID string                   `json:"domainUuid"`
+	State      SiteEncryptionCheckState `json:"state"`
+	Endpoints  []SiteEncryptionEndpoint `json:"endpoints"`
+	// Absent until the first check completes.
+	CheckedAt *time.Time `json:"checkedAt,omitempty"`
+	Profile   *int64     `json:"profile,omitempty"`
+}
+
+type SiteEncryptionCheckState string
+
+const (
+	SiteEncryptionCheckStateQueued    SiteEncryptionCheckState = "queued"
+	SiteEncryptionCheckStateRunning   SiteEncryptionCheckState = "running"
+	SiteEncryptionCheckStateCompleted SiteEncryptionCheckState = "completed"
+	SiteEncryptionCheckStateFailed    SiteEncryptionCheckState = "failed"
+)
+
+type SiteEncryptionEndpoint struct {
+	Advisories  []EncryptionAdvisoryResult `json:"advisories"`
+	Service     EncryptionService          `json:"service"`
+	Host        string                     `json:"host"`
+	Port        int64                      `json:"port"`
+	Certificate *EncryptionCertificate     `json:"certificate,omitempty"`
+	Failure     string                     `json:"failure,omitempty"`
+	// Each HTTP version; for websites only.
+	HTTP []EncryptionOffer `json:"http,omitzero"`
+	// The post-quantum hybrid key exchange, offered on its own.
+	Hybrid  *EncryptionOffer   `json:"hybrid,omitempty"`
+	Session *EncryptionSession `json:"session,omitempty"`
+	// Each TLS version, offered on its own.
+	Versions []EncryptionOffer   `json:"versions,omitzero"`
+	Weakness *EncryptionWeakness `json:"weakness,omitempty"`
 }
 
 type AdminSiteExternalFindingInput struct {
@@ -1760,6 +2178,8 @@ type AdminSiteFinding struct {
 	// A one-page recheck decides this rule, so Check again can confirm the fix.
 	Recheckable bool  `json:"recheckable"`
 	Dismissible *bool `json:"dismissible,omitempty"`
+	// What an operational problem does to search.
+	SearchEffect string `json:"searchEffect,omitempty"`
 	// Optional AI explanation for this active finding.
 	Suggestion *AdminSiteFindingSuggestion `json:"suggestion,omitempty"`
 }
@@ -1949,8 +2369,31 @@ const (
 	AdminSiteFindingRuleMailForwardDNS                   AdminSiteFindingRule = "mail.forward-dns"
 	AdminSiteFindingRuleMailBlocklistNordspam            AdminSiteFindingRule = "mail.blocklist-nordspam"
 	AdminSiteFindingRuleMailBlocklistPsbl                AdminSiteFindingRule = "mail.blocklist-psbl"
+	AdminSiteFindingRuleMailSPFRecord                    AdminSiteFindingRule = "mail.spf-record"
+	AdminSiteFindingRuleMailSPFLookups                   AdminSiteFindingRule = "mail.spf-lookups"
+	AdminSiteFindingRuleMailSPFSyntax                    AdminSiteFindingRule = "mail.spf-syntax"
+	AdminSiteFindingRuleMailDMARCPolicy                  AdminSiteFindingRule = "mail.dmarc-policy"
+	AdminSiteFindingRuleMailDMARCReports                 AdminSiteFindingRule = "mail.dmarc-reports"
+	AdminSiteFindingRuleMailDKIMKey                      AdminSiteFindingRule = "mail.dkim-key"
+	AdminSiteFindingRuleMailDKIMKeyLength                AdminSiteFindingRule = "mail.dkim-key-length"
+	AdminSiteFindingRuleMailDKIMKeyRevoked               AdminSiteFindingRule = "mail.dkim-key-revoked"
+	AdminSiteFindingRuleMailMtaSts                       AdminSiteFindingRule = "mail.mta-sts"
+	AdminSiteFindingRuleMailMtaStsPolicy                 AdminSiteFindingRule = "mail.mta-sts-policy"
+	AdminSiteFindingRuleMailTLSRpt                       AdminSiteFindingRule = "mail.tls-rpt"
+	AdminSiteFindingRuleMailDane                         AdminSiteFindingRule = "mail.dane"
+	AdminSiteFindingRuleMailClientEncryption             AdminSiteFindingRule = "mail.client-encryption"
+	AdminSiteFindingRuleMailClientCleartext              AdminSiteFindingRule = "mail.client-cleartext"
+	AdminSiteFindingRuleTLSWeakVersion                   AdminSiteFindingRule = "tls.weak-version"
+	AdminSiteFindingRuleTLSWeakCipher                    AdminSiteFindingRule = "tls.weak-cipher"
+	AdminSiteFindingRuleTLSWeakKeyExchange               AdminSiteFindingRule = "tls.weak-key-exchange"
+	AdminSiteFindingRuleTLSVersionMissing                AdminSiteFindingRule = "tls.version-missing"
+	AdminSiteFindingRuleHTTPVersionMissing               AdminSiteFindingRule = "http.version-missing"
 	AdminSiteFindingRuleLogsCrawlerNotFound              AdminSiteFindingRule = "logs.crawler-not-found"
 	AdminSiteFindingRuleLogsSlowEndpoints                AdminSiteFindingRule = "logs.slow-endpoints"
+	AdminSiteFindingRuleLogsSlowDelivery                 AdminSiteFindingRule = "logs.slow-delivery"
+	AdminSiteFindingRuleMoveHomeRedirectsAway            AdminSiteFindingRule = "move.home-redirects-away"
+	AdminSiteFindingRuleMoveSitemapOtherHost             AdminSiteFindingRule = "move.sitemap-other-host"
+	AdminSiteFindingRuleMoveOldAddress                   AdminSiteFindingRule = "move.old-address"
 	AdminSiteFindingRuleLighthouseDesktopScoreDrop       AdminSiteFindingRule = "lighthouse.desktop-score-drop"
 	AdminSiteFindingRuleLighthouseMobileScoreDrop        AdminSiteFindingRule = "lighthouse.mobile-score-drop"
 	AdminSiteFindingRuleSearchLowCTR                     AdminSiteFindingRule = "search.low-ctr"
@@ -2097,13 +2540,29 @@ type AdminSiteIncident struct {
 	Cause          string     `json:"cause"`
 	FailedChecks   int64      `json:"failedChecks"`
 	AcknowledgedAt *time.Time `json:"acknowledgedAt,omitempty"`
-	ResolvedAt     *time.Time `json:"resolvedAt,omitempty"`
+	// Whether other countries could reach the site then.
+	Regions    []SiteIncidentPlace `json:"regions,omitzero"`
+	ResolvedAt *time.Time          `json:"resolvedAt,omitempty"`
 }
 
 // AdminSiteIncidentList: Site incident list response.
 type AdminSiteIncidentList struct {
 	Incidents []AdminSiteIncident `json:"incidents"`
 }
+
+type SiteIncidentPlace struct {
+	Region string                  `json:"region"`
+	Name   string                  `json:"name"`
+	Status SiteIncidentPlaceStatus `json:"status"`
+}
+
+type SiteIncidentPlaceStatus string
+
+const (
+	SiteIncidentPlaceStatusUp      SiteIncidentPlaceStatus = "up"
+	SiteIncidentPlaceStatusDown    SiteIncidentPlaceStatus = "down"
+	SiteIncidentPlaceStatusUnknown SiteIncidentPlaceStatus = "unknown"
+)
 
 type AdminSiteInsightsExport struct {
 	Schema     string                            `json:"schema"`
@@ -2155,21 +2614,25 @@ type AdminSiteKeywordCluster struct {
 	AvgPosition      *float64 `json:"avgPosition,omitempty"`
 	// Bing's latest weekly searches, summed.
 	BingWeeklyImpressions *int64 `json:"bingWeeklyImpressions,omitempty"`
-	Clicks                *int64 `json:"clicks,omitempty"`
-	Impressions           *int64 `json:"impressions,omitempty"`
+	// Article brief: phrase label, questions, and ranking formats.
+	Brief       *SiteClusterBrief `json:"brief,omitempty"`
+	Clicks      *int64            `json:"clicks,omitempty"`
+	Impressions *int64            `json:"impressions,omitempty"`
 }
 
 type AdminSiteKeywordClusters struct {
 	SiteUUID string `json:"siteUuid"`
 	Name     string `json:"name"`
-	// Where the numbers come from: the Site's own search imports.
+	// Where numbers come from: site_search or publishing_domain.
 	MetricsSource    string                     `json:"metricsSource"`
 	MetricsDays      int64                      `json:"metricsDays"`
 	TotalKeywords    int64                      `json:"totalKeywords"`
 	Clusters         []AdminSiteKeywordCluster  `json:"clusters"`
 	StrikingDistance []AdminSiteKeywordStriking `json:"strikingDistance"`
-	// Bing keyword research for the list, apart from the Site's own numbers.
+	// Bing keyword research for the list, apart from own numbers.
 	Demand AdminSiteKeywordDemandSet `json:"demand"`
+	// Publishing domain and tracked ranks following the list.
+	Publishing *SiteKeywordPublishing `json:"publishing,omitempty"`
 }
 
 type AdminSiteKeywordDemand struct {
@@ -2204,14 +2667,16 @@ const (
 )
 
 type AdminSiteKeywordList struct {
-	Name                string                    `json:"name"`
-	Keywords            []string                  `json:"keywords"`
-	CreatedAt           time.Time                 `json:"createdAt"`
-	UpdatedAt           time.Time                 `json:"updatedAt"`
-	MarketSampleEnabled bool                      `json:"marketSampleEnabled"`
-	MarketSample        *AdminSiteMarketSample    `json:"marketSample,omitempty"`
-	Related             *AdminSiteRelatedKeywords `json:"related,omitempty"`
-	SeedTerm            string                    `json:"seedTerm,omitempty"`
+	Name                 string                    `json:"name"`
+	Keywords             []string                  `json:"keywords"`
+	CreatedAt            time.Time                 `json:"createdAt"`
+	UpdatedAt            time.Time                 `json:"updatedAt"`
+	MarketSampleEnabled  bool                      `json:"marketSampleEnabled"`
+	MarketSample         *AdminSiteMarketSample    `json:"marketSample,omitempty"`
+	PublishingDomain     string                    `json:"publishingDomain,omitempty"`
+	PublishingDomainUUID string                    `json:"publishingDomainUuid,omitempty"`
+	Related              *AdminSiteRelatedKeywords `json:"related,omitempty"`
+	SeedTerm             string                    `json:"seedTerm,omitempty"`
 }
 
 type AdminSiteKeywordListRequest struct {
@@ -2219,8 +2684,10 @@ type AdminSiteKeywordListRequest struct {
 	Name string `json:"name"`
 	// 1 to 500 keywords; repeats ignoring case and spacing are dropped.
 	Keywords []string `json:"keywords"`
-	// Allow DeepSeek sampling of the public seed topic.
+	// Allow DeepSeek sampling of the public seed and top clusters.
 	MarketSampleEnabled *bool `json:"marketSampleEnabled,omitempty"`
+	// Optional host where list articles publish.
+	PublishingDomain string `json:"publishingDomain,omitempty"`
 	// An optional topic the list is about; its Wikipedia trend is read.
 	SeedTerm string `json:"seedTerm,omitempty"`
 }
@@ -2239,11 +2706,29 @@ type AdminSiteKeywordLists struct {
 	Lists    []AdminSiteKeywordList `json:"lists"`
 }
 
+type SiteKeywordPublishing struct {
+	Domain       string                   `json:"domain,omitempty"`
+	DomainUUID   string                   `json:"domainUuid,omitempty"`
+	TrackedRanks []SiteKeywordTrackedRank `json:"trackedRanks,omitzero"`
+}
+
 type AdminSiteKeywordStriking struct {
 	Keyword     string  `json:"keyword"`
 	Clicks      int64   `json:"clicks"`
 	Impressions int64   `json:"impressions"`
 	Position    float64 `json:"position"`
+}
+
+type SiteKeywordTrackedRank struct {
+	Keyword     string   `json:"keyword"`
+	Domain      string   `json:"domain"`
+	DomainUUID  string   `json:"domainUuid"`
+	Clicks      *int64   `json:"clicks,omitempty"`
+	Impressions *int64   `json:"impressions,omitempty"`
+	ObservedDay string   `json:"observedDay,omitempty"`
+	Paused      *bool    `json:"paused,omitempty"`
+	Position    *float64 `json:"position,omitempty"`
+	RankingURL  string   `json:"rankingUrl,omitempty"`
 }
 
 type AdminSiteLinkSource struct {
@@ -2681,8 +3166,31 @@ const (
 	AdminSitePageRecheckFixedRulesMailForwardDNS                   AdminSitePageRecheckFixedRules = "mail.forward-dns"
 	AdminSitePageRecheckFixedRulesMailBlocklistNordspam            AdminSitePageRecheckFixedRules = "mail.blocklist-nordspam"
 	AdminSitePageRecheckFixedRulesMailBlocklistPsbl                AdminSitePageRecheckFixedRules = "mail.blocklist-psbl"
+	AdminSitePageRecheckFixedRulesMailSPFRecord                    AdminSitePageRecheckFixedRules = "mail.spf-record"
+	AdminSitePageRecheckFixedRulesMailSPFLookups                   AdminSitePageRecheckFixedRules = "mail.spf-lookups"
+	AdminSitePageRecheckFixedRulesMailSPFSyntax                    AdminSitePageRecheckFixedRules = "mail.spf-syntax"
+	AdminSitePageRecheckFixedRulesMailDMARCPolicy                  AdminSitePageRecheckFixedRules = "mail.dmarc-policy"
+	AdminSitePageRecheckFixedRulesMailDMARCReports                 AdminSitePageRecheckFixedRules = "mail.dmarc-reports"
+	AdminSitePageRecheckFixedRulesMailDKIMKey                      AdminSitePageRecheckFixedRules = "mail.dkim-key"
+	AdminSitePageRecheckFixedRulesMailDKIMKeyLength                AdminSitePageRecheckFixedRules = "mail.dkim-key-length"
+	AdminSitePageRecheckFixedRulesMailDKIMKeyRevoked               AdminSitePageRecheckFixedRules = "mail.dkim-key-revoked"
+	AdminSitePageRecheckFixedRulesMailMtaSts                       AdminSitePageRecheckFixedRules = "mail.mta-sts"
+	AdminSitePageRecheckFixedRulesMailMtaStsPolicy                 AdminSitePageRecheckFixedRules = "mail.mta-sts-policy"
+	AdminSitePageRecheckFixedRulesMailTLSRpt                       AdminSitePageRecheckFixedRules = "mail.tls-rpt"
+	AdminSitePageRecheckFixedRulesMailDane                         AdminSitePageRecheckFixedRules = "mail.dane"
+	AdminSitePageRecheckFixedRulesMailClientEncryption             AdminSitePageRecheckFixedRules = "mail.client-encryption"
+	AdminSitePageRecheckFixedRulesMailClientCleartext              AdminSitePageRecheckFixedRules = "mail.client-cleartext"
+	AdminSitePageRecheckFixedRulesTLSWeakVersion                   AdminSitePageRecheckFixedRules = "tls.weak-version"
+	AdminSitePageRecheckFixedRulesTLSWeakCipher                    AdminSitePageRecheckFixedRules = "tls.weak-cipher"
+	AdminSitePageRecheckFixedRulesTLSWeakKeyExchange               AdminSitePageRecheckFixedRules = "tls.weak-key-exchange"
+	AdminSitePageRecheckFixedRulesTLSVersionMissing                AdminSitePageRecheckFixedRules = "tls.version-missing"
+	AdminSitePageRecheckFixedRulesHTTPVersionMissing               AdminSitePageRecheckFixedRules = "http.version-missing"
 	AdminSitePageRecheckFixedRulesLogsCrawlerNotFound              AdminSitePageRecheckFixedRules = "logs.crawler-not-found"
 	AdminSitePageRecheckFixedRulesLogsSlowEndpoints                AdminSitePageRecheckFixedRules = "logs.slow-endpoints"
+	AdminSitePageRecheckFixedRulesLogsSlowDelivery                 AdminSitePageRecheckFixedRules = "logs.slow-delivery"
+	AdminSitePageRecheckFixedRulesMoveHomeRedirectsAway            AdminSitePageRecheckFixedRules = "move.home-redirects-away"
+	AdminSitePageRecheckFixedRulesMoveSitemapOtherHost             AdminSitePageRecheckFixedRules = "move.sitemap-other-host"
+	AdminSitePageRecheckFixedRulesMoveOldAddress                   AdminSitePageRecheckFixedRules = "move.old-address"
 	AdminSitePageRecheckFixedRulesLighthouseDesktopScoreDrop       AdminSitePageRecheckFixedRules = "lighthouse.desktop-score-drop"
 	AdminSitePageRecheckFixedRulesLighthouseMobileScoreDrop        AdminSitePageRecheckFixedRules = "lighthouse.mobile-score-drop"
 	AdminSitePageRecheckFixedRulesSearchLowCTR                     AdminSitePageRecheckFixedRules = "search.low-ctr"
@@ -2800,8 +3308,31 @@ const (
 	AdminSitePageRecheckOpenRulesMailForwardDNS                   AdminSitePageRecheckOpenRules = "mail.forward-dns"
 	AdminSitePageRecheckOpenRulesMailBlocklistNordspam            AdminSitePageRecheckOpenRules = "mail.blocklist-nordspam"
 	AdminSitePageRecheckOpenRulesMailBlocklistPsbl                AdminSitePageRecheckOpenRules = "mail.blocklist-psbl"
+	AdminSitePageRecheckOpenRulesMailSPFRecord                    AdminSitePageRecheckOpenRules = "mail.spf-record"
+	AdminSitePageRecheckOpenRulesMailSPFLookups                   AdminSitePageRecheckOpenRules = "mail.spf-lookups"
+	AdminSitePageRecheckOpenRulesMailSPFSyntax                    AdminSitePageRecheckOpenRules = "mail.spf-syntax"
+	AdminSitePageRecheckOpenRulesMailDMARCPolicy                  AdminSitePageRecheckOpenRules = "mail.dmarc-policy"
+	AdminSitePageRecheckOpenRulesMailDMARCReports                 AdminSitePageRecheckOpenRules = "mail.dmarc-reports"
+	AdminSitePageRecheckOpenRulesMailDKIMKey                      AdminSitePageRecheckOpenRules = "mail.dkim-key"
+	AdminSitePageRecheckOpenRulesMailDKIMKeyLength                AdminSitePageRecheckOpenRules = "mail.dkim-key-length"
+	AdminSitePageRecheckOpenRulesMailDKIMKeyRevoked               AdminSitePageRecheckOpenRules = "mail.dkim-key-revoked"
+	AdminSitePageRecheckOpenRulesMailMtaSts                       AdminSitePageRecheckOpenRules = "mail.mta-sts"
+	AdminSitePageRecheckOpenRulesMailMtaStsPolicy                 AdminSitePageRecheckOpenRules = "mail.mta-sts-policy"
+	AdminSitePageRecheckOpenRulesMailTLSRpt                       AdminSitePageRecheckOpenRules = "mail.tls-rpt"
+	AdminSitePageRecheckOpenRulesMailDane                         AdminSitePageRecheckOpenRules = "mail.dane"
+	AdminSitePageRecheckOpenRulesMailClientEncryption             AdminSitePageRecheckOpenRules = "mail.client-encryption"
+	AdminSitePageRecheckOpenRulesMailClientCleartext              AdminSitePageRecheckOpenRules = "mail.client-cleartext"
+	AdminSitePageRecheckOpenRulesTLSWeakVersion                   AdminSitePageRecheckOpenRules = "tls.weak-version"
+	AdminSitePageRecheckOpenRulesTLSWeakCipher                    AdminSitePageRecheckOpenRules = "tls.weak-cipher"
+	AdminSitePageRecheckOpenRulesTLSWeakKeyExchange               AdminSitePageRecheckOpenRules = "tls.weak-key-exchange"
+	AdminSitePageRecheckOpenRulesTLSVersionMissing                AdminSitePageRecheckOpenRules = "tls.version-missing"
+	AdminSitePageRecheckOpenRulesHTTPVersionMissing               AdminSitePageRecheckOpenRules = "http.version-missing"
 	AdminSitePageRecheckOpenRulesLogsCrawlerNotFound              AdminSitePageRecheckOpenRules = "logs.crawler-not-found"
 	AdminSitePageRecheckOpenRulesLogsSlowEndpoints                AdminSitePageRecheckOpenRules = "logs.slow-endpoints"
+	AdminSitePageRecheckOpenRulesLogsSlowDelivery                 AdminSitePageRecheckOpenRules = "logs.slow-delivery"
+	AdminSitePageRecheckOpenRulesMoveHomeRedirectsAway            AdminSitePageRecheckOpenRules = "move.home-redirects-away"
+	AdminSitePageRecheckOpenRulesMoveSitemapOtherHost             AdminSitePageRecheckOpenRules = "move.sitemap-other-host"
+	AdminSitePageRecheckOpenRulesMoveOldAddress                   AdminSitePageRecheckOpenRules = "move.old-address"
 	AdminSitePageRecheckOpenRulesLighthouseDesktopScoreDrop       AdminSitePageRecheckOpenRules = "lighthouse.desktop-score-drop"
 	AdminSitePageRecheckOpenRulesLighthouseMobileScoreDrop        AdminSitePageRecheckOpenRules = "lighthouse.mobile-score-drop"
 	AdminSitePageRecheckOpenRulesSearchLowCTR                     AdminSitePageRecheckOpenRules = "search.low-ctr"
@@ -2952,6 +3483,7 @@ const (
 	AdminSiteProbePing         AdminSiteProbeKind = "ping"
 	AdminSiteProbeTCP          AdminSiteProbeKind = "tcp"
 	AdminSiteProbeHTTPDelivery AdminSiteProbeKind = "http-delivery"
+	AdminSiteProbePage         AdminSiteProbeKind = "page"
 )
 
 // AdminSiteProbeList: Site probe list response.
@@ -2964,13 +3496,14 @@ type AdminSiteProbeProtocol string
 const (
 	AdminSiteProbeProtocolHTTP11 AdminSiteProbeProtocol = "http1.1"
 	AdminSiteProbeProtocolHTTP2  AdminSiteProbeProtocol = "http2"
+	AdminSiteProbeProtocolHTTP3  AdminSiteProbeProtocol = "http3"
 )
 
 type AdminSiteProbeSpec struct {
 	Kind AdminSiteProbeKind `json:"kind"`
 	// The port a tcp probe connects to, 1-65535.
 	Port *int64 `json:"port,omitempty"`
-	// The protocol an http-delivery probe requires.
+	// For http-delivery and page; http3 is for page only.
 	Protocol AdminSiteProbeProtocol `json:"protocol,omitempty"`
 }
 
@@ -3031,6 +3564,28 @@ func (v AdminSiteProjectContextRequest) MarshalJSON() ([]byte, error) {
 	}
 	return json.Marshal(plain(v))
 }
+
+type SiteRankingPageType struct {
+	PageType SiteRankingPageTypePageType `json:"pageType"`
+	Count    int64                       `json:"count"`
+	// Percentage of sampled ranking pages matching this format (0 to 100).
+	Share float64 `json:"share"`
+	// Up to two representative ranking URLs.
+	Examples []string `json:"examples,omitzero"`
+}
+
+type SiteRankingPageTypePageType string
+
+const (
+	SiteRankingPageTypePageTypeGuide      SiteRankingPageTypePageType = "guide"
+	SiteRankingPageTypePageTypeComparison SiteRankingPageTypePageType = "comparison"
+	SiteRankingPageTypePageTypePricing    SiteRankingPageTypePageType = "pricing"
+	SiteRankingPageTypePageTypeDocs       SiteRankingPageTypePageType = "docs"
+	SiteRankingPageTypePageTypeQa         SiteRankingPageTypePageType = "qa"
+	SiteRankingPageTypePageTypeTool       SiteRankingPageTypePageType = "tool"
+	SiteRankingPageTypePageTypeProduct    SiteRankingPageTypePageType = "product"
+	SiteRankingPageTypePageTypeArticle    SiteRankingPageTypePageType = "article"
+)
 
 type AdminSiteRankings struct {
 	Source AdminSiteRankingsSource       `json:"source"`
@@ -3117,6 +3672,135 @@ const (
 	AdminSiteWebRoleCompetitor AdminSiteWebRole = "competitor"
 )
 
+type SiteRegion struct {
+	// Region code, for example uk-lhr.
+	Region string `json:"region"`
+	// The country, for example United Kingdom.
+	Name string `json:"name"`
+	// The probe's own state, never the site's.
+	Status SiteRegionStatus `json:"status"`
+	// Whether this domain is checked from here.
+	Enabled bool              `json:"enabled"`
+	Checks  []SiteRegionCheck `json:"checks"`
+}
+
+type SiteRegionCheck struct {
+	Kind          SiteRegionCheckKind    `json:"kind"`
+	Status        SiteRegionCheckStatus  `json:"status"`
+	Detail        *AdminSiteProbeDetail  `json:"detail,omitempty"`
+	LastCheckedAt *time.Time             `json:"lastCheckedAt,omitempty"`
+	LastFailure   string                 `json:"lastFailure,omitempty"`
+	Protocol      AdminSiteProbeProtocol `json:"protocol,omitempty"`
+	ResponseMS    *int64                 `json:"responseMs,omitempty"`
+}
+
+type SiteRegionCheckKind string
+
+const (
+	SiteRegionCheckKindUptime       SiteRegionCheckKind = "uptime"
+	SiteRegionCheckKindHTTPDelivery SiteRegionCheckKind = "http-delivery"
+	SiteRegionCheckKindPage         SiteRegionCheckKind = "page"
+)
+
+type SiteRegionCheckStatus string
+
+const (
+	SiteRegionCheckStatusUp      SiteRegionCheckStatus = "up"
+	SiteRegionCheckStatusDown    SiteRegionCheckStatus = "down"
+	SiteRegionCheckStatusPaused  SiteRegionCheckStatus = "paused"
+	SiteRegionCheckStatusUnknown SiteRegionCheckStatus = "unknown"
+)
+
+type SiteRegionPlace struct {
+	Region string               `json:"region"`
+	Name   string               `json:"name"`
+	Status SiteRegionStatus     `json:"status"`
+	Checks []SiteRegionRunCheck `json:"checks"`
+}
+
+// SiteRegionStatus: Site region place status.
+type SiteRegionStatus string
+
+const (
+	SiteRegionStatusReady       SiteRegionStatus = "ready"
+	SiteRegionStatusUnavailable SiteRegionStatus = "unavailable"
+	SiteRegionStatusPaused      SiteRegionStatus = "paused"
+)
+
+type SiteRegionRun struct {
+	DomainUUID string `json:"domainUuid"`
+	// none until the domain is first checked this way.
+	State       SiteRegionRunState  `json:"state"`
+	Places      []SiteRegionPlace   `json:"places"`
+	FinishedAt  *time.Time          `json:"finishedAt,omitempty"`
+	Reason      SiteRegionRunReason `json:"reason,omitempty"`
+	RequestedAt *time.Time          `json:"requestedAt,omitempty"`
+}
+
+type SiteRegionRunCheck struct {
+	// Unknown when the probe did not finish the check.
+	Status     SiteRegionRunCheckStatus     `json:"status"`
+	ResponseMS int64                        `json:"responseMs"`
+	Kind       SiteRegionRunCheckKind       `json:"kind"`
+	Host       string                       `json:"host"`
+	Detail     *AdminSiteProbeDetail        `json:"detail,omitempty"`
+	DNS        *SiteRemoteReply             `json:"dns,omitempty"`
+	Failure    string                       `json:"failure,omitempty"`
+	Port       *int64                       `json:"port,omitempty"`
+	Protocol   AdminSiteProbeProtocol       `json:"protocol,omitempty"`
+	RecordType SiteRegionRunCheckRecordType `json:"recordType,omitempty"`
+	// The DNS server asked, by name.
+	Server string         `json:"server,omitempty"`
+	TLS    *SiteRemoteTLS `json:"tls,omitempty"`
+}
+
+type SiteRegionRunCheckKind string
+
+const (
+	SiteRegionRunCheckKindUptime       SiteRegionRunCheckKind = "uptime"
+	SiteRegionRunCheckKindPing         SiteRegionRunCheckKind = "ping"
+	SiteRegionRunCheckKindTcp          SiteRegionRunCheckKind = "tcp"
+	SiteRegionRunCheckKindTLS          SiteRegionRunCheckKind = "tls"
+	SiteRegionRunCheckKindMail         SiteRegionRunCheckKind = "mail"
+	SiteRegionRunCheckKindDNS          SiteRegionRunCheckKind = "dns"
+	SiteRegionRunCheckKindHTTPDelivery SiteRegionRunCheckKind = "http-delivery"
+)
+
+type SiteRegionRunCheckRecordType string
+
+const (
+	SiteRegionRunCheckRecordTypeA  SiteRegionRunCheckRecordType = "A"
+	SiteRegionRunCheckRecordTypeMx SiteRegionRunCheckRecordType = "MX"
+	SiteRegionRunCheckRecordTypeNs SiteRegionRunCheckRecordType = "NS"
+)
+
+// SiteRegionRunCheckStatus: Unknown when the probe did not finish the check.
+type SiteRegionRunCheckStatus string
+
+const (
+	SiteRegionRunCheckStatusUp      SiteRegionRunCheckStatus = "up"
+	SiteRegionRunCheckStatusDown    SiteRegionRunCheckStatus = "down"
+	SiteRegionRunCheckStatusUnknown SiteRegionRunCheckStatus = "unknown"
+)
+
+type SiteRegionRunReason string
+
+const (
+	SiteRegionRunReasonManual SiteRegionRunReason = "manual"
+	SiteRegionRunReasonMove   SiteRegionRunReason = "move"
+	SiteRegionRunReasonOutage SiteRegionRunReason = "outage"
+)
+
+// SiteRegionRunState: none until the domain is first checked this way.
+type SiteRegionRunState string
+
+const (
+	SiteRegionRunStateNone      SiteRegionRunState = "none"
+	SiteRegionRunStateQueued    SiteRegionRunState = "queued"
+	SiteRegionRunStateRunning   SiteRegionRunState = "running"
+	SiteRegionRunStateCompleted SiteRegionRunState = "completed"
+)
+
 type AdminSiteRegionalTrendMarket struct {
 	Supported bool                          `json:"supported"`
 	Country   string                        `json:"country"`
@@ -3153,6 +3837,25 @@ type AdminSiteRegionalTrends struct {
 	// Why no regional or technical trends matched.
 	EmptyCause AdminSiteTrendEmptyCause  `json:"emptyCause,omitempty"`
 	Technical  *AdminSiteTechnicalTrends `json:"technical,omitempty"`
+}
+
+type SiteRegions struct {
+	DomainUUID string       `json:"domainUuid"`
+	Regions    []SiteRegion `json:"regions"`
+}
+
+type SiteRegionsRequest struct {
+	// Region codes from the regions list.
+	Regions []string `json:"regions"`
+}
+
+// MarshalJSON sends a list that is not set as an empty one.
+func (v SiteRegionsRequest) MarshalJSON() ([]byte, error) {
+	type plain SiteRegionsRequest
+	if v.Regions == nil {
+		v.Regions = []string{}
+	}
+	return json.Marshal(plain(v))
 }
 
 type AdminSiteRegistrationHistory struct {
@@ -3599,6 +4302,8 @@ type AdminSiteUptimeHistory struct {
 	Hours []AdminSiteResponseHour `json:"hours"`
 	// When uptime checks started; absent before the first.
 	MonitoredSince *time.Time `json:"monitoredSince,omitempty"`
+	// Where the checks ran from; absent for Custd's own.
+	Region string `json:"region,omitempty"`
 }
 
 type AdminSiteWarmPage struct {

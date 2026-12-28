@@ -241,7 +241,7 @@ var appHostingSurfaceRows = []surfaceRow{
 		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access",
 		path: appHostingSurfacePath + "/private-access",
 		call: func(e *surfaceEnv) error {
-			_, err := e.client.AppHosting.GetAppHostingPrivateAccess(context.Background(), appHostingSurfaceEnv)
+			_, err := e.client.AppHosting.GetAppHostingPrivateAccess(context.Background(), appHostingSurfaceEnv, AppHostingPrivateAccessIncludeTLSFalse)
 			return err
 		},
 	},
@@ -476,6 +476,17 @@ var appHostingSurfaceRows = []surfaceRow{
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.AppHosting.GetAppHostingPrivateAccessCurrentAccess(context.Background(), appHostingSurfaceEnv)
 			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/private-access/current-access/export",
+		path: appHostingSurfacePath + "/private-access/current-access/export",
+		call: func(e *surfaceEnv) error {
+			exp, err := e.client.AppHosting.ExportAppHostingPrivateAccessCurrentAccess(context.Background(), appHostingSurfaceEnv, ExportAppHostingPrivateAccessCurrentAccessFormatJSON)
+			if err != nil {
+				return err
+			}
+			return exp.Body.Close()
 		},
 	},
 	{

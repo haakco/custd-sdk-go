@@ -61,7 +61,15 @@
             }
           ]
         }
-      ]
+      ],
+      "operators": [
+        {
+          "evidence": "example",
+          "name": "example",
+          "role": "dns"
+        }
+      ],
+      "origin": "shown"
     },
     "state": "queued"
   },

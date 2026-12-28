@@ -9,6 +9,26 @@
     ],
     "snapshot": {
       "checkedAt": "2026-11-20T06:00:00Z",
+      "records": {
+        "bimi": "example",
+        "dkim": [
+          {
+            "bits": 1,
+            "keyType": "example",
+            "revoked": true,
+            "selector": "example"
+          }
+        ],
+        "dmarc": "example",
+        "dmarcHost": "example",
+        "mtaStsMode": "enforce",
+        "routing": "servers",
+        "spf": [
+          "example"
+        ],
+        "spfLookups": 1,
+        "tlsReports": "example"
+      },
       "subjects": [
         {
           "address": "example",
@@ -21,7 +41,9 @@
               "since": "2026-11-20T06:00:00Z"
             }
           ],
-          "host": "example"
+          "host": "example",
+          "port": 1,
+          "role": "domain"
         }
       ]
     },

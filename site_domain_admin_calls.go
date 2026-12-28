@@ -379,6 +379,17 @@ func (c *SiteDomainAdminClient) ListCampaignLinks(ctx context.Context, domainUUI
 	})
 }
 
+// CreateCampaignLinksBatch sends POST /api/v1/site-domains/{domainUuid}/campaign-links/batch: create or
+// return tagged UTM links for one page across multiple sources.
+func (c *SiteDomainAdminClient) CreateCampaignLinksBatch(ctx context.Context, domainUUID string, req SiteCampaignLinkBatchRequest) (*SiteCampaignLinkBatchResult, error) {
+	return callFor[SiteCampaignLinkBatchResult](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/site-domains/{domainUuid}/campaign-links/batch",
+		values:        []string{domainUUID},
+		actingCompany: true,
+		body:          req,
+	})
+}
+
 // ArchiveCampaignLink sends POST /api/v1/site-domains/{domainUuid}/campaign-links/{linkUuid}/archive: archive
 // a campaign link, keeping it listed.
 func (c *SiteDomainAdminClient) ArchiveCampaignLink(ctx context.Context, domainUUID string, linkUUID string) (*AdminSiteCampaignLink, error) {
@@ -399,6 +410,38 @@ func (c *SiteDomainAdminClient) GetTraffic(ctx context.Context, domainUUID strin
 			"from": queryText(from),
 			"to":   queryText(to),
 		},
+		actingCompany: true,
+	})
+}
+
+// ListEncryptionAdvisories sends GET /api/v1/site-domains/encryption-advisories: list encryption advisories
+// and the endpoints of every domain each one affects, from the latest checks.
+func (c *SiteDomainAdminClient) ListEncryptionAdvisories(ctx context.Context, advisoryID EncryptionAdvisoryID) (*EncryptionAdvisoryReportList, error) {
+	return callFor[EncryptionAdvisoryReportList](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/site-domains/encryption-advisories",
+		query: url.Values{
+			"advisoryId": queryText(advisoryID),
+		},
+		actingCompany: true,
+	})
+}
+
+// RecheckEncryption sends POST /api/v1/site-domains/encryption-recheck: check again only the domains one
+// encryption advisory affects or could not be decided for.
+func (c *SiteDomainAdminClient) RecheckEncryption(ctx context.Context, req EncryptionRecheckRequest) (*EncryptionRecheck, error) {
+	return callFor[EncryptionRecheck](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/site-domains/encryption-recheck",
+		actingCompany: true,
+		body:          req,
+	})
+}
+
+// EncryptionCheck sends GET /api/v1/site-domains/{domainUuid}/encryption-check: get what a domain's website
+// and mail servers accept when a connection is encrypted; a mail check refreshes it.
+func (c *SiteDomainAdminClient) EncryptionCheck(ctx context.Context, domainUUID string) (*SiteEncryptionCheck, error) {
+	return callFor[SiteEncryptionCheck](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/site-domains/{domainUuid}/encryption-check",
+		values:        []string{domainUUID},
 		actingCompany: true,
 	})
 }
@@ -771,8 +814,8 @@ func (c *SiteDomainAdminClient) RegistrationHistory(ctx context.Context, domainU
 	})
 }
 
-// RequestMailCheck sends POST /api/v1/site-domains/{domainUuid}/mail-check: check a domain's mail servers and
-// sending addresses now; no mail is sent.
+// RequestMailCheck sends POST /api/v1/site-domains/{domainUuid}/mail-check: check a domain's mail, and the
+// encryption of its website and mail servers, now; no mail is sent.
 func (c *SiteDomainAdminClient) RequestMailCheck(ctx context.Context, domainUUID string) (*AdminSiteMailCheck, error) {
 	return callFor[AdminSiteMailCheck](ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodPost, path: "/api/v1/site-domains/{domainUuid}/mail-check",
@@ -782,7 +825,7 @@ func (c *SiteDomainAdminClient) RequestMailCheck(ctx context.Context, domainUUID
 }
 
 // MailCheck sends GET /api/v1/site-domains/{domainUuid}/mail-check: get a domain's sending addresses and the
-// latest check of them and its mail servers.
+// latest check of its mail records, servers and mail app ports.
 func (c *SiteDomainAdminClient) MailCheck(ctx context.Context, domainUUID string) (*AdminSiteMailCheck, error) {
 	return callFor[AdminSiteMailCheck](ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodGet, path: "/api/v1/site-domains/{domainUuid}/mail-check",
@@ -877,12 +920,13 @@ func (c *SiteDomainAdminClient) RequestUptimeCheck(ctx context.Context, domainUU
 
 // GetUptimeHistory sends GET /api/v1/site-domains/{domainUuid}/uptime-history: get a domain's uptime
 // percentages, ninety daily bars and hourly response times.
-func (c *SiteDomainAdminClient) GetUptimeHistory(ctx context.Context, domainUUID string, responseDays int64) (*AdminSiteUptimeHistory, error) {
+func (c *SiteDomainAdminClient) GetUptimeHistory(ctx context.Context, domainUUID string, responseDays int64, region string) (*AdminSiteUptimeHistory, error) {
 	return callFor[AdminSiteUptimeHistory](ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodGet, path: "/api/v1/site-domains/{domainUuid}/uptime-history",
 		values: []string{domainUUID},
 		query: url.Values{
 			"responseDays": queryInteger(responseDays),
+			"region":       queryText(region),
 		},
 		actingCompany: true,
 	})
@@ -1032,7 +1076,7 @@ func (c *SiteDomainAdminClient) RotatePrivateUptime(ctx context.Context, domainU
 }
 
 // ListProbes sends GET /api/v1/site-domains/{domainUuid}/probes: list a domain's network probes (ping, tcp,
-// http-delivery) and their latest results.
+// http-delivery, page) and their latest results.
 func (c *SiteDomainAdminClient) ListProbes(ctx context.Context, domainUUID string) (*AdminSiteProbeList, error) {
 	return callFor[AdminSiteProbeList](ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodGet, path: "/api/v1/site-domains/{domainUuid}/probes",
@@ -1049,6 +1093,57 @@ func (c *SiteDomainAdminClient) SetProbes(ctx context.Context, domainUUID string
 		values:        []string{domainUUID},
 		actingCompany: true,
 		body:          adminSiteProbesRequest{Probes: probes},
+	})
+}
+
+// ListRegions sends GET /api/v1/site-domains/{domainUuid}/regions: list the places a domain can be checked
+// from and the latest results of those turned on.
+func (c *SiteDomainAdminClient) ListRegions(ctx context.Context, domainUUID string) (*SiteRegions, error) {
+	return callFor[SiteRegions](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/site-domains/{domainUuid}/regions",
+		values:        []string{domainUUID},
+		actingCompany: true,
+	})
+}
+
+// SetRegions sends PUT /api/v1/site-domains/{domainUuid}/regions: replace the places a domain is checked
+// from; an empty list turns them off.
+func (c *SiteDomainAdminClient) SetRegions(ctx context.Context, domainUUID string, req SiteRegionsRequest) (*SiteRegions, error) {
+	return callFor[SiteRegions](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/site-domains/{domainUuid}/regions",
+		values:        []string{domainUUID},
+		actingCompany: true,
+		body:          req,
+	})
+}
+
+// RequestRegionCheck sends POST /api/v1/site-domains/{domainUuid}/region-check: queue a one-off check of a
+// verified domain from every country.
+func (c *SiteDomainAdminClient) RequestRegionCheck(ctx context.Context, domainUUID string) (*SiteRegionRun, error) {
+	return callFor[SiteRegionRun](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/site-domains/{domainUuid}/region-check",
+		values:        []string{domainUUID},
+		actingCompany: true,
+	})
+}
+
+// RegionCheck sends GET /api/v1/site-domains/{domainUuid}/region-check: get a domain's latest one-off check
+// of its website, DNS and mail ports from every country Custd checks from.
+func (c *SiteDomainAdminClient) RegionCheck(ctx context.Context, domainUUID string) (*SiteRegionRun, error) {
+	return callFor[SiteRegionRun](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/site-domains/{domainUuid}/region-check",
+		values:        []string{domainUUID},
+		actingCompany: true,
+	})
+}
+
+// CertificateHistory sends GET /api/v1/site-domains/{domainUuid}/certificate-history: list the certificates a
+// domain has served, newest first.
+func (c *SiteDomainAdminClient) CertificateHistory(ctx context.Context, domainUUID string) (*SiteCertificateHistory, error) {
+	return callFor[SiteCertificateHistory](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/site-domains/{domainUuid}/certificate-history",
+		values:        []string{domainUUID},
+		actingCompany: true,
 	})
 }
 
