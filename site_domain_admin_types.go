@@ -3679,7 +3679,7 @@ type SiteRegion struct {
 	Name string `json:"name"`
 	// The probe's own state, never the site's.
 	Status SiteRegionStatus `json:"status"`
-	// Whether this domain is checked from here.
+	// Whether this domain is checked from here. On unless its owner turned it off.
 	Enabled bool              `json:"enabled"`
 	Checks  []SiteRegionCheck `json:"checks"`
 }

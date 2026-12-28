@@ -114,3 +114,21 @@ func (c *SystemAdminClient) ListSiteInsightsTasks(ctx context.Context) (*SiteIns
 		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/site-insights/tasks",
 	})
 }
+
+// ListCheckLocations sends GET /api/v1/admin/check-locations: list the countries Custd can check websites
+// from.
+func (c *SystemAdminClient) ListCheckLocations(ctx context.Context) (*PlatformRegionList, ResponseMetadata, error) {
+	return callWithMetadata[PlatformRegionList](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/check-locations",
+	})
+}
+
+// SetCheckLocation sends PUT /api/v1/admin/check-locations/{region}: turn checks from one country on or off
+// for every website.
+func (c *SystemAdminClient) SetCheckLocation(ctx context.Context, region string, req PlatformRegionRequest) (*PlatformRegion, ResponseMetadata, error) {
+	return callWithMetadata[PlatformRegion](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/admin/check-locations/{region}",
+		values: []string{region},
+		body:   req,
+	})
+}

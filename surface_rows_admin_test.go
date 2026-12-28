@@ -1689,6 +1689,22 @@ var adminSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/admin/check-locations",
+		path: "/api/v1/admin/check-locations",
+		call: func(e *surfaceEnv) error {
+			_, _, err := e.client.Admin.System.ListCheckLocations(context.Background())
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/admin/check-locations/{region}",
+		path: "/api/v1/admin/check-locations/a1",
+		call: func(e *surfaceEnv) error {
+			_, _, err := e.client.Admin.System.SetCheckLocation(context.Background(), "a1", PlatformRegionRequest{Enabled: true})
+			return err
+		},
+	},
+	{
 		id:   "admin-api GET /api/v1/admin/site-insights/tasks",
 		path: "/api/v1/admin/site-insights/tasks",
 		call: func(e *surfaceEnv) error {

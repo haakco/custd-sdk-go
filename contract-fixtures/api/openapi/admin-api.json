@@ -7258,6 +7258,74 @@
         }
       }
     },
+    "/api/v1/admin/check-locations": {
+      "get": {
+        "operationId": "listCheckLocations",
+        "summary": "List the countries Custd can check websites from",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRegionList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/check-locations/{region}": {
+      "put": {
+        "operationId": "setCheckLocation",
+        "summary": "Turn checks from one country on or off for every website",
+        "parameters": [
+          {
+            "description": "Region code from the check locations list.",
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "description": "Region code from the check locations list.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformRegionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRegion"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/cleanup": {
       "post": {
         "operationId": "runRetentionCleanup",
@@ -37041,7 +37109,7 @@
       },
       "put": {
         "operationId": "setSiteRegions",
-        "summary": "Replace the places a domain is checked from; an empty list turns them off",
+        "summary": "Replace the places a domain is checked from; it starts with every place on, and an empty list turns them off",
         "parameters": [
           {
             "description": "Tenant override for system administrators.",
@@ -66330,6 +66398,87 @@
         ],
         "type": "object"
       },
+      "PlatformRegion": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "Whether Custd checks websites from here. A new place starts off.",
+            "type": "boolean"
+          },
+          "enabledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastAnsweredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastFailure": {
+            "type": "string"
+          },
+          "metered": {
+            "description": "Whether each check from here costs money.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "The country, for example United Kingdom.",
+            "type": "string"
+          },
+          "region": {
+            "description": "Region code, for example uk-lhr.",
+            "type": "string"
+          },
+          "status": {
+            "description": "The probe's own state. Paused means a spending cap.",
+            "enum": [
+              "off",
+              "ready",
+              "unavailable",
+              "paused"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "region",
+          "name",
+          "enabled",
+          "metered",
+          "status"
+        ],
+        "type": "object"
+      },
+      "PlatformRegionList": {
+        "additionalProperties": false,
+        "properties": {
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformRegion"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "regions"
+        ],
+        "type": "object"
+      },
+      "PlatformRegionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "True checks websites from here; false stops every call to it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
       "PredictionSnapshot": {
         "additionalProperties": false,
         "properties": {
@@ -81637,7 +81786,7 @@
             ]
           },
           "enabled": {
-            "description": "Whether this domain is checked from here.",
+            "description": "Whether this domain is checked from here. On unless its owner turned it off.",
             "type": "boolean"
           },
           "name": {

@@ -99,6 +99,41 @@ const (
 	JobOutboxRetryUnclassified           JobOutboxRetryReason = "unclassified_retry"
 )
 
+type PlatformRegion struct {
+	// Region code, for example uk-lhr.
+	Region string `json:"region"`
+	// The country, for example United Kingdom.
+	Name string `json:"name"`
+	// Whether Custd checks websites from here. A new place starts off.
+	Enabled bool `json:"enabled"`
+	// Whether each check from here costs money.
+	Metered bool `json:"metered"`
+	// The probe's own state. Paused means a spending cap.
+	Status         PlatformRegionStatus `json:"status"`
+	EnabledAt      *time.Time           `json:"enabledAt,omitempty"`
+	LastAnsweredAt *time.Time           `json:"lastAnsweredAt,omitempty"`
+	LastFailure    string               `json:"lastFailure,omitempty"`
+}
+
+type PlatformRegionList struct {
+	Regions []PlatformRegion `json:"regions"`
+}
+
+type PlatformRegionRequest struct {
+	// True checks websites from here; false stops every call to it.
+	Enabled bool `json:"enabled"`
+}
+
+// PlatformRegionStatus: The probe's own state. Paused means a spending cap.
+type PlatformRegionStatus string
+
+const (
+	PlatformRegionStatusOff         PlatformRegionStatus = "off"
+	PlatformRegionStatusReady       PlatformRegionStatus = "ready"
+	PlatformRegionStatusUnavailable PlatformRegionStatus = "unavailable"
+	PlatformRegionStatusPaused      PlatformRegionStatus = "paused"
+)
+
 type JobQueueCount struct {
 	Queue           string     `json:"queue"`
 	Kind            string     `json:"kind"`

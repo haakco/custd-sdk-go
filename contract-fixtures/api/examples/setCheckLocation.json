@@ -1,0 +1,19 @@
+{
+  "maximal": {
+    "enabled": true,
+    "enabledAt": "2026-11-20T06:00:00Z",
+    "lastAnsweredAt": "2026-11-20T06:00:00Z",
+    "lastFailure": "example",
+    "metered": true,
+    "name": "example",
+    "region": "example",
+    "status": "off"
+  },
+  "minimal": {
+    "enabled": true,
+    "metered": true,
+    "name": "example",
+    "region": "example",
+    "status": "off"
+  }
+}

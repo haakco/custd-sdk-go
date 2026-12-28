@@ -1107,7 +1107,7 @@ func (c *SiteDomainAdminClient) ListRegions(ctx context.Context, domainUUID stri
 }
 
 // SetRegions sends PUT /api/v1/site-domains/{domainUuid}/regions: replace the places a domain is checked
-// from; an empty list turns them off.
+// from; it starts with every place on, and an empty list turns them off.
 func (c *SiteDomainAdminClient) SetRegions(ctx context.Context, domainUUID string, req SiteRegionsRequest) (*SiteRegions, error) {
 	return callFor[SiteRegions](ctx, c.admin.client, apiCall{
 		surface: adminSurface, method: http.MethodPut, path: "/api/v1/site-domains/{domainUuid}/regions",
