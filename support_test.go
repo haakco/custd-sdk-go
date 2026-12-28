@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -584,7 +585,7 @@ func TestSupportDeskAdditionalRoutesAndPublicAttachments(t *testing.T) {
 			w.WriteHeader(http.StatusAccepted)
 			_, _ = io.WriteString(w, `{"sourceUuid":"src-1","sentTo":"ops@example.test","messageId":"msg-1","sentAt":"2026-12-21T00:00:00Z"}`)
 		case r.Method == http.MethodPost && r.URL.Path == deskBase+"/sources/"+sourceUUID+"/open-held":
-			_, _ = io.WriteString(w, `{"openedCount":1,"tickets":[{"ticketUuid":"tkt-1","deskUuid":"desk-1","number":1,"mailboxUuid":"mb-1","sourceSlug":"email","statusSlug":"open","isInternal":false,"subject":"Held","openedAt":"2026-12-21T00:00:00Z","lastMessageAt":"2026-12-21T00:00:00Z","lastSequence":1}]}`)
+			_, _ = io.WriteString(w, `{"openedCount":1,"tickets":[{"ticketUuid":"tkt-1","deskUuid":"desk-1","number":1,"mailboxUuid":"mb-1","sourceSlug":"email","statusSlug":"open","isInternal":false,"subject":"Held","openedAt":"2026-12-21T00:00:00Z","lastMessageAt":"2026-12-21T00:00:00Z","lastSequence":1}],"failedCount":2,"failures":[{"inboundUuid":"in-1","code":"rate_limited","message":"Too many emails"},{"inboundUuid":"in-2","message":"Try again"}]}`)
 		case r.Method == http.MethodPost && r.URL.Path == staffBase+"/tickets/"+ticketUUID+"/links":
 			w.WriteHeader(http.StatusCreated)
 			_, _ = io.WriteString(w, `{"linkUuid":"lnk-1","kind":"error_issue","id":"err-42","appEnvironmentUuid":"env-1","consolePath":"/errors/err-42","staffOnly":true}`)
@@ -662,6 +663,13 @@ func TestSupportDeskAdditionalRoutesAndPublicAttachments(t *testing.T) {
 	held, err := client.Support.OpenHeldMailboxMail(ctx, deskUUID, sourceUUID)
 	if err != nil || held.OpenedCount != 1 || len(held.Tickets) != 1 {
 		t.Fatalf("OpenHeldMailboxMail = (%+v, %v)", held, err)
+	}
+	wantFailures := []SupportHeldMailFailure{
+		{InboundUUID: "in-1", Code: "rate_limited", Message: "Too many emails"},
+		{InboundUUID: "in-2", Message: "Try again"},
+	}
+	if held.FailedCount != 2 || !slices.Equal(held.Failures, wantFailures) {
+		t.Fatalf("held mail failures = %d %+v", held.FailedCount, held.Failures)
 	}
 	if err := client.Support.DeleteMailboxSource(ctx, deskUUID, sourceUUID); err != nil {
 		t.Fatalf("DeleteMailboxSource: %v", err)

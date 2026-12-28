@@ -8,12 +8,19 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	custd "github.com/haakco/custd-sdk-go/v3"
+)
+
+const (
+	jobStatusQueued         = "queued"
+	jobStatusCancelled      = "cancelled"
+	jobStatusNeedsAttention = "needs_attention"
 )
 
 type fakeAPIKeyEntry struct {
@@ -771,15 +778,15 @@ func (f *FakeCustd) handleNotificationsSteps3To4(w http.ResponseWriter, r *http.
 	case len(parts) == 2 && parts[1] == "jobs" && r.Method == http.MethodGet:
 		f.handleListJobs(w)
 	case len(parts) == 3 && parts[1] == "jobs" && parts[2] == "signing-secret" && r.Method == http.MethodGet:
-		f.handleJobSigningSecret(w, false)
+		f.handleGetJobSigningSecret(w)
 	case len(parts) == 4 && parts[1] == "jobs" && parts[2] == "signing-secret" && parts[3] == "rotate" && r.Method == http.MethodPost:
-		f.handleJobSigningSecret(w, true)
+		f.handleRotateJobSigningSecret(w, body)
 	case len(parts) == 3 && parts[1] == "jobs" && r.Method == http.MethodGet:
 		f.handleGetJob(w, parts[2])
 	case len(parts) == 4 && parts[1] == "jobs" && parts[3] == "cancel" && r.Method == http.MethodPost:
-		f.handleJobTransition(w, parts[2], "cancelled")
+		f.handleCancelJob(w, parts[2])
 	case len(parts) == 4 && parts[1] == "jobs" && parts[3] == "retry" && r.Method == http.MethodPost:
-		f.handleJobTransition(w, parts[2], "queued")
+		f.handleRetryJob(w, parts[2])
 	case len(parts) >= 4 && parts[1] == "organisations" && parts[3] == "webhooks":
 		f.handleCustomerWebhooks(w, r, envID, parts[2], parts[4:], body)
 	default:
@@ -1149,33 +1156,67 @@ func (f *FakeCustd) handleUpdatePreferences(w http.ResponseWriter, envID, sub st
 func (f *FakeCustd) handleEnqueueJob(w http.ResponseWriter, envID string, body []byte) {
 	var req custd.EnqueueJobRequest
 	_ = json.Unmarshal(body, &req)
+	if hasNUL(req.IdempotencyKey) || hasNUL(req.Payload) {
+		writeInvalid(w, "invalid durable job request: idempotencyKey and payload must not contain a NUL character")
+		return
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	job := f.newJobLocked(envID, &req)
+	if existing := f.jobByIdempotencyKeyLocked(envID, job.IdempotencyKey); existing != nil {
+		if !sameJobRequest(existing, job) {
+			writeJobConflict(w, custd.ProblemCodeDurableJobIdempotencyConflict, "durable job idempotency key conflict")
+			return
+		}
+		writeJSON(w, http.StatusOK, *existing)
+		return
+	}
+	job.ID = f.nextUUIDLocked("01950000-0000-7000-8a00")
+	f.s26.jobs[job.ID] = job
+	writeJSON(w, http.StatusCreated, *job)
+}
+
+func (f *FakeCustd) newJobLocked(envID string, req *custd.EnqueueJobRequest) *custd.DurableJob {
 	now := f.now().UTC()
-	id := f.nextUUIDLocked("01950000-0000-7000-8a00")
-	maxAtt := derefInt64(req.MaxAttempts)
-	if maxAtt <= 0 {
-		maxAtt = 5
-	}
-	runAfter := now
-	if req.RunAfter != nil {
-		runAfter = *req.RunAfter
-	}
 	job := &custd.DurableJob{
-		ID:             id,
 		EnvironmentID:  envID,
-		OrganisationID: req.OrganisationID,
-		JobKey:         req.JobKey,
-		TargetURL:      req.TargetURL,
-		Status:         "queued",
-		Attempts:       0,
-		MaxAttempts:    maxAtt,
-		RunAfter:       runAfter,
+		OrganisationID: strings.TrimSpace(req.OrganisationID),
+		JobKey:         strings.TrimSpace(req.JobKey),
+		TargetURL:      strings.TrimSpace(req.TargetURL),
+		IdempotencyKey: strings.TrimSpace(req.IdempotencyKey),
+		Status:         jobStatusQueued,
+		MaxAttempts:    derefInt64(req.MaxAttempts),
+		RunAfter:       now,
 		CreatedAt:      now,
 		UpdatedAt:      now,
 	}
-	f.s26.jobs[id] = job
-	writeJSON(w, http.StatusCreated, *job)
+	if len(req.Payload) > 0 {
+		job.Payload = req.Payload
+	}
+	if job.MaxAttempts <= 0 {
+		job.MaxAttempts = 5
+	}
+	if req.RunAfter != nil {
+		job.RunAfter = *req.RunAfter
+	}
+	return job
+}
+
+func (f *FakeCustd) jobByIdempotencyKeyLocked(envID, key string) *custd.DurableJob {
+	if key == "" {
+		return nil
+	}
+	for _, job := range f.s26.jobs {
+		if job.EnvironmentID == envID && job.IdempotencyKey == key {
+			return job
+		}
+	}
+	return nil
+}
+
+func sameJobRequest(a, b *custd.DurableJob) bool {
+	return a.JobKey == b.JobKey && a.TargetURL == b.TargetURL && a.OrganisationID == b.OrganisationID &&
+		reflect.DeepEqual(a.Payload, b.Payload)
 }
 
 func (f *FakeCustd) handleListJobs(w http.ResponseWriter) {
@@ -1188,23 +1229,42 @@ func (f *FakeCustd) handleListJobs(w http.ResponseWriter) {
 	writeJSON(w, http.StatusOK, custd.ListJobsResponse{Jobs: jobs})
 }
 
-func (f *FakeCustd) handleJobSigningSecret(w http.ResponseWriter, rotate bool) {
+func (f *FakeCustd) handleGetJobSigningSecret(w http.ResponseWriter) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	now := f.now().UTC()
-	if rotate {
-		f.s26.previousJobSecret = f.s26.jobSecret
-		expiresAt := now.Add(24 * time.Hour)
-		f.s26.previousJobSecretExpires = &expiresAt
-		f.s26.jobSecret = "jobsec_" + f.nextUUIDLocked("rotated")
+	writeJSON(w, http.StatusOK, f.jobSigningSecretLocked())
+}
+
+func (f *FakeCustd) handleRotateJobSigningSecret(w http.ResponseWriter, body []byte) {
+	var req custd.RotateSigningSecretRequest
+	_ = json.Unmarshal(body, &req)
+	revoke := req.RevokePrevious != nil && *req.RevokePrevious
+	force := req.Force != nil && *req.Force
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	current := f.jobSigningSecretLocked()
+	if current.PreviousSigningSecret != "" && !revoke && !force {
+		writeJobConflict(w, custd.ProblemCodeSigningSecretRotationInProgress, "signing_secret_rotation_in_progress: previous secret grace window is active; "+
+			"pass force=true to overwrite or revokePrevious=true to revoke")
+		return
 	}
-	resp := custd.SigningSecretResponse{SigningSecret: f.s26.jobSecret}
-	if f.s26.previousJobSecret != "" && f.s26.previousJobSecretExpires != nil && f.s26.previousJobSecretExpires.After(now) {
-		expiresAt := *f.s26.previousJobSecretExpires
-		resp.PreviousSigningSecret = f.s26.previousJobSecret
-		resp.PreviousSigningSecretExpiresAt = &expiresAt
+	f.s26.previousJobSecret, f.s26.previousJobSecretExpires = "", nil
+	if !revoke {
+		expiresAt := f.now().UTC().Add(24 * time.Hour)
+		f.s26.previousJobSecret, f.s26.previousJobSecretExpires = current.SigningSecret, &expiresAt
 	}
-	writeJSON(w, http.StatusOK, resp)
+	f.s26.jobSecret = "jobsec_" + f.nextUUIDLocked("rotated")
+	writeJSON(w, http.StatusOK, f.jobSigningSecretLocked())
+}
+
+func (f *FakeCustd) jobSigningSecretLocked() custd.SigningSecretResponse {
+	secret := custd.SigningSecretResponse{SigningSecret: f.s26.jobSecret}
+	if expires := f.s26.previousJobSecretExpires; expires != nil && expires.After(f.now()) {
+		expiresAt := *expires
+		secret.PreviousSigningSecret = f.s26.previousJobSecret
+		secret.PreviousSigningSecretExpiresAt = &expiresAt
+	}
+	return secret
 }
 
 func (f *FakeCustd) handleGetJob(w http.ResponseWriter, jobID string) {
@@ -1218,7 +1278,49 @@ func (f *FakeCustd) handleGetJob(w http.ResponseWriter, jobID string) {
 	writeJSON(w, http.StatusOK, *job)
 }
 
-func (f *FakeCustd) handleJobTransition(w http.ResponseWriter, jobID, status string) {
+// SetJobStatus puts a durable job in a status that only Custd's runner sets, such as
+// "needs_attention", so a test can retry it.
+func (f *FakeCustd) SetJobStatus(jobID, status string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	job, ok := f.s26.jobs[jobID]
+	if !ok {
+		return fmt.Errorf("fake custd has no durable job %q", jobID)
+	}
+	job.Status = status
+	job.UpdatedAt = f.now().UTC()
+	return nil
+}
+
+func (f *FakeCustd) handleCancelJob(w http.ResponseWriter, jobID string) {
+	f.changeJob(w, jobID, custd.ProblemCodeDurableJobNotCancellable, func(job *custd.DurableJob, now time.Time) string {
+		switch job.Status {
+		case jobStatusCancelled:
+			return ""
+		case jobStatusQueued, jobStatusNeedsAttention:
+			job.Status, job.UpdatedAt = jobStatusCancelled, now
+			return ""
+		default:
+			return fmt.Sprintf("durable job state conflict: job in status %q cannot be cancelled", job.Status)
+		}
+	})
+}
+
+func (f *FakeCustd) handleRetryJob(w http.ResponseWriter, jobID string) {
+	f.changeJob(w, jobID, custd.ProblemCodeDurableJobNotRetryable, func(job *custd.DurableJob, now time.Time) string {
+		if job.Status != jobStatusNeedsAttention {
+			return "durable job state conflict: only needs_attention jobs can be retried"
+		}
+		job.Status, job.Attempts, job.LastError = jobStatusQueued, 0, ""
+		job.RunAfter, job.UpdatedAt = now, now
+		return ""
+	})
+}
+
+// changeJob answers with the changed job, or 409 with code and the refusal change returns.
+func (f *FakeCustd) changeJob(
+	w http.ResponseWriter, jobID, code string, change func(*custd.DurableJob, time.Time) string,
+) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	job, ok := f.s26.jobs[jobID]
@@ -1226,9 +1328,38 @@ func (f *FakeCustd) handleJobTransition(w http.ResponseWriter, jobID, status str
 		writeProblem(w, http.StatusNotFound, "not_found", "job not found", http.MethodPost, jobID)
 		return
 	}
-	job.Status = status
-	job.UpdatedAt = f.now().UTC()
+	if refusal := change(job, f.now().UTC()); refusal != "" {
+		writeJobConflict(w, code, refusal)
+		return
+	}
 	writeJSON(w, http.StatusOK, *job)
+}
+
+// writeInvalid answers a job or webhook request Custd's notification service cannot accept.
+func writeInvalid(w http.ResponseWriter, detail string) {
+	writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"success": false, "detail": detail})
+}
+
+// hasNUL reports whether a string, or any string or object key inside a decoded JSON value, holds a NUL.
+func hasNUL(value any) bool {
+	switch typed := value.(type) {
+	case string:
+		return strings.ContainsRune(typed, 0)
+	case []any:
+		return slices.ContainsFunc(typed, hasNUL)
+	case map[string]any:
+		for key, item := range typed {
+			if hasNUL(key) || hasNUL(item) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// writeJobConflict answers a refused durable job call as Custd's notification service does.
+func writeJobConflict(w http.ResponseWriter, code, detail string) {
+	writeJSON(w, http.StatusConflict, map[string]any{"success": false, "code": code, "detail": detail})
 }
 
 func (f *FakeCustd) handleCustomerWebhooks(w http.ResponseWriter, r *http.Request, envID, orgID string, rest []string, body []byte) {
@@ -1345,6 +1476,14 @@ func (f *FakeCustd) handleUpdateCustomerWebhook(w http.ResponseWriter, orgID, we
 func (f *FakeCustd) handleEmitCustomerWebhook(w http.ResponseWriter, envID, orgID string, body []byte) {
 	var req custd.EmitWebhookRequest
 	_ = json.Unmarshal(body, &req)
+	if hasNUL(req.EventID) {
+		writeInvalid(w, "invalid customer webhook request: eventId must not contain a NUL character")
+		return
+	}
+	if hasNUL(req.Payload) {
+		writeInvalid(w, "invalid customer webhook request: payload must not contain a NUL character")
+		return
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	now := f.now().UTC()

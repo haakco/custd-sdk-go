@@ -1,0 +1,589 @@
+{
+  "description": "The durable job rules every FakeCustd shares with Custd, run in order against one fake. {name} stands for a value an earlier step saved.",
+  "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+  "startUnix": 1797600000,
+  "steps": [
+    {
+      "name": "a new environment has one secret",
+      "request": {
+        "method": "GET",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret"
+      },
+      "response": {
+        "status": 200,
+        "absent": [
+          "previousSigningSecret",
+          "previousSigningSecretExpiresAt"
+        ],
+        "save": {
+          "s1": "signingSecret"
+        }
+      }
+    },
+    {
+      "name": "the first rotation keeps the old secret",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate"
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "previousSigningSecret": "{s1}"
+        },
+        "differs": {
+          "signingSecret": "{s1}"
+        },
+        "save": {
+          "s2": "signingSecret"
+        }
+      }
+    },
+    {
+      "name": "a second rotation in the grace window is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate"
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "signing_secret_rotation_in_progress: previous secret grace window is active; pass force=true to overwrite or revokePrevious=true to revoke",
+          "code": "signing_secret_rotation_in_progress",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "explicit false changes nothing",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate",
+        "body": {
+          "force": false,
+          "revokePrevious": false
+        }
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "signing_secret_rotation_in_progress: previous secret grace window is active; pass force=true to overwrite or revokePrevious=true to revoke",
+          "code": "signing_secret_rotation_in_progress",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "the refusal kept both secrets",
+      "request": {
+        "method": "GET",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret"
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "signingSecret": "{s2}",
+          "previousSigningSecret": "{s1}"
+        }
+      }
+    },
+    {
+      "name": "force rotates and keeps the replaced secret",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate",
+        "body": {
+          "force": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "previousSigningSecret": "{s2}"
+        },
+        "differs": {
+          "signingSecret": "{s2}"
+        },
+        "save": {
+          "s3": "signingSecret"
+        }
+      }
+    },
+    {
+      "name": "the grace window lasts until its last second",
+      "advanceSeconds": 86399,
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate"
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "signing_secret_rotation_in_progress: previous secret grace window is active; pass force=true to overwrite or revokePrevious=true to revoke",
+          "code": "signing_secret_rotation_in_progress",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "the old secret goes when the window ends",
+      "advanceSeconds": 1,
+      "request": {
+        "method": "GET",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret"
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "signingSecret": "{s3}"
+        },
+        "absent": [
+          "previousSigningSecret",
+          "previousSigningSecretExpiresAt"
+        ]
+      }
+    },
+    {
+      "name": "rotation works again after the window",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate"
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "previousSigningSecret": "{s3}"
+        },
+        "save": {
+          "s4": "signingSecret"
+        }
+      }
+    },
+    {
+      "name": "revokePrevious drops every earlier secret",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate",
+        "body": {
+          "revokePrevious": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "differs": {
+          "signingSecret": "{s4}"
+        },
+        "absent": [
+          "previousSigningSecret",
+          "previousSigningSecretExpiresAt"
+        ],
+        "save": {
+          "s5": "signingSecret"
+        }
+      }
+    },
+    {
+      "name": "no window is open after revokePrevious",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate"
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "previousSigningSecret": "{s5}"
+        }
+      }
+    },
+    {
+      "name": "a job is created",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/digest",
+          "idempotencyKey": "digest-1",
+          "payload": {
+            "b": 2,
+            "a": [
+              1,
+              {
+                "d": 4,
+                "c": 3
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "equals": {
+          "status": "queued",
+          "idempotencyKey": "digest-1"
+        },
+        "save": {
+          "job": "id"
+        }
+      }
+    },
+    {
+      "name": "the same key and details return that job",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "payload": {
+            "a": [
+              1,
+              {
+                "c": 3,
+                "d": 4
+              }
+            ],
+            "b": 2
+          },
+          "idempotencyKey": " digest-1 ",
+          "targetUrl": "https://app.example.com/jobs/digest",
+          "jobKey": "digest"
+        }
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "id": "{job}"
+        }
+      }
+    },
+    {
+      "name": "another run time or attempt limit still returns that job",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "payload": {
+            "a": [
+              1,
+              {
+                "c": 3,
+                "d": 4
+              }
+            ],
+            "b": 2
+          },
+          "idempotencyKey": " digest-1 ",
+          "targetUrl": "https://app.example.com/jobs/digest",
+          "jobKey": "digest",
+          "runAfter": "2027-01-01T00:00:00Z",
+          "maxAttempts": 9
+        }
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "id": "{job}",
+          "maxAttempts": 5
+        }
+      }
+    },
+    {
+      "name": "the same key with another target is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/other",
+          "idempotencyKey": "digest-1",
+          "payload": {
+            "b": 2,
+            "a": [
+              1,
+              {
+                "d": 4,
+                "c": 3
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "durable job idempotency key conflict",
+          "code": "durable_job_idempotency_conflict",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "the same key with another payload is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/digest",
+          "idempotencyKey": "digest-1",
+          "payload": {
+            "b": 3
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "durable job idempotency key conflict",
+          "code": "durable_job_idempotency_conflict",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "a job without a key is always new",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/digest"
+        }
+      },
+      "response": {
+        "status": 201,
+        "save": {
+          "other": "id"
+        }
+      }
+    },
+    {
+      "name": "a second job without a key is new too",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/digest"
+        }
+      },
+      "response": {
+        "status": 201,
+        "differs": {
+          "id": "{other}"
+        }
+      }
+    },
+    {
+      "name": "a queued job cannot be retried",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/{job}/retry"
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "durable job state conflict: only needs_attention jobs can be retried",
+          "code": "durable_job_not_retryable",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "a job that needs attention is retried",
+      "setJobStatus": {
+        "job": "{job}",
+        "status": "needs_attention"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/{job}/retry"
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "status": "queued",
+          "attempts": 0
+        }
+      }
+    },
+    {
+      "name": "a running job cannot be cancelled",
+      "setJobStatus": {
+        "job": "{job}",
+        "status": "running"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/{job}/cancel"
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "durable job state conflict: job in status \"running\" cannot be cancelled",
+          "code": "durable_job_not_cancellable",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "a completed job cannot be cancelled",
+      "setJobStatus": {
+        "job": "{job}",
+        "status": "completed"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/{job}/cancel"
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "durable job state conflict: job in status \"completed\" cannot be cancelled",
+          "code": "durable_job_not_cancellable",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "a job that needs attention is cancelled",
+      "setJobStatus": {
+        "job": "{job}",
+        "status": "needs_attention"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/{job}/cancel"
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "status": "cancelled"
+        }
+      }
+    },
+    {
+      "name": "cancelling again changes nothing",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/{job}/cancel"
+      },
+      "response": {
+        "status": 200,
+        "equals": {
+          "status": "cancelled"
+        }
+      }
+    },
+    {
+      "name": "a cancelled job cannot be retried",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs/{job}/retry"
+      },
+      "response": {
+        "status": 409,
+        "equals": {
+          "detail": "durable job state conflict: only needs_attention jobs can be retried",
+          "code": "durable_job_not_retryable",
+          "success": false
+        }
+      }
+    },
+    {
+      "name": "a NUL in the idempotency key is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/digest",
+          "idempotencyKey": "nul-key\u0000"
+        }
+      },
+      "response": {
+        "status": 422,
+        "equals": {
+          "success": false,
+          "detail": "invalid durable job request: idempotencyKey and payload must not contain a NUL character"
+        },
+        "absent": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "a NUL in a nested payload value is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/digest",
+          "payload": {
+            "lines": [
+              {
+                "note": "a\u0000b"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "equals": {
+          "success": false,
+          "detail": "invalid durable job request: idempotencyKey and payload must not contain a NUL character"
+        },
+        "absent": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "a NUL in a payload key is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/digest",
+          "payload": {
+            "order": {
+              "\u0000note": 1
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "equals": {
+          "success": false,
+          "detail": "invalid durable job request: idempotencyKey and payload must not contain a NUL character"
+        },
+        "absent": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "text that only spells out a NUL is accepted",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/jobs",
+        "body": {
+          "jobKey": "digest",
+          "targetUrl": "https://app.example.com/jobs/digest",
+          "payload": {
+            "note": "a\\u0000b"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "equals": {
+          "status": "queued"
+        }
+      }
+    }
+  ]
+}

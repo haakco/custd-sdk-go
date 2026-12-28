@@ -133,6 +133,9 @@ func TestFakeCustdSteps2To6EndToEnd(t *testing.T) {
 	if cancelled, err := client.App.Jobs.Cancel(ctx, job.ID); err != nil || cancelled.Status != "cancelled" {
 		t.Fatalf("cancel job: %+v err=%v", cancelled, err)
 	}
+	if err := fake.SetJobStatus(job.ID, "needs_attention"); err != nil {
+		t.Fatal(err)
+	}
 	if retried, err := client.App.Jobs.Retry(ctx, job.ID); err != nil || retried.Status != "queued" {
 		t.Fatalf("retry job: %+v err=%v", retried, err)
 	}

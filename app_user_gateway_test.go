@@ -259,6 +259,42 @@ func TestAppUserGatewayServesHTTPUnderAPrefix(t *testing.T) {
 	}
 }
 
+type unreadBody struct{ t *testing.T }
+
+func (b unreadBody) Read([]byte) (int, error) {
+	b.t.Error("the gateway read the body of a request it refuses")
+	return 0, io.EOF
+}
+
+func TestAppUserGatewayRefusesBeforeReadingTheBody(t *testing.T) {
+	fake := custdtest.NewFakeCustd()
+	gateway, err := custd.NewAppUserGateway(fake.Client().App, custd.AppUserGatewayConfig{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	token, err := fake.MintToken(custdtest.FakePrincipal{Subject: "person-1", OrganisationID: "org-1", Role: "viewer"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		path, authorization string
+		want                int
+	}{
+		{"/csv-imports", "", http.StatusUnauthorized},
+		{"/csv-imports", "Bearer invalid", http.StatusUnauthorized},
+		{"/csv-imports", "Bearer " + token, http.StatusForbidden},
+		{"/unknown", "Bearer " + token, http.StatusNotFound},
+	} {
+		request := httptest.NewRequest(http.MethodPost, test.path, unreadBody{t})
+		request.Header.Set("Authorization", test.authorization)
+		recorder := httptest.NewRecorder()
+		gateway.ServeHTTP(recorder, request)
+		if recorder.Code != test.want {
+			t.Errorf("POST %s with %q = %d %s, want %d", test.path, test.authorization, recorder.Code, recorder.Body, test.want)
+		}
+	}
+}
+
 func TestFakeCustdRefusesAppUserTokensLikeCustd(t *testing.T) {
 	var fixture gatewayFixture
 	readGatewayFixture(t, "app-user-gateway.json", &fixture)

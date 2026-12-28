@@ -101,10 +101,20 @@ type SupportSourceTestResponse struct {
 	SentAt     time.Time `json:"sentAt"`
 }
 
-// OpenHeldMailResponse reports tickets created when opening held mail for a source.
+// OpenHeldMailResponse reports tickets created when opening held mail for a source. FailedCount counts
+// every email that did not become a ticket, and Failures says why.
 type OpenHeldMailResponse struct {
-	OpenedCount int                  `json:"openedCount"`
-	Tickets     []SupportStaffTicket `json:"tickets"`
+	OpenedCount int                      `json:"openedCount"`
+	Tickets     []SupportStaffTicket     `json:"tickets"`
+	FailedCount int                      `json:"failedCount"`
+	Failures    []SupportHeldMailFailure `json:"failures"`
+}
+
+// SupportHeldMailFailure says why one held email could not be opened. Code is empty when Custd was at fault.
+type SupportHeldMailFailure struct {
+	InboundUUID string `json:"inboundUuid"`
+	Code        string `json:"code,omitempty"`
+	Message     string `json:"message"`
 }
 
 // CreateSupportTicketLinkRequest attaches a typed link target to a ticket.

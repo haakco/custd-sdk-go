@@ -591,13 +591,15 @@ func (c *AppJobsClient) SigningSecret(ctx context.Context) (*SigningSecretRespon
 	return c.client.AppNotifications.GetDurableJobSigningSecret(ctx, envID)
 }
 
-// RotateSigningSecret replaces the secret that signs X-Custd-Job-Signature.
-func (c *AppJobsClient) RotateSigningSecret(ctx context.Context) (*SigningSecretResponse, error) {
+// RotateSigningSecret replaces the secret that signs X-Custd-Job-Signature. The old secret keeps
+// signing X-Custd-Job-Signature-Previous for 24 hours, and rotating again in that time is refused
+// (409) unless the request sets Force or RevokePrevious.
+func (c *AppJobsClient) RotateSigningSecret(ctx context.Context, request ...RotateSigningSecretRequest) (*SigningSecretResponse, error) {
 	envID, err := requireEnvID(c.environmentID, "jobs rotate signing secret")
 	if err != nil {
 		return nil, err
 	}
-	return c.client.AppNotifications.RotateDurableJobSigningSecret(ctx, envID, RotateSigningSecretRequest{})
+	return c.client.AppNotifications.RotateDurableJobSigningSecret(ctx, envID, optional(request))
 }
 
 // AppSearchClient indexes, deletes, and queries org-scoped full-text search documents.
@@ -750,3 +752,15 @@ func (c *AppPDFClient) Render(ctx context.Context, req RenderPDFRequest) (*Rende
 	}
 	return c.client.Admin.AuthProjects.RenderProcessingPdf(ctx, envID, req, AuthProjectRequestOptions{})
 }
+
+// Problem codes the durable job calls answer with (409).
+const (
+	// ProblemCodeDurableJobIdempotencyConflict: an idempotency key already used in this environment for a job with other details.
+	ProblemCodeDurableJobIdempotencyConflict = "durable_job_idempotency_conflict"
+	// ProblemCodeDurableJobNotRetryable: a retry of a job that does not need attention.
+	ProblemCodeDurableJobNotRetryable = "durable_job_not_retryable"
+	// ProblemCodeDurableJobNotCancellable: a cancel of a job that is running or completed.
+	ProblemCodeDurableJobNotCancellable = "durable_job_not_cancellable"
+	// ProblemCodeSigningSecretRotationInProgress: a rotation within 24 hours of the last one, without force or revokePrevious.
+	ProblemCodeSigningSecretRotationInProgress = "signing_secret_rotation_in_progress"
+)

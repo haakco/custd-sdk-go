@@ -1,0 +1,121 @@
+{
+  "description": "The customer webhook rules every FakeCustd shares with Custd, run in order against one fake.",
+  "environmentId": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+  "startUnix": 1797600000,
+  "steps": [
+    {
+      "name": "an event is accepted",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/organisations/01a104c3-fd1a-7f1e-8cf4-442b200c62dd/webhooks/emit",
+        "body": {
+          "eventType": "order.created",
+          "eventId": "evt-1",
+          "payload": {
+            "order": 1
+          }
+        }
+      },
+      "response": {
+        "status": 202,
+        "equals": {
+          "eventId": "evt-1",
+          "matchedCount": 0
+        }
+      }
+    },
+    {
+      "name": "a NUL in the event id is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/organisations/01a104c3-fd1a-7f1e-8cf4-442b200c62dd/webhooks/emit",
+        "body": {
+          "eventType": "order.created",
+          "eventId": "evt-2\u0000"
+        }
+      },
+      "response": {
+        "status": 422,
+        "equals": {
+          "success": false,
+          "detail": "invalid customer webhook request: eventId must not contain a NUL character"
+        },
+        "absent": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "a NUL in a nested payload value is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/organisations/01a104c3-fd1a-7f1e-8cf4-442b200c62dd/webhooks/emit",
+        "body": {
+          "eventType": "order.created",
+          "payload": {
+            "lines": [
+              {
+                "note": "a\u0000b"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "equals": {
+          "success": false,
+          "detail": "invalid customer webhook request: payload must not contain a NUL character"
+        },
+        "absent": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "a NUL in a payload key is refused",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/organisations/01a104c3-fd1a-7f1e-8cf4-442b200c62dd/webhooks/emit",
+        "body": {
+          "eventType": "order.created",
+          "payload": {
+            "order": {
+              "\u0000note": 1
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "equals": {
+          "success": false,
+          "detail": "invalid customer webhook request: payload must not contain a NUL character"
+        },
+        "absent": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "text that only spells out a NUL is accepted",
+      "request": {
+        "method": "POST",
+        "path": "/v1/notifications/environments/{environmentId}/organisations/01a104c3-fd1a-7f1e-8cf4-442b200c62dd/webhooks/emit",
+        "body": {
+          "eventType": "order.created",
+          "eventId": "evt-3",
+          "payload": {
+            "note": "a\\u0000b"
+          }
+        }
+      },
+      "response": {
+        "status": 202,
+        "equals": {
+          "eventId": "evt-3"
+        }
+      }
+    }
+  ]
+}

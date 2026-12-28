@@ -1,0 +1,240 @@
+{
+  "description": "X-Custd-Signature: v1=<hex HMAC-SHA256(secret, X-Custd-Timestamp + \".\" + raw body)>, sent on alert and app notification webhooks. Every SDK must reach the same answer without throwing.",
+  "cases": [
+    {
+      "name": "accepts a signature over the timestamp and raw body",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": true
+    },
+    {
+      "name": "accepts bytes that are not UTF-8",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=315a548fa6e30b9d1f8301a6fdcfb5d71fd953bd87a785c2b7af1788d2e92c4f",
+      "timestamp": "1797600000",
+      "bodyBase64": "//4AcmF3",
+      "nowUnix": 1797600000,
+      "valid": true
+    },
+    {
+      "name": "accepts an empty body",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=23f4e35b1a2d777b5150363cb87ac2458c957c2021b12b3bb1de8ab9caef8f0d",
+      "timestamp": "1797600000",
+      "bodyBase64": "",
+      "nowUnix": 1797600000,
+      "valid": true
+    },
+    {
+      "name": "accepts the edge of the default five minutes",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600300,
+      "valid": true
+    },
+    {
+      "name": "accepts the future edge of the default five minutes",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797599700,
+      "valid": true
+    },
+    {
+      "name": "refuses an old signature",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600301,
+      "valid": false
+    },
+    {
+      "name": "refuses a signature from the future",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797599699,
+      "valid": false
+    },
+    {
+      "name": "uses the caller's tolerance",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600011,
+      "toleranceSeconds": 10,
+      "valid": false
+    },
+    {
+      "name": "refuses a changed body",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0g",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses another secret",
+      "secret": "other",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a changed time",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600001",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses an empty secret",
+      "secret": "",
+      "header": "v1=4429c94b137ab05987162f1292f898618183275305c1f436e81d85e5d941456a",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses an empty signature header",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses an empty timestamp header",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a timestamp that is not a number",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "now",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a signed timestamp",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=36a502014a5ac44fc48591998bbfbeeb585accc4f129263f6b95b9f360a049bb",
+      "timestamp": "+1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a timestamp with spaces",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=2e234c888f8baa845e41356cb682b66e9b183a3b4ee9cbc4654310e79ad97eaa",
+      "timestamp": " 1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a timestamp with a trailing newline",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=3b8055a34869168d3a2f8c0cc091befe5c5ee20ad8c41f3b25118d9fd5a03a8e",
+      "timestamp": "1797600000\n",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a timestamp that does not fit",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=508c58bca9cf7db5d392d0c51f22938728e8768b2e5446828b9a67c0bfb3beb6",
+      "timestamp": "99999999999999999999999",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a signature with a trailing newline",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76\n",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses upper-case hex",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7A0D17422D102CFAE562063F5728313D81DDBD2201526D8A30D6BF2E7C26ED76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a signature without its version",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses an unknown version",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v2=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a repeated signature",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76, v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses a short signature",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    },
+    {
+      "name": "refuses the job signature shape",
+      "secret": "whsec-alert-test-secret-0123456789abcdef",
+      "header": "t=1797600000,v1=7a0d17422d102cfae562063f5728313d81ddbd2201526d8a30d6bf2e7c26ed76",
+      "timestamp": "1797600000",
+      "bodyBase64": "eyJldmVudCI6ImFsZXJ0Iiwibm90ZSI6ImNhZsOpIn0=",
+      "nowUnix": 1797600000,
+      "valid": false
+    }
+  ]
+}

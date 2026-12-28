@@ -182,17 +182,19 @@ func NewAppUserGateway(app *AppClient, config AppUserGatewayConfig) (*AppUserGat
 
 // ServeHTTP answers a request whose prefix was stripped with http.StripPrefix.
 func (g *AppUserGateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, gatewayMaxImportBodyBytes+1))
-	if err != nil {
-		writeGatewayResponse(w, gatewayFailure(invalidGatewayRequest()))
-		return
-	}
 	scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 	if !strings.EqualFold(scheme, "Bearer") {
 		token = ""
 	}
-	writeGatewayResponse(w, g.Handle(r.Context(), &AppUserGatewayRequest{
-		Method: r.Method, Path: r.URL.EscapedPath(), Query: r.URL.Query(), Body: body, BearerToken: token,
+	request := &AppUserGatewayRequest{
+		Method: r.Method, Path: r.URL.EscapedPath(), Query: r.URL.Query(), BearerToken: token,
+	}
+	writeGatewayResponse(w, g.respond(r.Context(), request, func(maxBytes int) ([]byte, error) {
+		body, err := io.ReadAll(io.LimitReader(r.Body, int64(maxBytes)+1))
+		if err != nil {
+			return nil, invalidGatewayRequest()
+		}
+		return body, nil
 	}))
 }
 
@@ -206,7 +208,17 @@ func writeGatewayResponse(w http.ResponseWriter, response AppUserGatewayResponse
 // Handle answers one request. A refusal or failure is a response with
 // {"error", "message"}.
 func (g *AppUserGateway) Handle(ctx context.Context, request *AppUserGatewayRequest) AppUserGatewayResponse {
-	route, result, err := g.answer(ctx, request)
+	return g.respond(ctx, request, func(int) ([]byte, error) { return request.Body, nil })
+}
+
+// gatewayBodyReader returns the request body, which may stop one byte past maxBytes. It is called only for a
+// request whose route and token were accepted.
+type gatewayBodyReader func(maxBytes int) ([]byte, error)
+
+func (g *AppUserGateway) respond(
+	ctx context.Context, request *AppUserGatewayRequest, readBody gatewayBodyReader,
+) AppUserGatewayResponse {
+	route, result, err := g.answer(ctx, request, readBody)
 	if err != nil {
 		return gatewayFailure(err)
 	}
@@ -220,7 +232,9 @@ func (g *AppUserGateway) Handle(ctx context.Context, request *AppUserGatewayRequ
 	return AppUserGatewayResponse{Status: route.status, Body: body}
 }
 
-func (g *AppUserGateway) answer(ctx context.Context, request *AppUserGatewayRequest) (*gatewayRoute, any, error) {
+func (g *AppUserGateway) answer(
+	ctx context.Context, request *AppUserGatewayRequest, readBody gatewayBodyReader,
+) (*gatewayRoute, any, error) {
 	route, id := g.match(request.Method, request.Path)
 	if route == nil {
 		return nil, nil, refuseGateway(http.StatusNotFound, gatewayNotFound)
@@ -236,10 +250,14 @@ func (g *AppUserGateway) answer(ctx context.Context, request *AppUserGatewayRequ
 	if route.path == "/csv-imports" {
 		maxBytes = gatewayMaxImportBodyBytes
 	}
-	if len(request.Body) > maxBytes {
+	body, err := readBody(maxBytes)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(body) > maxBytes {
 		return nil, nil, refuseGateway(http.StatusRequestEntityTooLarge, gatewayBodyTooLarge)
 	}
-	result, err := route.run(ctx, &gatewayCall{principal: principal, id: id, query: request.Query, body: request.Body})
+	result, err := route.run(ctx, &gatewayCall{principal: principal, id: id, query: request.Query, body: body})
 	return route, result, err
 }
 

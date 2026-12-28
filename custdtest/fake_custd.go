@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"math/big"
+	"mime"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -928,7 +929,7 @@ func (f *FakeCustd) handleFileDownload(w http.ResponseWriter, grantToken string)
 		return
 	}
 	w.Header().Set("Content-Type", stored.Record.DetectedContentType)
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`%s; filename="%s"`, grant.disposition, stored.Record.OriginalFilename))
+	w.Header().Set("Content-Disposition", mime.FormatMediaType(grant.disposition, map[string]string{"filename": stored.Record.OriginalFilename}))
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(stored.Content)
 }
