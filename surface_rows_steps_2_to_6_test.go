@@ -134,7 +134,7 @@ var steps2To6SurfaceRows = []surfaceRow{
 		return err
 	}},
 	{id: "notification-api POST /v1/notifications/environments/{environmentId}/jobs/signing-secret/rotate", path: "/v1/notifications/environments/e1/jobs/signing-secret/rotate", call: func(e *surfaceEnv) error {
-		_, err := e.client.AppNotifications.RotateDurableJobSigningSecret(context.Background(), "e1")
+		_, err := e.client.AppNotifications.RotateDurableJobSigningSecret(context.Background(), "e1", RotateSigningSecretRequest{})
 		return err
 	}},
 	{id: "notification-api POST /v1/notifications/environments/{environmentId}/jobs/{jobId}/retry", path: "/v1/notifications/environments/e1/jobs/j1/retry", call: func(e *surfaceEnv) error {

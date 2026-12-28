@@ -739,6 +739,15 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateSigningSecretRequest"
+              }
+            }
+          }
+        },
         "security": [
           {
             "bearerAuth": []
@@ -3097,11 +3106,34 @@
         ],
         "type": "object"
       },
+      "RotateSigningSecretRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "force": {
+            "description": "Overwrite even while a previous secret grace window is active.",
+            "type": "boolean"
+          },
+          "revokePrevious": {
+            "description": "Revoke the previous secret immediately (no grace window).",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "SigningSecretResponse": {
         "additionalProperties": false,
         "properties": {
+          "previousSigningSecret": {
+            "description": "Previous secret during grace window.",
+            "type": "string"
+          },
+          "previousSigningSecretExpiresAt": {
+            "description": "UTC expiry of previous secret.",
+            "format": "date-time",
+            "type": "string"
+          },
           "signingSecret": {
-            "description": "Verify X-Custd-Job-Signature with this secret. Keep it on your server.",
+            "description": "Primary secret for X-Custd-Job-Signature.",
             "type": "string"
           }
         },

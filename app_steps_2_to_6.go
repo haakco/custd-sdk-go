@@ -597,7 +597,7 @@ func (c *AppJobsClient) RotateSigningSecret(ctx context.Context) (*SigningSecret
 	if err != nil {
 		return nil, err
 	}
-	return c.client.AppNotifications.RotateDurableJobSigningSecret(ctx, envID)
+	return c.client.AppNotifications.RotateDurableJobSigningSecret(ctx, envID, RotateSigningSecretRequest{})
 }
 
 // AppSearchClient indexes, deletes, and queries org-scoped full-text search documents.

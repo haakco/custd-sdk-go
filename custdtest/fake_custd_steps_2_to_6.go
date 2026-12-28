@@ -32,22 +32,24 @@ type fakeCSVImport struct {
 }
 
 type fakeSteps2To6State struct {
-	membersByOrg    map[string]map[string]custd.OrgMember
-	invitesByOrg    map[string]map[string]custd.OrgInvitation
-	apiKeysByOrg    map[string]map[string]*fakeAPIKeyEntry
-	apiKeyByRaw     map[string]*fakeAPIKeyEntry
-	plans           map[string]custd.AppPlan
-	orgPlans        map[string]custd.OrgSubscription
-	flags           map[string]custd.FeatureFlag
-	inboxBySub      map[string][]*custd.InAppNotification
-	prefsBySub      map[string]custd.NotificationPreferences
-	webhooksByOrg   map[string]map[string]*fakeWebhookEntry
-	deliveriesByID  map[string]*custd.WebhookDelivery
-	jobs            map[string]*custd.DurableJob
-	searchDocsByOrg map[string]map[string]custd.Document
-	importsByOrg    map[string]map[string]*fakeCSVImport
-	pdfTemplates    []custd.TemplateRecord
-	jobSecret       string
+	membersByOrg             map[string]map[string]custd.OrgMember
+	invitesByOrg             map[string]map[string]custd.OrgInvitation
+	apiKeysByOrg             map[string]map[string]*fakeAPIKeyEntry
+	apiKeyByRaw              map[string]*fakeAPIKeyEntry
+	plans                    map[string]custd.AppPlan
+	orgPlans                 map[string]custd.OrgSubscription
+	flags                    map[string]custd.FeatureFlag
+	inboxBySub               map[string][]*custd.InAppNotification
+	prefsBySub               map[string]custd.NotificationPreferences
+	webhooksByOrg            map[string]map[string]*fakeWebhookEntry
+	deliveriesByID           map[string]*custd.WebhookDelivery
+	jobs                     map[string]*custd.DurableJob
+	searchDocsByOrg          map[string]map[string]custd.Document
+	importsByOrg             map[string]map[string]*fakeCSVImport
+	pdfTemplates             []custd.TemplateRecord
+	jobSecret                string
+	previousJobSecret        string
+	previousJobSecretExpires *time.Time
 }
 
 func newFakeSteps2To6State() *fakeSteps2To6State {
@@ -1189,10 +1191,20 @@ func (f *FakeCustd) handleListJobs(w http.ResponseWriter) {
 func (f *FakeCustd) handleJobSigningSecret(w http.ResponseWriter, rotate bool) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	now := f.now().UTC()
 	if rotate {
+		f.s26.previousJobSecret = f.s26.jobSecret
+		expiresAt := now.Add(24 * time.Hour)
+		f.s26.previousJobSecretExpires = &expiresAt
 		f.s26.jobSecret = "jobsec_" + f.nextUUIDLocked("rotated")
 	}
-	writeJSON(w, http.StatusOK, custd.SigningSecretResponse{SigningSecret: f.s26.jobSecret})
+	resp := custd.SigningSecretResponse{SigningSecret: f.s26.jobSecret}
+	if f.s26.previousJobSecret != "" && f.s26.previousJobSecretExpires != nil && f.s26.previousJobSecretExpires.After(now) {
+		expiresAt := *f.s26.previousJobSecretExpires
+		resp.PreviousSigningSecret = f.s26.previousJobSecret
+		resp.PreviousSigningSecretExpiresAt = &expiresAt
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func (f *FakeCustd) handleGetJob(w http.ResponseWriter, jobID string) {
