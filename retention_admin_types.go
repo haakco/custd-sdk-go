@@ -12,9 +12,11 @@ type RetentionPolicyListResponse struct {
 }
 
 type RetentionPolicy struct {
-	ID                 int64            `json:"id"`
-	Scope              RetentionScope   `json:"scope"`
+	ID    int64          `json:"id"`
+	Scope RetentionScope `json:"scope"`
+	// 0 when keepUntilDeleted is true.
 	MaxAgeSeconds      int64            `json:"maxAgeSeconds"`
+	KeepUntilDeleted   bool             `json:"keepUntilDeleted"`
 	RetentionClass     RetentionClass   `json:"retentionClass"`
 	Precedence         int64            `json:"precedence"`
 	LegalHold          bool             `json:"legalHold"`

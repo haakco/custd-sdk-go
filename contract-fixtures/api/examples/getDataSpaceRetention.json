@@ -1,0 +1,11 @@
+{
+  "maximal": {
+    "keepUntilDeleted": true,
+    "maxAgeSeconds": 1,
+    "state": "set"
+  },
+  "minimal": {
+    "keepUntilDeleted": true,
+    "state": "set"
+  }
+}

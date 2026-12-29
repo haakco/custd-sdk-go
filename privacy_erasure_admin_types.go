@@ -2,10 +2,6 @@
 
 package custd
 
-import (
-	"time"
-)
-
 type PrivacyErasureCreateRequest struct {
 	CompanySlug string                 `json:"companySlug"`
 	Selector    PrivacyErasureSelector `json:"selector"`
@@ -26,52 +22,3 @@ type PrivacyErasureForceResponse struct {
 type PrivacyErasureListResponse struct {
 	Requests []PrivacyErasure `json:"requests"`
 }
-
-// PrivacyErasure: Privacy erasure response.
-type PrivacyErasure struct {
-	RequestUUID             string     `json:"requestUuid"`
-	Status                  string     `json:"status"`
-	SelectorType            string     `json:"selectorType"`
-	SelectorDisplay         string     `json:"selectorDisplay"`
-	MatchedEventCount       int64      `json:"matchedEventCount"`
-	RedactedEventCount      int64      `json:"redactedEventCount"`
-	AffectedSegmentCount    int64      `json:"affectedSegmentCount"`
-	ArchiveRecompactedAt    *time.Time `json:"archiveRecompactedAt,omitempty"`
-	CreatedAt               *time.Time `json:"createdAt,omitempty"`
-	FailedRewriteCount      *int64     `json:"failedRewriteCount,omitempty"`
-	ForceRequestedAt        *time.Time `json:"forceRequestedAt,omitempty"`
-	LatestFailureReason     string     `json:"latestFailureReason,omitempty"`
-	LatestRecompactedAt     *time.Time `json:"latestRecompactedAt,omitempty"`
-	OldestPendingRewriteAt  *time.Time `json:"oldestPendingRewriteAt,omitempty"`
-	PendingRewriteCount     *int64     `json:"pendingRewriteCount,omitempty"`
-	RecompactedRewriteCount *int64     `json:"recompactedRewriteCount,omitempty"`
-	RequestedBy             string     `json:"requestedBy,omitempty"`
-	RewriteCount            *int64     `json:"rewriteCount,omitempty"`
-	RewritingRewriteCount   *int64     `json:"rewritingRewriteCount,omitempty"`
-	RewrittenRewriteCount   *int64     `json:"rewrittenRewriteCount,omitempty"`
-	S3PropagationLagSeconds *int64     `json:"s3PropagationLagSeconds,omitempty"`
-	SLADeadlineAt           *time.Time `json:"slaDeadlineAt,omitempty"`
-	SLAState                string     `json:"slaState,omitempty"`
-	Source                  string     `json:"source,omitempty"`
-	UpdatedAt               *time.Time `json:"updatedAt,omitempty"`
-}
-
-type PrivacyErasureSelector struct {
-	// What value names.
-	Type PrivacyErasureSelectorType `json:"type"`
-	// The UUID to erase. For dataScope, the UUID of the data scope.
-	Value string `json:"value,omitempty"`
-	// For eventUuid only: several event UUIDs instead of one value.
-	Values []string `json:"values,omitzero"`
-}
-
-// PrivacyErasureSelectorType: What value names.
-type PrivacyErasureSelectorType string
-
-const (
-	PrivacyErasureSelectorTypeEventUUID   PrivacyErasureSelectorType = "eventUuid"
-	PrivacyErasureSelectorTypeUserUUID    PrivacyErasureSelectorType = "userUuid"
-	PrivacyErasureSelectorTypeAnonymousID PrivacyErasureSelectorType = "anonymousId"
-	PrivacyErasureSelectorTypeSessionID   PrivacyErasureSelectorType = "sessionId"
-	PrivacyErasureSelectorTypeDataScope   PrivacyErasureSelectorType = "dataScope"
-)

@@ -28863,6 +28863,116 @@
         }
       }
     },
+    "/api/v1/data-spaces/{slug}/privacy-erasures": {
+      "post": {
+        "operationId": "createDataSpacePrivacyErasure",
+        "summary": "Erase one person's data from a data space",
+        "parameters": [
+          {
+            "description": "Platform administrator only: parent company to act for.",
+            "explode": false,
+            "in": "query",
+            "name": "parentCompanySlug",
+            "schema": {
+              "description": "Platform administrator only: parent company to act for.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Data space slug (child company).",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "Data space slug (child company).",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataSpacePrivacyErasureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyErasureResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/data-spaces/{slug}/privacy-erasures/{requestUuid}": {
+      "get": {
+        "operationId": "getDataSpacePrivacyErasure",
+        "summary": "Get a person's erasure from a data space",
+        "parameters": [
+          {
+            "description": "Platform administrator only: parent company to act for.",
+            "explode": false,
+            "in": "query",
+            "name": "parentCompanySlug",
+            "schema": {
+              "description": "Platform administrator only: parent company to act for.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Data space slug (child company).",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "Data space slug (child company).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Privacy erasure request UUID.",
+            "in": "path",
+            "name": "requestUuid",
+            "required": true,
+            "schema": {
+              "description": "Privacy erasure request UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyErasureResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/data-spaces/{slug}/producer-reservations": {
       "get": {
         "operationId": "listProducerReservations",
@@ -29066,6 +29176,104 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProducerReservation"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/data-spaces/{slug}/retention": {
+      "get": {
+        "operationId": "getDataSpaceRetention",
+        "summary": "Get how long a data space keeps customer data",
+        "parameters": [
+          {
+            "description": "Platform administrator only: parent company to act for.",
+            "explode": false,
+            "in": "query",
+            "name": "parentCompanySlug",
+            "schema": {
+              "description": "Platform administrator only: parent company to act for.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Data space slug (child company).",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "Data space slug (child company).",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDataRetention"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setDataSpaceRetention",
+        "summary": "Set how long a data space keeps customer data",
+        "parameters": [
+          {
+            "description": "Platform administrator only: parent company to act for.",
+            "explode": false,
+            "in": "query",
+            "name": "parentCompanySlug",
+            "schema": {
+              "description": "Platform administrator only: parent company to act for.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Data space slug (child company).",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "Data space slug (child company).",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerDataRetentionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDataRetention"
                 }
               }
             },
@@ -51731,6 +51939,46 @@
         ],
         "type": "object"
       },
+      "CustomerDataRetention": {
+        "additionalProperties": false,
+        "properties": {
+          "keepUntilDeleted": {
+            "type": "boolean"
+          },
+          "maxAgeSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "set",
+              "not_set",
+              "mixed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "keepUntilDeleted"
+        ],
+        "type": "object"
+      },
+      "CustomerDataRetentionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "keepUntilDeleted": {
+            "description": "Keep the data until it is deleted. Omitted means false.",
+            "type": "boolean"
+          },
+          "maxAgeSeconds": {
+            "description": "Delete data older than this. Required unless keepUntilDeleted is true.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "DMARCDay": {
         "additionalProperties": false,
         "properties": {
@@ -53322,6 +53570,30 @@
         "required": [
           "dataSpaces",
           "entitlement"
+        ],
+        "type": "object"
+      },
+      "DataSpacePrivacyErasureRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "forceNow": {
+            "description": "Omitted means false.",
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "redactionId": {
+            "description": "Your own ID; repeating it returns the same erasure.",
+            "type": "string"
+          },
+          "selector": {
+            "$ref": "#/components/schemas/PrivacyErasureSelector"
+          }
+        },
+        "required": [
+          "selector",
+          "reason"
         ],
         "type": "object"
       },
@@ -71711,6 +71983,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "keepUntilDeleted": {
+            "type": "boolean"
+          },
           "lastAffectedCounts": {
             "additionalProperties": {
               "format": "int64",
@@ -71732,6 +72007,7 @@
             "type": "string"
           },
           "maxAgeSeconds": {
+            "description": "0 when keepUntilDeleted is true.",
             "format": "int64",
             "type": "integer"
           },
@@ -71770,6 +72046,7 @@
           "id",
           "scope",
           "maxAgeSeconds",
+          "keepUntilDeleted",
           "retentionClass",
           "precedence",
           "legalHold",

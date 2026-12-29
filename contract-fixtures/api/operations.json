@@ -3,9 +3,9 @@
     "apiReviewedAt": "2026-12-29",
     "sha256": {
       "accounting-api.openapi.yaml": "8407a94883eb0339cc071d82082b2e53376e49d94e09c4d188b491ac18a0ebe5",
-      "admin-api.openapi.yaml": "5416bf73d997042636a00636dd0f6963cd41f71bd2e7706503bae66e6011e9f0",
+      "admin-api.openapi.yaml": "0f55c618d0a25d72456a87f74e8fb9049af067e423378cb312527b5a35bd4703",
       "analytics-api.openapi.yaml": "9555ec462c1f509710e4595553dcf9067f862bfcf4a8b3fcf4006f92769b9882",
-      "api-operations.json": "ae0f5eb14099df3f5ecad169127d5fa42bd8eb56aee7f5b129bc5d2916b58d1a",
+      "api-operations.json": "6f2c6a5d64da3d0dc3ecd0894ce35aef6264bf8a1337d9a6e6d6fc3396d291fa",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
@@ -3869,6 +3869,21 @@
       "example": "examples/getDataSpaceErasure.json"
     },
     {
+      "id": "admin-api GET /api/v1/data-spaces/{slug}/privacy-erasures/{requestUuid}",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/data-spaces/{slug}/privacy-erasures/{requestUuid}",
+      "sdk": "required",
+      "operationId": "getDataSpacePrivacyErasure",
+      "query": [
+        {
+          "name": "parentCompanySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getDataSpacePrivacyErasure.json"
+    },
+    {
       "id": "admin-api GET /api/v1/data-spaces/{slug}/producer-reservations",
       "service": "admin-api",
       "method": "GET",
@@ -3882,6 +3897,21 @@
         }
       ],
       "example": "examples/listProducerReservations.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/data-spaces/{slug}/retention",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/data-spaces/{slug}/retention",
+      "sdk": "required",
+      "operationId": "getDataSpaceRetention",
+      "query": [
+        {
+          "name": "parentCompanySlug",
+          "required": false
+        }
+      ],
+      "example": "examples/getDataSpaceRetention.json"
     },
     {
       "id": "admin-api GET /api/v1/data-spaces/{slug}/signing-status",
@@ -5624,14 +5654,6 @@
       "service": "admin-api",
       "method": "OPTIONS",
       "path": "/api/v1/sites/{siteUuid}/config",
-      "sdk": "excluded",
-      "reason": "browser CORS preflight"
-    },
-    {
-      "id": "admin-api OPTIONS /oauth2/register",
-      "service": "admin-api",
-      "method": "OPTIONS",
-      "path": "/oauth2/register",
       "sdk": "excluded",
       "reason": "browser CORS preflight"
     },
@@ -10500,6 +10522,39 @@
       "example": "examples/eraseDataSpace.json"
     },
     {
+      "id": "admin-api POST /api/v1/data-spaces/{slug}/privacy-erasures",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/data-spaces/{slug}/privacy-erasures",
+      "sdk": "required",
+      "operationId": "createDataSpacePrivacyErasure",
+      "query": [
+        {
+          "name": "parentCompanySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "forceNow",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "redactionId",
+          "required": false
+        },
+        {
+          "name": "selector",
+          "required": true
+        }
+      ],
+      "example": "examples/createDataSpacePrivacyErasure.json"
+    },
+    {
       "id": "admin-api POST /api/v1/data-spaces/{slug}/producer-reservations",
       "service": "admin-api",
       "method": "POST",
@@ -12345,46 +12400,6 @@
       "reason": "identity-provider callback or gateway hook"
     },
     {
-      "id": "admin-api POST /oauth/authority-check",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/authority-check",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/client-admissions/approve",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/client-admissions/approve",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/client-admissions/check",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/client-admissions/check",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/client-admissions/prepare",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/client-admissions/prepare",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/client-metadata/resolve",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/client-metadata/resolve",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
       "id": "admin-api POST /oauth/invitation-accept",
       "service": "admin-api",
       "method": "POST",
@@ -12423,22 +12438,6 @@
       "path": "/oauth/open-registration",
       "sdk": "excluded",
       "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/token-hook",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/token-hook",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth2/register",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth2/register",
-      "sdk": "excluded",
-      "reason": "OAuth 2.0 dynamic client registration protocol endpoint"
     },
     {
       "id": "admin-api PUT /api/v1/account/help/tickets/{ticketUuid}/read",
@@ -13287,6 +13286,31 @@
       "sdk": "required",
       "operationId": "updateCurrentAppProfilePhoto",
       "example": "examples/updateCurrentAppProfilePhoto.json"
+    },
+    {
+      "id": "admin-api PUT /api/v1/data-spaces/{slug}/retention",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/api/v1/data-spaces/{slug}/retention",
+      "sdk": "required",
+      "operationId": "setDataSpaceRetention",
+      "query": [
+        {
+          "name": "parentCompanySlug",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "keepUntilDeleted",
+          "required": false
+        },
+        {
+          "name": "maxAgeSeconds",
+          "required": false
+        }
+      ],
+      "example": "examples/setDataSpaceRetention.json"
     },
     {
       "id": "admin-api PUT /api/v1/notification-destinations/{eventSlug}",

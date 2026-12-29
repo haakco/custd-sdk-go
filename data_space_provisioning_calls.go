@@ -77,6 +77,64 @@ func (c *DataSpaceProvisioningClient) GetErasure(ctx context.Context, slug strin
 	})
 }
 
+// CreatePrivacyErasure sends POST /api/v1/data-spaces/{slug}/privacy-erasures: erase one person's data from a
+// data space.
+func (c *DataSpaceProvisioningClient) CreatePrivacyErasure(
+	ctx context.Context,
+	slug string,
+	parentCompanySlug string,
+	req DataSpacePrivacyErasureRequest,
+) (*PrivacyErasure, error) {
+	return callFor[PrivacyErasure](ctx, c.provisioning.client, apiCall{
+		surface: provisioningSurface, method: http.MethodPost, path: "/api/v1/data-spaces/{slug}/privacy-erasures",
+		values: []string{slug},
+		query: url.Values{
+			"parentCompanySlug": queryText(parentCompanySlug),
+		},
+		body: req,
+	})
+}
+
+// GetPrivacyErasure sends GET /api/v1/data-spaces/{slug}/privacy-erasures/{requestUuid}: get a person's
+// erasure from a data space.
+func (c *DataSpaceProvisioningClient) GetPrivacyErasure(ctx context.Context, slug string, requestUUID string, parentCompanySlug string) (*PrivacyErasure, error) {
+	return callFor[PrivacyErasure](ctx, c.provisioning.client, apiCall{
+		surface: provisioningSurface, method: http.MethodGet, path: "/api/v1/data-spaces/{slug}/privacy-erasures/{requestUuid}",
+		values: []string{slug, requestUUID},
+		query: url.Values{
+			"parentCompanySlug": queryText(parentCompanySlug),
+		},
+	})
+}
+
+// GetRetention sends GET /api/v1/data-spaces/{slug}/retention: get how long a data space keeps customer data.
+func (c *DataSpaceProvisioningClient) GetRetention(ctx context.Context, slug string, parentCompanySlug string) (*CustomerDataRetention, error) {
+	return callFor[CustomerDataRetention](ctx, c.provisioning.client, apiCall{
+		surface: provisioningSurface, method: http.MethodGet, path: "/api/v1/data-spaces/{slug}/retention",
+		values: []string{slug},
+		query: url.Values{
+			"parentCompanySlug": queryText(parentCompanySlug),
+		},
+	})
+}
+
+// SetRetention sends PUT /api/v1/data-spaces/{slug}/retention: set how long a data space keeps customer data.
+func (c *DataSpaceProvisioningClient) SetRetention(
+	ctx context.Context,
+	slug string,
+	parentCompanySlug string,
+	req CustomerDataRetentionRequest,
+) (*CustomerDataRetention, error) {
+	return callFor[CustomerDataRetention](ctx, c.provisioning.client, apiCall{
+		surface: provisioningSurface, method: http.MethodPut, path: "/api/v1/data-spaces/{slug}/retention",
+		values: []string{slug},
+		query: url.Values{
+			"parentCompanySlug": queryText(parentCompanySlug),
+		},
+		body: req,
+	})
+}
+
 // GetSigningStatus sends GET /api/v1/data-spaces/{slug}/signing-status: get a data space's signing status.
 func (c *DataSpaceProvisioningClient) GetSigningStatus(ctx context.Context, slug string, parentCompanySlug string) (*DataSpaceSigningStatus, error) {
 	return callFor[DataSpaceSigningStatus](ctx, c.provisioning.client, apiCall{

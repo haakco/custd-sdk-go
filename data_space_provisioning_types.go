@@ -43,6 +43,27 @@ func (v CampaignDraftSource) MarshalJSON() ([]byte, error) {
 	return json.Marshal(plain(v))
 }
 
+type CustomerDataRetention struct {
+	State            CustomerDataRetentionState `json:"state"`
+	KeepUntilDeleted bool                       `json:"keepUntilDeleted"`
+	MaxAgeSeconds    *int64                     `json:"maxAgeSeconds,omitempty"`
+}
+
+type CustomerDataRetentionRequest struct {
+	// Keep the data until it is deleted. Omitted means false.
+	KeepUntilDeleted *bool `json:"keepUntilDeleted,omitempty"`
+	// Delete data older than this. Required unless keepUntilDeleted is true.
+	MaxAgeSeconds *int64 `json:"maxAgeSeconds,omitempty"`
+}
+
+type CustomerDataRetentionState string
+
+const (
+	CustomerDataRetentionStateSet    CustomerDataRetentionState = "set"
+	CustomerDataRetentionStateNotSet CustomerDataRetentionState = "not_set"
+	CustomerDataRetentionStateMixed  CustomerDataRetentionState = "mixed"
+)
+
 type DataSpace struct {
 	Slug              string `json:"slug"`
 	CompanyName       string `json:"companyName"`
@@ -77,6 +98,15 @@ const (
 type DataSpaceList struct {
 	DataSpaces  []DataSpace               `json:"dataSpaces"`
 	Entitlement DataSpaceEntitlementState `json:"entitlement"`
+}
+
+type DataSpacePrivacyErasureRequest struct {
+	Selector PrivacyErasureSelector `json:"selector"`
+	Reason   string                 `json:"reason"`
+	// Omitted means false.
+	ForceNow *bool `json:"forceNow,omitempty"`
+	// Your own ID; repeating it returns the same erasure.
+	RedactionID string `json:"redactionId,omitempty"`
 }
 
 type DataSpaceSigningStatus struct {
