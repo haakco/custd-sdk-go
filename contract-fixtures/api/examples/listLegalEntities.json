@@ -1,0 +1,17 @@
+{
+  "maximal": {
+    "legalEntities": [
+      {
+        "countryCode": "example",
+        "financialYearStartMonth": 1,
+        "homeCurrency": "example",
+        "legalEntityUuid": "example",
+        "name": "example",
+        "timeZone": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "legalEntities": null
+  }
+}

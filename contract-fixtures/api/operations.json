@@ -2,9 +2,10 @@
   "source": {
     "apiReviewedAt": "2026-12-28",
     "sha256": {
-      "admin-api.openapi.yaml": "ffc69b7da8b763ad0cfd5766a385dd5d96e46486f1e8fa25710b23c6170512c5",
+      "accounting-api.openapi.yaml": "dd784a2fefb1dba6823d87e4620bce5340d4489809fd657b6d7a956e856b0ffb",
+      "admin-api.openapi.yaml": "5416bf73d997042636a00636dd0f6963cd41f71bd2e7706503bae66e6011e9f0",
       "analytics-api.openapi.yaml": "9555ec462c1f509710e4595553dcf9067f862bfcf4a8b3fcf4006f92769b9882",
-      "api-operations.json": "4fc95a9315569dc204fec425f4208e5ba17e7b81f01a5789068eaacc5e490268",
+      "api-operations.json": "c2142e21f406a32a467896a7dc2a86f365eab0f335c1a029e10a59adeeb44ff9",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
@@ -16,6 +17,411 @@
     }
   },
   "operations": [
+    {
+      "id": "accounting-api DELETE /api/v1/accounting/statement-layouts/{layoutUuid}",
+      "service": "accounting-api",
+      "method": "DELETE",
+      "path": "/api/v1/accounting/statement-layouts/{layoutUuid}",
+      "sdk": "required",
+      "operationId": "deleteStatementLayout"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/bank-lines",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/bank-lines",
+      "sdk": "required",
+      "operationId": "listBankLines",
+      "query": [
+        {
+          "name": "state",
+          "required": false
+        },
+        {
+          "name": "accountUuid",
+          "required": false
+        },
+        {
+          "name": "after",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listBankLines.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/bank-lines/{lineUuid}",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/bank-lines/{lineUuid}",
+      "sdk": "required",
+      "operationId": "getBankLine",
+      "example": "examples/getBankLine.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/choices",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/choices",
+      "sdk": "required",
+      "operationId": "getAccountingChoices",
+      "example": "examples/getAccountingChoices.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/environments/{environmentUuid}/matches",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/environments/{environmentUuid}/matches",
+      "sdk": "required",
+      "operationId": "collectReceivableMatches",
+      "example": "examples/collectReceivableMatches.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/invoices",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/invoices",
+      "sdk": "required",
+      "operationId": "listReceivableInvoices",
+      "query": [
+        {
+          "name": "search",
+          "required": false
+        }
+      ],
+      "example": "examples/listReceivableInvoices.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/legal-entities",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/legal-entities",
+      "sdk": "required",
+      "operationId": "listLegalEntities",
+      "example": "examples/listLegalEntities.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/matches",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/matches",
+      "sdk": "required",
+      "operationId": "listReceivableMatches",
+      "query": [
+        {
+          "name": "result",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listReceivableMatches.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/payment-accounts",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/payment-accounts",
+      "sdk": "required",
+      "operationId": "listPaymentAccounts",
+      "example": "examples/listPaymentAccounts.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/statement-layouts",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/statement-layouts",
+      "sdk": "required",
+      "operationId": "listStatementLayouts",
+      "example": "examples/listStatementLayouts.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/statements",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/statements",
+      "sdk": "required",
+      "operationId": "listBankStatements",
+      "query": [
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listBankStatements.json"
+    },
+    {
+      "id": "accounting-api GET /api/v1/accounting/status",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/api/v1/accounting/status",
+      "sdk": "required",
+      "operationId": "getAccountingStatus",
+      "example": "examples/getAccountingStatus.json"
+    },
+    {
+      "id": "accounting-api GET /health/live",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "accounting-api GET /health/ready",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "accounting-api GET /healthz",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/healthz",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "accounting-api GET /metrics",
+      "service": "accounting-api",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/bank-lines/{lineUuid}/approve",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/bank-lines/{lineUuid}/approve",
+      "sdk": "required",
+      "operationId": "approveBankLine",
+      "body": [
+        {
+          "name": "expectedRemaining",
+          "required": true
+        },
+        {
+          "name": "matches",
+          "required": true
+        }
+      ],
+      "example": "examples/approveBankLine.json"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/bank-lines/{lineUuid}/ignore",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/bank-lines/{lineUuid}/ignore",
+      "sdk": "required",
+      "operationId": "ignoreBankLine",
+      "body": [
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
+      "example": "examples/ignoreBankLine.json"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/environments/{environmentUuid}/invoices",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/environments/{environmentUuid}/invoices",
+      "sdk": "required",
+      "operationId": "sendReceivableInvoices",
+      "body": [
+        {
+          "name": "invoices",
+          "required": true
+        },
+        {
+          "name": "sourceSystem",
+          "required": true
+        }
+      ],
+      "example": "examples/sendReceivableInvoices.json"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/environments/{environmentUuid}/matches/{matchUuid}/result",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/environments/{environmentUuid}/matches/{matchUuid}/result",
+      "sdk": "required",
+      "operationId": "reportReceivableMatchResult",
+      "body": [
+        {
+          "name": "invoice",
+          "required": false
+        },
+        {
+          "name": "paymentReference",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "required": false
+        },
+        {
+          "name": "result",
+          "required": true
+        }
+      ],
+      "example": "examples/reportReceivableMatchResult.json"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/legal-entities",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/legal-entities",
+      "sdk": "required",
+      "operationId": "addLegalEntity",
+      "body": [
+        {
+          "name": "countryCode",
+          "required": true
+        },
+        {
+          "name": "financialYearStartMonth",
+          "required": true
+        },
+        {
+          "name": "homeCurrency",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "timeZone",
+          "required": true
+        }
+      ],
+      "example": "examples/addLegalEntity.json"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/payment-accounts",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/payment-accounts",
+      "sdk": "required",
+      "operationId": "addPaymentAccount",
+      "body": [
+        {
+          "name": "currency",
+          "required": true
+        },
+        {
+          "name": "legalEntityUuid",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "example": "examples/addPaymentAccount.json"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/payment-accounts/{accountUuid}/statements",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/payment-accounts/{accountUuid}/statements",
+      "sdk": "required",
+      "operationId": "uploadBankStatement",
+      "body": [
+        {
+          "name": "confirmAccount",
+          "required": false
+        },
+        {
+          "name": "content",
+          "required": true
+        },
+        {
+          "name": "layoutUuid",
+          "required": false
+        }
+      ],
+      "example": "examples/uploadBankStatement.json"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/payment-accounts/{accountUuid}/statements/preview",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/payment-accounts/{accountUuid}/statements/preview",
+      "sdk": "required",
+      "operationId": "previewBankStatement",
+      "body": [
+        {
+          "name": "content",
+          "required": true
+        },
+        {
+          "name": "layoutUuid",
+          "required": false
+        },
+        {
+          "name": "mapping",
+          "required": false
+        }
+      ],
+      "example": "examples/previewBankStatement.json"
+    },
+    {
+      "id": "accounting-api POST /api/v1/accounting/statement-layouts",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/api/v1/accounting/statement-layouts",
+      "sdk": "required",
+      "operationId": "createStatementLayout",
+      "body": [
+        {
+          "name": "mapping",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "example": "examples/createStatementLayout.json"
+    },
+    {
+      "id": "accounting-api POST /internal/accounting/removals",
+      "service": "accounting-api",
+      "method": "POST",
+      "path": "/internal/accounting/removals",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "accounting-api PUT /api/v1/accounting/statement-layouts/{layoutUuid}",
+      "service": "accounting-api",
+      "method": "PUT",
+      "path": "/api/v1/accounting/statement-layouts/{layoutUuid}",
+      "sdk": "required",
+      "operationId": "updateStatementLayout",
+      "body": [
+        {
+          "name": "mapping",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "example": "examples/updateStatementLayout.json"
+    },
     {
       "id": "admin-api ANY /api/v1/account/help/",
       "service": "admin-api",

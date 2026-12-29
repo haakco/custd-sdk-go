@@ -1,0 +1,17 @@
+{
+  "maximal": {
+    "paymentAccounts": [
+      {
+        "accountUuid": "example",
+        "confirmed": true,
+        "currency": "example",
+        "legalEntityName": "example",
+        "legalEntityUuid": "example",
+        "name": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "paymentAccounts": null
+  }
+}

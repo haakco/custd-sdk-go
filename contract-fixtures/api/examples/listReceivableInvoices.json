@@ -1,0 +1,19 @@
+{
+  "maximal": {
+    "invoices": [
+      {
+        "clientName": "example",
+        "currency": "example",
+        "dueOn": "2026-11-20",
+        "invoiceUuid": "example",
+        "number": "example",
+        "open": "example",
+        "owed": "example",
+        "sourceSystem": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "invoices": null
+  }
+}

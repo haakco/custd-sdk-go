@@ -1,0 +1,55 @@
+{
+  "maximal": {
+    "layoutUuid": "example",
+    "mapping": {
+      "columns": [
+        "example"
+      ],
+      "day": {
+        "column": 1,
+        "format": "example"
+      },
+      "delimiter": "example",
+      "hasHeader": true,
+      "money": {
+        "amount": 1,
+        "decimalMark": "example",
+        "direction": 1,
+        "fee": 1,
+        "inWord": "example",
+        "moneyIn": 1,
+        "moneyOut": 1,
+        "outWord": "example",
+        "style": "example"
+      },
+      "skipUndated": true,
+      "text": {
+        "account": 1,
+        "description": 1,
+        "extraCommas": 1,
+        "reference": 1
+      }
+    },
+    "name": "example",
+    "version": 1
+  },
+  "minimal": {
+    "layoutUuid": "example",
+    "mapping": {
+      "columns": null,
+      "day": {
+        "column": 1,
+        "format": "example"
+      },
+      "delimiter": "example",
+      "hasHeader": true,
+      "money": {
+        "decimalMark": "example",
+        "style": "example"
+      },
+      "text": {}
+    },
+    "name": "example",
+    "version": 1
+  }
+}

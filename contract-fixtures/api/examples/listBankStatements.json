@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "statements": [
+      {
+        "accountName": "example",
+        "accountUuid": "example",
+        "failureCode": "example",
+        "failureRow": 1,
+        "firstOn": "2026-11-20",
+        "format": "fnb_ofx",
+        "lastOn": "2026-11-20",
+        "rowsAdded": 1,
+        "rowsDropped": 1,
+        "rowsKnown": 1,
+        "rowsRead": 1,
+        "statementUuid": "example",
+        "status": "succeeded",
+        "uploadedAt": "2026-11-20T06:00:00Z"
+      }
+    ]
+  },
+  "minimal": {
+    "statements": null
+  }
+}

@@ -30,6 +30,7 @@ const defaultHTTPTimeout = 10 * time.Second
 // custd-structure: allow-methods public SDK facade; ingestion, flush, and admin helpers share client config/lifecycle
 // custd-structure: allow-fields public SDK facade; fields keep queue, retry, HTTP, and lifecycle state together
 type CustdClient struct {
+	Accounting       *AccountingClient
 	Admin            *AdminClient
 	Analytics        *AnalyticsEventClient
 	App              *AppClient
@@ -73,6 +74,7 @@ func NewClient(config *ClientConfig) *CustdClient {
 		streamStall:  streamStallTimeout,
 		rng:          newSecureRand(),
 	}
+	c.Accounting = &AccountingClient{client: c}
 	c.Admin = newAdminClient(c)
 	c.Analytics = newAnalyticsEventClient(c)
 	c.AppHosting = &AppHostingClient{client: c}

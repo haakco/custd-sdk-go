@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "accountUuid": "example",
+    "confirmed": true,
+    "currency": "example",
+    "legalEntityName": "example",
+    "legalEntityUuid": "example",
+    "name": "example"
+  },
+  "minimal": {
+    "accountUuid": "example",
+    "confirmed": true,
+    "currency": "example",
+    "legalEntityName": "example",
+    "legalEntityUuid": "example",
+    "name": "example"
+  }
+}

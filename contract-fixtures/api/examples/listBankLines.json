@@ -1,0 +1,52 @@
+{
+  "maximal": {
+    "bankLines": [
+      {
+        "accountName": "example",
+        "accountUuid": "example",
+        "ignoreReason": "example",
+        "lineUuid": "example",
+        "payment": {
+          "amount": "example",
+          "bankFee": "example",
+          "currency": "example",
+          "description": "example",
+          "postedOn": "2026-11-20",
+          "reference": "example",
+          "remaining": "example"
+        },
+        "state": "open",
+        "suggestion": {
+          "invoices": [
+            {
+              "clientName": "example",
+              "currency": "example",
+              "dueOn": "2026-11-20",
+              "invoiceUuid": "example",
+              "number": "example",
+              "open": "example",
+              "owed": "example",
+              "sourceSystem": "example"
+            }
+          ],
+          "kind": "ready",
+          "leftOver": "example",
+          "leftOwed": "example",
+          "matches": [
+            {
+              "amount": "example",
+              "expectedOpen": "example",
+              "invoiceNumber": "example",
+              "invoiceUuid": "example"
+            }
+          ],
+          "message": "example"
+        }
+      }
+    ],
+    "next": "example"
+  },
+  "minimal": {
+    "bankLines": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "maximal": {
+    "countryCode": "example",
+    "financialYearStartMonth": 1,
+    "homeCurrency": "example",
+    "legalEntityUuid": "example",
+    "name": "example",
+    "timeZone": "example"
+  },
+  "minimal": {
+    "countryCode": "example",
+    "financialYearStartMonth": 1,
+    "homeCurrency": "example",
+    "legalEntityUuid": "example",
+    "name": "example",
+    "timeZone": "example"
+  }
+}

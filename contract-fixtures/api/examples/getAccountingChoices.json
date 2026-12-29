@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "countries": [
+      {
+        "code": "example",
+        "name": "example"
+      }
+    ],
+    "currencies": [
+      {
+        "code": "example",
+        "decimalPlaces": 1,
+        "name": "example"
+      }
+    ],
+    "dateFormats": [
+      "example"
+    ]
+  },
+  "minimal": {
+    "countries": null,
+    "currencies": null,
+    "dateFormats": null
+  }
+}

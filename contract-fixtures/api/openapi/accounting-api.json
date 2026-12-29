@@ -1,0 +1,2202 @@
+{
+  "paths": {
+    "/api/v1/accounting/bank-lines": {
+      "get": {
+        "operationId": "listBankLines",
+        "summary": "List payments into bank accounts",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "enum": [
+                "open",
+                "waiting",
+                "done",
+                "ignored"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "accountUuid",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The next value of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "The next value of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many to return. 50 when left out, 100 at most.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "How many to return. 50 when left out, 100 at most.",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankLineList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/bank-lines/{lineUuid}": {
+      "get": {
+        "operationId": "getBankLine",
+        "summary": "Show one payment and its matches",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lineUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankLineDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/bank-lines/{lineUuid}/approve": {
+      "post": {
+        "operationId": "approveBankLine",
+        "summary": "Approve which invoices a payment settles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lineUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveBankLineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankLineDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/bank-lines/{lineUuid}/ignore": {
+      "post": {
+        "operationId": "ignoreBankLine",
+        "summary": "Ignore a payment that settles no invoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lineUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IgnoreBankLineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankLineDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/choices": {
+      "get": {
+        "operationId": "getAccountingChoices",
+        "summary": "List countries, currencies and date formats",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingChoices"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/environments/{environmentUuid}/invoices": {
+      "post": {
+        "operationId": "sendReceivableInvoices",
+        "summary": "Send what clients owe",
+        "parameters": [
+          {
+            "description": "The project environment the server credential belongs to.",
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The project environment the server credential belongs to.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendReceivableInvoicesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendReceivableInvoicesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/environments/{environmentUuid}/matches": {
+      "get": {
+        "operationId": "collectReceivableMatches",
+        "summary": "Collect approved payments to record",
+        "parameters": [
+          {
+            "description": "The project environment the server credential belongs to.",
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The project environment the server credential belongs to.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitingReceivableMatchList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/environments/{environmentUuid}/matches/{matchUuid}/result": {
+      "post": {
+        "operationId": "reportReceivableMatchResult",
+        "summary": "Report what happened to an approved payment",
+        "parameters": [
+          {
+            "description": "The project environment the server credential belongs to.",
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The project environment the server credential belongs to.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "matchUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportReceivableMatchResultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableMatch"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/invoices": {
+      "get": {
+        "operationId": "listReceivableInvoices",
+        "summary": "Find open invoices",
+        "parameters": [
+          {
+            "description": "Part of an invoice number or client name.",
+            "explode": false,
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "description": "Part of an invoice number or client name.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableInvoiceList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/legal-entities": {
+      "get": {
+        "operationId": "listLegalEntities",
+        "summary": "List registered companies",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalEntityList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "addLegalEntity",
+        "summary": "Add a registered company",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddLegalEntityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalEntity"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/matches": {
+      "get": {
+        "operationId": "listReceivableMatches",
+        "summary": "List approved matches and their results",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "result",
+            "schema": {
+              "enum": [
+                "waiting",
+                "recorded",
+                "already_recorded",
+                "refused"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many to return. 50 when left out, 100 at most.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "How many to return. 50 when left out, 100 at most.",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableMatchList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/payment-accounts": {
+      "get": {
+        "operationId": "listPaymentAccounts",
+        "summary": "List bank accounts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentAccountList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "addPaymentAccount",
+        "summary": "Add a bank account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPaymentAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentAccount"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/payment-accounts/{accountUuid}/statements": {
+      "post": {
+        "operationId": "uploadBankStatement",
+        "summary": "Upload a bank statement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadBankStatementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankStatement"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/payment-accounts/{accountUuid}/statements/preview": {
+      "post": {
+        "operationId": "previewBankStatement",
+        "summary": "Check a bank statement without storing it",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewBankStatementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewBankStatementResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/statement-layouts": {
+      "get": {
+        "operationId": "listStatementLayouts",
+        "summary": "List saved CSV mappings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementLayoutList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createStatementLayout",
+        "summary": "Save how to read a bank's CSV",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveStatementLayoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementLayout"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/statement-layouts/{layoutUuid}": {
+      "delete": {
+        "operationId": "deleteStatementLayout",
+        "summary": "Delete a saved CSV mapping",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "layoutUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateStatementLayout",
+        "summary": "Change how to read a bank's CSV",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "layoutUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveStatementLayoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementLayout"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/statements": {
+      "get": {
+        "operationId": "listBankStatements",
+        "summary": "List uploaded bank statements",
+        "parameters": [
+          {
+            "description": "How many to return. 50 when left out, 100 at most.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "How many to return. 50 when left out, 100 at most.",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankStatementList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/status": {
+      "get": {
+        "operationId": "getAccountingStatus",
+        "summary": "Show whether any payment is stuck",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingStatus"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountingChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "AccountingChoices": {
+        "additionalProperties": false,
+        "properties": {
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/AccountingChoice"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/AccountingCurrency"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "dateFormats": {
+            "description": "Date formats a CSV mapping can use.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "countries",
+          "currencies",
+          "dateFormats"
+        ],
+        "type": "object"
+      },
+      "AccountingCurrency": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "decimalPlaces": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "decimalPlaces"
+        ],
+        "type": "object"
+      },
+      "AccountingStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "lastStatement": {
+            "$ref": "#/components/schemas/BankStatement"
+          },
+          "oldestWaitingAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "openPayments": {
+            "description": "Payments a person should look at.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivableSource"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "waitingPayments": {
+            "description": "Approved and not recorded yet.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "openPayments",
+          "waitingPayments",
+          "sources"
+        ],
+        "type": "object"
+      },
+      "AddLegalEntityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "countryCode": {
+            "description": "ISO 3166-1 two-letter code, such as ZA.",
+            "type": "string"
+          },
+          "financialYearStartMonth": {
+            "format": "int64",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "homeCurrency": {
+            "description": "ISO 4217 code, such as ZAR.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Registered name.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "Time zone name, such as Africa/Johannesburg.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "countryCode",
+          "homeCurrency",
+          "timeZone",
+          "financialYearStartMonth"
+        ],
+        "type": "object"
+      },
+      "AddPaymentAccountRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "description": "ISO 4217 code of the account.",
+            "type": "string"
+          },
+          "legalEntityUuid": {
+            "type": "string"
+          },
+          "name": {
+            "description": "A name people recognise. Not the account number.",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "legalEntityUuid",
+          "name",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "ApproveBankLineRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRemaining": {
+            "description": "What was left of the payment when the person looked.",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovedMatch"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "expectedRemaining",
+          "matches"
+        ],
+        "type": "object"
+      },
+      "ApprovedMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Exact decimal, such as 650.00.",
+            "type": "string"
+          },
+          "expectedOpen": {
+            "description": "What was open on the invoice when the person looked.",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "description": "For display. Custd uses invoiceUuid.",
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceUuid",
+          "amount",
+          "expectedOpen"
+        ],
+        "type": "object"
+      },
+      "BankLine": {
+        "additionalProperties": false,
+        "properties": {
+          "accountName": {
+            "type": "string"
+          },
+          "accountUuid": {
+            "type": "string"
+          },
+          "ignoreReason": {
+            "type": "string"
+          },
+          "lineUuid": {
+            "type": "string"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/BankPayment"
+          },
+          "state": {
+            "description": "waiting: approved, not recorded yet.",
+            "enum": [
+              "open",
+              "waiting",
+              "done",
+              "ignored"
+            ],
+            "type": "string"
+          },
+          "suggestion": {
+            "$ref": "#/components/schemas/MatchSuggestion",
+            "description": "Set on open payments."
+          }
+        },
+        "required": [
+          "lineUuid",
+          "state",
+          "accountUuid",
+          "accountName",
+          "payment"
+        ],
+        "type": "object"
+      },
+      "BankLineDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "accountName": {
+            "type": "string"
+          },
+          "accountUuid": {
+            "type": "string"
+          },
+          "ignoreReason": {
+            "type": "string"
+          },
+          "lineUuid": {
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivableMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "payment": {
+            "$ref": "#/components/schemas/BankPayment"
+          },
+          "state": {
+            "description": "waiting: approved, not recorded yet.",
+            "enum": [
+              "open",
+              "waiting",
+              "done",
+              "ignored"
+            ],
+            "type": "string"
+          },
+          "suggestion": {
+            "$ref": "#/components/schemas/MatchSuggestion",
+            "description": "Set on open payments."
+          }
+        },
+        "required": [
+          "matches",
+          "lineUuid",
+          "state",
+          "accountUuid",
+          "accountName",
+          "payment"
+        ],
+        "type": "object"
+      },
+      "BankLineList": {
+        "additionalProperties": false,
+        "properties": {
+          "bankLines": {
+            "items": {
+              "$ref": "#/components/schemas/BankLine"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "next": {
+            "description": "Send as after to get the next page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bankLines"
+        ],
+        "type": "object"
+      },
+      "BankPayment": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "What arrived.",
+            "type": "string"
+          },
+          "bankFee": {
+            "description": "The bank charged this separately. It is not part of the amount.",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "postedOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "remaining": {
+            "description": "What no invoice has taken yet.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "postedOn",
+          "amount",
+          "remaining",
+          "bankFee",
+          "currency",
+          "reference",
+          "description"
+        ],
+        "type": "object"
+      },
+      "BankStatement": {
+        "additionalProperties": false,
+        "properties": {
+          "accountName": {
+            "type": "string"
+          },
+          "accountUuid": {
+            "type": "string"
+          },
+          "failureCode": {
+            "type": "string"
+          },
+          "failureRow": {
+            "description": "The line of the file that was refused.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "firstOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "fnb_ofx",
+              "fnb_csv",
+              "mapped_csv"
+            ],
+            "type": "string"
+          },
+          "lastOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "rowsAdded": {
+            "description": "New payments.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "rowsDropped": {
+            "description": "Rows that were not money in. They are never stored.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "rowsKnown": {
+            "description": "Payments an earlier upload already added.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "rowsRead": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "statementUuid": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "succeeded",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "uploadedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statementUuid",
+          "uploadedAt",
+          "accountUuid",
+          "accountName",
+          "status",
+          "format",
+          "rowsRead",
+          "rowsAdded",
+          "rowsKnown",
+          "rowsDropped"
+        ],
+        "type": "object"
+      },
+      "BankStatementList": {
+        "additionalProperties": false,
+        "properties": {
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/BankStatement"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "statements"
+        ],
+        "type": "object"
+      },
+      "BankStatementPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "accountQuestion": {
+            "description": "What the person must confirm before uploading.",
+            "type": "string"
+          },
+          "firstOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "fnb_ofx",
+              "fnb_csv",
+              "mapped_csv"
+            ],
+            "type": "string"
+          },
+          "lastOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "payments": {
+            "description": "The first payments, to check that dates and amounts read right.",
+            "items": {
+              "$ref": "#/components/schemas/BankStatementPreviewPayment"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "rowsAdded": {
+            "description": "New payments.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "rowsDropped": {
+            "description": "Rows that were not money in. They are never stored.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "rowsKnown": {
+            "description": "Payments an earlier upload already added.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "rowsRead": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "payments",
+          "format",
+          "rowsRead",
+          "rowsAdded",
+          "rowsKnown",
+          "rowsDropped"
+        ],
+        "type": "object"
+      },
+      "BankStatementPreviewPayment": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "postedOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "postedOn",
+          "amount",
+          "currency",
+          "reference",
+          "description"
+        ],
+        "type": "object"
+      },
+      "DayColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "description": "Column number. The first is 0.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "format": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "format"
+        ],
+        "type": "object"
+      },
+      "IgnoreBankLineRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "The payment's text is deleted. Do not repeat private details here.",
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "Layout": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "Header names in order. They recognise the next file.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "day": {
+            "$ref": "#/components/schemas/DayColumn"
+          },
+          "delimiter": {
+            "description": "What separates the columns: a comma, semicolon, tab or bar.",
+            "type": "string"
+          },
+          "hasHeader": {
+            "description": "Whether the first row names the columns.",
+            "type": "boolean"
+          },
+          "money": {
+            "$ref": "#/components/schemas/MoneyColumns"
+          },
+          "skipUndated": {
+            "description": "Pass over rows without a date, such as a total.",
+            "type": "boolean"
+          },
+          "text": {
+            "$ref": "#/components/schemas/TextColumns"
+          }
+        },
+        "required": [
+          "delimiter",
+          "columns",
+          "hasHeader",
+          "day",
+          "money",
+          "text"
+        ],
+        "type": "object"
+      },
+      "LegalEntity": {
+        "additionalProperties": false,
+        "properties": {
+          "countryCode": {
+            "description": "ISO 3166-1 two-letter code, such as ZA.",
+            "type": "string"
+          },
+          "financialYearStartMonth": {
+            "format": "int64",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "homeCurrency": {
+            "description": "ISO 4217 code, such as ZAR.",
+            "type": "string"
+          },
+          "legalEntityUuid": {
+            "type": "string"
+          },
+          "name": {
+            "description": "Registered name.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "Time zone name, such as Africa/Johannesburg.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "legalEntityUuid",
+          "name",
+          "countryCode",
+          "homeCurrency",
+          "timeZone",
+          "financialYearStartMonth"
+        ],
+        "type": "object"
+      },
+      "LegalEntityList": {
+        "additionalProperties": false,
+        "properties": {
+          "legalEntities": {
+            "items": {
+              "$ref": "#/components/schemas/LegalEntity"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "legalEntities"
+        ],
+        "type": "object"
+      },
+      "MatchSuggestion": {
+        "additionalProperties": false,
+        "properties": {
+          "invoices": {
+            "description": "Invoices the payment's text names.",
+            "items": {
+              "$ref": "#/components/schemas/ReceivableInvoice"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "ready",
+              "split",
+              "part_payment",
+              "overpayment",
+              "not_matched",
+              "already_recorded",
+              "other_currency",
+              "needs_person"
+            ],
+            "type": "string"
+          },
+          "leftOver": {
+            "description": "Stays unused after an overpayment.",
+            "type": "string"
+          },
+          "leftOwed": {
+            "description": "Stays owed after a part payment.",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovedMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "message",
+          "matches",
+          "invoices"
+        ],
+        "type": "object"
+      },
+      "MoneyColumns": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "decimalMark": {
+            "type": "string"
+          },
+          "direction": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "fee": {
+            "description": "A bank fee the file states apart from the amount.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "inWord": {
+            "type": "string"
+          },
+          "moneyIn": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "moneyOut": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "outWord": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "decimalMark"
+        ],
+        "type": "object"
+      },
+      "PaymentAccount": {
+        "additionalProperties": false,
+        "properties": {
+          "accountUuid": {
+            "type": "string"
+          },
+          "confirmed": {
+            "description": "Whether a first statement tied this account to its bank account.",
+            "type": "boolean"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "legalEntityName": {
+            "type": "string"
+          },
+          "legalEntityUuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountUuid",
+          "name",
+          "legalEntityUuid",
+          "legalEntityName",
+          "currency",
+          "confirmed"
+        ],
+        "type": "object"
+      },
+      "PaymentAccountList": {
+        "additionalProperties": false,
+        "properties": {
+          "paymentAccounts": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentAccount"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "paymentAccounts"
+        ],
+        "type": "object"
+      },
+      "PreviewBankStatementRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "contentEncoding": "base64",
+            "description": "The OFX or CSV file, base64 encoded. At most 5 MB.",
+            "type": "string"
+          },
+          "layoutUuid": {
+            "description": "Saved CSV mapping to use.",
+            "type": "string"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/Layout",
+            "description": "A CSV mapping to try before saving it."
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "type": "object"
+      },
+      "PreviewBankStatementResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/StatementMappingOffer",
+            "description": "Set when Custd does not know this CSV yet."
+          },
+          "result": {
+            "$ref": "#/components/schemas/BankStatementPreview"
+          }
+        },
+        "type": "object"
+      },
+      "ReceivableInvoice": {
+        "additionalProperties": false,
+        "properties": {
+          "clientName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "dueOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "open": {
+            "description": "What is owed less matches that wait to be recorded.",
+            "type": "string"
+          },
+          "owed": {
+            "description": "What its source says is owed.",
+            "type": "string"
+          },
+          "sourceSystem": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceUuid",
+          "number",
+          "clientName",
+          "sourceSystem",
+          "currency",
+          "owed",
+          "open"
+        ],
+        "type": "object"
+      },
+      "ReceivableInvoiceList": {
+        "additionalProperties": false,
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivableInvoice"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "invoices"
+        ],
+        "type": "object"
+      },
+      "ReceivableMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "approvedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "approvedBy": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "lineUuid": {
+            "type": "string"
+          },
+          "matchUuid": {
+            "type": "string"
+          },
+          "paymentReference": {
+            "type": "string"
+          },
+          "postedOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reportedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "waiting",
+              "recorded",
+              "already_recorded",
+              "refused"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "matchUuid",
+          "lineUuid",
+          "amount",
+          "currency",
+          "postedOn",
+          "approvedBy",
+          "approvedAt",
+          "invoiceUuid",
+          "invoiceNumber",
+          "clientName",
+          "result"
+        ],
+        "type": "object"
+      },
+      "ReceivableMatchList": {
+        "additionalProperties": false,
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivableMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "type": "object"
+      },
+      "ReceivableSource": {
+        "additionalProperties": false,
+        "properties": {
+          "environmentUuid": {
+            "type": "string"
+          },
+          "lastCollectedAt": {
+            "description": "When it last asked for approved matches.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastSentAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sourceSystem": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentUuid",
+          "sourceSystem"
+        ],
+        "type": "object"
+      },
+      "ReportReceivableMatchResultRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/SentReceivableInvoice",
+            "description": "The invoice as it is now. Needed when recorded."
+          },
+          "paymentReference": {
+            "description": "Needed when recorded.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "reason": {
+            "description": "Needed when refused. A person reads it.",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "recorded",
+              "already_recorded",
+              "refused"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object"
+      },
+      "SaveStatementLayoutRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/Layout"
+          },
+          "name": {
+            "description": "A name for this kind of file, such as the bank's.",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "mapping"
+        ],
+        "type": "object"
+      },
+      "SendReceivableInvoicesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/SentReceivableInvoice"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sourceSystem": {
+            "description": "The system that owns the invoices.",
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceSystem",
+          "invoices"
+        ],
+        "type": "object"
+      },
+      "SendReceivableInvoicesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "received": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "type": "object"
+      },
+      "SentReceivableInvoice": {
+        "additionalProperties": false,
+        "properties": {
+          "clientName": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "currency": {
+            "description": "ISO 4217 code.",
+            "type": "string"
+          },
+          "dueOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "number": {
+            "description": "The number clients put on their payment.",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "owed": {
+            "description": "Exact decimal, such as 650.00. Send 0.00 when it is paid or cancelled.",
+            "type": "string"
+          },
+          "reference": {
+            "description": "The source's own ID of the invoice.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "revision": {
+            "description": "Grows with each change, such as a time in microseconds. A lower one is ignored.",
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reference",
+          "number",
+          "clientName",
+          "currency",
+          "owed",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "StatementLayout": {
+        "additionalProperties": false,
+        "properties": {
+          "layoutUuid": {
+            "type": "string"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/Layout"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "layoutUuid",
+          "name",
+          "version",
+          "mapping"
+        ],
+        "type": "object"
+      },
+      "StatementLayoutList": {
+        "additionalProperties": false,
+        "properties": {
+          "layouts": {
+            "items": {
+              "$ref": "#/components/schemas/StatementLayout"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "layouts"
+        ],
+        "type": "object"
+      },
+      "StatementMappingOffer": {
+        "additionalProperties": false,
+        "properties": {
+          "dateFormats": {
+            "description": "Formats every date in the file fits. With more than one, a person must choose.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "guess": {
+            "$ref": "#/components/schemas/Layout"
+          },
+          "samples": {
+            "description": "The first rows of the file.",
+            "items": {
+              "$ref": "#/components/schemas/StatementSample"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "guess",
+          "samples",
+          "dateFormats"
+        ],
+        "type": "object"
+      },
+      "StatementSample": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "description": "One cell for each column.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "cells"
+        ],
+        "type": "object"
+      },
+      "TextColumns": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "description": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "extraCommas": {
+            "description": "The one text column that may hold separators without quotes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reference": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "UploadBankStatementRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmAccount": {
+            "description": "The person checked that the file belongs to this bank account.",
+            "type": "boolean"
+          },
+          "content": {
+            "contentEncoding": "base64",
+            "description": "The OFX or CSV file, base64 encoded. At most 5 MB. It is never kept.",
+            "type": "string"
+          },
+          "layoutUuid": {
+            "description": "Saved CSV mapping. Without it Custd recognises the file by its columns.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "type": "object"
+      },
+      "WaitingReceivableMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceReference": {
+            "description": "The source's own ID of the invoice.",
+            "type": "string"
+          },
+          "matchUuid": {
+            "description": "Use this as the payment reference, so a repeat records nothing twice.",
+            "type": "string"
+          },
+          "postedOn": {
+            "description": "The day the bank received the money.",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "matchUuid",
+          "invoiceReference",
+          "invoiceNumber",
+          "amount",
+          "currency",
+          "postedOn"
+        ],
+        "type": "object"
+      },
+      "WaitingReceivableMatchList": {
+        "additionalProperties": false,
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingReceivableMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

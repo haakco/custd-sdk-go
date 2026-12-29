@@ -31,7 +31,7 @@ type AppHostingBucket struct {
 	PackageGib int64 `json:"packageGib"`
 	// 1 to 365.
 	NoncurrentRetentionDays *int64 `json:"noncurrentRetentionDays,omitempty"`
-	// Object versioning mode; empty means off.
+	// Versioning mode; empty keeps current.
 	Versioning AppHostingBucketVersioning `json:"versioning,omitempty"`
 }
 
@@ -79,7 +79,7 @@ type AppHostingBucketStatus struct {
 	Versioning    *AppHostingBucketVersioningStatus `json:"versioning,omitempty"`
 }
 
-// AppHostingBucketVersioning: Object versioning mode; empty means off.
+// AppHostingBucketVersioning: Versioning mode; empty keeps current.
 type AppHostingBucketVersioning string
 
 const (
@@ -1168,9 +1168,9 @@ type AppHostingServer struct {
 	// The directory in the repository the build runs in, such as packages/server; empty for the repository root.
 	// The build still sees the whole repository. At most 256 characters.
 	SourceRoot string `json:"sourceRoot,omitempty"`
-	// Operating-system packages the server runs with, such as tesseract or poppler, each matching
-	// ^[a-z][a-z0-9-]{0,62}$. Hosting serves the release from its runtime variant that carries them and refuses
-	// a name the runtime does not offer. 1 to 16 items. No repeated items.
+	// Operating-system packages the server runs with, each matching ^[a-z][a-z0-9-]{0,62}$. Use the names of the
+	// runtime's distribution, such as tesseract-ocr or poppler-utils on Debian. Hosting installs them with the
+	// build and refuses a name the distribution does not offer. 1 to 16 items. No repeated items.
 	SystemPackages []string `json:"systemPackages,omitzero"`
 }
 

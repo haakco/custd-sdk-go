@@ -1,0 +1,17 @@
+{
+  "maximal": {
+    "matches": [
+      {
+        "amount": "example",
+        "currency": "example",
+        "invoiceNumber": "example",
+        "invoiceReference": "example",
+        "matchUuid": "example",
+        "postedOn": "2026-11-20"
+      }
+    ]
+  },
+  "minimal": {
+    "matches": null
+  }
+}

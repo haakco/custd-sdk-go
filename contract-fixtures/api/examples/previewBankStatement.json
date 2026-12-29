@@ -1,0 +1,65 @@
+{
+  "maximal": {
+    "mapping": {
+      "dateFormats": [
+        "example"
+      ],
+      "guess": {
+        "columns": [
+          "example"
+        ],
+        "day": {
+          "column": 1,
+          "format": "example"
+        },
+        "delimiter": "example",
+        "hasHeader": true,
+        "money": {
+          "amount": 1,
+          "decimalMark": "example",
+          "direction": 1,
+          "fee": 1,
+          "inWord": "example",
+          "moneyIn": 1,
+          "moneyOut": 1,
+          "outWord": "example",
+          "style": "example"
+        },
+        "skipUndated": true,
+        "text": {
+          "account": 1,
+          "description": 1,
+          "extraCommas": 1,
+          "reference": 1
+        }
+      },
+      "samples": [
+        {
+          "cells": [
+            "example"
+          ]
+        }
+      ]
+    },
+    "result": {
+      "accountQuestion": "example",
+      "firstOn": "2026-11-20",
+      "format": "fnb_ofx",
+      "lastOn": "2026-11-20",
+      "payments": [
+        {
+          "amount": "example",
+          "currency": "example",
+          "description": "example",
+          "postedOn": "2026-11-20",
+          "reference": "example"
+        }
+      ],
+      "rowsAdded": 1,
+      "rowsDropped": 1,
+      "rowsKnown": 1,
+      "rowsRead": 1
+    }
+  },
+  "minimal": {}
+}
