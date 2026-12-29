@@ -75,6 +75,30 @@ var accountingSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "accounting-api GET /api/v1/accounting/environments/{environmentUuid}/match-undos",
+		path: "/api/v1/accounting/environments/env-1/match-undos",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Accounting.CollectMatchUndos(context.Background(), "env-1")
+			return err
+		},
+	},
+	{
+		id:   "accounting-api POST /api/v1/accounting/environments/{environmentUuid}/matches/{matchUuid}/undo-result",
+		path: "/api/v1/accounting/environments/env-1/matches/match-1/undo-result",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Accounting.ReportMatchUndo(context.Background(), "env-1", "match-1", ReportMatchUndoRequest{Result: ReportedUndoResultUndone, Invoice: &accountingInvoice})
+			return err
+		},
+	},
+	{
+		id:   "accounting-api POST /api/v1/accounting/matches/{matchUuid}/undo",
+		path: "/api/v1/accounting/matches/match-1/undo",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Accounting.UndoReceivableMatch(context.Background(), "match-1", UndoReceivableMatchRequest{Reason: "Wrong client", MoveTo: &MoveMatchTarget{InvoiceUUID: "invoice-2", ExpectedOpen: "100.00"}})
+			return err
+		},
+	},
+	{
 		id:   "accounting-api GET /api/v1/accounting/invoices",
 		path: "/api/v1/accounting/invoices",
 		call: func(e *surfaceEnv) error {

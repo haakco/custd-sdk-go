@@ -6,6 +6,7 @@
         "accountUuid": "example",
         "ignoreReason": "example",
         "lineUuid": "example",
+        "matchCount": 1,
         "payment": {
           "amount": "example",
           "bankFee": "example",

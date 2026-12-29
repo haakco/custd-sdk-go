@@ -85,11 +85,13 @@ type ApprovedMatch struct {
 type BankLine struct {
 	LineUUID string `json:"lineUuid"`
 	// waiting: approved, not recorded yet.
-	State        BankLineState `json:"state"`
-	AccountUUID  string        `json:"accountUuid"`
-	AccountName  string        `json:"accountName"`
-	Payment      BankPayment   `json:"payment"`
-	IgnoreReason string        `json:"ignoreReason,omitempty"`
+	State       BankLineState `json:"state"`
+	AccountUUID string        `json:"accountUuid"`
+	AccountName string        `json:"accountName"`
+	Payment     BankPayment   `json:"payment"`
+	// Approvals so far, with refused and undone ones.
+	MatchCount   int64  `json:"matchCount"`
+	IgnoreReason string `json:"ignoreReason,omitempty"`
 	// Set on open payments.
 	Suggestion *MatchSuggestion `json:"suggestion,omitempty"`
 }
@@ -98,11 +100,13 @@ type BankLineDetail struct {
 	Matches  []ReceivableMatch `json:"matches"`
 	LineUUID string            `json:"lineUuid"`
 	// waiting: approved, not recorded yet.
-	State        BankLineState `json:"state"`
-	AccountUUID  string        `json:"accountUuid"`
-	AccountName  string        `json:"accountName"`
-	Payment      BankPayment   `json:"payment"`
-	IgnoreReason string        `json:"ignoreReason,omitempty"`
+	State       BankLineState `json:"state"`
+	AccountUUID string        `json:"accountUuid"`
+	AccountName string        `json:"accountName"`
+	Payment     BankPayment   `json:"payment"`
+	// Approvals so far, with refused and undone ones.
+	MatchCount   int64  `json:"matchCount"`
+	IgnoreReason string `json:"ignoreReason,omitempty"`
 	// Set on open payments.
 	Suggestion *MatchSuggestion `json:"suggestion,omitempty"`
 }
@@ -289,6 +293,34 @@ const (
 	MatchSuggestionKindNeedsPerson     MatchSuggestionKind = "needs_person"
 )
 
+type MatchUndo struct {
+	// waiting: the payment stays there until the app answers.
+	State       MatchUndoState `json:"state"`
+	Reason      string         `json:"reason"`
+	RequestedBy string         `json:"requestedBy"`
+	RequestedAt time.Time      `json:"requestedAt"`
+	// Why the app refused, or why the money could not move.
+	Answer     string     `json:"answer,omitempty"`
+	AnsweredAt *time.Time `json:"answeredAt,omitempty"`
+	// The invoice that gets the money instead.
+	MoveTo *MatchedInvoice `json:"moveTo,omitempty"`
+}
+
+// MatchUndoState: waiting: the payment stays there until the app answers.
+type MatchUndoState string
+
+const (
+	MatchUndoStateWaiting MatchUndoState = "waiting"
+	MatchUndoStateUndone  MatchUndoState = "undone"
+	MatchUndoStateRefused MatchUndoState = "refused"
+)
+
+type MatchedInvoice struct {
+	InvoiceUUID   string `json:"invoiceUuid"`
+	InvoiceNumber string `json:"invoiceNumber"`
+	ClientName    string `json:"clientName"`
+}
+
 type StatementMoneyColumns struct {
 	Style       string `json:"style"`
 	DecimalMark string `json:"decimalMark"`
@@ -300,6 +332,12 @@ type StatementMoneyColumns struct {
 	MoneyIn  *int64 `json:"moneyIn,omitempty"`
 	MoneyOut *int64 `json:"moneyOut,omitempty"`
 	OutWord  string `json:"outWord,omitempty"`
+}
+
+type MoveMatchTarget struct {
+	InvoiceUUID string `json:"invoiceUuid"`
+	// What was open on the invoice when the person looked.
+	ExpectedOpen string `json:"expectedOpen"`
 }
 
 type PaymentAccount struct {
@@ -363,6 +401,8 @@ type ReceivableMatch struct {
 	PaymentReference string                `json:"paymentReference,omitempty"`
 	Reason           string                `json:"reason,omitempty"`
 	ReportedAt       *time.Time            `json:"reportedAt,omitempty"`
+	// The latest request to undo this match.
+	Undo *MatchUndo `json:"undo,omitempty"`
 }
 
 type ReceivableMatchList struct {
@@ -376,6 +416,23 @@ type ReceivableSource struct {
 	LastCollectedAt *time.Time `json:"lastCollectedAt,omitempty"`
 	LastSentAt      *time.Time `json:"lastSentAt,omitempty"`
 }
+
+type ReportMatchUndoRequest struct {
+	// undone also when the payment was never recorded.
+	Result ReportedUndoResult `json:"result"`
+	// The invoice as it is now, so it can be matched again at once.
+	Invoice *SentReceivableInvoice `json:"invoice,omitempty"`
+	// Needed when refused. A person reads it. At most 500 characters.
+	Reason string `json:"reason,omitempty"`
+}
+
+// ReportedUndoResult: undone also when the payment was never recorded.
+type ReportedUndoResult string
+
+const (
+	ReportedUndoResultUndone  ReportedUndoResult = "undone"
+	ReportedUndoResultRefused ReportedUndoResult = "refused"
+)
 
 type ReportReceivableMatchResultRequest struct {
 	Result ReportedMatchResult `json:"result"`
@@ -470,6 +527,13 @@ type StatementTextColumns struct {
 	Reference   *int64 `json:"reference,omitempty"`
 }
 
+type UndoReceivableMatchRequest struct {
+	// Why it is wrong. The app that made the invoice sees this. 1 to 500 characters.
+	Reason string `json:"reason"`
+	// Leave out to decide later. The payment then needs an invoice again.
+	MoveTo *MoveMatchTarget `json:"moveTo,omitempty"`
+}
+
 type UploadBankStatementRequest struct {
 	// The OFX or CSV file, base64 encoded. At most 5 MB. It is never kept.
 	Content []byte `json:"content"`
@@ -477,6 +541,21 @@ type UploadBankStatementRequest struct {
 	ConfirmAccount *bool `json:"confirmAccount,omitempty"`
 	// Saved CSV mapping. Without it Custd recognises the file by its columns.
 	LayoutUUID string `json:"layoutUuid,omitempty"`
+}
+
+type WaitingMatchUndo struct {
+	// The payment reference it was recorded with.
+	MatchUUID string `json:"matchUuid"`
+	// The source's own ID of the invoice.
+	InvoiceReference string `json:"invoiceReference"`
+	InvoiceNumber    string `json:"invoiceNumber"`
+	Amount           string `json:"amount"`
+	Currency         string `json:"currency"`
+	Reason           string `json:"reason"`
+}
+
+type WaitingMatchUndoList struct {
+	Undos []WaitingMatchUndo `json:"undos"`
 }
 
 type WaitingReceivableMatch struct {

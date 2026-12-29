@@ -255,6 +255,41 @@
         }
       }
     },
+    "/api/v1/accounting/environments/{environmentUuid}/match-undos": {
+      "get": {
+        "operationId": "collectMatchUndos",
+        "summary": "Collect payments to take off their invoices again",
+        "parameters": [
+          {
+            "description": "The project environment the server credential belongs to.",
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The project environment the server credential belongs to.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitingMatchUndoList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/accounting/environments/{environmentUuid}/matches": {
       "get": {
         "operationId": "collectReceivableMatches",
@@ -319,6 +354,59 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReportReceivableMatchResultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableMatch"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/environments/{environmentUuid}/matches/{matchUuid}/undo-result": {
+      "post": {
+        "operationId": "reportMatchUndo",
+        "summary": "Report whether a payment was taken off its invoice",
+        "parameters": [
+          {
+            "description": "The project environment the server credential belongs to.",
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The project environment the server credential belongs to.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "matchUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportMatchUndoRequest"
               }
             }
           },
@@ -474,6 +562,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReceivableMatchList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/matches/{matchUuid}/undo": {
+      "post": {
+        "operationId": "undoReceivableMatch",
+        "summary": "Take a payment off the wrong invoice, or move it to another",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoReceivableMatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankLineDetail"
                 }
               }
             },
@@ -1043,6 +1174,11 @@
           "lineUuid": {
             "type": "string"
           },
+          "matchCount": {
+            "description": "Approvals so far, with refused and undone ones.",
+            "format": "int64",
+            "type": "integer"
+          },
           "payment": {
             "$ref": "#/components/schemas/BankPayment"
           },
@@ -1066,7 +1202,8 @@
           "state",
           "accountUuid",
           "accountName",
-          "payment"
+          "payment",
+          "matchCount"
         ],
         "type": "object"
       },
@@ -1084,6 +1221,11 @@
           },
           "lineUuid": {
             "type": "string"
+          },
+          "matchCount": {
+            "description": "Approvals so far, with refused and undone ones.",
+            "format": "int64",
+            "type": "integer"
           },
           "matches": {
             "items": {
@@ -1118,7 +1260,8 @@
           "state",
           "accountUuid",
           "accountName",
-          "payment"
+          "payment",
+          "matchCount"
         ],
         "type": "object"
       },
@@ -1566,6 +1709,69 @@
         ],
         "type": "object"
       },
+      "MatchUndo": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "description": "Why the app refused, or why the money could not move.",
+            "type": "string"
+          },
+          "answeredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "moveTo": {
+            "$ref": "#/components/schemas/MatchedInvoice",
+            "description": "The invoice that gets the money instead."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "state": {
+            "description": "waiting: the payment stays there until the app answers.",
+            "enum": [
+              "waiting",
+              "undone",
+              "refused"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "reason",
+          "requestedBy",
+          "requestedAt"
+        ],
+        "type": "object"
+      },
+      "MatchedInvoice": {
+        "additionalProperties": false,
+        "properties": {
+          "clientName": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceUuid",
+          "invoiceNumber",
+          "clientName"
+        ],
+        "type": "object"
+      },
       "MoneyColumns": {
         "additionalProperties": false,
         "properties": {
@@ -1606,6 +1812,23 @@
         "required": [
           "style",
           "decimalMark"
+        ],
+        "type": "object"
+      },
+      "MoveMatchTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedOpen": {
+            "description": "What was open on the invoice when the person looked.",
+            "type": "string"
+          },
+          "invoiceUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceUuid",
+          "expectedOpen"
         ],
         "type": "object"
       },
@@ -1808,6 +2031,10 @@
               "refused"
             ],
             "type": "string"
+          },
+          "undo": {
+            "$ref": "#/components/schemas/MatchUndo",
+            "description": "The latest request to undo this match."
           }
         },
         "required": [
@@ -1865,6 +2092,32 @@
         "required": [
           "environmentUuid",
           "sourceSystem"
+        ],
+        "type": "object"
+      },
+      "ReportMatchUndoRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/SentReceivableInvoice",
+            "description": "The invoice as it is now, so it can be matched again at once."
+          },
+          "reason": {
+            "description": "Needed when refused. A person reads it.",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "result": {
+            "description": "undone also when the payment was never recorded.",
+            "enum": [
+              "undone",
+              "refused"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
         ],
         "type": "object"
       },
@@ -2121,6 +2374,25 @@
         },
         "type": "object"
       },
+      "UndoReceivableMatchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "moveTo": {
+            "$ref": "#/components/schemas/MoveMatchTarget",
+            "description": "Leave out to decide later. The payment then needs an invoice again."
+          },
+          "reason": {
+            "description": "Why it is wrong. The app that made the invoice sees this.",
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
       "UploadBankStatementRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2140,6 +2412,58 @@
         },
         "required": [
           "content"
+        ],
+        "type": "object"
+      },
+      "WaitingMatchUndo": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "invoiceReference": {
+            "description": "The source's own ID of the invoice.",
+            "type": "string"
+          },
+          "matchUuid": {
+            "description": "The payment reference it was recorded with.",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "matchUuid",
+          "invoiceReference",
+          "invoiceNumber",
+          "amount",
+          "currency",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "WaitingMatchUndoList": {
+        "additionalProperties": false,
+        "properties": {
+          "undos": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingMatchUndo"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "undos"
         ],
         "type": "object"
       },

@@ -71,6 +71,15 @@ func (c *AccountingClient) SendReceivableInvoices(ctx context.Context, environme
 	})
 }
 
+// CollectMatchUndos sends GET /api/v1/accounting/environments/{environmentUuid}/match-undos: collect payments
+// to take off their invoices again.
+func (c *AccountingClient) CollectMatchUndos(ctx context.Context, environmentUUID string) (*WaitingMatchUndoList, error) {
+	return callFor[WaitingMatchUndoList](ctx, c.client, apiCall{
+		surface: accountingSurface, method: http.MethodGet, path: "/api/v1/accounting/environments/{environmentUuid}/match-undos",
+		values: []string{environmentUUID},
+	})
+}
+
 // CollectReceivableMatches sends GET /api/v1/accounting/environments/{environmentUuid}/matches: collect
 // approved payments to record.
 func (c *AccountingClient) CollectReceivableMatches(ctx context.Context, environmentUUID string) (*WaitingReceivableMatchList, error) {
@@ -91,6 +100,16 @@ func (c *AccountingClient) ReportReceivableMatchResult(
 ) (*ReceivableMatch, error) {
 	return callFor[ReceivableMatch](ctx, c.client, apiCall{
 		surface: accountingSurface, method: http.MethodPost, path: "/api/v1/accounting/environments/{environmentUuid}/matches/{matchUuid}/result",
+		values: []string{environmentUUID, matchUUID},
+		body:   req,
+	})
+}
+
+// ReportMatchUndo sends POST /api/v1/accounting/environments/{environmentUuid}/matches/{matchUuid}/undo-
+// result: report whether a payment was taken off its invoice.
+func (c *AccountingClient) ReportMatchUndo(ctx context.Context, environmentUUID string, matchUUID string, req ReportMatchUndoRequest) (*ReceivableMatch, error) {
+	return callFor[ReceivableMatch](ctx, c.client, apiCall{
+		surface: accountingSurface, method: http.MethodPost, path: "/api/v1/accounting/environments/{environmentUuid}/matches/{matchUuid}/undo-result",
 		values: []string{environmentUUID, matchUUID},
 		body:   req,
 	})
@@ -129,6 +148,16 @@ func (c *AccountingClient) ListReceivableMatches(ctx context.Context, result Rec
 			"result": queryText(result),
 			"limit":  queryInteger(limit),
 		},
+	})
+}
+
+// UndoReceivableMatch sends POST /api/v1/accounting/matches/{matchUuid}/undo: take a payment off the wrong
+// invoice, or move it to another.
+func (c *AccountingClient) UndoReceivableMatch(ctx context.Context, matchUUID string, req UndoReceivableMatchRequest) (*BankLineDetail, error) {
+	return callFor[BankLineDetail](ctx, c.client, apiCall{
+		surface: accountingSurface, method: http.MethodPost, path: "/api/v1/accounting/matches/{matchUuid}/undo",
+		values: []string{matchUUID},
+		body:   req,
 	})
 }
 

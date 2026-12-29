@@ -1,0 +1,17 @@
+{
+  "maximal": {
+    "undos": [
+      {
+        "amount": "example",
+        "currency": "example",
+        "invoiceNumber": "example",
+        "invoiceReference": "example",
+        "matchUuid": "example",
+        "reason": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "undos": null
+  }
+}

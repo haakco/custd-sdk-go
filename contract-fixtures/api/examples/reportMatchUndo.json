@@ -1,0 +1,44 @@
+{
+  "maximal": {
+    "amount": "example",
+    "approvedAt": "2026-11-20T06:00:00Z",
+    "approvedBy": "example",
+    "clientName": "example",
+    "currency": "example",
+    "invoiceNumber": "example",
+    "invoiceUuid": "example",
+    "lineUuid": "example",
+    "matchUuid": "example",
+    "paymentReference": "example",
+    "postedOn": "2026-11-20",
+    "reason": "example",
+    "reportedAt": "2026-11-20T06:00:00Z",
+    "result": "waiting",
+    "undo": {
+      "answer": "example",
+      "answeredAt": "2026-11-20T06:00:00Z",
+      "moveTo": {
+        "clientName": "example",
+        "invoiceNumber": "example",
+        "invoiceUuid": "example"
+      },
+      "reason": "example",
+      "requestedAt": "2026-11-20T06:00:00Z",
+      "requestedBy": "example",
+      "state": "waiting"
+    }
+  },
+  "minimal": {
+    "amount": "example",
+    "approvedAt": "2026-11-20T06:00:00Z",
+    "approvedBy": "example",
+    "clientName": "example",
+    "currency": "example",
+    "invoiceNumber": "example",
+    "invoiceUuid": "example",
+    "lineUuid": "example",
+    "matchUuid": "example",
+    "postedOn": "2026-11-20",
+    "result": "waiting"
+  }
+}

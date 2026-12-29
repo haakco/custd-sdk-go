@@ -4,6 +4,7 @@
     "accountUuid": "example",
     "ignoreReason": "example",
     "lineUuid": "example",
+    "matchCount": 1,
     "matches": [
       {
         "amount": "example",
@@ -19,7 +20,20 @@
         "postedOn": "2026-11-20",
         "reason": "example",
         "reportedAt": "2026-11-20T06:00:00Z",
-        "result": "waiting"
+        "result": "waiting",
+        "undo": {
+          "answer": "example",
+          "answeredAt": "2026-11-20T06:00:00Z",
+          "moveTo": {
+            "clientName": "example",
+            "invoiceNumber": "example",
+            "invoiceUuid": "example"
+          },
+          "reason": "example",
+          "requestedAt": "2026-11-20T06:00:00Z",
+          "requestedBy": "example",
+          "state": "waiting"
+        }
       }
     ],
     "payment": {
@@ -63,6 +77,7 @@
     "accountName": "example",
     "accountUuid": "example",
     "lineUuid": "example",
+    "matchCount": 1,
     "matches": null,
     "payment": {
       "amount": "example",
