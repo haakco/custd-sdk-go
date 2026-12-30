@@ -3,9 +3,9 @@
     "apiReviewedAt": "2026-12-29",
     "sha256": {
       "accounting-api.openapi.yaml": "8407a94883eb0339cc071d82082b2e53376e49d94e09c4d188b491ac18a0ebe5",
-      "admin-api.openapi.yaml": "0f55c618d0a25d72456a87f74e8fb9049af067e423378cb312527b5a35bd4703",
-      "analytics-api.openapi.yaml": "9555ec462c1f509710e4595553dcf9067f862bfcf4a8b3fcf4006f92769b9882",
-      "api-operations.json": "6f2c6a5d64da3d0dc3ecd0894ce35aef6264bf8a1337d9a6e6d6fc3396d291fa",
+      "admin-api.openapi.yaml": "640ea4a19d96abf1dec2ca7d4e349e1da238f19d7f6005fda4c30f83753bdfe6",
+      "analytics-api.openapi.yaml": "019d20163555cb07a3d5a78ec33fb1fff06af3f69c1f579eccadd35d63e95e46",
+      "api-operations.json": "8a2ceceb822681807e490ce4ce789b0e461ab5d21ab647e12b8092f8b893a832",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
@@ -4003,6 +4003,10 @@
         },
         {
           "name": "codeFunction",
+          "required": false
+        },
+        {
+          "name": "traceId",
           "required": false
         },
         {
@@ -14118,6 +14122,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "analytics-api DELETE /api/v1/telemetry/log-rules/{name}",
+      "service": "analytics-api",
+      "method": "DELETE",
+      "path": "/api/v1/telemetry/log-rules/{name}",
+      "sdk": "required",
+      "operationId": "deleteLogRule"
+    },
+    {
       "id": "analytics-api DELETE /api/v1/telemetry/saved-queries/{queryUuid}",
       "service": "analytics-api",
       "method": "DELETE",
@@ -14332,6 +14344,33 @@
       "example": "examples/getPreparedDataOutput.json"
     },
     {
+      "id": "analytics-api GET /api/v1/telemetry/agent-usage",
+      "service": "analytics-api",
+      "method": "GET",
+      "path": "/api/v1/telemetry/agent-usage",
+      "sdk": "required",
+      "operationId": "getAgentUsage",
+      "query": [
+        {
+          "name": "days",
+          "required": false
+        },
+        {
+          "name": "harness",
+          "required": false
+        },
+        {
+          "name": "model",
+          "required": false
+        },
+        {
+          "name": "repository",
+          "required": false
+        }
+      ],
+      "example": "examples/getAgentUsage.json"
+    },
+    {
       "id": "analytics-api GET /api/v1/telemetry/dependencies",
       "service": "analytics-api",
       "method": "GET",
@@ -14368,6 +14407,34 @@
         }
       ],
       "example": "examples/countTelemetryEvents.json"
+    },
+    {
+      "id": "analytics-api GET /api/v1/telemetry/findings",
+      "service": "analytics-api",
+      "method": "GET",
+      "path": "/api/v1/telemetry/findings",
+      "sdk": "required",
+      "operationId": "listTelemetryFindings",
+      "query": [
+        {
+          "name": "windowHours",
+          "required": false
+        },
+        {
+          "name": "service",
+          "required": false
+        }
+      ],
+      "example": "examples/listTelemetryFindings.json"
+    },
+    {
+      "id": "analytics-api GET /api/v1/telemetry/log-rules",
+      "service": "analytics-api",
+      "method": "GET",
+      "path": "/api/v1/telemetry/log-rules",
+      "sdk": "required",
+      "operationId": "listLogRules",
+      "example": "examples/listLogRules.json"
     },
     {
       "id": "analytics-api GET /api/v1/telemetry/metrics",
@@ -14414,6 +14481,29 @@
         }
       ],
       "example": "examples/listTelemetryMetricLabels.json"
+    },
+    {
+      "id": "analytics-api GET /api/v1/telemetry/releases/compare",
+      "service": "analytics-api",
+      "method": "GET",
+      "path": "/api/v1/telemetry/releases/compare",
+      "sdk": "required",
+      "operationId": "compareTelemetryRelease",
+      "query": [
+        {
+          "name": "windowHours",
+          "required": false
+        },
+        {
+          "name": "release",
+          "required": false
+        },
+        {
+          "name": "repository",
+          "required": false
+        }
+      ],
+      "example": "examples/compareTelemetryRelease.json"
     },
     {
       "id": "analytics-api GET /api/v1/telemetry/saved-queries",
@@ -15027,6 +15117,43 @@
       "example": "examples/getTelemetryIncidentContext.json"
     },
     {
+      "id": "analytics-api POST /api/v1/telemetry/log-rules/preview",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/api/v1/telemetry/log-rules/preview",
+      "sdk": "required",
+      "operationId": "previewLogRule",
+      "query": [
+        {
+          "name": "windowHours",
+          "required": false
+        }
+      ],
+      "body": [
+        {
+          "name": "match",
+          "required": true
+        },
+        {
+          "name": "number",
+          "required": false
+        },
+        {
+          "name": "service",
+          "required": false
+        },
+        {
+          "name": "splitBy",
+          "required": false
+        },
+        {
+          "name": "unit",
+          "required": false
+        }
+      ],
+      "example": "examples/previewLogRule.json"
+    },
+    {
       "id": "analytics-api POST /api/v1/telemetry/logs/context",
       "service": "analytics-api",
       "method": "POST",
@@ -15224,6 +15351,37 @@
         }
       ],
       "example": "examples/searchTelemetryTraces.json"
+    },
+    {
+      "id": "analytics-api PUT /api/v1/telemetry/log-rules/{name}",
+      "service": "analytics-api",
+      "method": "PUT",
+      "path": "/api/v1/telemetry/log-rules/{name}",
+      "sdk": "required",
+      "operationId": "saveLogRule",
+      "body": [
+        {
+          "name": "match",
+          "required": true
+        },
+        {
+          "name": "number",
+          "required": false
+        },
+        {
+          "name": "service",
+          "required": false
+        },
+        {
+          "name": "splitBy",
+          "required": false
+        },
+        {
+          "name": "unit",
+          "required": false
+        }
+      ],
+      "example": "examples/saveLogRule.json"
     },
     {
       "id": "app-delivery ANY /api/v1/app-hosting/companies/",

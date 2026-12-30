@@ -13,6 +13,77 @@ type AnalyticsActiveNow struct {
 	WindowSeconds int64 `json:"windowSeconds"`
 }
 
+type AgentFigures struct {
+	// Part of the input that came from the cache, 0 to 1.
+	CachedShare *float64 `json:"cachedShare,omitempty"`
+	// As the harness works it out. A subscription may cost less.
+	CostUSD  *float64     `json:"costUsd,omitempty"`
+	Sessions *int64       `json:"sessions,omitempty"`
+	Tokens   *AgentTokens `json:"tokens,omitempty"`
+}
+
+type AgentTokens struct {
+	Total int64 `json:"total"`
+	// Input. Harnesses that count the cache apart leave it out here.
+	Input      int64 `json:"input"`
+	CacheRead  int64 `json:"cacheRead"`
+	CacheWrite int64 `json:"cacheWrite"`
+	Output     int64 `json:"output"`
+	// Tokens of a harness that sends only a total.
+	Untyped int64 `json:"untyped"`
+}
+
+type AgentToolUsage struct {
+	Harness string `json:"harness"`
+	Tool    string `json:"tool"`
+	Calls   *int64 `json:"calls,omitempty"`
+	// The MCP server of the tool.
+	Server string `json:"server,omitempty"`
+	// Tokens of the requests that the harness attributes to the tool.
+	Tokens *int64 `json:"tokens,omitempty"`
+}
+
+type AgentUsage struct {
+	// Start of the first UTC day.
+	From         time.Time        `json:"from"`
+	To           time.Time        `json:"to"`
+	Totals       AgentFigures     `json:"totals"`
+	Days         []AgentUsageDay  `json:"days"`
+	Harnesses    []AgentUsageLine `json:"harnesses"`
+	Models       []AgentUsageLine `json:"models"`
+	Repositories []AgentUsageLine `json:"repositories"`
+	// The most used first, at most 50.
+	Tools []AgentToolUsage `json:"tools"`
+	// What nobody sent. It is unknown, not zero.
+	NotMeasured []AgentUsageBlank `json:"notMeasured"`
+}
+
+type AgentUsageBlank struct {
+	Figure string `json:"figure"`
+	Reason string `json:"reason"`
+}
+
+type AgentUsageDay struct {
+	Day time.Time `json:"day"`
+	// Part of the input that came from the cache, 0 to 1.
+	CachedShare *float64 `json:"cachedShare,omitempty"`
+	// As the harness works it out. A subscription may cost less.
+	CostUSD  *float64     `json:"costUsd,omitempty"`
+	Sessions *int64       `json:"sessions,omitempty"`
+	Tokens   *AgentTokens `json:"tokens,omitempty"`
+}
+
+type AgentUsageLine struct {
+	// Empty when the harness did not send it.
+	Name string `json:"name"`
+	// Part of the input that came from the cache, 0 to 1.
+	CachedShare *float64 `json:"cachedShare,omitempty"`
+	// As the harness works it out. A subscription may cost less.
+	CostUSD  *float64     `json:"costUsd,omitempty"`
+	Sessions *int64       `json:"sessions,omitempty"`
+	Tokens   *AgentTokens `json:"tokens,omitempty"`
+}
+
 // AnalyticsEventQueryRequest: Analytics events query request.
 type AnalyticsEventQueryRequest struct {
 	// UTC day, YYYY-MM-DD.
@@ -116,6 +187,13 @@ type TelemetrySystemUsage struct {
 	Usage ResourceUsageReport `json:"usage"`
 	// Parts over the 50 one answer holds.
 	OmittedParts int64 `json:"omittedParts"`
+}
+
+type TelemetryComparedWindow struct {
+	// When the release first answered a request, or was recorded.
+	StartedAt time.Time `json:"startedAt"`
+	// Whole hours compared after the start, and as many before it.
+	Hours int64 `json:"hours"`
 }
 
 // TelemetryLogContextRequest: Context window request.
@@ -226,13 +304,13 @@ type TelemetrySystemUsageListEnvelope struct {
 	Cursor  string                 `json:"cursor,omitempty"`
 }
 
-// TelemetryLogEntryListEnvelope: Envelope list log entry.
-type TelemetryLogEntryListEnvelope struct {
-	Data    []TelemetryLogEntry `json:"data"`
-	Count   int64               `json:"count"`
-	HasMore bool                `json:"hasMore"`
-	Source  string              `json:"source"`
-	Cursor  string              `json:"cursor,omitempty"`
+// LogRuleListEnvelope: Envelope list log rule.
+type LogRuleListEnvelope struct {
+	Data    []LogRule `json:"data"`
+	Count   int64     `json:"count"`
+	HasMore bool      `json:"hasMore"`
+	Source  string    `json:"source"`
+	Cursor  string    `json:"cursor,omitempty"`
 }
 
 // TelemetrySavedQueryListEnvelope: Envelope list saved query.
@@ -289,16 +367,64 @@ type TelemetryTraceDetailEnvelope struct {
 	Cursor  string               `json:"cursor,omitempty"`
 }
 
+type TelemetryFinding struct {
+	// What kind of problem it is, such as telemetry.slow-route.
+	Code        string                   `json:"code"`
+	Severity    TelemetryFindingSeverity `json:"severity"`
+	ServiceName string                   `json:"serviceName"`
+	// The finding in one sentence.
+	Summary string `json:"summary"`
+	// Milliseconds, a rate from 0 to 1, or a count, as the code says.
+	Value float64 `json:"value"`
+	// The limit that the value reached.
+	Threshold float64 `json:"threshold"`
+	// Requests, queries or crashes that the value was made from.
+	Count  int64  `json:"count"`
+	Method string `json:"method,omitempty"`
+	Route  string `json:"route,omitempty"`
+	// The query without its values, or the name of the crash.
+	Subject string `json:"subject,omitempty"`
+}
+
+type TelemetryFindingSeverity string
+
+const (
+	TelemetryFindingSeverityCritical TelemetryFindingSeverity = "critical"
+	TelemetryFindingSeverityWarning  TelemetryFindingSeverity = "warning"
+)
+
+type TelemetryFindingsReport struct {
+	Data []TelemetryFinding `json:"data"`
+	From time.Time          `json:"from"`
+	To   time.Time          `json:"to"`
+	// Routes with a record in the window. With 0, no finding means no data.
+	CheckedRoutes int64 `json:"checkedRoutes"`
+}
+
 type TelemetryIncidentContext struct {
 	Anchor       string                       `json:"anchor"`
 	Dependencies []TelemetryServiceDependency `json:"dependencies,omitzero"`
+	// Error issues whose latest event has this trace.
+	Errors []TelemetryIncidentError `json:"errors,omitzero"`
 	// One entry for each route, or the worst of a service.
 	Health    []TelemetryRuntimeHealth `json:"health,omitzero"`
 	Logs      []TelemetryLogEntry      `json:"logs,omitzero"`
 	NextCalls []string                 `json:"nextCalls,omitzero"`
 	// Sources that are missing or need a caution, and why.
 	SourceNotes []TelemetrySourceNote `json:"sourceNotes,omitzero"`
-	Trace       *TelemetryTraceDetail `json:"trace,omitempty"`
+	// Where the service ran, around that time.
+	Systems []TelemetryServiceSystem `json:"systems,omitzero"`
+	Trace   *TelemetryTraceDetail    `json:"trace,omitempty"`
+}
+
+type TelemetryIncidentError struct {
+	IssueUUID   string    `json:"issueUuid"`
+	SiteUUID    string    `json:"siteUuid"`
+	Title       string    `json:"title"`
+	State       string    `json:"state"`
+	EventCount  int64     `json:"eventCount"`
+	LastSeenAt  time.Time `json:"lastSeenAt"`
+	LastRelease string    `json:"lastRelease,omitempty"`
 }
 
 type TelemetryIncidentRequest struct {
@@ -355,10 +481,95 @@ type TelemetryLogFilter struct {
 	Limit       *int64     `json:"limit,omitempty"`
 	Route       string     `json:"route,omitempty"`
 	ServiceName string     `json:"serviceName,omitempty"`
-	Severity    string     `json:"severity,omitempty"`
+	// Other words for the same severity match too, such as warning for warn.
+	Severity string `json:"severity,omitempty"`
 	// End of the window; omitted means now.
 	To      *time.Time `json:"to,omitempty"`
 	TraceID string     `json:"traceId,omitempty"`
+}
+
+// TelemetryLogEntryListEnvelope: Log page.
+type TelemetryLogEntryListEnvelope struct {
+	Data    []TelemetryLogEntry `json:"data"`
+	Count   int64               `json:"count"`
+	HasMore bool                `json:"hasMore"`
+	Source  string              `json:"source"`
+	// No match after this time is missing. Send the cursor for older ones.
+	CompleteFrom *time.Time `json:"completeFrom,omitempty"`
+	Cursor       string     `json:"cursor,omitempty"`
+}
+
+type LogRule struct {
+	Name string `json:"name"`
+	// The metrics that the rule makes.
+	Metrics   []string     `json:"metrics"`
+	CreatedAt time.Time    `json:"createdAt"`
+	UpdatedAt time.Time    `json:"updatedAt"`
+	Match     LogRuleMatch `json:"match"`
+	// A field, or a named group of the pattern, that holds a number. At most 128 characters.
+	Number string `json:"number,omitempty"`
+	// Only lines of this service. At most 255 characters.
+	Service string `json:"service,omitempty"`
+	// A field or named group to split by. A day keeps 50 values apart. At most 128 characters.
+	SplitBy string `json:"splitBy,omitempty"`
+	// Unit of the number, such as ms. At most 32 characters.
+	Unit string `json:"unit,omitempty"`
+}
+
+type LogRuleDefinition struct {
+	Match LogRuleMatch `json:"match"`
+	// A field, or a named group of the pattern, that holds a number. At most 128 characters.
+	Number string `json:"number,omitempty"`
+	// Only lines of this service. At most 255 characters.
+	Service string `json:"service,omitempty"`
+	// A field or named group to split by. A day keeps 50 values apart. At most 128 characters.
+	SplitBy string `json:"splitBy,omitempty"`
+	// Unit of the number, such as ms. At most 32 characters.
+	Unit string `json:"unit,omitempty"`
+}
+
+type LogRuleMatch struct {
+	By LogRuleMatchBy `json:"by"`
+	// The event name, text, regular expression or value of the field. 1 to 500 characters.
+	Value string `json:"value"`
+	// Only with field: its name, such as queue or http.host. At most 128 characters.
+	Field string `json:"field,omitempty"`
+}
+
+type LogRuleMatchBy string
+
+const (
+	LogRuleMatchByEvent   LogRuleMatchBy = "event"
+	LogRuleMatchByText    LogRuleMatchBy = "text"
+	LogRuleMatchByPattern LogRuleMatchBy = "pattern"
+	LogRuleMatchByField   LogRuleMatchBy = "field"
+)
+
+type LogRulePreview struct {
+	// Lines that the rule counts, at most 500.
+	Matched int64 `json:"matched"`
+	// The lines after this time were read.
+	From time.Time `json:"from"`
+	To   time.Time `json:"to"`
+	// Counted lines where the rule's number was not found.
+	WithoutNumber int64 `json:"withoutNumber"`
+	// Different values of the split field.
+	SplitValues int64 `json:"splitValues"`
+	// The newest counted lines.
+	Lines []LogRulePreviewLine `json:"lines"`
+}
+
+type LogRulePreviewLine struct {
+	Timestamp   time.Time `json:"timestamp"`
+	ServiceName string    `json:"serviceName"`
+	Body        string    `json:"body"`
+	CommitSHA   string    `json:"commitSha,omitempty"`
+	Environment string    `json:"environment,omitempty"`
+	Number      *float64  `json:"number,omitempty"`
+	Route       string    `json:"route,omitempty"`
+	Severity    string    `json:"severity,omitempty"`
+	Split       string    `json:"split,omitempty"`
+	TraceID     string    `json:"traceId,omitempty"`
 }
 
 // TelemetryMetric: Metric info.
@@ -408,9 +619,37 @@ const (
 	AnalyticsResultSourceMaterialized AnalyticsResultSource = "materialized"
 )
 
+type TelemetryRelease struct {
+	Repository string    `json:"repository"`
+	Name       string    `json:"name"`
+	Commit     string    `json:"commit"`
+	RecordedAt time.Time `json:"recordedAt"`
+}
+
+type TelemetryReleaseComparison struct {
+	Release TelemetryRelease        `json:"release"`
+	Window  TelemetryComparedWindow `json:"window"`
+	// Services whose traces name the release.
+	Services  []string                 `json:"services"`
+	NewErrors []TelemetryIncidentError `json:"newErrors"`
+	// Resolved errors that came back.
+	ReturningErrors []TelemetryIncidentError `json:"returningErrors"`
+	WorseRoutes     []TelemetryWorseRoute    `json:"worseRoutes"`
+	// What could not be compared, and why.
+	Notes []string `json:"notes,omitzero"`
+	// The release before it in the same repository.
+	Previous *TelemetryRelease `json:"previous,omitempty"`
+}
+
 type ResourceUsagePeaks struct {
 	CPUCores    *float64 `json:"cpuCores,omitempty"`
 	MemoryBytes *float64 `json:"memoryBytes,omitempty"`
+}
+
+type TelemetryRouteFigures struct {
+	Requests  int64    `json:"requests"`
+	ErrorRate *float64 `json:"errorRate,omitempty"`
+	P95MS     *int64   `json:"p95Ms,omitempty"`
 }
 
 // TelemetryRoute: Route key.
@@ -585,6 +824,19 @@ type TelemetryServiceDependency struct {
 	P99MS         int64  `json:"p99Ms"`
 }
 
+type TelemetryServiceSystem struct {
+	SystemID string              `json:"systemId"`
+	Kind     TelemetrySystemKind `json:"kind"`
+	Name     string              `json:"name"`
+	// The highest use inside the window.
+	Peaks  ResourceUsagePeaks  `json:"peaks"`
+	Limits ResourceUsageLimits `json:"limits"`
+	// Restarts, and times at the CPU limit.
+	Events []ResourceUsageEvent `json:"events,omitzero"`
+	// The container of the service, when only that was measured here.
+	Part string `json:"part,omitempty"`
+}
+
 // TelemetrySlowSQL: Slow sql shape.
 type TelemetrySlowSQL struct {
 	Shape  string `json:"shape"`
@@ -605,8 +857,10 @@ type TelemetrySourceNoteSource string
 const (
 	TelemetrySourceNoteSourceIssue        TelemetrySourceNoteSource = "issue"
 	TelemetrySourceNoteSourceTrace        TelemetrySourceNoteSource = "trace"
+	TelemetrySourceNoteSourceErrors       TelemetrySourceNoteSource = "errors"
 	TelemetrySourceNoteSourceLogs         TelemetrySourceNoteSource = "logs"
 	TelemetrySourceNoteSourceHealth       TelemetrySourceNoteSource = "health"
+	TelemetrySourceNoteSourceSystems      TelemetrySourceNoteSource = "systems"
 	TelemetrySourceNoteSourceDependencies TelemetrySourceNoteSource = "dependencies"
 )
 
@@ -631,22 +885,33 @@ type AnalyticsEventSourceSummary struct {
 	ParquetURICount *int64                `json:"parquetUriCount,omitempty"`
 }
 
+type TelemetrySpanEvent struct {
+	Timestamp  time.Time      `json:"timestamp"`
+	Name       string         `json:"name"`
+	Attributes map[string]any `json:"attributes,omitzero"`
+}
+
 // TelemetrySpan: Span record.
 type TelemetrySpan struct {
-	SpanID       string    `json:"spanId"`
-	ServiceName  string    `json:"serviceName"`
-	StartTime    time.Time `json:"startTime"`
-	DurationMS   int64     `json:"durationMs"`
-	CodeFunction string    `json:"codeFunction,omitempty"`
-	CodeLine     *int64    `json:"codeLine,omitempty"`
-	CodePath     string    `json:"codePath,omitempty"`
-	CommitSHA    string    `json:"commitSha,omitempty"`
-	DBSQLShape   string    `json:"dbSqlShape,omitempty"`
-	DBSystem     string    `json:"dbSystem,omitempty"`
-	HTTPStatus   *int64    `json:"httpStatus,omitempty"`
-	ParentSpanID string    `json:"parentSpanId,omitempty"`
-	Route        string    `json:"route,omitempty"`
-	StatusCode   string    `json:"statusCode,omitempty"`
+	SpanID       string               `json:"spanId"`
+	ServiceName  string               `json:"serviceName"`
+	StartTime    time.Time            `json:"startTime"`
+	DurationMS   int64                `json:"durationMs"`
+	CodeFunction string               `json:"codeFunction,omitempty"`
+	CodeLine     *int64               `json:"codeLine,omitempty"`
+	CodePath     string               `json:"codePath,omitempty"`
+	CommitSHA    string               `json:"commitSha,omitempty"`
+	DBSQLShape   string               `json:"dbSqlShape,omitempty"`
+	DBSystem     string               `json:"dbSystem,omitempty"`
+	Events       []TelemetrySpanEvent `json:"events,omitzero"`
+	HTTPStatus   *int64               `json:"httpStatus,omitempty"`
+	// server, client, producer, consumer or internal.
+	Kind          string `json:"kind,omitempty"`
+	Name          string `json:"name,omitempty"`
+	ParentSpanID  string `json:"parentSpanId,omitempty"`
+	Route         string `json:"route,omitempty"`
+	StatusCode    string `json:"statusCode,omitempty"`
+	StatusMessage string `json:"statusMessage,omitempty"`
 }
 
 // AnalyticsEventTiming: Timing summary.
@@ -671,11 +936,12 @@ type TelemetryTraceFilter struct {
 	Cursor     string `json:"cursor,omitempty"`
 	ErrorsOnly *bool  `json:"errorsOnly,omitempty"`
 	// Start of the window; omitted means 24 hours before to.
-	From          *time.Time `json:"from,omitempty"`
-	HTTPRoute     string     `json:"httpRoute,omitempty"`
-	Limit         *int64     `json:"limit,omitempty"`
-	MinDurationMS *int64     `json:"minDurationMs,omitempty"`
-	ServiceName   string     `json:"serviceName,omitempty"`
+	From *time.Time `json:"from,omitempty"`
+	// A route, or the path of a page: /orders/42 also finds /orders/{id}.
+	HTTPRoute     string `json:"httpRoute,omitempty"`
+	Limit         *int64 `json:"limit,omitempty"`
+	MinDurationMS *int64 `json:"minDurationMs,omitempty"`
+	ServiceName   string `json:"serviceName,omitempty"`
 	// Only traces of this site.
 	SiteUUID string `json:"siteUuid,omitempty"`
 	// End of the window; omitted means now.
@@ -694,4 +960,15 @@ type TelemetryTraceSummary struct {
 	ReleaseName string    `json:"releaseName,omitempty"`
 	SiteUUID    string    `json:"siteUuid,omitempty"`
 	StatusCode  *int64    `json:"statusCode,omitempty"`
+}
+
+type TelemetryWorseRoute struct {
+	ServiceName string                `json:"serviceName"`
+	Slower      bool                  `json:"slower"`
+	FailsMore   bool                  `json:"failsMore"`
+	Before      TelemetryRouteFigures `json:"before"`
+	After       TelemetryRouteFigures `json:"after"`
+	Route       string                `json:"route"`
+	// Empty means every method. In an answer UNKNOWN means none was recorded.
+	Method string `json:"method,omitempty"`
 }

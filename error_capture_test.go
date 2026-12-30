@@ -814,3 +814,24 @@ func TestScrubErrorMessageStaysFastOnHostileInput(t *testing.T) {
 		t.Errorf("scrubbing took %s", elapsed)
 	}
 }
+
+func TestAnErrorCarriesTheTraceItHappenedIn(t *testing.T) {
+	const traceID, spanID = "0123456789abcdef0123456789abcdef", "0123456789abcdef"
+	tests := []struct{ name, trace, span, want string }{
+		{"trace and span", traceID, spanID, `"contexts":{"trace":{"trace_id":"` + traceID + `","span_id":"` + spanID + `"}}`},
+		{"trace alone", traceID, "", `"contexts":{"trace":{"trace_id":"` + traceID + `"}}`},
+		{"malformed trace", "user@example.test", spanID, ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			event := (&ErrorCaptureConfig{Environment: "test"}).snapshot(CaptureExceptionRequest{Error: io.EOF, TraceID: test.trace, SpanID: test.span})
+			body, err := json.Marshal(newErrorEnvelopeEvent("id", event))
+			if err != nil || !strings.Contains(string(body), test.want) || strings.Contains(string(body), `"contexts"`) != (test.want != "") {
+				t.Fatalf("envelope = %s, %v; want %s", body, err, test.want)
+			}
+		})
+	}
+	if _, sent := captureRelayedMessage(t, false, ""); sent.Contexts == nil || sent.Contexts.Trace.TraceID != traceID || sent.Contexts.Trace.SpanID != spanID {
+		t.Fatalf("a relayed event lost its trace: %+v", sent.Contexts)
+	}
+}

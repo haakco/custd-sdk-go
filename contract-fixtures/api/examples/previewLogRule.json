@@ -1,0 +1,31 @@
+{
+  "maximal": {
+    "from": "2026-11-20T06:00:00Z",
+    "lines": [
+      {
+        "body": "example",
+        "commitSha": "example",
+        "environment": "example",
+        "number": 1.5,
+        "route": "example",
+        "serviceName": "example",
+        "severity": "example",
+        "split": "example",
+        "timestamp": "2026-11-20T06:00:00Z",
+        "traceId": "example"
+      }
+    ],
+    "matched": 1,
+    "splitValues": 1,
+    "to": "2026-11-20T06:00:00Z",
+    "withoutNumber": 1
+  },
+  "minimal": {
+    "from": "2026-11-20T06:00:00Z",
+    "lines": [],
+    "matched": 1,
+    "splitValues": 1,
+    "to": "2026-11-20T06:00:00Z",
+    "withoutNumber": 1
+  }
+}

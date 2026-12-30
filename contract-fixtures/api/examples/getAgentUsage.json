@@ -1,0 +1,109 @@
+{
+  "maximal": {
+    "days": [
+      {
+        "cachedShare": 1.5,
+        "costUsd": 1.5,
+        "day": "2026-11-20T06:00:00Z",
+        "sessions": 1,
+        "tokens": {
+          "cacheRead": 1,
+          "cacheWrite": 1,
+          "input": 1,
+          "output": 1,
+          "total": 1,
+          "untyped": 1
+        }
+      }
+    ],
+    "from": "2026-11-20T06:00:00Z",
+    "harnesses": [
+      {
+        "cachedShare": 1.5,
+        "costUsd": 1.5,
+        "name": "example",
+        "sessions": 1,
+        "tokens": {
+          "cacheRead": 1,
+          "cacheWrite": 1,
+          "input": 1,
+          "output": 1,
+          "total": 1,
+          "untyped": 1
+        }
+      }
+    ],
+    "models": [
+      {
+        "cachedShare": 1.5,
+        "costUsd": 1.5,
+        "name": "example",
+        "sessions": 1,
+        "tokens": {
+          "cacheRead": 1,
+          "cacheWrite": 1,
+          "input": 1,
+          "output": 1,
+          "total": 1,
+          "untyped": 1
+        }
+      }
+    ],
+    "notMeasured": [
+      {
+        "figure": "example",
+        "reason": "example"
+      }
+    ],
+    "repositories": [
+      {
+        "cachedShare": 1.5,
+        "costUsd": 1.5,
+        "name": "example",
+        "sessions": 1,
+        "tokens": {
+          "cacheRead": 1,
+          "cacheWrite": 1,
+          "input": 1,
+          "output": 1,
+          "total": 1,
+          "untyped": 1
+        }
+      }
+    ],
+    "to": "2026-11-20T06:00:00Z",
+    "tools": [
+      {
+        "calls": 1,
+        "harness": "example",
+        "server": "example",
+        "tokens": 1,
+        "tool": "example"
+      }
+    ],
+    "totals": {
+      "cachedShare": 1.5,
+      "costUsd": 1.5,
+      "sessions": 1,
+      "tokens": {
+        "cacheRead": 1,
+        "cacheWrite": 1,
+        "input": 1,
+        "output": 1,
+        "total": 1,
+        "untyped": 1
+      }
+    }
+  },
+  "minimal": {
+    "days": [],
+    "from": "2026-11-20T06:00:00Z",
+    "harnesses": [],
+    "models": [],
+    "notMeasured": [],
+    "repositories": [],
+    "to": "2026-11-20T06:00:00Z",
+    "tools": [],
+    "totals": {}
+  }
+}

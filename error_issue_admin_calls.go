@@ -22,6 +22,8 @@ type ErrorIssueListOptions struct {
 	CodePath string
 	// Only issues in this function: Type.Name, or Name for any type. At most 512 characters.
 	CodeFunction string
+	// Only issues whose latest event has this trace.
+	TraceID string
 	// Most recently seen or most events first; default recent.
 	Sort ErrorIssueSort
 	// Page size; default 50. 1 to 200.
@@ -130,6 +132,7 @@ func (c *ErrorIssueAdminClient) List(ctx context.Context, query ErrorIssueListOp
 			"state":            queryText(query.State),
 			"codePath":         queryText(query.CodePath),
 			"codeFunction":     queryText(query.CodeFunction),
+			"traceId":          queryText(query.TraceID),
 			"sort":             queryText(query.Sort),
 			"limit":            queryInteger(query.Limit),
 			"cursor":           queryText(query.Cursor),

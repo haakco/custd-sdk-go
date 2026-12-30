@@ -19,6 +19,12 @@ func (c *ErrorCaptureConfig) snapshot(request CaptureExceptionRequest) ErrorCapt
 	event := snapshotError(request, newFramePaths(c.RepoRoot, c.RepoPath))
 	event.Environment = c.Environment
 	event.Release = c.Release
+	if captureIDPattern.MatchString(request.TraceID) {
+		event.TraceID = request.TraceID
+		if captureSpanIDPattern.MatchString(request.SpanID) {
+			event.SpanID = request.SpanID
+		}
+	}
 	if captureCommitPattern.MatchString(c.Commit) {
 		event.commit = c.Commit
 	}
@@ -176,11 +182,19 @@ type errorEnvelopeEvent struct {
 		Name    string `json:"name"`
 		Version string `json:"version"`
 	} `json:"sdk"`
-	User      *errorEnvelopeUser `json:"user,omitempty"`
-	Tags      *errorEnvelopeTags `json:"tags,omitempty"`
+	User      *errorEnvelopeUser     `json:"user,omitempty"`
+	Tags      *errorEnvelopeTags     `json:"tags,omitempty"`
+	Contexts  *errorEnvelopeContexts `json:"contexts,omitempty"`
 	Exception struct {
 		Values []errorEnvelopeException `json:"values"`
 	} `json:"exception"`
+}
+type errorEnvelopeContexts struct {
+	Trace errorEnvelopeTrace `json:"trace"`
+}
+type errorEnvelopeTrace struct {
+	TraceID string `json:"trace_id"`
+	SpanID  string `json:"span_id,omitempty"`
 }
 type errorEnvelopeTags struct {
 	CorrelationID string `json:"correlation_id,omitempty"`
@@ -196,6 +210,9 @@ func newErrorEnvelopeEvent(id string, input ErrorCaptureEvent) errorEnvelopeEven
 	}
 	if input.CorrelationID != "" || input.commit != "" {
 		event.Tags = &errorEnvelopeTags{CorrelationID: input.CorrelationID, Commit: input.commit}
+	}
+	if input.TraceID != "" {
+		event.Contexts = &errorEnvelopeContexts{Trace: errorEnvelopeTrace{TraceID: input.TraceID, SpanID: input.SpanID}}
 	}
 	exception := errorEnvelopeException{Type: input.ExceptionType, Value: input.Message}
 	exception.Mechanism.Handled = input.Mode != ErrorCaptureUnhandled

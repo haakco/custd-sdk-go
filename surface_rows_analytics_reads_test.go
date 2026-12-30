@@ -132,6 +132,61 @@ var analyticsReadSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "analytics-api GET /api/v1/telemetry/agent-usage",
+		path: "/api/v1/telemetry/agent-usage",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.GetAgentUsage(context.Background(), AgentUsageOptions{Days: 30, Harness: "claude-code", Model: "m1", Repository: "acme/shop"})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/findings",
+		path: "/api/v1/telemetry/findings",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.ListTelemetryFindings(context.Background(), 48, "api")
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/releases/compare",
+		path: "/api/v1/telemetry/releases/compare",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.CompareTelemetryRelease(context.Background(), TelemetryReleaseOptions{WindowHours: 48, Release: "v1", Repository: "acme/shop"})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api GET /api/v1/telemetry/log-rules",
+		path: "/api/v1/telemetry/log-rules",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.ListLogRules(context.Background())
+			return err
+		},
+	},
+	{
+		id:   "analytics-api POST /api/v1/telemetry/log-rules/preview",
+		path: "/api/v1/telemetry/log-rules/preview",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.PreviewLogRule(context.Background(), 48, LogRuleDefinition{Match: LogRuleMatch{By: LogRuleMatchByEvent, Value: "job.done"}})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api PUT /api/v1/telemetry/log-rules/{name}",
+		path: "/api/v1/telemetry/log-rules/jobs.done",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Analytics.SaveLogRule(context.Background(), "jobs.done", LogRuleDefinition{Match: LogRuleMatch{By: LogRuleMatchByEvent, Value: "job.done"}})
+			return err
+		},
+	},
+	{
+		id:   "analytics-api DELETE /api/v1/telemetry/log-rules/{name}",
+		path: "/api/v1/telemetry/log-rules/jobs.done",
+		call: func(e *surfaceEnv) error {
+			return e.client.Analytics.DeleteLogRule(context.Background(), "jobs.done")
+		},
+	},
+	{
 		id:   "analytics-api GET /api/v1/telemetry/saved-queries",
 		path: "/api/v1/telemetry/saved-queries",
 		call: func(e *surfaceEnv) error {

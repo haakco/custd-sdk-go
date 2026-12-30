@@ -1252,6 +1252,75 @@
         }
       }
     },
+    "/api/v1/telemetry/agent-usage": {
+      "get": {
+        "operationId": "getAgentUsage",
+        "summary": "Report the tokens, cost and tools of coding agents",
+        "parameters": [
+          {
+            "description": "UTC days, today included.",
+            "explode": false,
+            "in": "query",
+            "name": "days",
+            "schema": {
+              "default": 7,
+              "description": "UTC days, today included.",
+              "format": "int64",
+              "maximum": 90,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only this harness, such as claude-code.",
+            "explode": false,
+            "in": "query",
+            "name": "harness",
+            "schema": {
+              "description": "Only this harness, such as claude-code.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this model.",
+            "explode": false,
+            "in": "query",
+            "name": "model",
+            "schema": {
+              "description": "Only this model.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this repository, as owner/name.",
+            "explode": false,
+            "in": "query",
+            "name": "repository",
+            "schema": {
+              "description": "Only this repository, as owner/name.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentUsage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/telemetry/dependencies": {
       "get": {
         "operationId": "getTelemetryDependencies",
@@ -1346,6 +1415,55 @@
         }
       }
     },
+    "/api/v1/telemetry/findings": {
+      "get": {
+        "operationId": "listTelemetryFindings",
+        "summary": "List slow and failing routes, slow queries and crashes, the worst first",
+        "parameters": [
+          {
+            "description": "Hours to look at.",
+            "explode": false,
+            "in": "query",
+            "name": "windowHours",
+            "schema": {
+              "default": 24,
+              "description": "Hours to look at.",
+              "format": "int64",
+              "maximum": 168,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only this service.",
+            "explode": false,
+            "in": "query",
+            "name": "service",
+            "schema": {
+              "description": "Only this service.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsReport"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/telemetry/health/lookup": {
       "post": {
         "operationId": "getTelemetryRuntimeHealth",
@@ -1412,6 +1530,151 @@
         }
       }
     },
+    "/api/v1/telemetry/log-rules": {
+      "get": {
+        "operationId": "listLogRules",
+        "summary": "List the rules that make metrics from log lines",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeListLogRule"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/log-rules/preview": {
+      "post": {
+        "operationId": "previewLogRule",
+        "summary": "Try a log rule on stored lines without keeping it",
+        "parameters": [
+          {
+            "description": "Hours to look at.",
+            "explode": false,
+            "in": "query",
+            "name": "windowHours",
+            "schema": {
+              "default": 24,
+              "description": "Hours to look at.",
+              "format": "int64",
+              "maximum": 168,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogRuleDefinition"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogRulePreview"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/log-rules/{name}": {
+      "delete": {
+        "operationId": "deleteLogRule",
+        "summary": "Delete a log rule and keep the metrics it made",
+        "parameters": [
+          {
+            "description": "Lower-case words with dots, such as orders.paid. The metric is log.orders.paid.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Lower-case words with dots, such as orders.paid. The metric is log.orders.paid.",
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveLogRule",
+        "summary": "Create or replace a log rule, for lines that arrive from now on",
+        "parameters": [
+          {
+            "description": "Lower-case words with dots, such as orders.paid. The metric is log.orders.paid.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Lower-case words with dots, such as orders.paid. The metric is log.orders.paid.",
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogRuleDefinition"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogRule"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/telemetry/logs/context": {
       "post": {
         "operationId": "getTelemetryLogContext",
@@ -1436,7 +1699,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EnvelopeListLogEntry"
+                  "$ref": "#/components/schemas/LogPage"
                 }
               }
             },
@@ -1469,7 +1732,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EnvelopeListLogEntry"
+                  "$ref": "#/components/schemas/LogPage"
                 }
               }
             },
@@ -1618,6 +1881,65 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EnvelopeSeriesQueryResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/releases/compare": {
+      "get": {
+        "operationId": "compareTelemetryRelease",
+        "summary": "Say which errors and slower routes came with a release",
+        "parameters": [
+          {
+            "description": "Hours to look at.",
+            "explode": false,
+            "in": "query",
+            "name": "windowHours",
+            "schema": {
+              "default": 24,
+              "description": "Hours to look at.",
+              "format": "int64",
+              "maximum": 168,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Name or commit of the release; omitted means the newest.",
+            "explode": false,
+            "in": "query",
+            "name": "release",
+            "schema": {
+              "description": "Name or commit of the release; omitted means the newest.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Its repository, such as acme/shop, when two use the same release name.",
+            "explode": false,
+            "in": "query",
+            "name": "repository",
+            "schema": {
+              "description": "Its repository, such as acme/shop, when two use the same release name.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseComparison"
                 }
               }
             },
@@ -2163,6 +2485,241 @@
           "key",
           "identity",
           "bucketDays"
+        ],
+        "type": "object"
+      },
+      "AgentFigures": {
+        "additionalProperties": false,
+        "properties": {
+          "cachedShare": {
+            "description": "Part of the input that came from the cache, 0 to 1.",
+            "format": "double",
+            "type": "number"
+          },
+          "costUsd": {
+            "description": "As the harness works it out. A subscription may cost less.",
+            "format": "double",
+            "type": "number"
+          },
+          "sessions": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/AgentTokens"
+          }
+        },
+        "type": "object"
+      },
+      "AgentTokens": {
+        "additionalProperties": false,
+        "properties": {
+          "cacheRead": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cacheWrite": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "input": {
+            "description": "Input. Harnesses that count the cache apart leave it out here.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "output": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "untyped": {
+            "description": "Tokens of a harness that sends only a total.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "input",
+          "cacheRead",
+          "cacheWrite",
+          "output",
+          "untyped"
+        ],
+        "type": "object"
+      },
+      "AgentToolUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "harness": {
+            "type": "string"
+          },
+          "server": {
+            "description": "The MCP server of the tool.",
+            "type": "string"
+          },
+          "tokens": {
+            "description": "Tokens of the requests that the harness attributes to the tool.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "harness",
+          "tool"
+        ],
+        "type": "object"
+      },
+      "AgentUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageDay"
+            },
+            "type": "array"
+          },
+          "from": {
+            "description": "Start of the first UTC day.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "harnesses": {
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageLine"
+            },
+            "type": "array"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageLine"
+            },
+            "type": "array"
+          },
+          "notMeasured": {
+            "description": "What nobody sent. It is unknown, not zero.",
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageBlank"
+            },
+            "type": "array"
+          },
+          "repositories": {
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageLine"
+            },
+            "type": "array"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tools": {
+            "description": "The most used first, at most 50.",
+            "items": {
+              "$ref": "#/components/schemas/AgentToolUsage"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AgentFigures"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "totals",
+          "days",
+          "harnesses",
+          "models",
+          "repositories",
+          "tools",
+          "notMeasured"
+        ],
+        "type": "object"
+      },
+      "AgentUsageBlank": {
+        "additionalProperties": false,
+        "properties": {
+          "figure": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "figure",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "AgentUsageDay": {
+        "additionalProperties": false,
+        "properties": {
+          "cachedShare": {
+            "description": "Part of the input that came from the cache, 0 to 1.",
+            "format": "double",
+            "type": "number"
+          },
+          "costUsd": {
+            "description": "As the harness works it out. A subscription may cost less.",
+            "format": "double",
+            "type": "number"
+          },
+          "day": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessions": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/AgentTokens"
+          }
+        },
+        "required": [
+          "day"
+        ],
+        "type": "object"
+      },
+      "AgentUsageLine": {
+        "additionalProperties": false,
+        "properties": {
+          "cachedShare": {
+            "description": "Part of the input that came from the cache, 0 to 1.",
+            "format": "double",
+            "type": "number"
+          },
+          "costUsd": {
+            "description": "As the harness works it out. A subscription may cost less.",
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "description": "Empty when the harness did not send it.",
+            "type": "string"
+          },
+          "sessions": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/AgentTokens"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -2714,6 +3271,26 @@
           "peaks",
           "usage",
           "omittedParts"
+        ],
+        "type": "object"
+      },
+      "ComparedWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "hours": {
+            "description": "Whole hours compared after the start, and as many before it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "startedAt": {
+            "description": "When the release first answered a request, or was recorded.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "startedAt",
+          "hours"
         ],
         "type": "object"
       },
@@ -4574,7 +5151,7 @@
         ],
         "type": "object"
       },
-      "EnvelopeListLogEntry": {
+      "EnvelopeListLogRule": {
         "additionalProperties": false,
         "properties": {
           "count": {
@@ -4586,7 +5163,7 @@
           },
           "data": {
             "items": {
-              "$ref": "#/components/schemas/LogEntry"
+              "$ref": "#/components/schemas/LogRule"
             },
             "type": [
               "array",
@@ -4959,6 +5536,98 @@
         ],
         "type": "object"
       },
+      "Finding": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "What kind of problem it is, such as telemetry.slow-route.",
+            "type": "string"
+          },
+          "count": {
+            "description": "Requests, queries or crashes that the value was made from.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "method": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "warning"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "description": "The query without its values, or the name of the crash.",
+            "type": "string"
+          },
+          "summary": {
+            "description": "The finding in one sentence.",
+            "type": "string"
+          },
+          "threshold": {
+            "description": "The limit that the value reached.",
+            "format": "double",
+            "type": "number"
+          },
+          "value": {
+            "description": "Milliseconds, a rate from 0 to 1, or a count, as the code says.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "serviceName",
+          "summary",
+          "value",
+          "threshold",
+          "count"
+        ],
+        "type": "object"
+      },
+      "FindingsReport": {
+        "additionalProperties": false,
+        "properties": {
+          "checkedRoutes": {
+            "description": "Routes with a record in the window. With 0, no finding means no data.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "from",
+          "to",
+          "checkedRoutes"
+        ],
+        "type": "object"
+      },
       "FlowRule": {
         "additionalProperties": false,
         "properties": {
@@ -5075,6 +5744,16 @@
               "null"
             ]
           },
+          "errors": {
+            "description": "Error issues whose latest event has this trace.",
+            "items": {
+              "$ref": "#/components/schemas/IncidentError"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "health": {
             "description": "One entry for each route, or the worst of a service.",
             "items": {
@@ -5113,12 +5792,59 @@
               "null"
             ]
           },
+          "systems": {
+            "description": "Where the service ran, around that time.",
+            "items": {
+              "$ref": "#/components/schemas/ServiceSystem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "trace": {
             "$ref": "#/components/schemas/TraceDetail"
           }
         },
         "required": [
           "anchor"
+        ],
+        "type": "object"
+      },
+      "IncidentError": {
+        "additionalProperties": false,
+        "properties": {
+          "eventCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "issueUuid": {
+            "type": "string"
+          },
+          "lastRelease": {
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "siteUuid": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "issueUuid",
+          "siteUuid",
+          "title",
+          "state",
+          "eventCount",
+          "lastSeenAt"
         ],
         "type": "object"
       },
@@ -5534,6 +6260,7 @@
             "type": "string"
           },
           "severity": {
+            "description": "Other words for the same severity match too, such as warning for warn.",
             "type": "string"
           },
           "to": {
@@ -5545,6 +6272,249 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "LogPage": {
+        "additionalProperties": false,
+        "properties": {
+          "completeFrom": {
+            "description": "No match after this time is missing. Send the cursor for older ones.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/LogEntry"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "count",
+          "hasMore",
+          "source"
+        ],
+        "type": "object"
+      },
+      "LogRule": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "match": {
+            "$ref": "#/components/schemas/LogRuleMatch"
+          },
+          "metrics": {
+            "description": "The metrics that the rule makes.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "description": "A field, or a named group of the pattern, that holds a number.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "service": {
+            "description": "Only lines of this service.",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "splitBy": {
+            "description": "A field or named group to split by. A day keeps 50 values apart.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "unit": {
+            "description": "Unit of the number, such as ms.",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "metrics",
+          "createdAt",
+          "updatedAt",
+          "match"
+        ],
+        "type": "object"
+      },
+      "LogRuleDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/LogRuleMatch"
+          },
+          "number": {
+            "description": "A field, or a named group of the pattern, that holds a number.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "service": {
+            "description": "Only lines of this service.",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "splitBy": {
+            "description": "A field or named group to split by. A day keeps 50 values apart.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "unit": {
+            "description": "Unit of the number, such as ms.",
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "match"
+        ],
+        "type": "object"
+      },
+      "LogRuleMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "enum": [
+              "event",
+              "text",
+              "pattern",
+              "field"
+            ],
+            "type": "string"
+          },
+          "field": {
+            "description": "Only with field: its name, such as queue or http.host.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "value": {
+            "description": "The event name, text, regular expression or value of the field.",
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "by",
+          "value"
+        ],
+        "type": "object"
+      },
+      "LogRulePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "The lines after this time were read.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "lines": {
+            "description": "The newest counted lines.",
+            "items": {
+              "$ref": "#/components/schemas/LogRulePreviewLine"
+            },
+            "type": "array"
+          },
+          "matched": {
+            "description": "Lines that the rule counts, at most 500.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "splitValues": {
+            "description": "Different values of the split field.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "withoutNumber": {
+            "description": "Counted lines where the rule's number was not found.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "matched",
+          "from",
+          "to",
+          "withoutNumber",
+          "splitValues",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "LogRulePreviewLine": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "commitSha": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "number": {
+            "format": "double",
+            "type": "number"
+          },
+          "route": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "split": {
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timestamp",
+          "serviceName",
+          "body"
+        ],
         "type": "object"
       },
       "MatchPredicate": {
@@ -8502,6 +9472,103 @@
         ],
         "type": "object"
       },
+      "Release": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "name",
+          "commit",
+          "recordedAt"
+        ],
+        "type": "object"
+      },
+      "ReleaseComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "newErrors": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentError"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notes": {
+            "description": "What could not be compared, and why.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "previous": {
+            "$ref": "#/components/schemas/Release",
+            "description": "The release before it in the same repository."
+          },
+          "release": {
+            "$ref": "#/components/schemas/Release"
+          },
+          "returningErrors": {
+            "description": "Resolved errors that came back.",
+            "items": {
+              "$ref": "#/components/schemas/IncidentError"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "services": {
+            "description": "Services whose traces name the release.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "window": {
+            "$ref": "#/components/schemas/ComparedWindow"
+          },
+          "worseRoutes": {
+            "items": {
+              "$ref": "#/components/schemas/WorseRoute"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "release",
+          "window",
+          "services",
+          "newErrors",
+          "returningErrors",
+          "worseRoutes"
+        ],
+        "type": "object"
+      },
       "RenderedAnomaly": {
         "additionalProperties": false,
         "properties": {
@@ -9688,6 +10755,27 @@
         ],
         "type": "object"
       },
+      "RouteFigures": {
+        "additionalProperties": false,
+        "properties": {
+          "errorRate": {
+            "format": "double",
+            "type": "number"
+          },
+          "p95Ms": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "requests": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "type": "object"
+      },
       "RouteKey": {
         "additionalProperties": false,
         "properties": {
@@ -10464,6 +11552,56 @@
         ],
         "type": "object"
       },
+      "ServiceSystem": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "description": "Restarts, and times at the CPU limit.",
+            "items": {
+              "$ref": "#/components/schemas/ResourceUsageEvent"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "host",
+              "node",
+              "workload",
+              "container"
+            ],
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ResourceUsageLimits"
+          },
+          "name": {
+            "type": "string"
+          },
+          "part": {
+            "description": "The container of the service, when only that was measured here.",
+            "type": "string"
+          },
+          "peaks": {
+            "$ref": "#/components/schemas/ResourceUsagePeaks",
+            "description": "The highest use inside the window."
+          },
+          "systemId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "systemId",
+          "kind",
+          "name",
+          "peaks",
+          "limits"
+        ],
+        "type": "object"
+      },
       "SlowSQLShape": {
         "additionalProperties": false,
         "properties": {
@@ -10684,8 +11822,10 @@
             "enum": [
               "issue",
               "trace",
+              "errors",
               "logs",
               "health",
+              "systems",
               "dependencies"
             ],
             "type": "string"
@@ -10853,6 +11993,27 @@
         ],
         "type": "object"
       },
+      "SpanEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timestamp",
+          "name"
+        ],
+        "type": "object"
+      },
       "SpanRecord": {
         "additionalProperties": false,
         "properties": {
@@ -10879,9 +12040,25 @@
             "format": "int64",
             "type": "integer"
           },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SpanEvent"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "httpStatus": {
             "format": "int64",
             "type": "integer"
+          },
+          "kind": {
+            "description": "server, client, producer, consumer or internal.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           },
           "parentSpanId": {
             "type": "string"
@@ -10900,6 +12077,9 @@
             "type": "string"
           },
           "statusCode": {
+            "type": "string"
+          },
+          "statusMessage": {
             "type": "string"
           }
         },
@@ -11154,6 +12334,7 @@
             "type": "string"
           },
           "httpRoute": {
+            "description": "A route, or the path of a page: /orders/42 also finds /orders/{id}.",
             "type": "string"
           },
           "limit": {
@@ -11403,6 +12584,42 @@
           "kind",
           "template",
           "metrics"
+        ],
+        "type": "object"
+      },
+      "WorseRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/RouteFigures"
+          },
+          "before": {
+            "$ref": "#/components/schemas/RouteFigures"
+          },
+          "failsMore": {
+            "type": "boolean"
+          },
+          "method": {
+            "description": "Empty means every method. In an answer UNKNOWN means none was recorded.",
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "slower": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "serviceName",
+          "slower",
+          "failsMore",
+          "before",
+          "after",
+          "route"
         ],
         "type": "object"
       }

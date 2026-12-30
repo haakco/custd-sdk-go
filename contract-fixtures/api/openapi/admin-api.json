@@ -29829,6 +29829,17 @@
             }
           },
           {
+            "description": "Only issues whose latest event has this trace.",
+            "explode": false,
+            "in": "query",
+            "name": "traceId",
+            "schema": {
+              "description": "Only issues whose latest event has this trace.",
+              "pattern": "^[0-9a-fA-F]{32}$",
+              "type": "string"
+            }
+          },
+          {
             "description": "Most recently seen or most events first; default recent.",
             "explode": false,
             "in": "query",

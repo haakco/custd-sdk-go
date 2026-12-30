@@ -13,6 +13,17 @@
         "p99Ms": 1
       }
     ],
+    "errors": [
+      {
+        "eventCount": 1,
+        "issueUuid": "example",
+        "lastRelease": "example",
+        "lastSeenAt": "2026-11-20T06:00:00Z",
+        "siteUuid": "example",
+        "state": "example",
+        "title": "example"
+      }
+    ],
     "health": [
       {
         "errorRate": 1.5,
@@ -57,6 +68,30 @@
         "state": "failed"
       }
     ],
+    "systems": [
+      {
+        "events": [
+          {
+            "kind": "deployment",
+            "label": "example",
+            "time": "2026-11-20T06:00:00Z"
+          }
+        ],
+        "kind": "host",
+        "limits": {
+          "cpuCores": 1.5,
+          "memoryBytes": 1.5,
+          "storageBytes": 1.5
+        },
+        "name": "example",
+        "part": "example",
+        "peaks": {
+          "cpuCores": 1.5,
+          "memoryBytes": 1.5
+        },
+        "systemId": "0198a3b2-0000-7000-8000-000000000001"
+      }
+    ],
     "trace": {
       "source": "example",
       "spans": [
@@ -68,13 +103,25 @@
           "dbSqlShape": "example",
           "dbSystem": "example",
           "durationMs": 1,
+          "events": [
+            {
+              "attributes": {
+                "key": {}
+              },
+              "name": "example",
+              "timestamp": "2026-11-20T06:00:00Z"
+            }
+          ],
           "httpStatus": 1,
+          "kind": "example",
+          "name": "example",
           "parentSpanId": "example",
           "route": "example",
           "serviceName": "example",
           "spanId": "example",
           "startTime": "2026-11-20T06:00:00Z",
-          "statusCode": "example"
+          "statusCode": "example",
+          "statusMessage": "example"
         }
       ],
       "summary": {

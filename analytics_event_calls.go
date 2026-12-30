@@ -9,6 +9,18 @@ import (
 	"time"
 )
 
+// AgentUsageOptions carries parameters of GetAgentUsage.
+type AgentUsageOptions struct {
+	// UTC days, today included. 1 to 90. Default 7.
+	Days int64
+	// Only this harness, such as claude-code.
+	Harness string
+	// Only this model.
+	Model string
+	// Only this repository, as owner/name.
+	Repository string
+}
+
 // TelemetryDependenciesOptions carries parameters of TelemetryDependencies.
 type TelemetryDependenciesOptions struct {
 	// Start of the window; omitted means 24 hours before to.
@@ -35,6 +47,16 @@ type TelemetryMetricLabelsOptions struct {
 	Label string
 	// 1 to 1000. Default 200.
 	Limit int64
+}
+
+// TelemetryReleaseOptions carries parameters of CompareTelemetryRelease.
+type TelemetryReleaseOptions struct {
+	// Hours to look at. 1 to 168. Default 24.
+	WindowHours int64
+	// Name or commit of the release; omitted means the newest.
+	Release string
+	// Its repository, such as acme/shop, when two use the same release name.
+	Repository string
 }
 
 // TelemetrySystemUsageListOptions carries parameters of ListTelemetrySystemUsage.
@@ -111,6 +133,19 @@ func (c *AnalyticsEventClient) QueryRange(ctx context.Context, req AnalyticsEven
 	})
 }
 
+// GetAgentUsage sends GET /api/v1/telemetry/agent-usage: report the tokens, cost and tools of coding agents.
+func (c *AnalyticsEventClient) GetAgentUsage(ctx context.Context, query AgentUsageOptions) (*AgentUsage, error) {
+	return callFor[AgentUsage](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/agent-usage",
+		query: url.Values{
+			"days":       queryInteger(query.Days),
+			"harness":    queryText(query.Harness),
+			"model":      queryText(query.Model),
+			"repository": queryText(query.Repository),
+		},
+	})
+}
+
 // TelemetryDependencies sends GET /api/v1/telemetry/dependencies: list service dependency edges.
 func (c *AnalyticsEventClient) TelemetryDependencies(ctx context.Context, query TelemetryDependenciesOptions) (*TelemetryServiceDependencyListEnvelope, error) {
 	return callFor[TelemetryServiceDependencyListEnvelope](ctx, c.client, apiCall{
@@ -134,6 +169,18 @@ func (c *AnalyticsEventClient) TelemetryEventCount(ctx context.Context, date str
 	})
 }
 
+// ListTelemetryFindings sends GET /api/v1/telemetry/findings: list slow and failing routes, slow queries and
+// crashes, the worst first.
+func (c *AnalyticsEventClient) ListTelemetryFindings(ctx context.Context, windowHours int64, service string) (*TelemetryFindingsReport, error) {
+	return callFor[TelemetryFindingsReport](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/findings",
+		query: url.Values{
+			"windowHours": queryInteger(windowHours),
+			"service":     queryText(service),
+		},
+	})
+}
+
 // TelemetryRuntimeHealth sends POST /api/v1/telemetry/health/lookup: look up how routes run and how much of
 // that is known.
 func (c *AnalyticsEventClient) TelemetryRuntimeHealth(ctx context.Context, req TelemetryRuntimeHealthLookup) (*TelemetryRuntimeHealthResponse, error) {
@@ -148,6 +195,44 @@ func (c *AnalyticsEventClient) TelemetryIncidentContext(ctx context.Context, req
 	return callFor[TelemetryIncidentContext](ctx, c.client, apiCall{
 		surface: analyticsSurface, method: http.MethodPost, path: "/api/v1/telemetry/incidents",
 		body: req,
+	})
+}
+
+// ListLogRules sends GET /api/v1/telemetry/log-rules: list the rules that make metrics from log lines.
+func (c *AnalyticsEventClient) ListLogRules(ctx context.Context) (*LogRuleListEnvelope, error) {
+	return callFor[LogRuleListEnvelope](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/log-rules",
+	})
+}
+
+// PreviewLogRule sends POST /api/v1/telemetry/log-rules/preview: try a log rule on stored lines without
+// keeping it.
+func (c *AnalyticsEventClient) PreviewLogRule(ctx context.Context, windowHours int64, req LogRuleDefinition) (*LogRulePreview, error) {
+	return callFor[LogRulePreview](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodPost, path: "/api/v1/telemetry/log-rules/preview",
+		query: url.Values{
+			"windowHours": queryInteger(windowHours),
+		},
+		body: req,
+	})
+}
+
+// SaveLogRule sends PUT /api/v1/telemetry/log-rules/{name}: create or replace a log rule, for lines that
+// arrive from now on.
+func (c *AnalyticsEventClient) SaveLogRule(ctx context.Context, name string, req LogRuleDefinition) (*LogRule, error) {
+	return callFor[LogRule](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodPut, path: "/api/v1/telemetry/log-rules/{name}",
+		values: []string{name},
+		body:   req,
+	})
+}
+
+// DeleteLogRule sends DELETE /api/v1/telemetry/log-rules/{name}: delete a log rule and keep the metrics it
+// made.
+func (c *AnalyticsEventClient) DeleteLogRule(ctx context.Context, name string) error {
+	return callNothing(ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodDelete, path: "/api/v1/telemetry/log-rules/{name}",
+		values: []string{name},
 	})
 }
 
@@ -198,6 +283,19 @@ func (c *AnalyticsEventClient) QueryTelemetryMetric(ctx context.Context, req Tel
 	return callFor[TelemetryMetricSeriesEnvelope](ctx, c.client, apiCall{
 		surface: analyticsSurface, method: http.MethodPost, path: "/api/v1/telemetry/metrics/query",
 		body: req,
+	})
+}
+
+// CompareTelemetryRelease sends GET /api/v1/telemetry/releases/compare: say which errors and slower routes
+// came with a release.
+func (c *AnalyticsEventClient) CompareTelemetryRelease(ctx context.Context, query TelemetryReleaseOptions) (*TelemetryReleaseComparison, error) {
+	return callFor[TelemetryReleaseComparison](ctx, c.client, apiCall{
+		surface: analyticsSurface, method: http.MethodGet, path: "/api/v1/telemetry/releases/compare",
+		query: url.Values{
+			"windowHours": queryInteger(query.WindowHours),
+			"release":     queryText(query.Release),
+			"repository":  queryText(query.Repository),
+		},
 	})
 }
 

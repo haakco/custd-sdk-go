@@ -13,13 +13,25 @@
           "dbSqlShape": "example",
           "dbSystem": "example",
           "durationMs": 1,
+          "events": [
+            {
+              "attributes": {
+                "key": {}
+              },
+              "name": "example",
+              "timestamp": "2026-11-20T06:00:00Z"
+            }
+          ],
           "httpStatus": 1,
+          "kind": "example",
+          "name": "example",
           "parentSpanId": "example",
           "route": "example",
           "serviceName": "example",
           "spanId": "example",
           "startTime": "2026-11-20T06:00:00Z",
-          "statusCode": "example"
+          "statusCode": "example",
+          "statusMessage": "example"
         }
       ],
       "summary": {

@@ -1,0 +1,33 @@
+{
+  "maximal": {
+    "count": 1,
+    "cursor": "example",
+    "data": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "match": {
+          "by": "event",
+          "field": "example",
+          "value": "example"
+        },
+        "metrics": [
+          "example"
+        ],
+        "name": "example",
+        "number": "example",
+        "service": "example",
+        "splitBy": "example",
+        "unit": "example",
+        "updatedAt": "2026-11-20T06:00:00Z"
+      }
+    ],
+    "hasMore": true,
+    "source": "example"
+  },
+  "minimal": {
+    "count": 1,
+    "data": null,
+    "hasMore": true,
+    "source": "example"
+  }
+}

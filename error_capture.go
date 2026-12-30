@@ -58,6 +58,9 @@ type ErrorCaptureEvent struct {
 	Release       string              `json:"release,omitempty"`
 	CorrelationID string              `json:"correlationId,omitempty"`
 	UserKeyHash   string              `json:"userKeyHash,omitempty"`
+	// TraceID and SpanID name the W3C trace the error happened in, so Custd can show the request that failed.
+	TraceID string `json:"traceId,omitempty"`
+	SpanID  string `json:"spanId,omitempty"`
 	// Message is an optional scrubbed error message of at most 1024 characters. The relay scrubs it
 	// again and drops it unless ErrorCaptureConfig.IncludeErrorMessage is true.
 	Message string `json:"message,omitempty"`
@@ -71,6 +74,9 @@ type CaptureExceptionRequest struct {
 	Mode          ErrorCaptureMode
 	CorrelationID string
 	UserKeyHash   string
+	// TraceID and SpanID name the W3C trace the error happened in. A malformed value is ignored.
+	TraceID string
+	SpanID  string
 }
 type ErrorCaptureResult struct {
 	Outcome ErrorCaptureOutcome `json:"outcome"`
@@ -350,7 +356,7 @@ func (c *ErrorCaptureClient) postEnvelope(ctx context.Context, body []byte) Erro
 }
 
 func validErrorCaptureEvent(event ErrorCaptureEvent) bool {
-	if (event.Platform != ErrorPlatformGo && event.Platform != ErrorPlatformJavaScript) || !captureTypePattern.MatchString(event.ExceptionType) || (event.Mode != ErrorCaptureHandled && event.Mode != ErrorCaptureUnhandled) || !captureEnvironmentPattern.MatchString(event.Environment) || (event.Release != "" && !captureReleasePattern.MatchString(event.Release)) || (event.EventID != "" && !captureIDPattern.MatchString(event.EventID)) || (event.CorrelationID != "" && !captureCorrelationPattern.MatchString(event.CorrelationID)) || (event.UserKeyHash != "" && !captureUserKeyHashPattern.MatchString(event.UserKeyHash)) || len(event.Frames) > 24 || utf8.RuneCountInString(event.Message) > maxErrorMessageRunes {
+	if (event.Platform != ErrorPlatformGo && event.Platform != ErrorPlatformJavaScript) || !captureTypePattern.MatchString(event.ExceptionType) || (event.Mode != ErrorCaptureHandled && event.Mode != ErrorCaptureUnhandled) || !captureEnvironmentPattern.MatchString(event.Environment) || (event.Release != "" && !captureReleasePattern.MatchString(event.Release)) || (event.EventID != "" && !captureIDPattern.MatchString(event.EventID)) || (event.CorrelationID != "" && !captureCorrelationPattern.MatchString(event.CorrelationID)) || (event.UserKeyHash != "" && !captureUserKeyHashPattern.MatchString(event.UserKeyHash)) || (event.TraceID != "" && !captureIDPattern.MatchString(event.TraceID)) || (event.SpanID != "" && !captureSpanIDPattern.MatchString(event.SpanID)) || len(event.Frames) > 24 || utf8.RuneCountInString(event.Message) > maxErrorMessageRunes {
 		return false
 	}
 	for _, frame := range event.Frames {

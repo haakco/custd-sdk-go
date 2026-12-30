@@ -1,0 +1,27 @@
+{
+  "maximal": {
+    "checkedRoutes": 1,
+    "data": [
+      {
+        "code": "example",
+        "count": 1,
+        "method": "example",
+        "route": "example",
+        "serviceName": "example",
+        "severity": "critical",
+        "subject": "example",
+        "summary": "example",
+        "threshold": 1.5,
+        "value": 1.5
+      }
+    ],
+    "from": "2026-11-20T06:00:00Z",
+    "to": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "checkedRoutes": 1,
+    "data": null,
+    "from": "2026-11-20T06:00:00Z",
+    "to": "2026-11-20T06:00:00Z"
+  }
+}

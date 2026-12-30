@@ -1,0 +1,83 @@
+{
+  "maximal": {
+    "newErrors": [
+      {
+        "eventCount": 1,
+        "issueUuid": "example",
+        "lastRelease": "example",
+        "lastSeenAt": "2026-11-20T06:00:00Z",
+        "siteUuid": "example",
+        "state": "example",
+        "title": "example"
+      }
+    ],
+    "notes": [
+      "example"
+    ],
+    "previous": {
+      "commit": "example",
+      "name": "example",
+      "recordedAt": "2026-11-20T06:00:00Z",
+      "repository": "example"
+    },
+    "release": {
+      "commit": "example",
+      "name": "example",
+      "recordedAt": "2026-11-20T06:00:00Z",
+      "repository": "example"
+    },
+    "returningErrors": [
+      {
+        "eventCount": 1,
+        "issueUuid": "example",
+        "lastRelease": "example",
+        "lastSeenAt": "2026-11-20T06:00:00Z",
+        "siteUuid": "example",
+        "state": "example",
+        "title": "example"
+      }
+    ],
+    "services": [
+      "example"
+    ],
+    "window": {
+      "hours": 1,
+      "startedAt": "2026-11-20T06:00:00Z"
+    },
+    "worseRoutes": [
+      {
+        "after": {
+          "errorRate": 1.5,
+          "p95Ms": 1,
+          "requests": 1
+        },
+        "before": {
+          "errorRate": 1.5,
+          "p95Ms": 1,
+          "requests": 1
+        },
+        "failsMore": true,
+        "method": "example",
+        "route": "example",
+        "serviceName": "example",
+        "slower": true
+      }
+    ]
+  },
+  "minimal": {
+    "newErrors": null,
+    "release": {
+      "commit": "example",
+      "name": "example",
+      "recordedAt": "2026-11-20T06:00:00Z",
+      "repository": "example"
+    },
+    "returningErrors": null,
+    "services": null,
+    "window": {
+      "hours": 1,
+      "startedAt": "2026-11-20T06:00:00Z"
+    },
+    "worseRoutes": null
+  }
+}

@@ -23,5 +23,7 @@
   ],
   "mode": "unhandled",
   "environment": "production",
-  "release": "1.0.0"
+  "release": "1.0.0",
+  "traceId": "0123456789abcdef0123456789abcdef",
+  "spanId": "0123456789abcdef"
 }
