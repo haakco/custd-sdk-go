@@ -1,0 +1,79 @@
+{
+  "description": "W3C traceparent headers. null means that a new trace starts. The sampled flag of the caller is not used: each application decides for itself.",
+  "cases": [
+    {
+      "name": "sampled",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      "expected": {
+        "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "parentSpanId": "00f067aa0ba902b7"
+      }
+    },
+    {
+      "name": "not sampled",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00",
+      "expected": {
+        "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "parentSpanId": "00f067aa0ba902b7"
+      }
+    },
+    {
+      "name": "a later version may say more",
+      "header": "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-more",
+      "expected": {
+        "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "parentSpanId": "00f067aa0ba902b7"
+      }
+    },
+    {
+      "name": "absent",
+      "header": null,
+      "expected": null
+    },
+    {
+      "name": "empty",
+      "header": "",
+      "expected": null
+    },
+    {
+      "name": "not a traceparent",
+      "header": "secret",
+      "expected": null
+    },
+    {
+      "name": "version ff",
+      "header": "ff-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "version 00 with more",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-more",
+      "expected": null
+    },
+    {
+      "name": "zero trace",
+      "header": "00-00000000000000000000000000000000-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "zero span",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000000-01",
+      "expected": null
+    },
+    {
+      "name": "upper case",
+      "header": "00-4BF92F3577B34DA6A3CE929D0E0E4736-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "short trace",
+      "header": "00-bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "new line at the end",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\n",
+      "expected": null
+    }
+  ]
+}

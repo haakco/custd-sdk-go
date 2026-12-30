@@ -1,0 +1,467 @@
+{
+  "description": "Whole requests. newIds are the ids the SDK makes, in the order it makes them: the trace (only without a parent), the request or job span, then each query span that stays. db.duration_ms has one decimal. Compare the body as JSON, numbers by value, attributes by key. Nothing in mustNotContain may be in the body.",
+  "cases": [
+    {
+      "name": "a sampled request that failed, in the caller's trace",
+      "config": {
+        "baseUrl": "https://custd.example.test/",
+        "key": "site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",
+        "serviceName": "orders-api",
+        "environment": "production",
+        "release": "orders@1.4.0",
+        "commit": "0a1b2c3d4e5f",
+        "sample": 0.01,
+        "slowMs": 500
+      },
+      "random": 0.0,
+      "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00",
+      "newIds": [
+        "b7ad6b7169203331",
+        "c7ad6b7169203332",
+        "d7ad6b7169203333"
+      ],
+      "startTimeUnixNano": "1798621200000000000",
+      "endTimeUnixNano": "1798621200120500000",
+      "queries": [
+        {
+          "system": "postgresql",
+          "sql": "select * from users where email = 'jane@example.com' and id in (4711, 4712)",
+          "startTimeUnixNano": "1798621200010000000",
+          "endTimeUnixNano": "1798621200012240000"
+        },
+        {
+          "system": "redis",
+          "sql": "GET session:4711",
+          "startTimeUnixNano": "1798621200020000000",
+          "endTimeUnixNano": "1798621200021000000"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "route": "/users/{user}",
+        "statusCode": 500,
+        "errorType": "App\\Exceptions\\PaymentFailed"
+      },
+      "mustNotContain": [
+        "jane@example.com",
+        "4711",
+        "custd.trace.kept"
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "https://custd.example.test/v1/traces",
+        "headers": {
+          "Authorization": "Bearer site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "resourceSpans": [
+            {
+              "resource": {
+                "attributes": [
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "orders-api"
+                    }
+                  },
+                  {
+                    "key": "service.version",
+                    "value": {
+                      "stringValue": "orders@1.4.0"
+                    }
+                  },
+                  {
+                    "key": "deployment.environment.name",
+                    "value": {
+                      "stringValue": "production"
+                    }
+                  },
+                  {
+                    "key": "vcs.ref.head.revision",
+                    "value": {
+                      "stringValue": "0a1b2c3d4e5f"
+                    }
+                  },
+                  {
+                    "key": "telemetry.sdk.name",
+                    "value": {
+                      "stringValue": "custd"
+                    }
+                  }
+                ]
+              },
+              "scopeSpans": [
+                {
+                  "spans": [
+                    {
+                      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                      "spanId": "b7ad6b7169203331",
+                      "parentSpanId": "00f067aa0ba902b7",
+                      "name": "GET /users/{user}",
+                      "kind": 2,
+                      "startTimeUnixNano": "1798621200000000000",
+                      "endTimeUnixNano": "1798621200120500000",
+                      "attributes": [
+                        {
+                          "key": "http.route",
+                          "value": {
+                            "stringValue": "/users/{user}"
+                          }
+                        },
+                        {
+                          "key": "http.request.method",
+                          "value": {
+                            "stringValue": "GET"
+                          }
+                        },
+                        {
+                          "key": "http.response.status_code",
+                          "value": {
+                            "intValue": "500"
+                          }
+                        },
+                        {
+                          "key": "error.type",
+                          "value": {
+                            "stringValue": "App\\Exceptions\\PaymentFailed"
+                          }
+                        },
+                        {
+                          "key": "db.query.count",
+                          "value": {
+                            "intValue": "2"
+                          }
+                        },
+                        {
+                          "key": "db.duration_ms",
+                          "value": {
+                            "doubleValue": 3.2
+                          }
+                        }
+                      ],
+                      "status": {
+                        "code": 2
+                      }
+                    },
+                    {
+                      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                      "spanId": "c7ad6b7169203332",
+                      "parentSpanId": "b7ad6b7169203331",
+                      "name": "postgresql",
+                      "kind": 3,
+                      "startTimeUnixNano": "1798621200010000000",
+                      "endTimeUnixNano": "1798621200012240000",
+                      "attributes": [
+                        {
+                          "key": "db.system.name",
+                          "value": {
+                            "stringValue": "postgresql"
+                          }
+                        },
+                        {
+                          "key": "db.query.text",
+                          "value": {
+                            "stringValue": "select * from users where email = ? and id IN (?)"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                      "spanId": "d7ad6b7169203333",
+                      "parentSpanId": "b7ad6b7169203331",
+                      "name": "redis",
+                      "kind": 3,
+                      "startTimeUnixNano": "1798621200020000000",
+                      "endTimeUnixNano": "1798621200021000000",
+                      "attributes": [
+                        {
+                          "key": "db.system.name",
+                          "value": {
+                            "stringValue": "redis"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a slow request that matched no route, with only the settings that are needed",
+      "config": {
+        "baseUrl": "https://custd.example.test/",
+        "key": "site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",
+        "serviceName": "orders-api",
+        "environment": null,
+        "release": null,
+        "commit": null,
+        "sample": 0.01,
+        "slowMs": 500
+      },
+      "random": 0.9,
+      "traceparent": null,
+      "newIds": [
+        "4bf92f3577b34da6a3ce929d0e0e4736",
+        "b7ad6b7169203331",
+        "c7ad6b7169203332"
+      ],
+      "startTimeUnixNano": "1798621200000000000",
+      "endTimeUnixNano": "1798621200700000000",
+      "queries": [
+        {
+          "system": "mysql",
+          "sql": "select 1",
+          "startTimeUnixNano": "1798621200001000000",
+          "endTimeUnixNano": "1798621200601000000"
+        }
+      ],
+      "request": {
+        "method": "PROPFIND",
+        "route": null,
+        "statusCode": 404,
+        "errorType": null
+      },
+      "mustNotContain": [
+        "PROPFIND"
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "https://custd.example.test/v1/traces",
+        "headers": {
+          "Authorization": "Bearer site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "resourceSpans": [
+            {
+              "resource": {
+                "attributes": [
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "orders-api"
+                    }
+                  },
+                  {
+                    "key": "telemetry.sdk.name",
+                    "value": {
+                      "stringValue": "custd"
+                    }
+                  }
+                ]
+              },
+              "scopeSpans": [
+                {
+                  "spans": [
+                    {
+                      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                      "spanId": "b7ad6b7169203331",
+                      "name": "_OTHER unmatched",
+                      "kind": 2,
+                      "startTimeUnixNano": "1798621200000000000",
+                      "endTimeUnixNano": "1798621200700000000",
+                      "attributes": [
+                        {
+                          "key": "http.route",
+                          "value": {
+                            "stringValue": "unmatched"
+                          }
+                        },
+                        {
+                          "key": "http.request.method",
+                          "value": {
+                            "stringValue": "_OTHER"
+                          }
+                        },
+                        {
+                          "key": "http.response.status_code",
+                          "value": {
+                            "intValue": "404"
+                          }
+                        },
+                        {
+                          "key": "db.query.count",
+                          "value": {
+                            "intValue": "1"
+                          }
+                        },
+                        {
+                          "key": "db.duration_ms",
+                          "value": {
+                            "doubleValue": 600
+                          }
+                        },
+                        {
+                          "key": "custd.trace.kept",
+                          "value": {
+                            "stringValue": "slow"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                      "spanId": "c7ad6b7169203332",
+                      "parentSpanId": "b7ad6b7169203331",
+                      "name": "mysql",
+                      "kind": 3,
+                      "startTimeUnixNano": "1798621200001000000",
+                      "endTimeUnixNano": "1798621200601000000",
+                      "attributes": [
+                        {
+                          "key": "db.system.name",
+                          "value": {
+                            "stringValue": "mysql"
+                          }
+                        },
+                        {
+                          "key": "db.query.text",
+                          "value": {
+                            "stringValue": "select ?"
+                          }
+                        },
+                        {
+                          "key": "custd.trace.kept",
+                          "value": {
+                            "stringValue": "slow"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a queued job that failed",
+      "config": {
+        "baseUrl": "https://custd.example.test/",
+        "key": "site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",
+        "serviceName": "orders-api",
+        "environment": "production",
+        "release": "orders@1.4.0",
+        "commit": "0a1b2c3d4e5f",
+        "sample": 0.01,
+        "slowMs": 500
+      },
+      "random": 0.9,
+      "traceparent": null,
+      "newIds": [
+        "4bf92f3577b34da6a3ce929d0e0e4736",
+        "b7ad6b7169203331"
+      ],
+      "startTimeUnixNano": "1798621200000000000",
+      "endTimeUnixNano": "1798621200030000000",
+      "queries": [],
+      "job": {
+        "name": "App\\Jobs\\SendInvoice",
+        "failed": true,
+        "errorType": "RuntimeException"
+      },
+      "mustNotContain": [
+        "http.route"
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "https://custd.example.test/v1/traces",
+        "headers": {
+          "Authorization": "Bearer site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "resourceSpans": [
+            {
+              "resource": {
+                "attributes": [
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "orders-api"
+                    }
+                  },
+                  {
+                    "key": "service.version",
+                    "value": {
+                      "stringValue": "orders@1.4.0"
+                    }
+                  },
+                  {
+                    "key": "deployment.environment.name",
+                    "value": {
+                      "stringValue": "production"
+                    }
+                  },
+                  {
+                    "key": "vcs.ref.head.revision",
+                    "value": {
+                      "stringValue": "0a1b2c3d4e5f"
+                    }
+                  },
+                  {
+                    "key": "telemetry.sdk.name",
+                    "value": {
+                      "stringValue": "custd"
+                    }
+                  }
+                ]
+              },
+              "scopeSpans": [
+                {
+                  "spans": [
+                    {
+                      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                      "spanId": "b7ad6b7169203331",
+                      "name": "App\\Jobs\\SendInvoice",
+                      "kind": 5,
+                      "startTimeUnixNano": "1798621200000000000",
+                      "endTimeUnixNano": "1798621200030000000",
+                      "attributes": [
+                        {
+                          "key": "error.type",
+                          "value": {
+                            "stringValue": "RuntimeException"
+                          }
+                        },
+                        {
+                          "key": "db.query.count",
+                          "value": {
+                            "intValue": "0"
+                          }
+                        },
+                        {
+                          "key": "db.duration_ms",
+                          "value": {
+                            "doubleValue": 0
+                          }
+                        },
+                        {
+                          "key": "custd.trace.kept",
+                          "value": {
+                            "stringValue": "error"
+                          }
+                        }
+                      ],
+                      "status": {
+                        "code": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

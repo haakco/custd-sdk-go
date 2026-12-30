@@ -1,0 +1,175 @@
+{
+  "description": "db.query.text of a query span: the query without its values. `system` is the db.system.name. An empty `expected` means the attribute is left out. Only the first maxInputBytes of a query are read; text over maxCharacters is cut and ends in '...'.",
+  "maxInputBytes": 8192,
+  "maxCharacters": 300,
+  "cases": [
+    {
+      "name": "strings and doubled quotes",
+      "system": "postgresql",
+      "sql": "SELECT * FROM users WHERE name = 'O''Brien' AND email = 'a@example.com'",
+      "expected": "SELECT * FROM users WHERE name = ? AND email = ?"
+    },
+    {
+      "name": "a backslash is an ordinary character in standard SQL",
+      "system": "postgresql",
+      "sql": "SELECT 1 FROM t WHERE a = 'C:\\' AND b = 'secret'",
+      "expected": "SELECT ? FROM t WHERE a = ? AND b = ?"
+    },
+    {
+      "name": "PostgreSQL escape string",
+      "system": "postgresql",
+      "sql": "SELECT E'it\\'s secret', b",
+      "expected": "SELECT ?, b"
+    },
+    {
+      "name": "national, bit and hex strings",
+      "system": "postgresql",
+      "sql": "SELECT N'secret', B'1010', X'1F'",
+      "expected": "SELECT ?, ?, ?"
+    },
+    {
+      "name": "a string that never ends",
+      "system": "postgresql",
+      "sql": "SELECT 1 WHERE a = 'secret",
+      "expected": "SELECT ? WHERE a = ?"
+    },
+    {
+      "name": "numbers but not the digits of a name",
+      "system": "postgresql",
+      "sql": "SELECT col1, t2.id FROM t2 WHERE a = 42 AND b = 3.14e-2 AND c = 0x1A AND d = -7 AND e = .5 AND f = 1_000",
+      "expected": "SELECT col1, t2.id FROM t2 WHERE a = ? AND b = ? AND c = ? AND d = -? AND e = ? AND f = ?"
+    },
+    {
+      "name": "quoted uuid",
+      "system": "postgresql",
+      "sql": "SELECT * FROM t WHERE id = '7d444840-9dc0-11d1-b245-5ffdce74fad2'::uuid",
+      "expected": "SELECT * FROM t WHERE id = ?::uuid"
+    },
+    {
+      "name": "bare uuid",
+      "system": "postgresql",
+      "sql": "SELECT * FROM t WHERE id = 7d444840-9dc0-11d1-b245-5ffdce74fad2 OR id = 7D444840-9DC0-11D1-B245-5FFDCE74FAD2",
+      "expected": "SELECT * FROM t WHERE id = ? OR id = ?"
+    },
+    {
+      "name": "placeholders of every driver look the same",
+      "system": "postgresql",
+      "sql": "SELECT * FROM t WHERE a = ? AND b = $12 AND c = :name AND d = %s AND e = %(name)s",
+      "expected": "SELECT * FROM t WHERE a = ? AND b = ? AND c = ? AND d = ? AND e = ?"
+    },
+    {
+      "name": "a list of any length has one shape",
+      "system": "postgresql",
+      "sql": "SELECT * FROM t WHERE a in (1,2, 3) AND b IN ($1, $2) AND c NOT IN ('x') AND d IN(?,?)",
+      "expected": "SELECT * FROM t WHERE a IN (?) AND b IN (?) AND c NOT IN (?) AND d IN (?)"
+    },
+    {
+      "name": "a subquery is not a list",
+      "system": "postgresql",
+      "sql": "SELECT * FROM t WHERE a IN (SELECT id FROM u WHERE b = 1)",
+      "expected": "SELECT * FROM t WHERE a IN (SELECT id FROM u WHERE b = ?)"
+    },
+    {
+      "name": "comments and white space",
+      "system": "postgresql",
+      "sql": "SELECT /* secret /* inner */ secret */ id -- secret\n\tFROM   items /* end",
+      "expected": "SELECT id FROM items"
+    },
+    {
+      "name": "a comment sign in a string",
+      "system": "postgresql",
+      "sql": "SELECT '-- /* ' , a FROM t",
+      "expected": "SELECT ? , a FROM t"
+    },
+    {
+      "name": "dollar quotes",
+      "system": "postgresql",
+      "sql": "SELECT $$it's secret$$, $tag$secret $$ 1$tag$, a",
+      "expected": "SELECT ?, ?, a"
+    },
+    {
+      "name": "a dollar quote that never ends",
+      "system": "postgresql",
+      "sql": "SELECT $a$secret",
+      "expected": "SELECT ?"
+    },
+    {
+      "name": "quoted names stay",
+      "system": "postgresql",
+      "sql": "SELECT \"first  name\", \"it's\" FROM \"order 66\" WHERE a = 'secret'",
+      "expected": "SELECT \"first  name\", \"it's\" FROM \"order 66\" WHERE a = ?"
+    },
+    {
+      "name": "MySQL strings",
+      "system": "mysql",
+      "sql": "SELECT * FROM t WHERE a = 'it\\'s secret' AND b = \"it's \"\"secret\\\"\" # secret",
+      "expected": "SELECT * FROM t WHERE a = ? AND b = ?"
+    },
+    {
+      "name": "MariaDB names stay",
+      "system": "mariadb",
+      "sql": "SELECT `it's 1` FROM t WHERE id = 7",
+      "expected": "SELECT `it's 1` FROM t WHERE id = ?"
+    },
+    {
+      "name": "# is an operator outside MySQL",
+      "system": "postgresql",
+      "sql": "SELECT data #>> ? FROM t",
+      "expected": "SELECT data #>> ? FROM t"
+    },
+    {
+      "name": "SQLite",
+      "system": "sqlite",
+      "sql": "select * from \"t\" where \"id\" = 1",
+      "expected": "select * from \"t\" where \"id\" = ?"
+    },
+    {
+      "name": "SQL Server",
+      "system": "microsoft.sql_server",
+      "sql": "SELECT TOP 5 [name] FROM t WHERE a = N'secret'",
+      "expected": "SELECT TOP ? [name] FROM t WHERE a = ?"
+    },
+    {
+      "name": "a system with unknown quoting sends no text",
+      "system": "redis",
+      "sql": "SET token secret",
+      "expected": ""
+    },
+    {
+      "name": "no system sends no text",
+      "system": "",
+      "sql": "SELECT 'secret'",
+      "expected": ""
+    },
+    {
+      "name": "only a comment",
+      "system": "postgresql",
+      "sql": "-- secret",
+      "expected": ""
+    },
+    {
+      "name": "text over the limit",
+      "system": "postgresql",
+      "sql": "SELECT column_aa, column_ab, column_ac, column_ad, column_ae, column_af, column_ag, column_ah, column_ai, column_aj, column_ak, column_al, column_am, column_an, column_ao, column_ap, column_aq, column_ar, column_as, column_at, column_au, column_av, column_aw, column_ax, column_ay, column_az, column_ba, column_bb, column_bc, column_bd, column_be, column_bf, column_bg, column_bh, column_bi, column_bj, column_bk, column_bl, column_bm, column_bn FROM orders",
+      "expected": "SELECT column_aa, column_ab, column_ac, column_ad, column_ae, column_af, column_ag, column_ah, column_ai, column_aj, column_ak, column_al, column_am, column_an, column_ao, column_ap, column_aq, column_ar, column_as, column_at, column_au, column_av, column_aw, column_ax, column_ay, column_az, colu..."
+    },
+    {
+      "name": "characters are counted, not bytes",
+      "system": "postgresql",
+      "sql": "SELECT ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "expected": "SELECT ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+      "name": "characters are cut, not bytes",
+      "system": "postgresql",
+      "sql": "SELECT éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "expected": "SELECT éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé..."
+    },
+    {
+      "name": "a query over the input limit is cut before it is read",
+      "system": "postgresql",
+      "sql": "INSERT INTO t VALUES ('secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret secret ', 'secret')",
+      "expected": "INSERT INTO t VALUES (?"
+    }
+  ]
+}

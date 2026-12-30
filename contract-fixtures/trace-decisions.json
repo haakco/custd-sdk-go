@@ -1,0 +1,307 @@
+{
+  "description": "Which traces are sent. A trace is sampled when random (0 up to but not including 1) is below sample. `kept` is custd.trace.kept on every span of the trace, null when the attribute is absent. errorReported means that the application reported an error while it went on; the request itself did not fail, so its span has no error status. A job is slow from 10 times slowMs.",
+  "cases": [
+    {
+      "name": "sampled",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.009,
+      "durationMs": 20,
+      "statusCode": 200,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": null
+      }
+    },
+    {
+      "name": "not sampled",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.01,
+      "durationMs": 20,
+      "statusCode": 200,
+      "errorReported": false,
+      "expected": {
+        "sent": false,
+        "kept": null
+      }
+    },
+    {
+      "name": "failed",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 20,
+      "statusCode": 500,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": "error"
+      }
+    },
+    {
+      "name": "a client error is not a failure",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 20,
+      "statusCode": 404,
+      "errorReported": false,
+      "expected": {
+        "sent": false,
+        "kept": null
+      }
+    },
+    {
+      "name": "exactly slow",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 500,
+      "statusCode": 200,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": "slow"
+      }
+    },
+    {
+      "name": "just not slow",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 499,
+      "statusCode": 200,
+      "errorReported": false,
+      "expected": {
+        "sent": false,
+        "kept": null
+      }
+    },
+    {
+      "name": "failed and slow",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 900,
+      "statusCode": 503,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": "error"
+      }
+    },
+    {
+      "name": "sampled and failed",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.001,
+      "durationMs": 20,
+      "statusCode": 500,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": null
+      }
+    },
+    {
+      "name": "sampled and slow",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.001,
+      "durationMs": 900,
+      "statusCode": 200,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": null
+      }
+    },
+    {
+      "name": "sample 0 still sends failures",
+      "kind": "request",
+      "sample": 0,
+      "slowMs": 500,
+      "random": 0.0,
+      "durationMs": 20,
+      "statusCode": 500,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": "error"
+      }
+    },
+    {
+      "name": "sample 0 sends nothing else",
+      "kind": "request",
+      "sample": 0,
+      "slowMs": 500,
+      "random": 0.0,
+      "durationMs": 20,
+      "statusCode": 200,
+      "errorReported": false,
+      "expected": {
+        "sent": false,
+        "kept": null
+      }
+    },
+    {
+      "name": "sample 1 sends everything",
+      "kind": "request",
+      "sample": 1,
+      "slowMs": 500,
+      "random": 0.999,
+      "durationMs": 20,
+      "statusCode": 200,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": null
+      }
+    },
+    {
+      "name": "fast, with an error that was reported and handled",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 20,
+      "statusCode": 200,
+      "errorReported": true,
+      "expected": {
+        "sent": true,
+        "kept": "error"
+      }
+    },
+    {
+      "name": "slow, with an error that was reported and handled",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 900,
+      "statusCode": 200,
+      "errorReported": true,
+      "expected": {
+        "sent": true,
+        "kept": "error"
+      }
+    },
+    {
+      "name": "sampled, with an error that was reported and handled",
+      "kind": "request",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.001,
+      "durationMs": 20,
+      "statusCode": 200,
+      "errorReported": true,
+      "expected": {
+        "sent": true,
+        "kept": null
+      }
+    },
+    {
+      "name": "a job that is only slow for a request",
+      "kind": "job",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 4999,
+      "failed": false,
+      "errorReported": false,
+      "expected": {
+        "sent": false,
+        "kept": null
+      }
+    },
+    {
+      "name": "a slow job",
+      "kind": "job",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 5000,
+      "failed": false,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": "slow"
+      }
+    },
+    {
+      "name": "a failed job",
+      "kind": "job",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 20,
+      "failed": true,
+      "errorReported": false,
+      "expected": {
+        "sent": true,
+        "kept": "error"
+      }
+    },
+    {
+      "name": "a job with an error that was reported and handled",
+      "kind": "job",
+      "sample": 0.01,
+      "slowMs": 500,
+      "random": 0.5,
+      "durationMs": 20,
+      "failed": false,
+      "errorReported": true,
+      "expected": {
+        "sent": true,
+        "kept": "error"
+      }
+    }
+  ],
+  "keptPerMinute": {
+    "description": "Steps for one process, with sample 0.01. Each step ends `count` failed requests at `atMs` after the start of a clock minute. Sampled traces do not count and are never held back.",
+    "limit": 120,
+    "steps": [
+      {
+        "atMs": 0,
+        "random": 0.5,
+        "count": 119,
+        "expectedSent": 119
+      },
+      {
+        "atMs": 30000,
+        "random": 0.0,
+        "count": 3,
+        "expectedSent": 3
+      },
+      {
+        "atMs": 59999,
+        "random": 0.5,
+        "count": 5,
+        "expectedSent": 1
+      },
+      {
+        "atMs": 59999,
+        "random": 0.0,
+        "count": 2,
+        "expectedSent": 2
+      },
+      {
+        "atMs": 60000,
+        "random": 0.5,
+        "count": 2,
+        "expectedSent": 2
+      }
+    ]
+  }
+}

@@ -74,7 +74,8 @@ type CaptureExceptionRequest struct {
 	Mode          ErrorCaptureMode
 	CorrelationID string
 	UserKeyHash   string
-	// TraceID and SpanID name the W3C trace the error happened in. A malformed value is ignored.
+	// TraceID and SpanID name the W3C trace the error happened in. A malformed value is ignored. Leave TraceID empty
+	// in a request or job that a Tracer follows: the error then joins that trace.
 	TraceID string
 	SpanID  string
 }
@@ -166,25 +167,11 @@ type ErrorCaptureClient struct {
 }
 
 func NewErrorCaptureClient(config ErrorCaptureConfig) (*ErrorCaptureClient, error) {
-	parsed, err := url.Parse(config.BaseURL)
-	if err != nil || parsed == nil {
+	origin, isValid := serverOrigin(config.BaseURL)
+	if !isValid || !captureKeyPattern.MatchString(config.WriteKey) || !captureEnvironmentPattern.MatchString(config.Environment) || (config.Release != "" && !captureReleasePattern.MatchString(config.Release)) {
 		return nil, fmt.Errorf("custd: invalid error capture configuration")
 	}
-	local := parsed.Hostname() == "localhost" || parsed.Hostname() == "127.0.0.1" || parsed.Hostname() == "::1" || parsed.Hostname() == "host.docker.internal"
-	secureOrLocal := parsed.Scheme == "https" || (parsed.Scheme == "http" && local)
-	if parsed.Host == "" || !secureOrLocal || parsed.User != nil || parsed.RawQuery != "" || parsed.ForceQuery || parsed.Fragment != "" || (parsed.Path != "" && parsed.Path != "/") || !captureKeyPattern.MatchString(config.WriteKey) || !captureEnvironmentPattern.MatchString(config.Environment) || (config.Release != "" && !captureReleasePattern.MatchString(config.Release)) {
-		return nil, fmt.Errorf("custd: invalid error capture configuration")
-	}
-	config.BaseURL = parsed.Scheme + "://" + parsed.Host
-	transport := http.Client{Timeout: 2 * time.Second}
-	if config.HTTPClient != nil {
-		transport = *config.HTTPClient
-	}
-	transport.Jar = nil
-	transport.CheckRedirect = func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }
-	if transport.Timeout <= 0 || transport.Timeout > 2*time.Second {
-		transport.Timeout = 2 * time.Second
-	}
+	config.BaseURL = origin
 	now := config.Now
 	if now == nil {
 		now = time.Now
@@ -195,7 +182,7 @@ func NewErrorCaptureClient(config ErrorCaptureConfig) (*ErrorCaptureClient, erro
 	}
 	return &ErrorCaptureClient{
 		config:      config,
-		httpClient:  &transport,
+		httpClient:  singleAttemptClient(config.HTTPClient),
 		now:         now,
 		refillPerNs: float64(rate) / float64(time.Minute),
 		tokens:      20,
@@ -226,7 +213,7 @@ func (c *ErrorCaptureClient) release() {
 }
 
 func (c *ErrorCaptureClient) CaptureException(ctx context.Context, request CaptureExceptionRequest) ErrorCaptureResult {
-	event := c.config.snapshot(request)
+	event := c.config.snapshot(joinTrace(ctx, request))
 	if c.config.IncludeErrorMessage {
 		event.Message = scrubErrorMessage(extractErrorMessage(request.Error))
 	}
@@ -336,7 +323,7 @@ func (c *ErrorCaptureClient) postEnvelope(ctx context.Context, body []byte) Erro
 	if len(body) > 16384 {
 		return ErrorCaptureResult{Outcome: ErrorCaptureLimited}
 	}
-	bounded, cancel := context.WithTimeout(ctx, 2*time.Second)
+	bounded, cancel := context.WithTimeout(ctx, singleAttemptTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(bounded, http.MethodPost, c.config.BaseURL+"/api/v1/errors/api/1/envelope/", bytes.NewReader(body))
 	if err != nil {

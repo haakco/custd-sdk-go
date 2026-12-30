@@ -1,0 +1,101 @@
+{
+  "description": "What each environment value means. null is an unset variable. A key that is not valid turns tracing off, as no key does.",
+  "keys": [
+    {
+      "value": "site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",
+      "valid": true
+    },
+    {
+      "value": null,
+      "valid": false
+    },
+    {
+      "value": "",
+      "valid": false
+    },
+    {
+      "value": "site_pk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",
+      "valid": false
+    },
+    {
+      "value": "site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9b",
+      "valid": false
+    },
+    {
+      "value": "site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYa",
+      "valid": false
+    },
+    {
+      "value": "site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9b!",
+      "valid": false
+    }
+  ],
+  "sample": [
+    {
+      "value": null,
+      "expected": 0.01
+    },
+    {
+      "value": "",
+      "expected": 0.01
+    },
+    {
+      "value": "0",
+      "expected": 0
+    },
+    {
+      "value": "0.25",
+      "expected": 0.25
+    },
+    {
+      "value": " 1 ",
+      "expected": 1
+    },
+    {
+      "value": "1.5",
+      "expected": 0.01
+    },
+    {
+      "value": "-1",
+      "expected": 0.01
+    },
+    {
+      "value": "all",
+      "expected": 0.01
+    }
+  ],
+  "slowMs": [
+    {
+      "value": null,
+      "expected": 500
+    },
+    {
+      "value": "",
+      "expected": 500
+    },
+    {
+      "value": "250",
+      "expected": 250
+    },
+    {
+      "value": " 1000 ",
+      "expected": 1000
+    },
+    {
+      "value": "0",
+      "expected": 500
+    },
+    {
+      "value": "-5",
+      "expected": 500
+    },
+    {
+      "value": "1.5",
+      "expected": 500
+    },
+    {
+      "value": "slow",
+      "expected": 500
+    }
+  ]
+}

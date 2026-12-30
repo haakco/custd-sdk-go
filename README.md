@@ -686,6 +686,86 @@ and returns `limited` immediately when busy. Never acknowledge a queued/admitted
 report as delivered. The separate diagnostic HTTP request may wait up to the
 two-second send limit; the mobile UI operation must not wait for diagnostics.
 
+## Slow pages and queries
+
+Slow pages, slow queries and failing routes of a Go server show in Custd under **Logs and traces > Problems**. Keep the
+trace key in your secret manager, and never put it in a browser or a mobile app. Without `CUSTD_TRACE_KEY` the tracer is
+nil: nothing is recorded, and the code below still works.
+
+```go
+// Reads CUSTD_TRACE_KEY, CUSTD_TRACE_SAMPLE, CUSTD_TRACE_SLOW_MS and CUSTD_API_URL.
+tracer, err := custd.NewTracerFromEnv(custd.TraceConfig{
+    ServiceName: "orders-api",
+    Environment: "production",        // optional
+    Release:     "orders-api@1.4.0",  // optional
+    Commit:      buildCommit,         // optional
+})
+if err != nil {
+    log.Print(err) // A malformed key or address. Tracing is off, and the application goes on.
+}
+
+server := &http.Server{Handler: tracer.Middleware(mux)}
+
+// A queued job is a trace of its own. Inside a request or another job it is a part of that one.
+err = tracer.Job(ctx, "SendInvoice", func(ctx context.Context) error { return sendInvoice(ctx, id) })
+
+// At shutdown, after the server has stopped: sends what still waits.
+_ = tracer.Close(shutdownCtx)
+```
+
+Record each query with the context of its request or job. With `database/sql`:
+
+```go
+func (s *Store) DeleteOrder(ctx context.Context, id int64) error {
+    const query = `DELETE FROM orders WHERE id = $1`
+    defer custd.RecordQuery(ctx, "postgresql", query, time.Now())
+    _, err := s.db.ExecContext(ctx, query, id)
+    return err
+}
+```
+
+With pgx, once for every query, as `ConnConfig.Tracer`:
+
+```go
+type startedQuery struct {
+    sql string
+    at  time.Time
+}
+type queryKey struct{}
+type queryTracer struct{}
+
+func (queryTracer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
+    return context.WithValue(ctx, queryKey{}, startedQuery{data.SQL, time.Now()})
+}
+
+func (queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, _ pgx.TraceQueryEndData) {
+    if query, ok := ctx.Value(queryKey{}).(startedQuery); ok {
+        custd.RecordQuery(ctx, "postgresql", query.sql, query.at)
+    }
+}
+```
+
+The route is the template in `http.Request.Pattern`, and `unmatched` without one. A middleware between the tracer and the
+`http.ServeMux` that copies the request (`r.WithContext`) hides the pattern, and other routers do not set it. Then give
+the template yourself, and never the address:
+
+- `RouteFunc` in `TraceConfig` runs when the request has ended. For `http.ServeMux`:
+  `func(r *http.Request) string { _, pattern := mux.Handler(r); return pattern }`.
+- `custd.SetTraceRoute(r.Context(), "/orders/{order}")` works from any handler or middleware inside the tracer.
+
+A sample of all requests is sent (`CUSTD_TRACE_SAMPLE`, 0.01), and every one that failed, reported an error or took
+`CUSTD_TRACE_SLOW_MS` (500) or longer, at most 120 of those a minute for each process. A job is slow from 10 times the
+limit. Health checks (`/up`, `/metrics`, `/health`, `/healthz`, `/health/...`, and the same for `ready` and `live`) are
+left out. An event stream counts until it starts, and a WebSocket until the connection is taken over.
+
+Custd gets the route template, the method, the status, how long it took, and each query with its values replaced by `?`.
+It never gets addresses, query values, headers, bodies, users or error messages. Traces are sent one at a time in the
+background, once, with a two-second limit. At most 32 wait. After a failed send nothing is sent for 30 seconds.
+
+An error that is captured with the context of a traced request or job links to its trace and keeps it. `ErrorReporter.Report`
+and `ErrorCaptureClient.CaptureException` do this themselves; for another error tracker call
+`custd.ReportTraceError(ctx)`. Report a job's error inside the job: the context outside it has no trace.
+
 ## Confirmed event batches for application relays
 
 An authenticated mobile analytics relay needs confirmed **per-event** acceptance,

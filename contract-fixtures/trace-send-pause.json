@@ -1,0 +1,56 @@
+{
+  "description": "After a failed send nothing is sent for pauseMs. Steps for one process: each tries to send a finished trace at `atMs`. `answer` is the HTTP status that the server would give, null when it cannot be reached. Any status outside 200 to 299 is a failure. A trace that is not attempted is lost.",
+  "pauseMs": 30000,
+  "steps": [
+    {
+      "atMs": 0,
+      "answer": 202,
+      "expectedAttempted": true
+    },
+    {
+      "atMs": 1000,
+      "answer": 503,
+      "expectedAttempted": true
+    },
+    {
+      "atMs": 1000,
+      "answer": 202,
+      "expectedAttempted": false
+    },
+    {
+      "atMs": 30999,
+      "answer": 202,
+      "expectedAttempted": false
+    },
+    {
+      "atMs": 31000,
+      "answer": null,
+      "expectedAttempted": true
+    },
+    {
+      "atMs": 60999,
+      "answer": 202,
+      "expectedAttempted": false
+    },
+    {
+      "atMs": 61000,
+      "answer": 401,
+      "expectedAttempted": true
+    },
+    {
+      "atMs": 91000,
+      "answer": 307,
+      "expectedAttempted": true
+    },
+    {
+      "atMs": 121000,
+      "answer": 202,
+      "expectedAttempted": true
+    },
+    {
+      "atMs": 121000,
+      "answer": 202,
+      "expectedAttempted": true
+    }
+  ]
+}

@@ -36,16 +36,6 @@ func snapshotError(request CaptureExceptionRequest, paths framePaths) ErrorCaptu
 	if mode == "" {
 		mode = ErrorCaptureHandled
 	}
-	name := "Error"
-	kind := reflect.TypeOf(request.Error)
-	if kind != nil {
-		if kind.Kind() == reflect.Pointer {
-			kind = kind.Elem()
-		}
-		if captureTypePattern.MatchString(kind.Name()) {
-			name = kind.Name()
-		}
-	}
 	pcs := make([]uintptr, 24)
 	count := runtime.Callers(3, pcs)
 	iterator := runtime.CallersFrames(pcs[:count])
@@ -65,7 +55,19 @@ func snapshotError(request CaptureExceptionRequest, paths framePaths) ErrorCaptu
 	for left, right := 0, len(frames)-1; left < right; left, right = left+1, right-1 {
 		frames[left], frames[right] = frames[right], frames[left]
 	}
-	return ErrorCaptureEvent{Platform: ErrorPlatformGo, ExceptionType: name, Frames: frames, Mode: mode, CorrelationID: request.CorrelationID, UserKeyHash: request.UserKeyHash}
+	return ErrorCaptureEvent{Platform: ErrorPlatformGo, ExceptionType: errorTypeName(request.Error), Frames: frames, Mode: mode, CorrelationID: request.CorrelationID, UserKeyHash: request.UserKeyHash}
+}
+
+// errorTypeName is the type of an error or a panic value without its package, and never its text.
+func errorTypeName(value any) string {
+	kind := reflect.TypeOf(value)
+	if kind != nil && kind.Kind() == reflect.Pointer {
+		kind = kind.Elem()
+	}
+	if kind == nil || !captureTypePattern.MatchString(kind.Name()) {
+		return "Error"
+	}
+	return kind.Name()
 }
 
 // framePaths turns a local file name into the path the collector gets. The zero value keeps only the base name.
