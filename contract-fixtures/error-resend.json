@@ -1,0 +1,30 @@
+{
+  "description": "When an error report is sent again. waitSeconds is the wait before the next try with random 0, and null means that the report is given up. With random 1 the wait is 1.2 times as long. status null means that no answer came. A Retry-After that is not whole seconds is ignored.",
+  "maxResends": 3,
+  "waitsSeconds": [2, 10, 30],
+  "jitter": 0.2,
+  "maxRetryAfterSeconds": 60,
+  "maxWaiting": 10,
+  "cases": [
+    { "name": "accepted", "resends": 0, "status": 200, "retryAfter": null, "waitSeconds": null },
+    { "name": "accepted by the mobile intake", "resends": 0, "status": 202, "retryAfter": "1", "waitSeconds": null },
+    { "name": "accepted after a resend", "resends": 1, "status": 200, "retryAfter": null, "waitSeconds": null },
+    { "name": "redirect", "resends": 0, "status": 302, "retryAfter": null, "waitSeconds": null },
+    { "name": "refused body", "resends": 0, "status": 400, "retryAfter": "1", "waitSeconds": null },
+    { "name": "refused key", "resends": 0, "status": 401, "retryAfter": null, "waitSeconds": null },
+    { "name": "too large", "resends": 0, "status": 413, "retryAfter": null, "waitSeconds": null },
+    { "name": "no answer", "resends": 0, "status": null, "retryAfter": null, "waitSeconds": 2 },
+    { "name": "no answer to the first resend", "resends": 1, "status": null, "retryAfter": null, "waitSeconds": 10 },
+    { "name": "no answer to the second resend", "resends": 2, "status": null, "retryAfter": null, "waitSeconds": 30 },
+    { "name": "no answer to the last resend", "resends": 3, "status": null, "retryAfter": null, "waitSeconds": null },
+    { "name": "server error", "resends": 0, "status": 500, "retryAfter": null, "waitSeconds": 2 },
+    { "name": "database restart", "resends": 0, "status": 503, "retryAfter": "1", "waitSeconds": 2 },
+    { "name": "database restart after two resends", "resends": 2, "status": 503, "retryAfter": "1", "waitSeconds": 30 },
+    { "name": "rate limited", "resends": 0, "status": 429, "retryAfter": null, "waitSeconds": 2 },
+    { "name": "Retry-After is longer than the wait", "resends": 0, "status": 429, "retryAfter": "17", "waitSeconds": 17 },
+    { "name": "longest Retry-After", "resends": 1, "status": 503, "retryAfter": "60", "waitSeconds": 60 },
+    { "name": "Retry-After is too long to wait for", "resends": 0, "status": 429, "retryAfter": "61", "waitSeconds": null },
+    { "name": "Retry-After is a date", "resends": 0, "status": 503, "retryAfter": "Wed, 30 Dec 2026 12:00:00 GMT", "waitSeconds": 2 },
+    { "name": "negative Retry-After", "resends": 0, "status": 503, "retryAfter": "-5", "waitSeconds": 2 }
+  ]
+}

@@ -2497,7 +2497,7 @@
             "type": "number"
           },
           "costUsd": {
-            "description": "As the harness works it out. A subscription may cost less.",
+            "description": "Value at API prices, from the harness. Not what a subscription pays.",
             "format": "double",
             "type": "number"
           },
@@ -2672,7 +2672,7 @@
             "type": "number"
           },
           "costUsd": {
-            "description": "As the harness works it out. A subscription may cost less.",
+            "description": "Value at API prices, from the harness. Not what a subscription pays.",
             "format": "double",
             "type": "number"
           },
@@ -2702,7 +2702,7 @@
             "type": "number"
           },
           "costUsd": {
-            "description": "As the harness works it out. A subscription may cost less.",
+            "description": "Value at API prices, from the harness. Not what a subscription pays.",
             "format": "double",
             "type": "number"
           },

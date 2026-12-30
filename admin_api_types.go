@@ -2606,7 +2606,17 @@ type AdminSiteAuditSummary struct {
 	PagesChecked int64 `json:"pagesChecked"`
 	Requests     int64 `json:"requests"`
 	Truncated    bool  `json:"truncated"`
+	// Why the audit ended early: its own limit, or a busy site.
+	StoppedBy AdminSiteAuditSummaryStoppedBy `json:"stoppedBy,omitempty"`
 }
+
+// AdminSiteAuditSummaryStoppedBy: Why the audit ended early: its own limit, or a busy site.
+type AdminSiteAuditSummaryStoppedBy string
+
+const (
+	AdminSiteAuditSummaryStoppedByLimit    AdminSiteAuditSummaryStoppedBy = "limit"
+	AdminSiteAuditSummaryStoppedBySiteBusy AdminSiteAuditSummaryStoppedBy = "site_busy"
+)
 
 // SystemTenantRankReason: System tenant hotspot rank reason.
 type SystemTenantRankReason string

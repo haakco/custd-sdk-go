@@ -24,6 +24,7 @@
           "medium": 1,
           "pagesChecked": 1,
           "requests": 1,
+          "stoppedBy": "limit",
           "truncated": true
         }
       },

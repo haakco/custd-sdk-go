@@ -161,7 +161,8 @@ func TestTraceSettings(t *testing.T) {
 		Expected T
 	}
 	fixture := readTraceFixture[struct {
-		Keys []struct {
+		InvalidWarning string
+		Keys           []struct {
 			Value *string
 			Valid bool
 		}
@@ -186,6 +187,9 @@ func TestTraceSettings(t *testing.T) {
 			t.Errorf("key %v: tracer %v, error %v", tc.Value, tracer != nil, err)
 		}
 		if isOff := tc.Value == nil || *tc.Value == ""; !tc.Valid && (err == nil) != isOff {
+			t.Errorf("key %v: error %v", tc.Value, err)
+		}
+		if err != nil && err.Error() != fixture.InvalidWarning {
 			t.Errorf("key %v: error %v", tc.Value, err)
 		}
 		if tc.Valid && tracer.url != "https://custd.com/v1/traces" {

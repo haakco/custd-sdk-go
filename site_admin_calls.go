@@ -175,6 +175,85 @@ func (c *SiteAdminClient) RotateWriteKey(ctx context.Context, siteUUID string) (
 	})
 }
 
+// CreateTraceKey sends POST /api/v1/sites/{siteUuid}/trace-keys: create a secret key that can only send
+// traces, and metrics if you choose so, for a Site.
+func (c *SiteAdminClient) CreateTraceKey(ctx context.Context, companySlug string, siteUUID string, req TraceKeyCreateRequest) (*TraceKeyCreateResponse, error) {
+	return callFor[TraceKeyCreateResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/sites/{siteUuid}/trace-keys",
+		values: []string{siteUUID},
+		query: url.Values{
+			"companySlug": queryText(companySlug),
+		},
+		actingCompany: true,
+		body:          req,
+	})
+}
+
+// ListTraceKeys sends GET /api/v1/sites/{siteUuid}/trace-keys: list the trace keys of a Site.
+func (c *SiteAdminClient) ListTraceKeys(ctx context.Context, companySlug string, siteUUID string) (*TraceKeyListResponse, error) {
+	return callFor[TraceKeyListResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/sites/{siteUuid}/trace-keys",
+		values: []string{siteUUID},
+		query: url.Values{
+			"companySlug": queryText(companySlug),
+		},
+		actingCompany: true,
+	})
+}
+
+// RevokeTraceKey sends DELETE /api/v1/sites/{siteUuid}/trace-keys/{keyUuid}: revoke a trace key, which stops
+// working within a minute.
+func (c *SiteAdminClient) RevokeTraceKey(ctx context.Context, companySlug string, siteUUID string, keyUUID string) error {
+	return callNothing(ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/sites/{siteUuid}/trace-keys/{keyUuid}",
+		values: []string{siteUUID, keyUUID},
+		query: url.Values{
+			"companySlug": queryText(companySlug),
+		},
+		actingCompany: true,
+	})
+}
+
+// SetTraceKeyEnabled sends PUT /api/v1/sites/{siteUuid}/trace-keys/{keyUuid}/enabled: enable or disable a
+// trace key.
+func (c *SiteAdminClient) SetTraceKeyEnabled(
+	ctx context.Context,
+	companySlug string,
+	siteUUID string,
+	keyUUID string,
+	req TraceKeyEnabledRequest,
+) (*TraceKey, error) {
+	return callFor[TraceKey](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPut, path: "/api/v1/sites/{siteUuid}/trace-keys/{keyUuid}/enabled",
+		values: []string{siteUUID, keyUUID},
+		query: url.Values{
+			"companySlug": queryText(companySlug),
+		},
+		actingCompany: true,
+		body:          req,
+	})
+}
+
+// RotateTraceKey sends POST /api/v1/sites/{siteUuid}/trace-keys/{keyUuid}/rotate: replace a trace key, with
+// an optional overlap period.
+func (c *SiteAdminClient) RotateTraceKey(
+	ctx context.Context,
+	companySlug string,
+	siteUUID string,
+	keyUUID string,
+	req TraceKeyRotateRequest,
+) (*TraceKeyRotateResponse, error) {
+	return callFor[TraceKeyRotateResponse](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/sites/{siteUuid}/trace-keys/{keyUuid}/rotate",
+		values: []string{siteUUID, keyUUID},
+		query: url.Values{
+			"companySlug": queryText(companySlug),
+		},
+		actingCompany: true,
+		body:          req,
+	})
+}
+
 // ListAppLinkSuggestions sends GET /api/v1/sites/app-link-suggestions: suggest non-binding app environment
 // links for unlinked Sites.
 func (c *SiteAdminClient) ListAppLinkSuggestions(ctx context.Context, companySlug string) (*SiteAppLinkSuggestionsResponse, error) {

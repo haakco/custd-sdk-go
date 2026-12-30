@@ -3,6 +3,7 @@ package custd
 import (
 	"context"
 	"sync"
+	"time"
 )
 
 // ErrorReporterStats reports delivery outcomes without exposing errors, Site keys or event content.
@@ -12,10 +13,13 @@ type ErrorReporterStats struct {
 	Unavailable uint64 `json:"unavailable"`
 	Limited     uint64 `json:"limited"`
 	Inflight    int    `json:"inflight"`
-	Closed      bool   `json:"closed"`
+	// Waiting counts the reports that wait for another try. They are in none of the counts above yet.
+	Waiting int  `json:"waiting"`
+	Closed  bool `json:"closed"`
 }
 
-// ErrorReporter owns four in-flight sends and no pending queue. Create one per process/Site, and Close at shutdown.
+// ErrorReporter owns four in-flight sends. A report that got no answer, 429 or 5xx is sent again in the background, at
+// most three times, and ten can wait for that. Create one per process/Site, and Close at shutdown.
 type ErrorReporter struct {
 	config ErrorCaptureConfig
 	mu     sync.Mutex
@@ -23,6 +27,8 @@ type ErrorReporter struct {
 	wg     sync.WaitGroup
 	ctx    context.Context
 	cancel context.CancelFunc
+	// closing gives the reports that wait their last try.
+	closing chan struct{}
 }
 
 func NewErrorReporter(config ErrorCaptureConfig) (*ErrorReporter, error) {
@@ -30,7 +36,7 @@ func NewErrorReporter(config ErrorCaptureConfig) (*ErrorReporter, error) {
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	return &ErrorReporter{config: config, ctx: ctx, cancel: cancel}, nil
+	return &ErrorReporter{config: config, ctx: ctx, cancel: cancel, closing: make(chan struct{})}, nil
 }
 
 // Report snapshots the calling stack immediately. True means admitted, not delivered; inspect Stats for delivery.
@@ -50,7 +56,8 @@ func (r *ErrorReporter) ReportEvent(ctx context.Context, event ErrorCaptureEvent
 }
 
 // CaptureEvent returns confirmed collector acceptance for an optional relay request.
-// It shares the four-send ceiling with Report and returns limited immediately when busy.
+// It shares the four-send ceiling with Report and returns limited immediately when busy. WillResend says that this try
+// failed and that the reporter goes on with the report, so the caller does not have to.
 func (r *ErrorReporter) CaptureEvent(ctx context.Context, event ErrorCaptureEvent) ErrorCaptureResult {
 	if outcome := r.admit(event); outcome != "" {
 		return ErrorCaptureResult{Outcome: outcome}
@@ -80,15 +87,26 @@ func (r *ErrorReporter) deliver(ctx context.Context, event ErrorCaptureEvent) Er
 	defer cancel()
 	stop := context.AfterFunc(r.ctx, cancel)
 	defer stop()
-	client, err := NewErrorCaptureClient(r.config)
+	// Every try has the same ID and time, so Custd knows a report that it already has.
+	eventID, err := newCaptureEventID(event.EventID)
 	result := ErrorCaptureResult{Outcome: ErrorCaptureUnavailable}
 	if err == nil {
-		result = client.CaptureEvent(sendCtx, event)
+		event.EventID, event.capturedAt = eventID, time.Now()
+		result = r.send(sendCtx, event)
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.stats.Inflight--
-	switch result.Outcome {
+	result.WillResend = !r.stats.Closed && r.scheduleResend(event, result)
+	if !result.WillResend {
+		r.count(result.Outcome)
+	}
+	return result
+}
+
+// count adds how a report ended. The caller holds mu.
+func (r *ErrorReporter) count(outcome ErrorCaptureOutcome) {
+	switch outcome {
 	case ErrorCaptureAccepted:
 		r.stats.Accepted++
 	case ErrorCaptureRejected:
@@ -98,7 +116,6 @@ func (r *ErrorReporter) deliver(ctx context.Context, event ErrorCaptureEvent) Er
 	default:
 		r.stats.Unavailable++
 	}
-	return result
 }
 
 func (r *ErrorReporter) Stats() ErrorReporterStats {
@@ -107,9 +124,13 @@ func (r *ErrorReporter) Stats() ErrorReporterStats {
 	return r.stats
 }
 
-// Close refuses new work, waits for admitted sends, and cancels them if the caller's deadline expires.
+// Close refuses new work, waits for admitted sends, and cancels them if the caller's deadline expires. A report that
+// waits for another try gets it now, once, unless the server asked for no request yet.
 func (r *ErrorReporter) Close(ctx context.Context) error {
 	r.mu.Lock()
+	if !r.stats.Closed {
+		close(r.closing)
+	}
 	r.stats.Closed = true
 	r.mu.Unlock()
 	done := make(chan struct{})

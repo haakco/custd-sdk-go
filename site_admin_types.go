@@ -215,3 +215,89 @@ func (v AdminSiteWriteKeyResponse) GoString() string { return v.String() }
 
 // LogValue hides the secrets the value holds.
 func (v AdminSiteWriteKeyResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type TraceKey struct {
+	KeyUUID   string    `json:"keyUuid"`
+	SiteUUID  string    `json:"siteUuid"`
+	Name      string    `json:"name"`
+	KeyPrefix string    `json:"keyPrefix"`
+	Enabled   bool      `json:"enabled"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+	// What the key may send.
+	Signals   []TraceKeySignals `json:"signals"`
+	ExpiresAt *time.Time        `json:"expiresAt,omitempty"`
+	RevokedAt *time.Time        `json:"revokedAt,omitempty"`
+}
+
+type TraceKeyCreateRequest struct {
+	// Optional label, for example the server that uses the key.
+	Name string `json:"name,omitempty"`
+	// What the key may send. Default: traces only.
+	Signals []TraceKeyCreateRequestSignals `json:"signals,omitzero"`
+}
+
+type TraceKeyCreateRequestSignals string
+
+const (
+	TraceKeyCreateRequestSignalsTraces  TraceKeyCreateRequestSignals = "traces"
+	TraceKeyCreateRequestSignalsMetrics TraceKeyCreateRequestSignals = "metrics"
+)
+
+type TraceKeyCreateResponse struct {
+	Key      TraceKey `json:"key"`
+	TraceKey string   `json:"traceKey"`
+}
+
+// String hides the secrets the value holds.
+func (v TraceKeyCreateResponse) String() string {
+	type plain TraceKeyCreateResponse
+	v.TraceKey = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v TraceKeyCreateResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v TraceKeyCreateResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type TraceKeyEnabledRequest struct {
+	// Omitted means false.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+type TraceKeyListResponse struct {
+	Keys []TraceKey `json:"keys"`
+}
+
+type TraceKeyRotateRequest struct {
+	// Hours the old key still works (default 24, 0 is none). 0 to 168.
+	OverlapHours *int64 `json:"overlapHours,omitempty"`
+}
+
+type TraceKeyRotateResponse struct {
+	Key         TraceKey `json:"key"`
+	TraceKey    string   `json:"traceKey"`
+	PreviousKey TraceKey `json:"previousKey"`
+}
+
+// String hides the secrets the value holds.
+func (v TraceKeyRotateResponse) String() string {
+	type plain TraceKeyRotateResponse
+	v.TraceKey = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v TraceKeyRotateResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v TraceKeyRotateResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type TraceKeySignals string
+
+const (
+	TraceKeySignalsTraces  TraceKeySignals = "traces"
+	TraceKeySignalsMetrics TraceKeySignals = "metrics"
+)

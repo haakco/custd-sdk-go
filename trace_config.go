@@ -1,6 +1,7 @@
 package custd
 
 import (
+	"errors"
 	"net/http"
 	"os"
 	"regexp"
@@ -40,6 +41,9 @@ type TraceConfig struct {
 	Now        func() time.Time
 }
 
+// errInvalidTraceTarget has the same words in every SDK, and never a part of the key.
+var errInvalidTraceTarget = errors.New("custd: tracing is off, because the trace key or the server URL is not valid")
+
 // NewTracerFromEnv fills what overrides leaves out from CUSTD_TRACE_KEY, CUSTD_TRACE_SAMPLE, CUSTD_TRACE_SLOW_MS and
 // CUSTD_API_URL. Without a key it returns nil and no error: tracing is off, and every method of a nil Tracer still works.
 func NewTracerFromEnv(overrides TraceConfig) (*Tracer, error) {
@@ -62,8 +66,8 @@ func NewTracerFromEnv(overrides TraceConfig) (*Tracer, error) {
 	return NewTracer(config)
 }
 
-// withDefaults returns the configuration to use, or false when it cannot be used.
-func (c TraceConfig) withDefaults() (TraceConfig, bool) {
+// withDefaults returns the configuration to use, or an error when it cannot be used.
+func (c TraceConfig) withDefaults() (TraceConfig, error) {
 	if c.BaseURL == "" {
 		c.BaseURL = defaultTraceBaseURL
 	}
@@ -84,7 +88,13 @@ func (c TraceConfig) withDefaults() (TraceConfig, bool) {
 	}
 	origin, isValid := serverOrigin(c.BaseURL)
 	c.BaseURL = origin
-	return c, isValid && traceKeyPattern.MatchString(c.Key) && c.ServiceName != "" && isTraceSample(*c.Sample) && c.SlowMs > 0
+	if !isValid || !traceKeyPattern.MatchString(c.Key) {
+		return c, errInvalidTraceTarget
+	}
+	if c.ServiceName == "" || !isTraceSample(*c.Sample) || c.SlowMs <= 0 {
+		return c, errors.New("custd: invalid trace configuration")
+	}
+	return c, nil
 }
 
 // isTraceSample is false for a value that is not a number.

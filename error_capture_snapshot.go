@@ -204,7 +204,11 @@ type errorEnvelopeTags struct {
 }
 
 func newErrorEnvelopeEvent(id string, input ErrorCaptureEvent) errorEnvelopeEvent {
-	event := errorEnvelopeEvent{ID: id, Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Platform: input.Platform, Level: "error", Message: input.Message, Environment: input.Environment, Release: input.Release}
+	capturedAt := input.capturedAt
+	if capturedAt.IsZero() {
+		capturedAt = time.Now()
+	}
+	event := errorEnvelopeEvent{ID: id, Timestamp: capturedAt.UTC().Format(time.RFC3339Nano), Platform: input.Platform, Level: "error", Message: input.Message, Environment: input.Environment, Release: input.Release}
 	event.SDK.Name = "custd.go"
 	event.SDK.Version = Version
 	if input.UserKeyHash != "" {

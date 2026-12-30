@@ -6,7 +6,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"io"
 	mathrand "math/rand/v2"
 	"net"
@@ -61,9 +60,9 @@ type traceWork struct {
 
 // NewTracer starts a tracer with the settings in config alone. NewTracerFromEnv also reads the environment.
 func NewTracer(config TraceConfig) (*Tracer, error) {
-	config, isValid := config.withDefaults()
-	if !isValid {
-		return nil, fmt.Errorf("custd: invalid trace configuration")
+	config, err := config.withDefaults()
+	if err != nil {
+		return nil, err
 	}
 	client := config.HTTPClient
 	if client == nil {

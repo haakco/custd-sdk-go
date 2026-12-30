@@ -648,10 +648,11 @@ if err == nil {
 ```
 
 Own one reporter per process and Site. It snapshots the calling stack before its
-asynchronous handoff, admits at most four in-flight sends and has no pending queue,
-persistence or retries. Each admitted action uses a fresh request-scoped capture
+asynchronous handoff and admits at most four in-flight sends. After no answer, 429 or
+5xx it sends the same report again, at most three times; up to ten reports wait for
+that, in memory only, and `Close` gives them one last try. Each admitted action uses a fresh request-scoped capture
 client, so a long-running process does not stop reporting after twenty errors.
-`Stats()` returns accepted, rejected, unavailable, limited and in-flight counts;
+`Stats()` returns accepted, rejected, unavailable, limited, waiting and in-flight counts;
 these are delivery outcomes, not raw event data. Shutdown cancellation and a
 two-second transport timeout bound sends. The supplied HTTP client is cloned,
 with redirects and cookie jars disabled, so the caller's client is not changed.
@@ -682,7 +683,8 @@ different keys; never publish an originless server key in browser/mobile config.
 For an authenticated application error relay, use
 `reporter.CaptureEvent(ctx, event)` to return a **confirmed** collector result to
 the mobile client. It shares the same four-send ceiling as asynchronous reports
-and returns `limited` immediately when busy. Never acknowledge a queued/admitted
+and returns `limited` immediately when busy. `WillResend` means that this try failed and
+that the reporter sends the report again itself, so the mobile client must not. Never acknowledge a queued/admitted
 report as delivered. The separate diagnostic HTTP request may wait up to the
 two-second send limit; the mobile UI operation must not wait for diagnostics.
 

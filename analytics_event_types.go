@@ -16,7 +16,7 @@ type AnalyticsActiveNow struct {
 type AgentFigures struct {
 	// Part of the input that came from the cache, 0 to 1.
 	CachedShare *float64 `json:"cachedShare,omitempty"`
-	// As the harness works it out. A subscription may cost less.
+	// Value at API prices, from the harness. Not what a subscription pays.
 	CostUSD  *float64     `json:"costUsd,omitempty"`
 	Sessions *int64       `json:"sessions,omitempty"`
 	Tokens   *AgentTokens `json:"tokens,omitempty"`
@@ -67,7 +67,7 @@ type AgentUsageDay struct {
 	Day time.Time `json:"day"`
 	// Part of the input that came from the cache, 0 to 1.
 	CachedShare *float64 `json:"cachedShare,omitempty"`
-	// As the harness works it out. A subscription may cost less.
+	// Value at API prices, from the harness. Not what a subscription pays.
 	CostUSD  *float64     `json:"costUsd,omitempty"`
 	Sessions *int64       `json:"sessions,omitempty"`
 	Tokens   *AgentTokens `json:"tokens,omitempty"`
@@ -78,7 +78,7 @@ type AgentUsageLine struct {
 	Name string `json:"name"`
 	// Part of the input that came from the cache, 0 to 1.
 	CachedShare *float64 `json:"cachedShare,omitempty"`
-	// As the harness works it out. A subscription may cost less.
+	// Value at API prices, from the harness. Not what a subscription pays.
 	CostUSD  *float64     `json:"costUsd,omitempty"`
 	Sessions *int64       `json:"sessions,omitempty"`
 	Tokens   *AgentTokens `json:"tokens,omitempty"`

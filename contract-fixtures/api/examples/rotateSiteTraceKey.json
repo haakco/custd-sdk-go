@@ -1,0 +1,56 @@
+{
+  "maximal": {
+    "key": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "enabled": true,
+      "expiresAt": "2026-11-20T06:00:00Z",
+      "keyPrefix": "example",
+      "keyUuid": "example",
+      "name": "example",
+      "revokedAt": "2026-11-20T06:00:00Z",
+      "signals": [
+        "traces"
+      ],
+      "siteUuid": "example",
+      "updatedAt": "2026-11-20T06:00:00Z"
+    },
+    "previousKey": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "enabled": true,
+      "expiresAt": "2026-11-20T06:00:00Z",
+      "keyPrefix": "example",
+      "keyUuid": "example",
+      "name": "example",
+      "revokedAt": "2026-11-20T06:00:00Z",
+      "signals": [
+        "traces"
+      ],
+      "siteUuid": "example",
+      "updatedAt": "2026-11-20T06:00:00Z"
+    },
+    "traceKey": "example"
+  },
+  "minimal": {
+    "key": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "enabled": true,
+      "keyPrefix": "example",
+      "keyUuid": "example",
+      "name": "example",
+      "signals": [],
+      "siteUuid": "example",
+      "updatedAt": "2026-11-20T06:00:00Z"
+    },
+    "previousKey": {
+      "createdAt": "2026-11-20T06:00:00Z",
+      "enabled": true,
+      "keyPrefix": "example",
+      "keyUuid": "example",
+      "name": "example",
+      "signals": [],
+      "siteUuid": "example",
+      "updatedAt": "2026-11-20T06:00:00Z"
+    },
+    "traceKey": "example"
+  }
+}

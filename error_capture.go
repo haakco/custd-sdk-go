@@ -66,6 +66,8 @@ type ErrorCaptureEvent struct {
 	Message string `json:"message,omitempty"`
 	// commit is set only for an error raised in this process, so a relay never adds its own to another build's event.
 	commit string
+	// capturedAt is when an ErrorReporter took the event. Zero means now.
+	capturedAt time.Time
 }
 
 // CaptureExceptionRequest reads Error's message only when ErrorCaptureConfig.IncludeErrorMessage is true.
@@ -82,6 +84,9 @@ type CaptureExceptionRequest struct {
 type ErrorCaptureResult struct {
 	Outcome ErrorCaptureOutcome `json:"outcome"`
 	Status  int                 `json:"status,omitempty"`
+	// WillResend is true when this try failed and an ErrorReporter sends the report again by itself.
+	WillResend bool `json:"willResend,omitempty"`
+	retryAfter time.Duration
 }
 type ErrorCaptureConfig struct {
 	BaseURL     string
@@ -154,7 +159,8 @@ func NewErrorCaptureClientFromEnv(overrides ErrorCaptureConfig) (*ErrorCaptureCl
 	return NewErrorCaptureClient(cfg)
 }
 
-// ErrorCaptureClient is request-scoped with a refilling 20-capture burst bucket and four concurrent sends. It never retries.
+// ErrorCaptureClient is request-scoped with a refilling 20-capture burst bucket and four concurrent sends. It
+// tries each report once; ErrorReporter also sends a failed one again.
 type ErrorCaptureClient struct {
 	config      ErrorCaptureConfig
 	httpClient  *http.Client
@@ -339,7 +345,9 @@ func (c *ErrorCaptureClient) postEnvelope(ctx context.Context, body []byte) Erro
 	if response.StatusCode >= 200 && response.StatusCode < 300 {
 		outcome = ErrorCaptureAccepted
 	}
-	return ErrorCaptureResult{Outcome: outcome, Status: response.StatusCode}
+	return ErrorCaptureResult{
+		Outcome: outcome, Status: response.StatusCode, retryAfter: parseErrorRetryAfter(response.Header.Get("Retry-After")),
+	}
 }
 
 func validErrorCaptureEvent(event ErrorCaptureEvent) bool {

@@ -39802,6 +39802,282 @@
         }
       }
     },
+    "/api/v1/sites/{siteUuid}/trace-keys": {
+      "get": {
+        "operationId": "listSiteTraceKeys",
+        "summary": "List the trace keys of a Site",
+        "parameters": [
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site UUID.",
+            "in": "path",
+            "name": "siteUuid",
+            "required": true,
+            "schema": {
+              "description": "Site UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceKeyListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSiteTraceKey",
+        "summary": "Create a secret key that can only send traces, and metrics if you choose so, for a Site",
+        "parameters": [
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site UUID.",
+            "in": "path",
+            "name": "siteUuid",
+            "required": true,
+            "schema": {
+              "description": "Site UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraceKeyCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceKeyCreateResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/sites/{siteUuid}/trace-keys/{keyUuid}": {
+      "delete": {
+        "operationId": "revokeSiteTraceKey",
+        "summary": "Revoke a trace key, which stops working within a minute",
+        "parameters": [
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site UUID.",
+            "in": "path",
+            "name": "siteUuid",
+            "required": true,
+            "schema": {
+              "description": "Site UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Trace key UUID.",
+            "in": "path",
+            "name": "keyUuid",
+            "required": true,
+            "schema": {
+              "description": "Trace key UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/sites/{siteUuid}/trace-keys/{keyUuid}/enabled": {
+      "put": {
+        "operationId": "setSiteTraceKeyEnabled",
+        "summary": "Enable or disable a trace key",
+        "parameters": [
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site UUID.",
+            "in": "path",
+            "name": "siteUuid",
+            "required": true,
+            "schema": {
+              "description": "Site UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Trace key UUID.",
+            "in": "path",
+            "name": "keyUuid",
+            "required": true,
+            "schema": {
+              "description": "Trace key UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraceKeyEnabledRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceKey"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/sites/{siteUuid}/trace-keys/{keyUuid}/rotate": {
+      "post": {
+        "operationId": "rotateSiteTraceKey",
+        "summary": "Replace a trace key, with an optional overlap period",
+        "parameters": [
+          {
+            "description": "Tenant override for system administrators.",
+            "explode": false,
+            "in": "query",
+            "name": "companySlug",
+            "schema": {
+              "description": "Tenant override for system administrators.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site UUID.",
+            "in": "path",
+            "name": "siteUuid",
+            "required": true,
+            "schema": {
+              "description": "Site UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Trace key UUID.",
+            "in": "path",
+            "name": "keyUuid",
+            "required": true,
+            "schema": {
+              "description": "Trace key UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraceKeyRotateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceKeyRotateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/tenant-storage-locations": {
       "get": {
         "operationId": "listTenantStorageLocations",
@@ -57895,7 +58171,7 @@
             "type": "boolean"
           },
           "retentionDays": {
-            "description": "Retention override in days; omit to clear it.",
+            "description": "No effect; retention policies apply instead.",
             "format": "int64",
             "type": [
               "integer",
@@ -58021,7 +58297,7 @@
         "additionalProperties": false,
         "properties": {
           "retentionDays": {
-            "description": "Retention override in days; omit to clear it.",
+            "description": "No effect; retention policies apply instead.",
             "format": "int64",
             "type": [
               "integer",
@@ -85877,6 +86153,14 @@
             "format": "int64",
             "type": "integer"
           },
+          "stoppedBy": {
+            "description": "Why the audit ended early: its own limit, or a busy site.",
+            "enum": [
+              "limit",
+              "site_busy"
+            ],
+            "type": "string"
+          },
           "truncated": {
             "type": "boolean"
           }
@@ -87415,6 +87699,162 @@
           "meterSlug",
           "unit",
           "quantity"
+        ],
+        "type": "object"
+      },
+      "TraceKey": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "keyPrefix": {
+            "type": "string"
+          },
+          "keyUuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "signals": {
+            "description": "What the key may send.",
+            "items": {
+              "enum": [
+                "traces",
+                "metrics"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "siteUuid": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyUuid",
+          "siteUuid",
+          "name",
+          "keyPrefix",
+          "enabled",
+          "createdAt",
+          "updatedAt",
+          "signals"
+        ],
+        "type": "object"
+      },
+      "TraceKeyCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Optional label, for example the server that uses the key.",
+            "type": "string"
+          },
+          "signals": {
+            "description": "What the key may send. Default: traces only.",
+            "items": {
+              "enum": [
+                "traces",
+                "metrics"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TraceKeyCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/TraceKey"
+          },
+          "traceKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "traceKey"
+        ],
+        "type": "object"
+      },
+      "TraceKeyEnabledRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "Omitted means false.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TraceKeyListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/TraceKey"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "type": "object"
+      },
+      "TraceKeyRotateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "overlapHours": {
+            "description": "Hours the old key still works (default 24, 0 is none).",
+            "format": "int64",
+            "maximum": 168,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TraceKeyRotateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/TraceKey"
+          },
+          "previousKey": {
+            "$ref": "#/components/schemas/TraceKey"
+          },
+          "traceKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "traceKey",
+          "previousKey"
         ],
         "type": "object"
       },

@@ -1,5 +1,6 @@
 {
-  "description": "What each environment value means. null is an unset variable. A key that is not valid turns tracing off, as no key does.",
+  "description": "What each environment value means. null is an unset variable. A key that is not valid turns tracing off, as no key does, but the SDK then gives invalidWarning once when it starts. It never shows any part of the key.",
+  "invalidWarning": "custd: tracing is off, because the trace key or the server URL is not valid",
   "keys": [
     {
       "value": "site_tk_Az0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bYAz0_-9bY",

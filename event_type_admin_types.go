@@ -18,7 +18,7 @@ type EventCategoryConfigListResponse struct {
 type EventCategoryConfigUpdateRequest struct {
 	// Omitted means false.
 	IsAudit *bool `json:"isAudit,omitempty"`
-	// Retention override in days; omit to clear it.
+	// No effect; retention policies apply instead.
 	RetentionDays    *int64                  `json:"retentionDays"`
 	RollupDimensions *RollupDimensionProfile `json:"rollupDimensions,omitempty"`
 }
@@ -39,7 +39,7 @@ type EventTypeConfigListResponse struct {
 }
 
 type EventTypeConfigUpdateRequest struct {
-	// Retention override in days; omit to clear it.
+	// No effect; retention policies apply instead.
 	RetentionDays    *int64                  `json:"retentionDays"`
 	RollupDimensions *RollupDimensionProfile `json:"rollupDimensions,omitempty"`
 }

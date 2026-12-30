@@ -13,6 +13,7 @@
             "medium": 1,
             "pagesChecked": 1,
             "requests": 1,
+            "stoppedBy": "limit",
             "truncated": true
           },
           "requestedAt": "2026-11-20T06:00:00Z"

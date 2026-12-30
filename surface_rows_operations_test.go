@@ -380,6 +380,45 @@ var operationsSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/sites/{siteUuid}/trace-keys",
+		path: "/api/v1/sites/a1/trace-keys",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.ListTraceKeys(context.Background(), "", "a1")
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/sites/{siteUuid}/trace-keys",
+		path: "/api/v1/sites/a1/trace-keys",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.CreateTraceKey(context.Background(), "", "a1", TraceKeyCreateRequest{Signals: []TraceKeyCreateRequestSignals{TraceKeyCreateRequestSignalsMetrics}})
+			return err
+		},
+	},
+	{
+		id:   "admin-api POST /api/v1/sites/{siteUuid}/trace-keys/{keyUuid}/rotate",
+		path: "/api/v1/sites/a1/trace-keys/k1/rotate",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.RotateTraceKey(context.Background(), "", "a1", "k1", TraceKeyRotateRequest{})
+			return err
+		},
+	},
+	{
+		id:   "admin-api PUT /api/v1/sites/{siteUuid}/trace-keys/{keyUuid}/enabled",
+		path: "/api/v1/sites/a1/trace-keys/k1/enabled",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Sites.SetTraceKeyEnabled(context.Background(), "", "a1", "k1", TraceKeyEnabledRequest{Enabled: new(false)})
+			return err
+		},
+	},
+	{
+		id:   "admin-api DELETE /api/v1/sites/{siteUuid}/trace-keys/{keyUuid}",
+		path: "/api/v1/sites/a1/trace-keys/k1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Admin.Sites.RevokeTraceKey(context.Background(), "", "a1", "k1")
+		},
+	},
+	{
 		id:   "admin-api PUT /api/v1/sites/{siteUuid}/mobile-error-intake",
 		path: "/api/v1/sites/a1/mobile-error-intake",
 		call: func(e *surfaceEnv) error {
