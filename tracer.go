@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	mathrand "math/rand/v2"
@@ -114,7 +115,7 @@ func (t *Tracer) Job(ctx context.Context, name string, run func(context.Context)
 	var err error
 	defer func() {
 		if hasReturned {
-			job.finish(jobOutcome(name, err != nil, errorTypeOf(err)), t.config.Now())
+			job.finish(jobOutcome(name, isJobFailure(ctx, err), errorTypeOf(err)), t.config.Now())
 			return
 		}
 		problem := recover()
@@ -126,6 +127,15 @@ func (t *Tracer) Job(ctx context.Context, name string, run func(context.Context)
 	err = run(withTrace(ctx, job))
 	hasReturned = true
 	return err
+}
+
+// isJobFailure is false for a job that was cancelled from outside, such as when the process stops, and for one that
+// asks River to run it later. River's error is known by its name, because the SDK does not depend on River.
+func isJobFailure(ctx context.Context, err error) bool {
+	if err == nil || errorTypeName(err) == "JobSnoozeError" {
+		return false
+	}
+	return !errors.Is(err, context.Canceled) || !errors.Is(ctx.Err(), context.Canceled)
 }
 
 func errorTypeOf(problem any) string {

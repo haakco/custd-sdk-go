@@ -546,6 +546,37 @@ func TestAClockThatIsSetBackAndBrokenTextStillGiveAValidTrace(t *testing.T) {
 	}
 }
 
+// JobSnoozeError has the name of the error that River uses to run a job later.
+type JobSnoozeError struct{}
+
+func (*JobSnoozeError) Error() string { return "snooze" }
+
+func TestAJobThatWasStoppedOrRunsLaterHasNotFailed(t *testing.T) {
+	stopped, stop := context.WithCancel(context.Background())
+	stop()
+	for name, tc := range map[string]struct {
+		ctx       context.Context
+		err       error
+		hasFailed bool
+	}{
+		"stopped":               {stopped, fmt.Errorf("query: %w", context.Canceled), false},
+		"wrong while stopping":  {stopped, io.ErrUnexpectedEOF, true},
+		"cancelled by itself":   {context.Background(), context.Canceled, true},
+		"runs later with River": {context.Background(), &JobSnoozeError{}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stub := newTraceStub()
+			tracer := stub.tracer(t, TraceConfig{Sample: new(0.0)})
+			if err := tracer.Job(tc.ctx, "job", func(context.Context) error { return tc.err }); !errors.Is(err, tc.err) {
+				t.Fatal(err)
+			}
+			if got := len(stub.sent(t, tracer)) == 1; got != tc.hasFailed {
+				t.Errorf("kept as a failure: %t", got)
+			}
+		})
+	}
+}
+
 func TestJobFailuresReachTheCaller(t *testing.T) {
 	stub := newTraceStub()
 	tracer := stub.tracer(t, TraceConfig{})

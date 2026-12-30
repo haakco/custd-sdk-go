@@ -706,7 +706,8 @@ if err != nil {
 
 server := &http.Server{Handler: tracer.Middleware(mux)}
 
-// A queued job is a trace of its own. Inside a request or another job it is a part of that one.
+// A queued job is a trace of its own. Inside a request or another job it is a part of that one. It has failed when it
+// returns an error, unless ctx was cancelled or the job snoozes itself with River.
 err = tracer.Job(ctx, "SendInvoice", func(ctx context.Context) error { return sendInvoice(ctx, id) })
 
 // At shutdown, after the server has stopped: sends what still waits.
