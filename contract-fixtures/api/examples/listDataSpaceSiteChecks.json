@@ -1,0 +1,27 @@
+{
+  "maximal": {
+    "domains": [
+      {
+        "addressKind": "canonical",
+        "checkMode": "paused",
+        "checkedPath": "example",
+        "companySlug": "example",
+        "domainUuid": "example",
+        "host": "example",
+        "openIncidentStartedAt": "2026-11-20T06:00:00Z",
+        "siteUuid": "example",
+        "statusCode": 1,
+        "tlsLastCheckedAt": "2026-11-20T06:00:00Z",
+        "tlsLastFailure": "example",
+        "tlsValidTo": "2026-11-20T06:00:00Z",
+        "uptimeStatus": "unknown"
+      }
+    ],
+    "nextCursor": "example",
+    "parentCompanySlug": "example"
+  },
+  "minimal": {
+    "domains": null,
+    "parentCompanySlug": "example"
+  }
+}

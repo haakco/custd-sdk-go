@@ -3,9 +3,9 @@
     "apiReviewedAt": "2026-12-29",
     "sha256": {
       "accounting-api.openapi.yaml": "8407a94883eb0339cc071d82082b2e53376e49d94e09c4d188b491ac18a0ebe5",
-      "admin-api.openapi.yaml": "ef538558ea54923560e72f9182e29ecde76edee9817efaaeb468af819518be54",
-      "analytics-api.openapi.yaml": "2a0442a1c9a548a17c0379b7f9a682a47f40b869deb60acf39008c8e4190edeb",
-      "api-operations.json": "bfb9b2939b56710262095f388a25503a7ba81a14d7c799e16cb4c1a710965e7b",
+      "admin-api.openapi.yaml": "3bde3fbf8c9f90a1c66e44aa7223d62974b677fc829c23bbdabdf592b9d52b2c",
+      "analytics-api.openapi.yaml": "9ea9ede9d8c9c8959ab6e34ebacc13e059c858612d42800eedc07a18aa9c9e9b",
+      "api-operations.json": "0badb4df87daec5a76a9ba5baf5fdc4ec9b940647cf9d53f94a7914fabd19738",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
       "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
@@ -594,14 +594,6 @@
       "reason": "MCP protocol transport; application routes own the SDK calls"
     },
     {
-      "id": "admin-api DELETE /admin/identities/{id}",
-      "service": "admin-api",
-      "method": "DELETE",
-      "path": "/admin/identities/{id}",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
       "id": "admin-api DELETE /api/v1/admin/apps/{slug}/deploy-credentials/{clientId}",
       "service": "admin-api",
       "method": "DELETE",
@@ -958,15 +950,6 @@
           "required": false
         }
       ]
-    },
-    {
-      "id": "admin-api DELETE /api/v1/app/profile/photo",
-      "service": "admin-api",
-      "method": "DELETE",
-      "path": "/api/v1/app/profile/photo",
-      "sdk": "required",
-      "operationId": "removeCurrentAppProfilePhoto",
-      "example": "examples/removeCurrentAppProfilePhoto.json"
     },
     {
       "id": "admin-api DELETE /api/v1/data-spaces/{slug}",
@@ -1361,14 +1344,6 @@
       "path": "/.well-known/oauth-protected-resource/mcp",
       "sdk": "excluded",
       "reason": "OAuth discovery protocol"
-    },
-    {
-      "id": "admin-api GET /admin/identities/{id}",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/admin/identities/{id}",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
     },
     {
       "id": "admin-api GET /api/v1/account/help/tickets",
@@ -3794,23 +3769,6 @@
       "example": "examples/getAppDiscovery.json"
     },
     {
-      "id": "admin-api GET /api/v1/app/profile",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/profile",
-      "sdk": "required",
-      "operationId": "getCurrentAppProfile",
-      "example": "examples/getCurrentAppProfile.json"
-    },
-    {
-      "id": "admin-api GET /api/v1/app/profile/photo",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/app/profile/photo",
-      "sdk": "required",
-      "operationId": "getCurrentAppProfilePhoto"
-    },
-    {
       "id": "admin-api GET /api/v1/approvals",
       "service": "admin-api",
       "method": "GET",
@@ -3829,15 +3787,6 @@
       "example": "examples/getMcpApproval.json"
     },
     {
-      "id": "admin-api GET /api/v1/auth-domain-monitoring/inventory",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/api/v1/auth-domain-monitoring/inventory",
-      "sdk": "required",
-      "operationId": "getAuthDomainMonitoringInventory",
-      "example": "examples/getAuthDomainMonitoringInventory.json"
-    },
-    {
       "id": "admin-api GET /api/v1/data-spaces",
       "service": "admin-api",
       "method": "GET",
@@ -3851,6 +3800,29 @@
         }
       ],
       "example": "examples/listDataSpaces.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/data-spaces/site-checks",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/data-spaces/site-checks",
+      "sdk": "required",
+      "operationId": "listDataSpaceSiteChecks",
+      "query": [
+        {
+          "name": "parentCompanySlug",
+          "required": false
+        },
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listDataSpaceSiteChecks.json"
     },
     {
       "id": "admin-api GET /api/v1/data-spaces/usage",
@@ -5595,22 +5567,6 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
-      "id": "admin-api GET /internal/auth-directory-stores/{slot}/social-sign-in",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/internal/auth-directory-stores/{slot}/social-sign-in",
-      "sdk": "excluded",
-      "reason": "infrastructure, debug or private internal transport"
-    },
-    {
-      "id": "admin-api GET /internal/bootstrap/identity-diagnostics",
-      "service": "admin-api",
-      "method": "GET",
-      "path": "/internal/bootstrap/identity-diagnostics",
-      "sdk": "excluded",
-      "reason": "infrastructure, debug or private internal transport"
-    },
-    {
       "id": "admin-api GET /internal/companies/{slug}",
       "service": "admin-api",
       "method": "GET",
@@ -5673,22 +5629,6 @@
       "path": "/readyz",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
-    },
-    {
-      "id": "admin-api OPTIONS /api/v1/app/profile",
-      "service": "admin-api",
-      "method": "OPTIONS",
-      "path": "/api/v1/app/profile",
-      "sdk": "excluded",
-      "reason": "browser CORS preflight"
-    },
-    {
-      "id": "admin-api OPTIONS /api/v1/app/profile/photo",
-      "service": "admin-api",
-      "method": "OPTIONS",
-      "path": "/api/v1/app/profile/photo",
-      "sdk": "excluded",
-      "reason": "browser CORS preflight"
     },
     {
       "id": "admin-api OPTIONS /api/v1/sites/{siteUuid}/config",
@@ -6152,25 +6092,6 @@
         }
       ],
       "example": "examples/reviseTimePlan.json"
-    },
-    {
-      "id": "admin-api PATCH /api/v1/app/profile",
-      "service": "admin-api",
-      "method": "PATCH",
-      "path": "/api/v1/app/profile",
-      "sdk": "required",
-      "operationId": "updateCurrentAppProfile",
-      "body": [
-        {
-          "name": "address",
-          "required": false
-        },
-        {
-          "name": "values",
-          "required": false
-        }
-      ],
-      "example": "examples/updateCurrentAppProfile.json"
     },
     {
       "id": "admin-api PATCH /api/v1/producer-provisioning/{clientId}/environment",
@@ -10397,34 +10318,6 @@
       "example": "examples/rebuildWorkflowTimingRun.json"
     },
     {
-      "id": "admin-api POST /api/v1/app/profile",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/profile",
-      "sdk": "required",
-      "operationId": "initializeCurrentAppProfile",
-      "body": [
-        {
-          "name": "address",
-          "required": false
-        },
-        {
-          "name": "values",
-          "required": false
-        }
-      ],
-      "example": "examples/initializeCurrentAppProfile.json"
-    },
-    {
-      "id": "admin-api POST /api/v1/app/profile/photo",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/api/v1/app/profile/photo",
-      "sdk": "required",
-      "operationId": "initializeCurrentAppProfilePhoto",
-      "example": "examples/initializeCurrentAppProfilePhoto.json"
-    },
-    {
       "id": "admin-api POST /api/v1/approvals/{approvalUuid}/approve",
       "service": "admin-api",
       "method": "POST",
@@ -12303,10 +12196,10 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
-      "id": "admin-api POST /internal/application-profile",
+      "id": "admin-api POST /internal/app-keys/revocations",
       "service": "admin-api",
       "method": "POST",
-      "path": "/internal/application-profile",
+      "path": "/internal/app-keys/revocations",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -12315,14 +12208,6 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/internal/apps/server-credential-binding",
-      "sdk": "excluded",
-      "reason": "infrastructure, debug or private internal transport"
-    },
-    {
-      "id": "admin-api POST /internal/auth-domains/activation",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/internal/auth-domains/activation",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -12347,22 +12232,6 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/internal/auth-domains/workloads",
-      "sdk": "excluded",
-      "reason": "infrastructure, debug or private internal transport"
-    },
-    {
-      "id": "admin-api POST /internal/bootstrap/human-admin",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/internal/bootstrap/human-admin",
-      "sdk": "excluded",
-      "reason": "infrastructure, debug or private internal transport"
-    },
-    {
-      "id": "admin-api POST /internal/bootstrap/human-admin/rebind",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/internal/bootstrap/human-admin/rebind",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -12423,54 +12292,6 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
-      "id": "admin-api POST /oauth/account-emails/add",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/account-emails/add",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/account-emails/confirm",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/account-emails/confirm",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/account-emails/list",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/account-emails/list",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/account-emails/make-primary",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/account-emails/make-primary",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/account-emails/remove",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/account-emails/remove",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/account-emails/resend",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/account-emails/resend",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
       "id": "admin-api POST /oauth/approval-proofs/complete",
       "service": "admin-api",
       "method": "POST",
@@ -12483,46 +12304,6 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/oauth/approval-proofs/open",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/invitation-accept",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/invitation-accept",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/invitation-join",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/invitation-join",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/invitation-offers",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/invitation-offers",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/invitation-preview",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/invitation-preview",
-      "sdk": "excluded",
-      "reason": "identity-provider callback or gateway hook"
-    },
-    {
-      "id": "admin-api POST /oauth/open-registration",
-      "service": "admin-api",
-      "method": "POST",
-      "path": "/oauth/open-registration",
       "sdk": "excluded",
       "reason": "identity-provider callback or gateway hook"
     },
@@ -13364,15 +13145,6 @@
         }
       ],
       "example": "examples/reconcileWorkflowTimingDefinition.json"
-    },
-    {
-      "id": "admin-api PUT /api/v1/app/profile/photo",
-      "service": "admin-api",
-      "method": "PUT",
-      "path": "/api/v1/app/profile/photo",
-      "sdk": "required",
-      "operationId": "updateCurrentAppProfilePhoto",
-      "example": "examples/updateCurrentAppProfilePhoto.json"
     },
     {
       "id": "admin-api PUT /api/v1/data-spaces/{slug}/retention",
@@ -17493,6 +17265,497 @@
         }
       ],
       "example": "examples/setOrganisationFileQuota.json"
+    },
+    {
+      "id": "identity-api DELETE /admin/identities/{id}",
+      "service": "identity-api",
+      "method": "DELETE",
+      "path": "/admin/identities/{id}",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api DELETE /api/v1/app/profile/photo",
+      "service": "identity-api",
+      "method": "DELETE",
+      "path": "/api/v1/app/profile/photo",
+      "sdk": "required",
+      "operationId": "removeCurrentAppProfilePhoto",
+      "example": "examples/removeCurrentAppProfilePhoto.json"
+    },
+    {
+      "id": "identity-api GET /admin/identities/{id}",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/admin/identities/{id}",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api GET /api/v1/app/profile",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/api/v1/app/profile",
+      "sdk": "required",
+      "operationId": "getCurrentAppProfile",
+      "example": "examples/getCurrentAppProfile.json"
+    },
+    {
+      "id": "identity-api GET /api/v1/app/profile/photo",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/api/v1/app/profile/photo",
+      "sdk": "required",
+      "operationId": "getCurrentAppProfilePhoto"
+    },
+    {
+      "id": "identity-api GET /api/v1/auth-domain-monitoring/inventory",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/api/v1/auth-domain-monitoring/inventory",
+      "sdk": "required",
+      "operationId": "getAuthDomainMonitoringInventory",
+      "example": "examples/getAuthDomainMonitoringInventory.json"
+    },
+    {
+      "id": "identity-api GET /health/live",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api GET /health/ready",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api GET /healthz",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/healthz",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api GET /internal/auth-directory-stores/{slot}/social-sign-in",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/internal/auth-directory-stores/{slot}/social-sign-in",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api GET /internal/bootstrap/identity-diagnostics",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/internal/bootstrap/identity-diagnostics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api GET /metrics",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/photo",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/photo",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /oauth2/register",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/oauth2/register",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api PATCH /api/v1/app/profile",
+      "service": "identity-api",
+      "method": "PATCH",
+      "path": "/api/v1/app/profile",
+      "sdk": "required",
+      "operationId": "updateCurrentAppProfile",
+      "body": [
+        {
+          "name": "address",
+          "required": false
+        },
+        {
+          "name": "values",
+          "required": false
+        }
+      ],
+      "example": "examples/updateCurrentAppProfile.json"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile",
+      "sdk": "required",
+      "operationId": "initializeCurrentAppProfile",
+      "body": [
+        {
+          "name": "address",
+          "required": false
+        },
+        {
+          "name": "values",
+          "required": false
+        }
+      ],
+      "example": "examples/initializeCurrentAppProfile.json"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/photo",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/photo",
+      "sdk": "required",
+      "operationId": "initializeCurrentAppProfilePhoto",
+      "example": "examples/initializeCurrentAppProfilePhoto.json"
+    },
+    {
+      "id": "identity-api POST /auth-slots/ensure",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/auth-slots/ensure",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "identity-api POST /auth-slots/erase",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/auth-slots/erase",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "identity-api POST /auth-slots/rebind-directory",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/auth-slots/rebind-directory",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "identity-api POST /auth-slots/stop",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/auth-slots/stop",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "identity-api POST /directory-stores/ensure",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/directory-stores/ensure",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "identity-api POST /directory-stores/erase",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/directory-stores/erase",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "identity-api POST /directory-stores/stop",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/directory-stores/stop",
+      "sdk": "excluded",
+      "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "identity-api POST /internal/application-profile",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/application-profile",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/auth-domains/activation",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/auth-domains/activation",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/auth-domains/prepare",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/auth-domains/prepare",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/auth-domains/retire",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/auth-domains/retire",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/auth-domains/workloads",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/auth-domains/workloads",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/bootstrap/human-admin",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/bootstrap/human-admin",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/bootstrap/human-admin/rebind",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/bootstrap/human-admin/rebind",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/admissions/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/admissions/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/company-domains/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/company-domains/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/impersonation/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/impersonation/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/machines/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/machines/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/people/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/people/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/projects/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/projects/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/sign-in/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/sign-in/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /oauth/account-emails/add",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/account-emails/add",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/account-emails/confirm",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/account-emails/confirm",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/account-emails/list",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/account-emails/list",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/account-emails/make-primary",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/account-emails/make-primary",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/account-emails/remove",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/account-emails/remove",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/account-emails/resend",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/account-emails/resend",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/authority-check",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/authority-check",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/client-admissions/approve",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/client-admissions/approve",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/client-admissions/check",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/client-admissions/check",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/client-admissions/prepare",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/client-admissions/prepare",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/client-metadata/resolve",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/client-metadata/resolve",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/invitation-accept",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/invitation-accept",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/invitation-join",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/invitation-join",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/invitation-offers",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/invitation-offers",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/invitation-preview",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/invitation-preview",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/open-registration",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/open-registration",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth/token-hook",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth/token-hook",
+      "sdk": "excluded",
+      "reason": "identity-provider callback or gateway hook"
+    },
+    {
+      "id": "identity-api POST /oauth2/register",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/oauth2/register",
+      "sdk": "excluded",
+      "reason": "OAuth 2.0 dynamic client registration protocol endpoint"
+    },
+    {
+      "id": "identity-api PUT /api/v1/app/profile/photo",
+      "service": "identity-api",
+      "method": "PUT",
+      "path": "/api/v1/app/profile/photo",
+      "sdk": "required",
+      "operationId": "updateCurrentAppProfilePhoto",
+      "example": "examples/updateCurrentAppProfilePhoto.json"
     },
     {
       "id": "ingest-api ANY /api/v1/errors/api/{project}/envelope/",

@@ -142,6 +142,53 @@ const (
 	DataSpaceSiteAlreadyAdopted DataSpaceSiteAdoptionStatus = "already_adopted"
 )
 
+type DataSpaceSiteCheck struct {
+	CompanySlug           string                         `json:"companySlug"`
+	SiteUUID              string                         `json:"siteUuid"`
+	DomainUUID            string                         `json:"domainUuid"`
+	Host                  string                         `json:"host"`
+	AddressKind           DataSpaceSiteCheckAddressKind  `json:"addressKind"`
+	CheckMode             DataSpaceSiteCheckCheckMode    `json:"checkMode"`
+	UptimeStatus          DataSpaceSiteCheckUptimeStatus `json:"uptimeStatus"`
+	CheckedPath           string                         `json:"checkedPath,omitempty"`
+	OpenIncidentStartedAt *time.Time                     `json:"openIncidentStartedAt,omitempty"`
+	StatusCode            *int64                         `json:"statusCode,omitempty"`
+	TLSLastCheckedAt      *time.Time                     `json:"tlsLastCheckedAt,omitempty"`
+	TLSLastFailure        string                         `json:"tlsLastFailure,omitempty"`
+	TLSValidTo            *time.Time                     `json:"tlsValidTo,omitempty"`
+}
+
+type DataSpaceSiteCheckAddressKind string
+
+const (
+	DataSpaceSiteCheckAddressKindCanonical DataSpaceSiteCheckAddressKind = "canonical"
+	DataSpaceSiteCheckAddressKindTemporary DataSpaceSiteCheckAddressKind = "temporary"
+)
+
+type DataSpaceSiteCheckCheckMode string
+
+const (
+	DataSpaceSiteCheckCheckModePaused DataSpaceSiteCheckCheckMode = "paused"
+	DataSpaceSiteCheckCheckModeUptime DataSpaceSiteCheckCheckMode = "uptime"
+	DataSpaceSiteCheckCheckModeWarm   DataSpaceSiteCheckCheckMode = "warm"
+)
+
+type DataSpaceSiteCheckList struct {
+	ParentCompanySlug string               `json:"parentCompanySlug"`
+	Domains           []DataSpaceSiteCheck `json:"domains"`
+	NextCursor        string               `json:"nextCursor,omitempty"`
+}
+
+type DataSpaceSiteCheckUptimeStatus string
+
+const (
+	DataSpaceSiteCheckUptimeStatusUnknown DataSpaceSiteCheckUptimeStatus = "unknown"
+	DataSpaceSiteCheckUptimeStatusUp      DataSpaceSiteCheckUptimeStatus = "up"
+	DataSpaceSiteCheckUptimeStatusFailing DataSpaceSiteCheckUptimeStatus = "failing"
+	DataSpaceSiteCheckUptimeStatusDown    DataSpaceSiteCheckUptimeStatus = "down"
+	DataSpaceSiteCheckUptimeStatusPaused  DataSpaceSiteCheckUptimeStatus = "paused"
+)
+
 type DataSpaceUsageRow struct {
 	Slug                 string                  `json:"slug"`
 	CompanyName          string                  `json:"companyName"`

@@ -24,7 +24,7 @@ var publicReadSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api GET /api/v1/auth-domain-monitoring/inventory",
+		id:   "identity-api GET /api/v1/auth-domain-monitoring/inventory",
 		path: "/api/v1/auth-domain-monitoring/inventory",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.GetAuthDomainMonitoringInventory(context.Background(), "k1")

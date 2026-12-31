@@ -12334,7 +12334,7 @@
             "type": "string"
           },
           "httpRoute": {
-            "description": "A route, or the path of a page: /orders/42 also finds /orders/{id}.",
+            "description": "Route, page path (/orders/42 finds /orders/{id}) or job name.",
             "type": "string"
           },
           "limit": {
@@ -12370,11 +12370,18 @@
             "format": "int64",
             "type": "integer"
           },
+          "environment": {
+            "type": "string"
+          },
           "errorCount": {
             "format": "int64",
             "type": "integer"
           },
           "httpRoute": {
+            "type": "string"
+          },
+          "jobName": {
+            "description": "The background job that the trace is one run of.",
             "type": "string"
           },
           "releaseName": {

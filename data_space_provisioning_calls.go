@@ -34,6 +34,18 @@ func (c *DataSpaceProvisioningClient) List(ctx context.Context, parentCompanySlu
 	})
 }
 
+// SiteChecks sends GET /api/v1/data-spaces/site-checks: list site checks across owned data spaces.
+func (c *DataSpaceProvisioningClient) SiteChecks(ctx context.Context, parentCompanySlug string, cursor string, limit int64) (*DataSpaceSiteCheckList, error) {
+	return callFor[DataSpaceSiteCheckList](ctx, c.provisioning.client, apiCall{
+		surface: provisioningSurface, method: http.MethodGet, path: "/api/v1/data-spaces/site-checks",
+		query: url.Values{
+			"parentCompanySlug": queryText(parentCompanySlug),
+			"cursor":            queryText(cursor),
+			"limit":             queryInteger(limit),
+		},
+	})
+}
+
 // Usage sends GET /api/v1/data-spaces/usage: get data space usage.
 func (c *DataSpaceProvisioningClient) Usage(ctx context.Context, parentCompanySlug string) (*DataSpaceUsageSummary, error) {
 	return callFor[DataSpaceUsageSummary](ctx, c.provisioning.client, apiCall{

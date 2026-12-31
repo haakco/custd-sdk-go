@@ -6,7 +6,7 @@ import (
 
 var clientSurfaceRows = []surfaceRow{
 	{
-		id:   "admin-api GET /api/v1/app/profile",
+		id:   "identity-api GET /api/v1/app/profile",
 		path: "/api/v1/app/profile",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.GetCurrentAppProfile(context.Background(), "a1")
@@ -14,7 +14,7 @@ var clientSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api GET /api/v1/app/profile/photo",
+		id:   "identity-api GET /api/v1/app/profile/photo",
 		path: "/api/v1/app/profile/photo",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.GetCurrentAppProfilePhoto(context.Background(), "a1")
@@ -22,7 +22,7 @@ var clientSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api POST /api/v1/app/profile",
+		id:   "identity-api POST /api/v1/app/profile",
 		path: "/api/v1/app/profile",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.InitializeCurrentAppProfile(context.Background(), "a1", ApplicationProfileValuesRequest{})
@@ -30,7 +30,7 @@ var clientSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api DELETE /api/v1/app/profile/photo",
+		id:   "identity-api DELETE /api/v1/app/profile/photo",
 		path: "/api/v1/app/profile/photo",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.RemoveCurrentAppProfilePhoto(context.Background(), "a1")
@@ -38,7 +38,7 @@ var clientSurfaceRows = []surfaceRow{
 		},
 	},
 	{
-		id:   "admin-api PATCH /api/v1/app/profile",
+		id:   "identity-api PATCH /api/v1/app/profile",
 		path: "/api/v1/app/profile",
 		call: func(e *surfaceEnv) error {
 			_, err := e.client.UpdateCurrentAppProfile(context.Background(), "a1", ApplicationProfileValuesRequest{})

@@ -28556,6 +28556,65 @@
         }
       }
     },
+    "/api/v1/data-spaces/site-checks": {
+      "get": {
+        "operationId": "listDataSpaceSiteChecks",
+        "summary": "List site checks across owned data spaces",
+        "parameters": [
+          {
+            "description": "Platform administrator only: parent company to act for.",
+            "explode": false,
+            "in": "query",
+            "name": "parentCompanySlug",
+            "schema": {
+              "description": "Platform administrator only: parent company to act for.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextCursor from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "nextCursor from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Max verified domains per page (default 1000).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 1000,
+              "description": "Max verified domains per page (default 1000).",
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSpaceSiteCheckList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/data-spaces/usage": {
       "get": {
         "operationId": "getDataSpaceUsage",
@@ -53963,6 +54022,105 @@
           "status",
           "movedRecords",
           "credentialClientIds"
+        ],
+        "type": "object"
+      },
+      "DataSpaceSiteCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "addressKind": {
+            "enum": [
+              "canonical",
+              "temporary"
+            ],
+            "type": "string"
+          },
+          "checkMode": {
+            "enum": [
+              "paused",
+              "uptime",
+              "warm"
+            ],
+            "type": "string"
+          },
+          "checkedPath": {
+            "type": "string"
+          },
+          "companySlug": {
+            "type": "string"
+          },
+          "domainUuid": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "openIncidentStartedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "siteUuid": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tlsLastCheckedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tlsLastFailure": {
+            "type": "string"
+          },
+          "tlsValidTo": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "uptimeStatus": {
+            "enum": [
+              "unknown",
+              "up",
+              "failing",
+              "down",
+              "paused"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "companySlug",
+          "siteUuid",
+          "domainUuid",
+          "host",
+          "addressKind",
+          "checkMode",
+          "uptimeStatus"
+        ],
+        "type": "object"
+      },
+      "DataSpaceSiteCheckList": {
+        "additionalProperties": false,
+        "properties": {
+          "domains": {
+            "items": {
+              "$ref": "#/components/schemas/DataSpaceSiteCheck"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "parentCompanySlug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "parentCompanySlug",
+          "domains"
         ],
         "type": "object"
       },

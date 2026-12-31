@@ -37,8 +37,10 @@
       "summary": {
         "commitSha": "example",
         "durationMs": 1,
+        "environment": "example",
         "errorCount": 1,
         "httpRoute": "example",
+        "jobName": "example",
         "releaseName": "example",
         "serviceName": "example",
         "siteUuid": "example",

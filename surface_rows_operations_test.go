@@ -183,6 +183,14 @@ var operationsSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/data-spaces/site-checks",
+		path: "/api/v1/data-spaces/site-checks",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Provisioning.DataSpaces.SiteChecks(context.Background(), "p1", "c1", 50)
+			return err
+		},
+	},
+	{
 		id:   "admin-api GET /api/v1/data-spaces/usage",
 		path: "/api/v1/data-spaces/usage",
 		call: func(e *surfaceEnv) error {

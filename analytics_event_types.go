@@ -937,7 +937,7 @@ type TelemetryTraceFilter struct {
 	ErrorsOnly *bool  `json:"errorsOnly,omitempty"`
 	// Start of the window; omitted means 24 hours before to.
 	From *time.Time `json:"from,omitempty"`
-	// A route, or the path of a page: /orders/42 also finds /orders/{id}.
+	// Route, page path (/orders/42 finds /orders/{id}) or job name.
 	HTTPRoute     string `json:"httpRoute,omitempty"`
 	Limit         *int64 `json:"limit,omitempty"`
 	MinDurationMS *int64 `json:"minDurationMs,omitempty"`
@@ -956,10 +956,13 @@ type TelemetryTraceSummary struct {
 	ErrorCount  int64     `json:"errorCount"`
 	StartTime   time.Time `json:"startTime"`
 	CommitSHA   string    `json:"commitSha,omitempty"`
+	Environment string    `json:"environment,omitempty"`
 	HTTPRoute   string    `json:"httpRoute,omitempty"`
-	ReleaseName string    `json:"releaseName,omitempty"`
-	SiteUUID    string    `json:"siteUuid,omitempty"`
-	StatusCode  *int64    `json:"statusCode,omitempty"`
+	// The background job that the trace is one run of.
+	JobName     string `json:"jobName,omitempty"`
+	ReleaseName string `json:"releaseName,omitempty"`
+	SiteUUID    string `json:"siteUuid,omitempty"`
+	StatusCode  *int64 `json:"statusCode,omitempty"`
 }
 
 type TelemetryWorseRoute struct {

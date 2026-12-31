@@ -18,11 +18,11 @@ var argumentSurfaceRows = []surfaceRow{
 			Content: "line", ParserUUID: "0195f0a0-0000-4000-8000-000000000001"})
 		return err
 	}},
-	{id: "admin-api PUT /api/v1/app/profile/photo", path: "/api/v1/app/profile/photo", call: func(e *surfaceEnv) error {
+	{id: "identity-api PUT /api/v1/app/profile/photo", path: "/api/v1/app/profile/photo", call: func(e *surfaceEnv) error {
 		_, err := e.client.UploadCurrentAppProfilePhoto(context.Background(), "a1", surfacePhoto())
 		return err
 	}},
-	{id: "admin-api POST /api/v1/app/profile/photo", path: "/api/v1/app/profile/photo", call: func(e *surfaceEnv) error {
+	{id: "identity-api POST /api/v1/app/profile/photo", path: "/api/v1/app/profile/photo", call: func(e *surfaceEnv) error {
 		_, err := e.client.InitializeCurrentAppProfilePhoto(context.Background(), "a1", surfacePhoto())
 		return err
 	}},
