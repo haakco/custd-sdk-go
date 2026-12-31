@@ -1211,6 +1211,317 @@ const (
 	AppHostingServerRuntimeRust    AppHostingServerRuntime = "rust"
 )
 
+type AppHostingSiteCopy struct {
+	UUID string `json:"uuid"`
+	// Only moves forward.
+	State     AppHostingSiteCopyState `json:"state"`
+	CreatedAt time.Time               `json:"createdAt"`
+	// When Custd deletes the copy by itself. It cannot be moved.
+	ExpiresAt time.Time `json:"expiresAt"`
+	// The private https address, only while the copy is ready.
+	Address   string                   `json:"address,omitempty"`
+	DeletedAt *time.Time               `json:"deletedAt,omitempty"`
+	Reason    AppHostingSiteCopyReason `json:"reason,omitempty"`
+}
+
+type AppHostingSiteCopyAccessCredential struct {
+	// HTTP request header name carrying the token (X-Custd-Copy-Credential).
+	Header string `json:"header"`
+	// Short-lived RS256 JWT verified by the copy gateway's OIDC JWKS.
+	Token string `json:"token"`
+	// When the issued token expires.
+	ExpiresAt time.Time `json:"expiresAt"`
+	// The isolated copy's private https origin.
+	Address string `json:"address"`
+}
+
+// String hides the secrets the value holds.
+func (v AppHostingSiteCopyAccessCredential) String() string {
+	type plain AppHostingSiteCopyAccessCredential
+	v.Token = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v AppHostingSiteCopyAccessCredential) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v AppHostingSiteCopyAccessCredential) LogValue() slog.Value {
+	return slog.StringValue(v.String())
+}
+
+type AppHostingSiteCopyCapturedMailMessage struct {
+	ID      string `json:"id"`
+	From    string `json:"from"`
+	Subject string `json:"subject"`
+	Text    string `json:"text"`
+	// Untrusted HTML produced by the site; never render unsanitized.
+	HTML      string   `json:"html"`
+	To        []string `json:"to"`
+	Truncated bool     `json:"truncated"`
+}
+
+type AppHostingSiteCopyCapturedMailPage struct {
+	Messages []AppHostingSiteCopyCapturedMailSummary `json:"messages"`
+	Total    int64                                   `json:"total"`
+}
+
+type AppHostingSiteCopyCapturedMailSummary struct {
+	ID          string    `json:"id"`
+	From        string    `json:"from"`
+	Subject     string    `json:"subject"`
+	CapturedAt  time.Time `json:"capturedAt"`
+	To          []string  `json:"to"`
+	SizeBytes   int64     `json:"sizeBytes"`
+	Attachments int64     `json:"attachments"`
+}
+
+type AppHostingSiteCopyCheckPagesRequest struct {
+	// At most 200 characters.
+	CheckoutPath string `json:"checkoutPath,omitempty"`
+	// Subset of home, sign_in, admin, checkout. Defaults to all four.
+	Pages []string `json:"pages,omitzero"`
+}
+
+type AppHostingSiteCopyConfirmImportRequest struct {
+	// At most 16 characters.
+	PhpVersion string `json:"phpVersion,omitempty"`
+}
+
+type AppHostingSiteCopyFileInput struct {
+	// Current SHA-256 hex digest, or null when the file must not exist yet.
+	ExpectedSHA256 *string `json:"expectedSha256"`
+	// 1 to 1024 characters.
+	Path          string `json:"path"`
+	ContentBase64 string `json:"contentBase64"`
+}
+
+type AppHostingSiteCopyFileReplacement struct {
+	UUID       string                                 `json:"uuid"`
+	State      AppHostingSiteCopyFileReplacementState `json:"state"`
+	StartedAt  time.Time                              `json:"startedAt"`
+	Files      []AppHostingSiteCopyFileResult         `json:"files"`
+	FinishedAt *time.Time                             `json:"finishedAt,omitempty"`
+}
+
+type AppHostingSiteCopyFileReplacementState string
+
+const (
+	AppHostingSiteCopyFileReplacementStateRunning     AppHostingSiteCopyFileReplacementState = "running"
+	AppHostingSiteCopyFileReplacementStatePassed      AppHostingSiteCopyFileReplacementState = "passed"
+	AppHostingSiteCopyFileReplacementStateFailed      AppHostingSiteCopyFileReplacementState = "failed"
+	AppHostingSiteCopyFileReplacementStateUnavailable AppHostingSiteCopyFileReplacementState = "unavailable"
+)
+
+type AppHostingSiteCopyFileResult struct {
+	Path    string                              `json:"path"`
+	Outcome AppHostingSiteCopyFileResultOutcome `json:"outcome"`
+	SHA256  string                              `json:"sha256,omitempty"`
+}
+
+type AppHostingSiteCopyFileResultOutcome string
+
+const (
+	AppHostingSiteCopyFileResultOutcomeReplaced    AppHostingSiteCopyFileResultOutcome = "replaced"
+	AppHostingSiteCopyFileResultOutcomeUnchanged   AppHostingSiteCopyFileResultOutcome = "unchanged"
+	AppHostingSiteCopyFileResultOutcomeNotApplied  AppHostingSiteCopyFileResultOutcome = "not_applied"
+	AppHostingSiteCopyFileResultOutcomeConflict    AppHostingSiteCopyFileResultOutcome = "conflict"
+	AppHostingSiteCopyFileResultOutcomeMissing     AppHostingSiteCopyFileResultOutcome = "missing"
+	AppHostingSiteCopyFileResultOutcomeUnsafePath  AppHostingSiteCopyFileResultOutcome = "unsafe_path"
+	AppHostingSiteCopyFileResultOutcomeWriteFailed AppHostingSiteCopyFileResultOutcome = "write_failed"
+)
+
+type AppHostingSiteCopyImport struct {
+	UUID             string                             `json:"uuid"`
+	Status           AppHostingSiteCopyImportStatus     `json:"status"`
+	InputLocation    string                             `json:"inputLocation"`
+	Settings         AppHostingSiteCopyImportSettings   `json:"settings"`
+	ExpiresAt        time.Time                          `json:"expiresAt"`
+	Restartable      bool                               `json:"restartable"`
+	StagingRetryable bool                               `json:"stagingRetryable"`
+	ArchiveSHA256    string                             `json:"archiveSha256,omitempty"`
+	AwaitingFiles    []string                           `json:"awaitingFiles,omitzero"`
+	BundleBytes      *int64                             `json:"bundleBytes,omitempty"`
+	ConsumedAt       *time.Time                         `json:"consumedAt,omitempty"`
+	DatabaseBytes    *int64                             `json:"databaseBytes,omitempty"`
+	Detected         *AppHostingSiteCopyImportDetection `json:"detected,omitempty"`
+	FailedAt         *time.Time                         `json:"failedAt,omitempty"`
+	FailureReason    string                             `json:"failureReason,omitempty"`
+	FileCount        *int64                             `json:"fileCount,omitempty"`
+	InputTreeSHA256  string                             `json:"inputTreeSha256,omitempty"`
+	Omissions        []string                           `json:"omissions,omitzero"`
+	RecoveryUUID     string                             `json:"recoveryUuid,omitempty"`
+	RestartableUntil *time.Time                         `json:"restartableUntil,omitempty"`
+	StagedAt         *time.Time                         `json:"stagedAt,omitempty"`
+}
+
+type AppHostingSiteCopyImportDetection struct {
+	WordpressRoot    string   `json:"wordpressRoot"`
+	TablePrefix      string   `json:"tablePrefix"`
+	PrefixSource     string   `json:"prefixSource"`
+	CompletePrefixes []string `json:"completePrefixes,omitzero"`
+	SourceURL        string   `json:"sourceUrl,omitempty"`
+	Version          string   `json:"version,omitempty"`
+}
+
+type AppHostingSiteCopyImportDiscard struct {
+	Message string `json:"message"`
+}
+
+type AppHostingSiteCopyImportSettings struct {
+	CheckOldLinks bool   `json:"checkOldLinks"`
+	OldAddress    string `json:"oldAddress,omitempty"`
+	TablePrefix   string `json:"tablePrefix,omitempty"`
+}
+
+type AppHostingSiteCopyImportStatus string
+
+const (
+	AppHostingSiteCopyImportStatusUploading AppHostingSiteCopyImportStatus = "uploading"
+	AppHostingSiteCopyImportStatusReceived  AppHostingSiteCopyImportStatus = "received"
+	AppHostingSiteCopyImportStatusStaged    AppHostingSiteCopyImportStatus = "staged"
+	AppHostingSiteCopyImportStatusFailed    AppHostingSiteCopyImportStatus = "failed"
+	AppHostingSiteCopyImportStatusConsumed  AppHostingSiteCopyImportStatus = "consumed"
+)
+
+type AppHostingSiteCopyImportUploadFile struct {
+	// 1 to 255 characters.
+	Name string `json:"name"`
+	// At least 1.
+	Bytes int64 `json:"bytes"`
+}
+
+type AppHostingSiteCopyList struct {
+	SiteCopies []AppHostingSiteCopy `json:"siteCopies"`
+	// How many copies the company may hold at once, over all its environments.
+	Limit int64 `json:"limit"`
+}
+
+type AppHostingSiteCopyOpenImportRequest struct {
+	// At least 1 item.
+	Files []AppHostingSiteCopyImportUploadFile `json:"files"`
+}
+
+// MarshalJSON sends a list that is not set as an empty one.
+func (v AppHostingSiteCopyOpenImportRequest) MarshalJSON() ([]byte, error) {
+	type plain AppHostingSiteCopyOpenImportRequest
+	if v.Files == nil {
+		v.Files = []AppHostingSiteCopyImportUploadFile{}
+	}
+	return json.Marshal(plain(v))
+}
+
+type AppHostingSiteCopyPageCheck struct {
+	UUID       string                           `json:"uuid"`
+	State      AppHostingSiteCopyPageCheckState `json:"state"`
+	StartedAt  time.Time                        `json:"startedAt"`
+	Pages      []AppHostingSiteCopyPageResult   `json:"pages"`
+	FinishedAt *time.Time                       `json:"finishedAt,omitempty"`
+}
+
+type AppHostingSiteCopyPageCheckState string
+
+const (
+	AppHostingSiteCopyPageCheckStateRunning     AppHostingSiteCopyPageCheckState = "running"
+	AppHostingSiteCopyPageCheckStatePassed      AppHostingSiteCopyPageCheckState = "passed"
+	AppHostingSiteCopyPageCheckStateFailed      AppHostingSiteCopyPageCheckState = "failed"
+	AppHostingSiteCopyPageCheckStateUnavailable AppHostingSiteCopyPageCheckState = "unavailable"
+)
+
+type AppHostingSiteCopyPageResult struct {
+	Page                 AppHostingSiteCopyPageResultPage    `json:"page"`
+	Outcome              AppHostingSiteCopyPageResultOutcome `json:"outcome"`
+	DurationMilliseconds *int64                              `json:"durationMilliseconds,omitempty"`
+	Path                 string                              `json:"path,omitempty"`
+	StatusCode           *int64                              `json:"statusCode,omitempty"`
+	Title                string                              `json:"title,omitempty"`
+}
+
+type AppHostingSiteCopyPageResultOutcome string
+
+const (
+	AppHostingSiteCopyPageResultOutcomeOK             AppHostingSiteCopyPageResultOutcome = "ok"
+	AppHostingSiteCopyPageResultOutcomeErrorShown     AppHostingSiteCopyPageResultOutcome = "error_shown"
+	AppHostingSiteCopyPageResultOutcomeHTTPError      AppHostingSiteCopyPageResultOutcome = "http_error"
+	AppHostingSiteCopyPageResultOutcomeRedirectedAway AppHostingSiteCopyPageResultOutcome = "redirected_away"
+	AppHostingSiteCopyPageResultOutcomeSignInRefused  AppHostingSiteCopyPageResultOutcome = "sign_in_refused"
+	AppHostingSiteCopyPageResultOutcomeNoAnswer       AppHostingSiteCopyPageResultOutcome = "no_answer"
+)
+
+type AppHostingSiteCopyPageResultPage string
+
+const (
+	AppHostingSiteCopyPageResultPageHome     AppHostingSiteCopyPageResultPage = "home"
+	AppHostingSiteCopyPageResultPageSignIn   AppHostingSiteCopyPageResultPage = "sign_in"
+	AppHostingSiteCopyPageResultPageAdmin    AppHostingSiteCopyPageResultPage = "admin"
+	AppHostingSiteCopyPageResultPageCheckout AppHostingSiteCopyPageResultPage = "checkout"
+)
+
+type AppHostingSiteCopyReason string
+
+const (
+	AppHostingSiteCopyReasonRequested            AppHostingSiteCopyReason = "requested"
+	AppHostingSiteCopyReasonExpired              AppHostingSiteCopyReason = "expired"
+	AppHostingSiteCopyReasonIsolationUnavailable AppHostingSiteCopyReason = "isolation_unavailable"
+	AppHostingSiteCopyReasonHostingRefused       AppHostingSiteCopyReason = "hosting_refused"
+	AppHostingSiteCopyReasonEnvironmentMissing   AppHostingSiteCopyReason = "environment_missing"
+)
+
+type AppHostingSiteCopyRecovery struct {
+	UUID           string     `json:"uuid"`
+	WorkloadUUID   string     `json:"workloadUuid"`
+	WorkloadName   string     `json:"workloadName"`
+	Action         string     `json:"action"`
+	Status         string     `json:"status"`
+	Phase          string     `json:"phase"`
+	IsOpen         bool       `json:"isOpen"`
+	IsRunning      bool       `json:"isRunning"`
+	HoldsWriters   bool       `json:"holdsWriters"`
+	CanCancel      bool       `json:"canCancel"`
+	CancelledAt    *time.Time `json:"cancelledAt,omitempty"`
+	CompletedAt    *time.Time `json:"completedAt,omitempty"`
+	CompletedSteps []string   `json:"completedSteps,omitzero"`
+	ConfirmedAt    *time.Time `json:"confirmedAt,omitempty"`
+	Failure        string     `json:"failure,omitempty"`
+	RequestedAt    *time.Time `json:"requestedAt,omitempty"`
+}
+
+type AppHostingSiteCopyReplaceFilesRequest struct {
+	// 1 to 50 items.
+	Files []AppHostingSiteCopyFileInput `json:"files"`
+}
+
+// MarshalJSON sends a list that is not set as an empty one.
+func (v AppHostingSiteCopyReplaceFilesRequest) MarshalJSON() ([]byte, error) {
+	type plain AppHostingSiteCopyReplaceFilesRequest
+	if v.Files == nil {
+		v.Files = []AppHostingSiteCopyFileInput{}
+	}
+	return json.Marshal(plain(v))
+}
+
+type AppHostingSiteCopyRequest struct {
+	// How long the copy lives. 15 to 1440. Default 240.
+	ExpiresInMinutes *int64 `json:"expiresInMinutes,omitempty"`
+}
+
+// AppHostingSiteCopyState: Only moves forward.
+type AppHostingSiteCopyState string
+
+const (
+	AppHostingSiteCopyStateCreating   AppHostingSiteCopyState = "creating"
+	AppHostingSiteCopyStateProtecting AppHostingSiteCopyState = "protecting"
+	AppHostingSiteCopyStateReady      AppHostingSiteCopyState = "ready"
+	AppHostingSiteCopyStateDeleting   AppHostingSiteCopyState = "deleting"
+	AppHostingSiteCopyStateDeleted    AppHostingSiteCopyState = "deleted"
+)
+
+type AppHostingSiteCopyUpdateImportSettingsRequest struct {
+	TablePrefix   *string `json:"tablePrefix"`
+	OldAddress    *string `json:"oldAddress"`
+	CheckOldLinks bool    `json:"checkOldLinks"`
+}
+
 type AppHostingStatus struct {
 	State            AppHostingStatusState      `json:"state"`
 	DeclaredRevision int64                      `json:"declaredRevision"`

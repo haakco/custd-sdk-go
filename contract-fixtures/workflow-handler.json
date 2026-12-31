@@ -1,0 +1,1498 @@
+{
+  "description": "The rules every SDK's WorkflowHandler shares. Each case is one handler with an empty result store; its calls run in order. A call is signed now with `secret` unless `signature` says otherwise: `secret` is current, previous or another secret itself, `ageSeconds` how long ago, `body` another body that was signed, and null no header. A case with `previousSecret` gives the handler that secret too. `previousSignature` is the X-Custd-Workflow-Signature-Previous header. `step` is what the app's step does: `answer`, `refuse` with a reason, or `fail` with an error; `outputTextLength`, `positionTextLength` and `progressMessageLength` set a text of that many letters. `received` is what the step was given. `store` makes one read or save of the result fail. `stepRuns` counts the runs of the step in the case so far. `decisionRuns`, when set, counts the review decisions the app was given, and `decisionFails` makes it fail with that error. `without` is the function the app does not have: step or decision. `bodyBytes` is a body of that many spaces.",
+  "headers": {
+    "signature": "X-Custd-Workflow-Signature",
+    "previousSignature": "X-Custd-Workflow-Signature-Previous",
+    "callType": "X-Custd-Workflow-Call-Type",
+    "repeatKey": "X-Custd-Workflow-Repeat-Key"
+  },
+  "secret": "wfsec_current-secret",
+  "previousSecret": "wfsec_previous-secret",
+  "cases": [
+    {
+      "name": "answers a test call with the proof",
+      "calls": [
+        {
+          "body": "{\"type\":\"test\",\"challenge\":\"7f3c1a\"}",
+          "response": {
+            "status": 200,
+            "body": {
+              "proof": "4a1ebcda9594507873160823914f9979fe12935b8f736b40d6988825ba50c8fc"
+            }
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "proves the current secret while a secret is being replaced",
+      "previousSecret": true,
+      "calls": [
+        {
+          "body": "{\"type\":\"test\",\"challenge\":\"7f3c1a\"}",
+          "previousSignature": {
+            "secret": "previous"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "proof": "4a1ebcda9594507873160823914f9979fe12935b8f736b40d6988825ba50c8fc"
+            }
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a test call that is not signed",
+      "calls": [
+        {
+          "body": "{\"type\":\"test\",\"challenge\":\"7f3c1a\"}",
+          "signature": null,
+          "response": {
+            "status": 401,
+            "error": "invalid_signature"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "gives the step what Custd sent and answers what it returned",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "copied": 950
+              },
+              "next": "check",
+              "progress": {
+                "done": 950,
+                "total": 14259,
+                "message": "Copying files"
+              }
+            }
+          },
+          "received": {
+            "repeatKey": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3",
+            "attempt": 1,
+            "nextSteps": [
+              "check"
+            ],
+            "runUuid": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "workflowKey": "site-backup",
+            "workflowVersion": 2,
+            "stepKey": "copy-files",
+            "reference": "site-42",
+            "input": {
+              "site": "Café",
+              "files": 14259
+            },
+            "previousOutput": {
+              "backupId": "b-1"
+            },
+            "position": {
+              "after": "wp-content/a.php"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "copied": 950
+              },
+              "next": "check",
+              "progress": {
+                "done": 950,
+                "total": 14259,
+                "message": "Copying files"
+              }
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "a first step has no reference, position or earlier output",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"input\":{\"site\":\"Café\",\"files\":14259}}",
+          "step": {
+            "answer": {}
+          },
+          "received": {
+            "repeatKey": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3",
+            "attempt": 1,
+            "nextSteps": [
+              "check"
+            ],
+            "runUuid": "01a104c3-fd1a-7f1e-8cf4-442b200c62dc",
+            "workflowKey": "site-backup",
+            "workflowVersion": 2,
+            "stepKey": "copy-files",
+            "input": {
+              "site": "Café",
+              "files": 14259
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {}
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "reports progress without a total",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "progress": {
+                "done": 0
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "progress": {
+                "done": 0
+              }
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "keeps an output that is false",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": false
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "asks for the same step again with a position",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "repeat": {
+                "position": {
+                  "after": "wp-content/b.php"
+                },
+                "afterSeconds": 30
+              },
+              "progress": {
+                "done": 2,
+                "total": 3
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "repeat": {
+                "position": {
+                  "after": "wp-content/b.php"
+                },
+                "afterSeconds": 30
+              },
+              "progress": {
+                "done": 2,
+                "total": 3
+              }
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "asks for the same step again and keeps the position",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "repeat": {}
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "repeat": {}
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "answers a repeated call from the saved result",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": "a second run"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:4\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": "another step"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": "another step"
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "answers a repeated repeat from the saved result",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "repeat": {
+                "position": 2
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "repeat": {
+                "position": 2
+              }
+            }
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "repeat": {
+                "position": 2
+              }
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "a refusal stops the run and is not saved, so a retry runs the step again",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "refuse": "the site has no disk space"
+          },
+          "response": {
+            "status": 422,
+            "body": {
+              "reason": "the site has no disk space"
+            }
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":6,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "a failure hides its details and is not saved",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "fail": "password=hunter2"
+          },
+          "response": {
+            "status": 500,
+            "error": "step_failed"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "accepts a call signed for the old secret this app still has",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "signature": {
+            "secret": "wfsec_newer"
+          },
+          "previousSignature": {
+            "secret": "current"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "accepts a call signed with the previous secret",
+      "previousSecret": true,
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "signature": {
+            "secret": "previous"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "refuses the previous secret once it is no longer set",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "signature": {
+            "secret": "previous"
+          },
+          "response": {
+            "status": 401,
+            "error": "invalid_signature"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a call without a signature",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "signature": null,
+          "response": {
+            "status": 401,
+            "error": "invalid_signature"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses an old signature",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "signature": {
+            "secret": "current",
+            "ageSeconds": 600
+          },
+          "response": {
+            "status": 401,
+            "error": "invalid_signature"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a changed body",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "signature": {
+            "secret": "current",
+            "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:4\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}"
+          },
+          "response": {
+            "status": 401,
+            "error": "invalid_signature"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a repeated call that is not signed, though its result is saved",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "signature": null,
+          "response": {
+            "status": 401,
+            "error": "invalid_signature"
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "refuses a body over 1 MiB",
+      "calls": [
+        {
+          "bodyBytes": 1048577,
+          "signature": null,
+          "response": {
+            "status": 413,
+            "error": "body_too_large"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a signed body that is not JSON",
+      "calls": [
+        {
+          "body": "{",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a signed body that is not an object",
+      "calls": [
+        {
+          "body": "[]",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a call type it does not know",
+      "calls": [
+        {
+          "body": "{\"type\":\"other\"}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a step without a repeat key",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a step without next steps",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a test call without a challenge",
+      "calls": [
+        {
+          "body": "{\"type\":\"test\"}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "accepts an output of exactly 64 KB",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {},
+            "outputTextLength": 65534
+          },
+          "response": {
+            "status": 200
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "does not save an output over 64 KB",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {},
+            "outputTextLength": 65535
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "the output is larger than 64 KB; store the data and send its id"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "does not save a position over 4 KB",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "repeat": {}
+            },
+            "positionTextLength": 4095
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "the position is larger than 4 KB"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "does not save a wait over a day",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "repeat": {
+                "afterSeconds": 86401
+              }
+            }
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "afterSeconds must be 0 to 86400"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "does not save a negative wait",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "repeat": {
+                "afterSeconds": -1
+              }
+            }
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "afterSeconds must be 0 to 86400"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "does not save negative progress",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "progress": {
+                "done": -1
+              }
+            }
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "progress counts cannot be negative"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "does not save a repeat with a next step",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "next": "check",
+              "repeat": {}
+            }
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "an answer with repeat has no next and no output"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "does not save a repeat with an output",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": 1,
+              "repeat": {}
+            }
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "an answer with repeat has no next and no output"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "goes to the one it chose of several next steps",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\",\"end\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "next": "end"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "next": "end"
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "asks for the same step again without choosing one of several next steps",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\",\"end\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "repeat": {
+                "afterSeconds": 30
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "repeat": {
+                "afterSeconds": 30
+              }
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "does not save a next step that Custd did not offer",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\",\"end\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "next": "chekc"
+            }
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "next must be one of: check, end"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\",\"end\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "next": "check"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "next": "check"
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "does not save an answer that chose none of several next steps",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\",\"end\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "copied": 950
+              }
+            }
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "next must be one of: check, end"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\",\"end\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "copied": 950
+              },
+              "next": "end"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "copied": 950
+              },
+              "next": "end"
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "does not run the step when saved results cannot be read",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "store": "cannot_read",
+          "response": {
+            "status": 500,
+            "error": "result_store_failed"
+          },
+          "stepRuns": 0
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "does not answer 200 when the result cannot be saved",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "store": "cannot_save",
+          "response": {
+            "status": 500,
+            "error": "result_store_failed"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "gives the app a review decision",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"reason\":\"Café theme's own file\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "received": {
+            "repeatKey": "review-decision:01a104c3-0000-7f1e-8cf4-000000000002",
+            "attempt": 1,
+            "environmentUuid": "01a104c3-0000-7f1e-8cf4-000000000001",
+            "typeKey": "flagged-file",
+            "fingerprint": "sha256:9f2c",
+            "reference": "site-42:wp-content/a.php",
+            "coversMatching": true,
+            "decision": {
+              "decisionUuid": "01a104c3-0000-7f1e-8cf4-000000000002",
+              "number": 2,
+              "answer": "safe",
+              "reason": "Café theme's own file",
+              "decidedBy": {
+                "kind": "person",
+                "id": "01a104c3-0000-7f1e-8cf4-000000000003",
+                "name": "Ana"
+              },
+              "decidedAt": "2026-12-30T14:00:00Z",
+              "reviewUuid": "01a104c3-0000-7f1e-8cf4-000000000004"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {}
+          },
+          "stepRuns": 0,
+          "decisionRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "a decision about an erased review has no reference and no reason",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "received": {
+            "repeatKey": "review-decision:01a104c3-0000-7f1e-8cf4-000000000002",
+            "attempt": 1,
+            "environmentUuid": "01a104c3-0000-7f1e-8cf4-000000000001",
+            "typeKey": "flagged-file",
+            "fingerprint": "sha256:9f2c",
+            "coversMatching": true,
+            "decision": {
+              "decisionUuid": "01a104c3-0000-7f1e-8cf4-000000000002",
+              "number": 2,
+              "answer": "safe",
+              "decidedBy": {
+                "kind": "person",
+                "id": "01a104c3-0000-7f1e-8cf4-000000000003",
+                "name": "Ana"
+              },
+              "decidedAt": "2026-12-30T14:00:00Z",
+              "reviewUuid": "01a104c3-0000-7f1e-8cf4-000000000004"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {}
+          },
+          "stepRuns": 0,
+          "decisionRuns": 1
+        }
+      ]
+    },
+    {
+      "name": "gives the app every attempt at a decision, saved by nobody",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"reason\":\"Café theme's own file\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "response": {
+            "status": 200,
+            "body": {}
+          },
+          "stepRuns": 0,
+          "decisionRuns": 1
+        },
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":2,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"reason\":\"Café theme's own file\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "response": {
+            "status": 200,
+            "body": {}
+          },
+          "stepRuns": 0,
+          "decisionRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "a decision the app could not take hides why",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"reason\":\"Café theme's own file\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "decisionFails": "password=hunter2",
+          "response": {
+            "status": 500,
+            "error": "decision_failed"
+          },
+          "stepRuns": 0,
+          "decisionRuns": 1
+        },
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":2,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"reason\":\"Café theme's own file\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "response": {
+            "status": 200,
+            "body": {}
+          },
+          "stepRuns": 0,
+          "decisionRuns": 2
+        }
+      ]
+    },
+    {
+      "name": "refuses a decision that is not signed",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"reason\":\"Café theme's own file\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "signature": null,
+          "response": {
+            "status": 401,
+            "error": "invalid_signature"
+          },
+          "stepRuns": 0,
+          "decisionRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a decision without a repeat key",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"reason\":\"Café theme's own file\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0,
+          "decisionRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a decision call without the decision",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0,
+          "decisionRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "an app without a decision function says so",
+      "without": "decision",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"reference\":\"site-42:wp-content/a.php\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"01a104c3-0000-7f1e-8cf4-000000000002\",\"number\":2,\"answer\":\"safe\",\"reason\":\"Café theme's own file\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "response": {
+            "status": 501,
+            "error": "not_handled"
+          },
+          "stepRuns": 0,
+          "decisionRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "an app without a step function says so",
+      "without": "step",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"reference\":\"site-42\",\"input\":{\"site\":\"Café\",\"files\":14259},\"previousOutput\":{\"backupId\":\"b-1\"},\"position\":{\"after\":\"wp-content/a.php\"}}",
+          "response": {
+            "status": 501,
+            "error": "not_handled"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a step with an empty next step",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\",\"\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"input\":{}}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a step missing required fields",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"input\":{}}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"input\":{}}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "refuses a decision without required decision fields",
+      "calls": [
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"coversMatching\":true,\"decision\":{}}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0,
+          "decisionRuns": 0
+        },
+        {
+          "body": "{\"type\":\"review_decision\",\"repeatKey\":\"review-decision:01a104c3-0000-7f1e-8cf4-000000000002\",\"attempt\":1,\"environmentUuid\":\"01a104c3-0000-7f1e-8cf4-000000000001\",\"typeKey\":\"flagged-file\",\"fingerprint\":\"sha256:9f2c\",\"coversMatching\":true,\"decision\":{\"decisionUuid\":\"\",\"number\":2,\"answer\":\"safe\",\"decidedBy\":{\"kind\":\"person\",\"id\":\"01a104c3-0000-7f1e-8cf4-000000000003\",\"name\":\"Ana\"},\"decidedAt\":\"2026-12-30T14:00:00Z\",\"reviewUuid\":\"01a104c3-0000-7f1e-8cf4-000000000004\"}}",
+          "response": {
+            "status": 400,
+            "error": "invalid_request"
+          },
+          "stepRuns": 0,
+          "decisionRuns": 0
+        }
+      ]
+    },
+    {
+      "name": "does not save an answer over 96 KB",
+      "calls": [
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":1,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"input\":{}}",
+          "step": {
+            "outputTextLength": 65000,
+            "progressMessageLength": 35000,
+            "answer": {
+              "progress": {
+                "done": 1
+              }
+            }
+          },
+          "response": {
+            "status": 500,
+            "error": "invalid_answer",
+            "message": "the answer is larger than 96 KB"
+          },
+          "stepRuns": 1
+        },
+        {
+          "body": "{\"type\":\"step\",\"repeatKey\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc:3\",\"attempt\":2,\"nextSteps\":[\"check\"],\"runUuid\":\"01a104c3-fd1a-7f1e-8cf4-442b200c62dc\",\"workflowKey\":\"site-backup\",\"workflowVersion\":2,\"stepKey\":\"copy-files\",\"input\":{}}",
+          "step": {
+            "answer": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "output": {
+                "ok": true
+              }
+            }
+          },
+          "stepRuns": 2
+        }
+      ]
+    }
+  ]
+}

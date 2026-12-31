@@ -803,6 +803,13 @@ Caller deadlines also bound OAuth token acquisition and refresh. Valid producer
 tokens are reused, and a slow refresh never holds another request behind a cache
 mutex. Token endpoint redirects are refused.
 
+## Durable workflows, app reviews and site copies
+
+`client.Workflows` runs durable workflows, `client.Reviews` asks for a decision, and `client.AppHosting.CreateSiteCopy`
+makes a temporary copy of a WordPress site. `NewWorkflowHandler` answers the signed calls
+that Custd makes to your app, and needs a result store in your own database.
+[How to use them](https://github.com/haakco/custd-sdk/blob/main/docs/workflows.md).
+
 ## Local development tunneling (`custdctl apps dev`)
 
 Webhook and durable job URLs that target `localhost` are tunneled over the open `custdctl apps dev` WebSocket, so no

@@ -1,0 +1,47 @@
+{
+  "maximal": {
+    "attempt": 1,
+    "environmentUuid": "example",
+    "failure": {
+      "code": "refused",
+      "httpStatus": 1,
+      "message": "example"
+    },
+    "finishedAt": "2026-11-20T06:00:00Z",
+    "input": {},
+    "lastOutput": {},
+    "nextAt": "2026-11-20T06:00:00Z",
+    "position": {},
+    "progress": {
+      "done": 1,
+      "message": "example",
+      "reportedAt": "2026-11-20T06:00:00Z",
+      "total": 1
+    },
+    "reference": "example",
+    "repeatCount": 1,
+    "runUuid": "example",
+    "startedAt": "2026-11-20T06:00:00Z",
+    "status": "running",
+    "stepKey": "example",
+    "stepNumber": 1,
+    "uniqueKey": "example",
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "workflowKey": "example",
+    "workflowVersion": 1
+  },
+  "minimal": {
+    "attempt": 1,
+    "environmentUuid": "example",
+    "input": {},
+    "repeatCount": 1,
+    "runUuid": "example",
+    "startedAt": "2026-11-20T06:00:00Z",
+    "status": "running",
+    "stepKey": "example",
+    "stepNumber": 1,
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "workflowKey": "example",
+    "workflowVersion": 1
+  }
+}

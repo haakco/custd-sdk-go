@@ -512,4 +512,182 @@ var appHostingSurfaceRows = []surfaceRow{
 			return exp.Body.Close()
 		},
 	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies",
+		path: appHostingSurfacePath + "/site-copies",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CreateSiteCopy(context.Background(), appHostingSurfaceEnv, AppHostingSiteCopyRequest{ExpiresInMinutes: new(int64(60))})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies",
+		path: appHostingSurfacePath + "/site-copies",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.SiteCopies(context.Background(), appHostingSurfaceEnv)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}",
+		path: appHostingSurfacePath + "/site-copies/copy-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.SiteCopy(context.Background(), appHostingSurfaceEnv, "copy-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}",
+		path: appHostingSurfacePath + "/site-copies/copy-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.DeleteSiteCopy(context.Background(), appHostingSurfaceEnv, "copy-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/access-credential",
+		path: appHostingSurfacePath + "/site-copies/copy-1/access-credential",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.IssueSiteCopyAccessCredential(context.Background(), appHostingSurfaceEnv, "copy-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail",
+		path: appHostingSurfacePath + "/site-copies/copy-1/captured-mail",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.SiteCopyCapturedMail(context.Background(), appHostingSurfaceEnv, "copy-1", "reset", 20)
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail/{messageId}",
+		path: appHostingSurfacePath + "/site-copies/copy-1/captured-mail/msg-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.SiteCopyCapturedMailMessage(context.Background(), appHostingSurfaceEnv, "copy-1", "msg-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements",
+		path: appHostingSurfacePath + "/site-copies/copy-1/file-replacements",
+		call: func(e *surfaceEnv) error {
+			sha := "0123456789abcdef"
+			_, err := e.client.AppHosting.ReplaceSiteCopyFiles(context.Background(), appHostingSurfaceEnv, "copy-1", AppHostingSiteCopyReplaceFilesRequest{
+				Files: []AppHostingSiteCopyFileInput{{Path: "wp-content/a.php", ExpectedSHA256: &sha, ContentBase64: "PD9waHA="}},
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements/{taskUuid}",
+		path: appHostingSurfacePath + "/site-copies/copy-1/file-replacements/task-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.SiteCopyFileReplacement(context.Background(), appHostingSurfaceEnv, "copy-1", "task-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports",
+		path: appHostingSurfacePath + "/site-copies/copy-1/imports",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.OpenSiteCopyImport(context.Background(), appHostingSurfaceEnv, "copy-1", AppHostingSiteCopyOpenImportRequest{
+				Files: []AppHostingSiteCopyImportUploadFile{{Name: "site.zip", Bytes: 1024}},
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}",
+		path: appHostingSurfacePath + "/site-copies/copy-1/imports/imp-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.SiteCopyImport(context.Background(), appHostingSurfaceEnv, "copy-1", "imp-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}",
+		path: appHostingSurfacePath + "/site-copies/copy-1/imports/imp-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.DiscardSiteCopyImport(context.Background(), appHostingSurfaceEnv, "copy-1", "imp-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/files",
+		path: appHostingSurfacePath + "/site-copies/copy-1/imports/imp-1/files",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.UploadSiteCopyImportFile(context.Background(), appHostingSurfaceEnv, "copy-1", "imp-1", "site.zip", []byte("PK"))
+			return err
+		},
+	},
+	{
+		id:   "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/settings",
+		path: appHostingSurfacePath + "/site-copies/copy-1/imports/imp-1/settings",
+		call: func(e *surfaceEnv) error {
+			prefix, oldAddr := "wp_", "https://old.example"
+			_, err := e.client.AppHosting.UpdateSiteCopyImportSettings(context.Background(), appHostingSurfaceEnv, "copy-1", "imp-1", AppHostingSiteCopyUpdateImportSettingsRequest{
+				TablePrefix: &prefix, OldAddress: &oldAddr, CheckOldLinks: true,
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/retry-staging",
+		path: appHostingSurfacePath + "/site-copies/copy-1/imports/imp-1/retry-staging",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.RetrySiteCopyImportStaging(context.Background(), appHostingSurfaceEnv, "copy-1", "imp-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/confirm",
+		path: appHostingSurfacePath + "/site-copies/copy-1/imports/imp-1/confirm",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.ConfirmSiteCopyImport(context.Background(), appHostingSurfaceEnv, "copy-1", "imp-1", AppHostingSiteCopyConfirmImportRequest{PhpVersion: "8.3"})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}",
+		path: appHostingSurfacePath + "/site-copies/copy-1/recoveries/rec-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.SiteCopyRecovery(context.Background(), appHostingSurfaceEnv, "copy-1", "rec-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/cancel",
+		path: appHostingSurfacePath + "/site-copies/copy-1/recoveries/rec-1/cancel",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CancelSiteCopyRecovery(context.Background(), appHostingSurfaceEnv, "copy-1", "rec-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/retry",
+		path: appHostingSurfacePath + "/site-copies/copy-1/recoveries/rec-1/retry",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.RetrySiteCopyRecovery(context.Background(), appHostingSurfaceEnv, "copy-1", "rec-1")
+			return err
+		},
+	},
+	{
+		id:   "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks",
+		path: appHostingSurfacePath + "/site-copies/copy-1/page-checks",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.CheckSiteCopyPages(context.Background(), appHostingSurfaceEnv, "copy-1", AppHostingSiteCopyCheckPagesRequest{
+				Pages: []string{"home", "checkout"}, CheckoutPath: "/checkout",
+			})
+			return err
+		},
+	},
+	{
+		id:   "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks/{taskUuid}",
+		path: appHostingSurfacePath + "/site-copies/copy-1/page-checks/task-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AppHosting.SiteCopyPageCheck(context.Background(), appHostingSurfaceEnv, "copy-1", "task-1")
+			return err
+		},
+	},
 }

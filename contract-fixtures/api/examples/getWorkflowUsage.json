@@ -1,0 +1,15 @@
+{
+  "maximal": {
+    "days": [
+      {
+        "callsMade": 1,
+        "day": "2026-11-20",
+        "runsStarted": 1,
+        "stepsFinished": 1
+      }
+    ]
+  },
+  "minimal": {
+    "days": []
+  }
+}

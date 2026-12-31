@@ -745,14 +745,14 @@
           }
         },
         "required": [
+          "seriesFingerprint",
+          "labels",
+          "state",
           "ruleUuid",
           "ruleName",
           "severity",
           "sourceType",
           "conditionType",
-          "seriesFingerprint",
-          "labels",
-          "state",
           "lastEvaluatedAt"
         ],
         "type": "object"
@@ -825,9 +825,9 @@
           "ruleName",
           "seriesFingerprint",
           "labels",
+          "occurredAt",
           "fromState",
-          "toState",
-          "occurredAt"
+          "toState"
         ],
         "type": "object"
       },
@@ -1196,10 +1196,10 @@
         "required": [
           "seriesFingerprint",
           "labels",
-          "hasData",
-          "insufficientBaseline",
           "violated",
-          "wouldState"
+          "wouldState",
+          "hasData",
+          "insufficientBaseline"
         ],
         "type": "object"
       },

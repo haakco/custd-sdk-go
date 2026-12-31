@@ -16,6 +16,10 @@ const (
 	JobSignatureHeader = "X-Custd-Job-Signature"
 	// JobSignaturePreviousHeader carries the signature signed with the previous job secret during a rotation grace window.
 	JobSignaturePreviousHeader = "X-Custd-Job-Signature-Previous"
+	// WorkflowSignatureHeader carries the signature on a workflow call to your app.
+	WorkflowSignatureHeader = "X-Custd-Workflow-Signature"
+	// WorkflowSignaturePreviousHeader carries the signature signed with the previous workflow secret for 24 hours after a rotation.
+	WorkflowSignaturePreviousHeader = "X-Custd-Workflow-Signature-Previous"
 	// NotificationSignatureHeader carries the signature on an alert or app notification webhook.
 	NotificationSignatureHeader = "X-Custd-Signature"
 	// NotificationTimestampHeader carries the Unix time that NotificationSignatureHeader signs.

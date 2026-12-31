@@ -25808,6 +25808,1417 @@
         }
       }
     },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies": {
+      "get": {
+        "operationId": "listAppHostingSiteCopies",
+        "summary": "List temporary site copies",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAppHostingSiteCopy",
+        "summary": "Create a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingSiteCopyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopy"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}": {
+      "delete": {
+        "operationId": "deleteAppHostingSiteCopy",
+        "summary": "Delete a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopy"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getAppHostingSiteCopy",
+        "summary": "Read a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopy"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/access-credential": {
+      "post": {
+        "operationId": "issueAppHostingSiteCopyAccessCredential",
+        "summary": "Issue a short-lived access credential for a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyAccessCredential"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail": {
+      "get": {
+        "operationId": "listAppHostingSiteCopyCapturedMail",
+        "summary": "List captured email messages from a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional search text across captured messages.",
+            "explode": false,
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "description": "Optional search text across captured messages.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum messages to return (1 to 100).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Maximum messages to return (1 to 100).",
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyCapturedMailPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail/{messageId}": {
+      "get": {
+        "operationId": "getAppHostingSiteCopyCapturedMail",
+        "summary": "Read one captured email message from a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A captured message identifier.",
+            "in": "path",
+            "name": "messageId",
+            "required": true,
+            "schema": {
+              "description": "A captured message identifier.",
+              "maxLength": 64,
+              "minLength": 8,
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyCapturedMailMessage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements": {
+      "post": {
+        "operationId": "replaceAppHostingSiteCopyFiles",
+        "summary": "Replace named files atomically in a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingSiteCopyReplaceFilesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyFileReplacement"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements/{taskUuid}": {
+      "get": {
+        "operationId": "getAppHostingSiteCopyFileReplacement",
+        "summary": "Read a temporary site copy file-replacement task",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A file-replacement or page-check task on this copy.",
+            "in": "path",
+            "name": "taskUuid",
+            "required": true,
+            "schema": {
+              "description": "A file-replacement or page-check task on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyFileReplacement"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports": {
+      "post": {
+        "operationId": "openAppHostingSiteCopyImport",
+        "summary": "Open a WordPress import upload on a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingSiteCopyOpenImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyImport"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}": {
+      "delete": {
+        "operationId": "discardAppHostingSiteCopyImport",
+        "summary": "Discard an unconfirmed site copy import",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "An import opened on this copy.",
+            "in": "path",
+            "name": "importUuid",
+            "required": true,
+            "schema": {
+              "description": "An import opened on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyImportDiscard"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getAppHostingSiteCopyImport",
+        "summary": "Read a temporary site copy import",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "An import opened on this copy.",
+            "in": "path",
+            "name": "importUuid",
+            "required": true,
+            "schema": {
+              "description": "An import opened on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyImport"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/confirm": {
+      "post": {
+        "operationId": "confirmAppHostingSiteCopyImport",
+        "summary": "Confirm and start restoring a staged site copy import",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "An import opened on this copy.",
+            "in": "path",
+            "name": "importUuid",
+            "required": true,
+            "schema": {
+              "description": "An import opened on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingSiteCopyConfirmImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyRecovery"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/files": {
+      "post": {
+        "operationId": "uploadAppHostingSiteCopyImportFile",
+        "summary": "Upload one backup file to an open site copy import",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "An import opened on this copy.",
+            "in": "path",
+            "name": "importUuid",
+            "required": true,
+            "schema": {
+              "description": "An import opened on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "file": {
+                  "contentType": "application/octet-stream"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "file": {
+                    "contentEncoding": "binary",
+                    "contentMediaType": "application/octet-stream",
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyImport"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/retry-staging": {
+      "post": {
+        "operationId": "retryAppHostingSiteCopyImportStaging",
+        "summary": "Retry staging a temporary site copy import",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "An import opened on this copy.",
+            "in": "path",
+            "name": "importUuid",
+            "required": true,
+            "schema": {
+              "description": "An import opened on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyImport"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/settings": {
+      "put": {
+        "operationId": "updateAppHostingSiteCopyImportSettings",
+        "summary": "Update settings on a staged site copy import",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "An import opened on this copy.",
+            "in": "path",
+            "name": "importUuid",
+            "required": true,
+            "schema": {
+              "description": "An import opened on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingSiteCopyUpdateImportSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyImport"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks": {
+      "post": {
+        "operationId": "checkAppHostingSiteCopyPages",
+        "summary": "Check named pages from inside a temporary site copy",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppHostingSiteCopyCheckPagesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyPageCheck"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks/{taskUuid}": {
+      "get": {
+        "operationId": "getAppHostingSiteCopyPageCheck",
+        "summary": "Read a temporary site copy page-check task",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A file-replacement or page-check task on this copy.",
+            "in": "path",
+            "name": "taskUuid",
+            "required": true,
+            "schema": {
+              "description": "A file-replacement or page-check task on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyPageCheck"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}": {
+      "get": {
+        "operationId": "getAppHostingSiteCopyRecovery",
+        "summary": "Read a temporary site copy recovery",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A recovery started on this copy.",
+            "in": "path",
+            "name": "recoveryUuid",
+            "required": true,
+            "schema": {
+              "description": "A recovery started on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyRecovery"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/cancel": {
+      "post": {
+        "operationId": "cancelAppHostingSiteCopyRecovery",
+        "summary": "Cancel a temporary site copy recovery",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A recovery started on this copy.",
+            "in": "path",
+            "name": "recoveryUuid",
+            "required": true,
+            "schema": {
+              "description": "A recovery started on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyRecovery"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/retry": {
+      "post": {
+        "operationId": "retryAppHostingSiteCopyRecovery",
+        "summary": "Retry a temporary site copy recovery",
+        "parameters": [
+          {
+            "description": "The company that owns the project environment.",
+            "in": "path",
+            "name": "companySlug",
+            "required": true,
+            "schema": {
+              "description": "The company that owns the project environment.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The app's project environment.",
+            "in": "path",
+            "name": "projectEnvironmentUuid",
+            "required": true,
+            "schema": {
+              "description": "The app's project environment.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A copy that List temporary site copies returned.",
+            "in": "path",
+            "name": "siteCopyUuid",
+            "required": true,
+            "schema": {
+              "description": "A copy that List temporary site copies returned.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A recovery started on this copy.",
+            "in": "path",
+            "name": "recoveryUuid",
+            "required": true,
+            "schema": {
+              "description": "A recovery started on this copy.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppHostingSiteCopyRecovery"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/status": {
       "get": {
         "operationId": "getAppHostingStatus",
@@ -28556,6 +29967,65 @@
         }
       }
     },
+    "/api/v1/data-spaces/site-checks": {
+      "get": {
+        "operationId": "listDataSpaceSiteChecks",
+        "summary": "List site checks across owned data spaces",
+        "parameters": [
+          {
+            "description": "Platform administrator only: parent company to act for.",
+            "explode": false,
+            "in": "query",
+            "name": "parentCompanySlug",
+            "schema": {
+              "description": "Platform administrator only: parent company to act for.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextCursor from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "nextCursor from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Max verified domains per page (default 1000).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 1000,
+              "description": "Max verified domains per page (default 1000).",
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSpaceSiteCheckList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/data-spaces/usage": {
       "get": {
         "operationId": "getDataSpaceUsage",
@@ -30465,7 +31935,6 @@
                 "site_ai_allowance",
                 "storage_alert_triggered",
                 "app_schedule_incident",
-                "sqlite_backup_alert",
                 "telemetry_alert"
               ],
               "type": "string"
@@ -30518,7 +31987,6 @@
                 "site_ai_allowance",
                 "storage_alert_triggered",
                 "app_schedule_incident",
-                "sqlite_backup_alert",
                 "telemetry_alert"
               ],
               "type": "string"
@@ -40198,65 +41666,6 @@
           }
         }
       }
-    },
-    "/api/v1/data-spaces/site-checks": {
-      "get": {
-        "operationId": "listDataSpaceSiteChecks",
-        "summary": "List site checks across owned data spaces",
-        "parameters": [
-          {
-            "description": "Platform administrator only: parent company to act for.",
-            "explode": false,
-            "in": "query",
-            "name": "parentCompanySlug",
-            "schema": {
-              "description": "Platform administrator only: parent company to act for.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "nextCursor from the previous page.",
-            "explode": false,
-            "in": "query",
-            "name": "cursor",
-            "schema": {
-              "description": "nextCursor from the previous page.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Max verified domains per page (default 1000).",
-            "explode": false,
-            "in": "query",
-            "name": "limit",
-            "schema": {
-              "default": 1000,
-              "description": "Max verified domains per page (default 1000).",
-              "format": "int64",
-              "maximum": 1000,
-              "minimum": 1,
-              "type": "integer"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataSpaceSiteCheckList"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        }
-      }
     }
   },
   "components": {
@@ -44899,6 +46308,763 @@
         "required": [
           "cpuRequestMillicores",
           "memoryRequestMib"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopy": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "The private https address, only while the copy is ready.",
+            "format": "uri",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "When Custd deletes the copy by itself. It cannot be moved.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "requested",
+              "expired",
+              "isolation_unavailable",
+              "hosting_refused",
+              "environment_missing"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "Only moves forward.",
+            "enum": [
+              "creating",
+              "protecting",
+              "ready",
+              "deleting",
+              "deleted"
+            ],
+            "type": "string"
+          },
+          "uuid": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "state",
+          "createdAt",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyAccessCredential": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "The isolated copy's private https origin.",
+            "format": "uri",
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "When the issued token expires.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "header": {
+            "description": "HTTP request header name carrying the token (X-Custd-Copy-Credential).",
+            "type": "string"
+          },
+          "token": {
+            "description": "Short-lived RS256 JWT verified by the copy gateway's OIDC JWKS.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "header",
+          "token",
+          "expiresAt",
+          "address"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyCapturedMailMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "html": {
+            "description": "Untrusted HTML produced by the site; never render unsanitized.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "subject",
+          "text",
+          "html",
+          "to",
+          "truncated"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyCapturedMailPage": {
+        "additionalProperties": false,
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingSiteCopyCapturedMailSummary"
+            },
+            "type": "array"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "messages",
+          "total"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyCapturedMailSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "attachments": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "capturedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "subject",
+          "capturedAt",
+          "to",
+          "sizeBytes",
+          "attachments"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyCheckPagesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "checkoutPath": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "pages": {
+            "description": "Subset of home, sign_in, admin, checkout. Defaults to all four.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "AppHostingSiteCopyConfirmImportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "phpVersion": {
+            "maxLength": 16,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AppHostingSiteCopyFileInput": {
+        "additionalProperties": false,
+        "properties": {
+          "contentBase64": {
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Current SHA-256 hex digest, or null when the file must not exist yet.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedSha256",
+          "path",
+          "contentBase64"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyFileReplacement": {
+        "additionalProperties": false,
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingSiteCopyFileResult"
+            },
+            "type": "array"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "passed",
+              "failed",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "uuid": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "state",
+          "startedAt",
+          "files"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyFileResult": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "enum": [
+              "replaced",
+              "unchanged",
+              "not_applied",
+              "conflict",
+              "missing",
+              "unsafe_path",
+              "write_failed"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyImport": {
+        "additionalProperties": false,
+        "properties": {
+          "archiveSha256": {
+            "type": "string"
+          },
+          "awaitingFiles": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "bundleBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "consumedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "databaseBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "detected": {
+            "$ref": "#/components/schemas/AppHostingSiteCopyImportDetection"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "failedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "failureReason": {
+            "type": "string"
+          },
+          "fileCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputLocation": {
+            "type": "string"
+          },
+          "inputTreeSha256": {
+            "type": "string"
+          },
+          "omissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recoveryUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "restartable": {
+            "type": "boolean"
+          },
+          "restartableUntil": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/AppHostingSiteCopyImportSettings"
+          },
+          "stagedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "stagingRetryable": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "uploading",
+              "received",
+              "staged",
+              "failed",
+              "consumed"
+            ],
+            "type": "string"
+          },
+          "uuid": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "status",
+          "inputLocation",
+          "settings",
+          "expiresAt",
+          "restartable",
+          "stagingRetryable"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyImportDetection": {
+        "additionalProperties": false,
+        "properties": {
+          "completePrefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "prefixSource": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "tablePrefix": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "wordpressRoot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "wordpressRoot",
+          "tablePrefix",
+          "prefixSource"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyImportDiscard": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyImportSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "checkOldLinks": {
+            "type": "boolean"
+          },
+          "oldAddress": {
+            "type": "string"
+          },
+          "tablePrefix": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkOldLinks"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyImportUploadFile": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyList": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "How many copies the company may hold at once, over all its environments.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "siteCopies": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingSiteCopy"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "siteCopies",
+          "limit"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyOpenImportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingSiteCopyImportUploadFile"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyPageCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingSiteCopyPageResult"
+            },
+            "type": "array"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "passed",
+              "failed",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "uuid": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "state",
+          "startedAt",
+          "pages"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyPageResult": {
+        "additionalProperties": false,
+        "properties": {
+          "durationMilliseconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "ok",
+              "error_shown",
+              "http_error",
+              "redirected_away",
+              "sign_in_refused",
+              "no_answer"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "enum": [
+              "home",
+              "sign_in",
+              "admin",
+              "checkout"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyRecovery": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completedSteps": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "failure": {
+            "type": "string"
+          },
+          "holdsWriters": {
+            "type": "boolean"
+          },
+          "isOpen": {
+            "type": "boolean"
+          },
+          "isRunning": {
+            "type": "boolean"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "uuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "workloadName": {
+            "type": "string"
+          },
+          "workloadUuid": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "workloadUuid",
+          "workloadName",
+          "action",
+          "status",
+          "phase",
+          "isOpen",
+          "isRunning",
+          "holdsWriters",
+          "canCancel"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyReplaceFilesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/AppHostingSiteCopyFileInput"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "type": "object"
+      },
+      "AppHostingSiteCopyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresInMinutes": {
+            "default": 240,
+            "description": "How long the copy lives.",
+            "format": "int64",
+            "maximum": 1440,
+            "minimum": 15,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "AppHostingSiteCopyUpdateImportSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "checkOldLinks": {
+            "type": "boolean"
+          },
+          "oldAddress": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tablePrefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "tablePrefix",
+          "oldAddress",
+          "checkOldLinks"
         ],
         "type": "object"
       },
@@ -86979,7 +89145,6 @@
               "site_status_page_update",
               "storage_alert_triggered",
               "app_schedule_incident",
-              "sqlite_backup_alert",
               "telemetry_alert"
             ],
             "type": "string"

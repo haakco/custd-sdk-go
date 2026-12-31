@@ -1,0 +1,20 @@
+{
+  "maximal": {
+    "callUrl": "example",
+    "enabled": true,
+    "environmentUuid": "example",
+    "maxActiveRuns": 1,
+    "maxConcurrentCalls": 1,
+    "retentionDays": 1,
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "verifiedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "callUrl": "example",
+    "enabled": true,
+    "environmentUuid": "example",
+    "maxActiveRuns": 1,
+    "maxConcurrentCalls": 1,
+    "retentionDays": 1
+  }
+}

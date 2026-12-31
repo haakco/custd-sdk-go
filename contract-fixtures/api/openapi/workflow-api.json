@@ -1,0 +1,2791 @@
+{
+  "paths": {
+    "/api/v1/reviews": {
+      "get": {
+        "operationId": "listCompanyReviews",
+        "summary": "List reviews across all your environments, waiting ones first",
+        "parameters": [
+          {
+            "description": "The nextCursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The nextCursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "waiting",
+                "decided",
+                "replaced"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "typeKey",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exactly this reference.",
+            "explode": false,
+            "in": "query",
+            "name": "reference",
+            "schema": {
+              "description": "Exactly this reference.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exactly this fingerprint.",
+            "explode": false,
+            "in": "query",
+            "name": "fingerprint",
+            "schema": {
+              "description": "Exactly this fingerprint.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only reviews whose current decision has this answer.",
+            "explode": false,
+            "in": "query",
+            "name": "answer",
+            "schema": {
+              "description": "Only reviews whose current decision has this answer.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this environment's reviews.",
+            "explode": false,
+            "in": "query",
+            "name": "environmentUuid",
+            "schema": {
+              "description": "Only this environment's reviews.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReviewsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/environments/{environmentUuid}/export": {
+      "get": {
+        "operationId": "exportReviews",
+        "summary": "Download review types, reviews and decisions as one ReviewExportLine a line",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the reviews about this reference.",
+            "explode": false,
+            "in": "query",
+            "name": "reference",
+            "schema": {
+              "description": "Only the reviews about this reference.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/environments/{environmentUuid}/items": {
+      "get": {
+        "operationId": "listReviews",
+        "summary": "List an environment's reviews, waiting ones first",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The nextCursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The nextCursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "waiting",
+                "decided",
+                "replaced"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "typeKey",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exactly this reference.",
+            "explode": false,
+            "in": "query",
+            "name": "reference",
+            "schema": {
+              "description": "Exactly this reference.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exactly this fingerprint.",
+            "explode": false,
+            "in": "query",
+            "name": "fingerprint",
+            "schema": {
+              "description": "Exactly this fingerprint.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only reviews whose current decision has this answer.",
+            "explode": false,
+            "in": "query",
+            "name": "answer",
+            "schema": {
+              "description": "Only reviews whose current decision has this answer.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReviewsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createReview",
+        "summary": "Ask for a review; answers 200 with the earlier one when the same was asked before",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateReviewResponse"
+                }
+              }
+            },
+            "description": "It was already there, so nothing was added."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateReviewResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/environments/{environmentUuid}/items/{reviewUuid}": {
+      "get": {
+        "operationId": "getReview",
+        "summary": "Read a review with its evidence, its decision and the allowed answers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reviewUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/environments/{environmentUuid}/items/{reviewUuid}/decisions": {
+      "get": {
+        "operationId": "listReviewDecisions",
+        "summary": "List every decision about a review, the newest first",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reviewUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The nextCursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The nextCursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReviewDecisionsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "decideReview",
+        "summary": "Decide a review; answers 200 when the same decision was already the last one",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reviewUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideReviewResponse"
+                }
+              }
+            },
+            "description": "It was already there, so nothing was added."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideReviewResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/environments/{environmentUuid}/references/{reference}": {
+      "delete": {
+        "operationId": "eraseReviewReference",
+        "summary": "Delete every review about a reference, with its evidence and reasons",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The reference the reviews were created with, percent-encoded.",
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "description": "The reference the reviews were created with, percent-encoded.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EraseReviewsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/environments/{environmentUuid}/types": {
+      "get": {
+        "operationId": "listReviewTypes",
+        "summary": "List the declared review types",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReviewTypesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/environments/{environmentUuid}/types/{typeKey}": {
+      "get": {
+        "operationId": "getReviewType",
+        "summary": "Read a review type",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "typeKey",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewType"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "declareReviewType",
+        "summary": "Declare a review type; only a person can open or drop an answer reserved for a person",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "typeKey",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeclareReviewTypeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewType"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments": {
+      "get": {
+        "operationId": "listWorkflowEnvironments",
+        "summary": "List your environments that have workflow settings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListEnvironmentsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/definitions": {
+      "get": {
+        "operationId": "listWorkflowDefinitions",
+        "summary": "List the published workflows",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDefinitionsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/definitions/{workflowKey}": {
+      "get": {
+        "operationId": "getWorkflowDefinition",
+        "summary": "Read a workflow's latest version",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "workflowKey",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Definition"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "publishWorkflowDefinition",
+        "summary": "Publish a workflow; runs that have started keep their version",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "workflowKey",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Definition"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/export": {
+      "get": {
+        "operationId": "exportWorkflowData",
+        "summary": "Download workflows and runs as one ExportLine a line",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the runs about this reference.",
+            "explode": false,
+            "in": "query",
+            "name": "reference",
+            "schema": {
+              "description": "Only the runs about this reference.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/references/{reference}": {
+      "delete": {
+        "operationId": "eraseWorkflowReference",
+        "summary": "Delete every run about a reference, finished or not",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The reference the runs were started with, percent-encoded.",
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "description": "The reference the runs were started with, percent-encoded.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasureResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/runs": {
+      "get": {
+        "operationId": "listWorkflowRuns",
+        "summary": "List an environment's runs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The nextCursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The nextCursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "running",
+                "waiting",
+                "needs_attention",
+                "completed",
+                "cancelled"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "reference",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "workflowKey",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRunsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "startWorkflowRun",
+        "summary": "Start a run; answers 200 with the earlier run when one is returned instead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The same key and request return the same run.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "The same key and request return the same run.",
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartRunResponse"
+                }
+              }
+            },
+            "description": "It was already there, so nothing was added."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartRunResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}": {
+      "get": {
+        "operationId": "getWorkflowRun",
+        "summary": "Read a run with its progress, input and last output",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "runUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/cancel": {
+      "post": {
+        "operationId": "cancelWorkflowRun",
+        "summary": "Stop a run's future steps",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "runUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/retry": {
+      "post": {
+        "operationId": "retryWorkflowRun",
+        "summary": "Try the failed step again on a run that needs attention",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "runUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/steps": {
+      "get": {
+        "operationId": "listWorkflowRunSteps",
+        "summary": "List a run's steps in the order they ran",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "runUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The nextCursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The nextCursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListStepsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/settings": {
+      "get": {
+        "operationId": "getWorkflowSettings",
+        "summary": "Read an environment's workflow settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putWorkflowSettings",
+        "summary": "Turn workflows on or off and set where calls go",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/settings/test": {
+      "post": {
+        "operationId": "testWorkflowSettings",
+        "summary": "Send a signed test call, which has to succeed before runs can start",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/signing-secret": {
+      "get": {
+        "operationId": "getWorkflowSigningSecret",
+        "summary": "Read the secret that signs calls to your app",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningSecretResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/signing-secret/rotate": {
+      "post": {
+        "operationId": "rotateWorkflowSigningSecret",
+        "summary": "Replace the signing secret",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateSecretRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningSecretResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/environments/{environmentUuid}/usage": {
+      "get": {
+        "operationId": "getWorkflowUsage",
+        "summary": "Count runs, steps and calls a day",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "environmentUuid",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Days to go back, today included.",
+            "explode": false,
+            "in": "query",
+            "name": "days",
+            "schema": {
+              "default": 30,
+              "description": "Days to go back, today included.",
+              "format": "int64",
+              "maximum": 366,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/workflows/runs": {
+      "get": {
+        "operationId": "listCompanyWorkflowRuns",
+        "summary": "List runs across all your environments",
+        "parameters": [
+          {
+            "description": "The nextCursor of the page before.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The nextCursor of the page before.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "running",
+                "waiting",
+                "needs_attention",
+                "completed",
+                "cancelled"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "reference",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "workflowKey",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this environment's runs.",
+            "explode": false,
+            "in": "query",
+            "name": "environmentUuid",
+            "schema": {
+              "description": "Only this environment's runs.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRunsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "description": "Up to 64 KB, stored encrypted.",
+            "items": {
+              "$ref": "#/components/schemas/ReviewEvidence"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "fingerprint": {
+            "description": "A checksum, say. A new one is a new review.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "reference": {
+            "description": "Your id for it. Erasure uses it.",
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": {
+            "description": "One line that tells a person what this is about.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "typeKey": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "typeKey",
+          "reference",
+          "fingerprint",
+          "title",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "CreateReviewResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "description": "False when it was already there. The earlier title and evidence stay.",
+            "type": "boolean"
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          }
+        },
+        "required": [
+          "created",
+          "review"
+        ],
+        "type": "object"
+      },
+      "DecideReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "description": "The key of one of the type's answers.",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why. It is stored encrypted and sent to your app.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "DecideReviewResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "recorded": {
+            "description": "False when it repeats the last decision, so nothing was added.",
+            "type": "boolean"
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          }
+        },
+        "required": [
+          "recorded",
+          "review"
+        ],
+        "type": "object"
+      },
+      "DeclareReviewTypeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "description": "In the order a person sees them.",
+            "items": {
+              "$ref": "#/components/schemas/ReviewAnswer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "coversMatching": {
+            "description": "One decision covers all with the same fingerprint.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "What a person sees, for example Flagged file.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "answers"
+        ],
+        "type": "object"
+      },
+      "Definition": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "type": "array"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "workflowKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflowKey",
+          "name",
+          "version",
+          "steps",
+          "publishedAt"
+        ],
+        "type": "object"
+      },
+      "EraseReviewsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deletedReviews": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deletedReviews"
+        ],
+        "type": "object"
+      },
+      "ErasureResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deletedRuns": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deletedRuns"
+        ],
+        "type": "object"
+      },
+      "Failure": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "refused",
+              "no_answer",
+              "unexpected_status",
+              "answer_not_understood",
+              "step_limit_reached",
+              "repeat_limit_reached",
+              "data_unreadable",
+              "calls_lost"
+            ],
+            "type": "string"
+          },
+          "httpStatus": {
+            "description": "What your address answered, when it did.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "ListDefinitionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "definitions": {
+            "items": {
+              "$ref": "#/components/schemas/Definition"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "definitions"
+        ],
+        "type": "object"
+      },
+      "ListEnvironmentsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environments": {
+            "items": {
+              "$ref": "#/components/schemas/SettingsResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "environments"
+        ],
+        "type": "object"
+      },
+      "ListReviewDecisionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewDecision"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decisions"
+        ],
+        "type": "object"
+      },
+      "ListReviewTypesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "reviewTypes": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewType"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "reviewTypes"
+        ],
+        "type": "object"
+      },
+      "ListReviewsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "nextCursor": {
+            "type": "string"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "reviews"
+        ],
+        "type": "object"
+      },
+      "ListRunsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "nextCursor": {
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "runs"
+        ],
+        "type": "object"
+      },
+      "ListStepsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "nextCursor": {
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepRun"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "type": "object"
+      },
+      "PublishRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "steps": {
+            "description": "The first step runs first.",
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "PutSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "callUrl": {
+            "description": "The https address step calls and review webhooks go to.",
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Off pauses every run where it is and holds review webhooks; on lets them go on.",
+            "type": "boolean"
+          },
+          "maxConcurrentCalls": {
+            "default": 10,
+            "description": "Calls at once.",
+            "format": "int64",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "retentionDays": {
+            "default": 30,
+            "description": "How long finished runs are kept.",
+            "format": "int64",
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "callUrl"
+        ],
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ReviewDecision",
+            "description": "What counts now. It may have been given on another review."
+          },
+          "environmentUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "reviewUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "description": "replaced: a newer fingerprint came.",
+            "enum": [
+              "waiting",
+              "decided",
+              "replaced"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewUuid",
+          "environmentUuid",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "typeKey",
+          "typeName",
+          "reference",
+          "fingerprint",
+          "title"
+        ],
+        "type": "object"
+      },
+      "ReviewAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "description": "What your app reads.",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "name": {
+            "description": "What a person sees.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "personOnly": {
+            "description": "Only a person with their own sign-in may give it, not an assistant.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "type": "object"
+      },
+      "ReviewDecider": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "A user UUID, or client: and an id. An assistant has the UUID of who let it act.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "A server key, a machine and an assistant are programs.",
+            "enum": [
+              "person",
+              "program"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "type": "object"
+      },
+      "ReviewDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedBy": {
+            "$ref": "#/components/schemas/ReviewDecider"
+          },
+          "decisionUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "description": "Counts up from 1. The highest is the one that counts.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "Empty once the review it was written on is erased.",
+            "type": "string"
+          },
+          "reviewUuid": {
+            "description": "The review it was given on.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/ReviewWebhook",
+            "description": "Absent when there was no call address."
+          }
+        },
+        "required": [
+          "decisionUuid",
+          "number",
+          "answer",
+          "decidedBy",
+          "decidedAt",
+          "reviewUuid"
+        ],
+        "type": "object"
+      },
+      "ReviewDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ReviewDecision",
+            "description": "What counts now. It may have been given on another review."
+          },
+          "environmentUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "evidence": {
+            "description": "Untrusted text. Show it as text and never run it.",
+            "items": {
+              "$ref": "#/components/schemas/ReviewEvidence"
+            },
+            "type": "array"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "reviewType": {
+            "$ref": "#/components/schemas/ReviewType",
+            "description": "The type, with the answers that are allowed now."
+          },
+          "reviewUuid": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "description": "replaced: a newer fingerprint came.",
+            "enum": [
+              "waiting",
+              "decided",
+              "replaced"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeKey": {
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence",
+          "reviewType",
+          "reviewUuid",
+          "environmentUuid",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "typeKey",
+          "typeName",
+          "reference",
+          "fingerprint",
+          "title"
+        ],
+        "type": "object"
+      },
+      "ReviewEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "What the text is, for example Changed lines.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "text": {
+            "description": "Shown as it is and never run.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "text"
+        ],
+        "type": "object"
+      },
+      "ReviewType": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewAnswer"
+            },
+            "type": "array"
+          },
+          "coversMatching": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "typeKey": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "typeKey",
+          "name",
+          "answers",
+          "coversMatching",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ReviewWebhook": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "deliveredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastError": {
+            "type": "string"
+          },
+          "nextAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "description": "due also while workflows are off.",
+            "enum": [
+              "due",
+              "delivered",
+              "replaced",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "attempts"
+        ],
+        "type": "object"
+      },
+      "RotateSecretRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "revokePrevious": {
+            "description": "End the old secret now instead of after 24 hours.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "Run": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "description": "Calls made for the present step.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "failure": {
+            "$ref": "#/components/schemas/Failure",
+            "description": "Why the run needs attention, or why the last attempt failed."
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "nextAt": {
+            "description": "When the run moves next: the end of a wait, or the next attempt.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/RunProgress",
+            "description": "The last progress a step reported."
+          },
+          "reference": {
+            "type": "string"
+          },
+          "repeatCount": {
+            "description": "How many of them were repeats.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "runUuid": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "waiting",
+              "needs_attention",
+              "completed",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "stepKey": {
+            "type": "string"
+          },
+          "stepNumber": {
+            "description": "Counts every step entered, repeats included.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "uniqueKey": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "workflowKey": {
+            "type": "string"
+          },
+          "workflowVersion": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runUuid",
+          "status",
+          "environmentUuid",
+          "workflowKey",
+          "workflowVersion",
+          "stepKey",
+          "stepNumber",
+          "repeatCount",
+          "attempt",
+          "startedAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RunDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "description": "Calls made for the present step.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "failure": {
+            "$ref": "#/components/schemas/Failure",
+            "description": "Why the run needs attention, or why the last attempt failed."
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "input": {
+            "description": "What the run was started with."
+          },
+          "lastOutput": {
+            "description": "The output of the last finished call."
+          },
+          "nextAt": {
+            "description": "When the run moves next: the end of a wait, or the next attempt.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "position": {
+            "description": "The saved position of a step that repeats."
+          },
+          "progress": {
+            "$ref": "#/components/schemas/RunProgress",
+            "description": "The last progress a step reported."
+          },
+          "reference": {
+            "type": "string"
+          },
+          "repeatCount": {
+            "description": "How many of them were repeats.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "runUuid": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "waiting",
+              "needs_attention",
+              "completed",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "stepKey": {
+            "type": "string"
+          },
+          "stepNumber": {
+            "description": "Counts every step entered, repeats included.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "uniqueKey": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "workflowKey": {
+            "type": "string"
+          },
+          "workflowVersion": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "runUuid",
+          "status",
+          "environmentUuid",
+          "workflowKey",
+          "workflowVersion",
+          "stepKey",
+          "stepNumber",
+          "repeatCount",
+          "attempt",
+          "startedAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RunProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "message": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "reportedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "total": {
+            "description": "Left out when the client does not know it yet.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reportedAt",
+          "done"
+        ],
+        "type": "object"
+      },
+      "SettingsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "callUrl": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "environmentUuid": {
+            "type": "string"
+          },
+          "maxActiveRuns": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxConcurrentCalls": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "retentionDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verifiedAt": {
+            "description": "When the address proved to be yours. Runs need it.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentUuid",
+          "enabled",
+          "callUrl",
+          "maxConcurrentCalls",
+          "retentionDays",
+          "maxActiveRuns"
+        ],
+        "type": "object"
+      },
+      "SigningSecretResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "previousSecretExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "previousSigningSecret": {
+            "description": "Checks X-Custd-Workflow-Signature-Previous.",
+            "type": "string"
+          },
+          "signingSecret": {
+            "description": "Checks X-Custd-Workflow-Signature.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signingSecret"
+        ],
+        "type": "object"
+      },
+      "StartRunRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "description": "A JSON object up to 64 KB, sent with every step call."
+          },
+          "reference": {
+            "description": "Your id for what the run is about. Erasure uses it.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "uniqueKey": {
+            "description": "A start returns the unfinished run with this key.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "workflowKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflowKey"
+        ],
+        "type": "object"
+      },
+      "StartRunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/Run"
+          },
+          "started": {
+            "description": "False when an earlier run is returned instead of a new one.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "started",
+          "run"
+        ],
+        "type": "object"
+      },
+      "Step": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "description": "Wait only: days of 24 hours, added to the other lengths.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "hours": {
+            "description": "Wait only: hours, added to the other lengths.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "key": {
+            "description": "Lower-case letters, digits, '-' and '_', at most 64.",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "call",
+              "wait"
+            ],
+            "type": "string"
+          },
+          "minutes": {
+            "description": "Wait only: minutes, added to the other lengths.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "next": {
+            "description": "The steps that may follow; 'end' finishes the run.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "seconds": {
+            "description": "Wait only: seconds, added to the other lengths.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "untilInput": {
+            "description": "Wait only: the top-level input field with the RFC 3339 date to wait for.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "next"
+        ],
+        "type": "object"
+      },
+      "StepRun": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "batch": {
+            "description": "1, and one more each time the step repeats itself.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "failure": {
+            "$ref": "#/components/schemas/Failure"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "call",
+              "wait"
+            ],
+            "type": "string"
+          },
+          "nextAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "output": {},
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "due",
+              "waiting",
+              "calling",
+              "retrying",
+              "done",
+              "failed",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "stepKey": {
+            "type": "string"
+          },
+          "stepNumber": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stepNumber",
+          "stepKey",
+          "kind",
+          "batch",
+          "state",
+          "attempts"
+        ],
+        "type": "object"
+      },
+      "UsageDay": {
+        "additionalProperties": false,
+        "properties": {
+          "callsMade": {
+            "description": "Retries included.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "type": "string"
+          },
+          "runsStarted": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "stepsFinished": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "runsStarted",
+          "stepsFinished",
+          "callsMade"
+        ],
+        "type": "object"
+      },
+      "UsageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/UsageDay"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

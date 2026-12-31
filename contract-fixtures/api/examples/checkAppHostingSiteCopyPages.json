@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "finishedAt": "2026-11-20T06:00:00Z",
+    "pages": [
+      {
+        "durationMilliseconds": 1,
+        "outcome": "ok",
+        "page": "home",
+        "path": "example",
+        "statusCode": 1,
+        "title": "example"
+      }
+    ],
+    "startedAt": "2026-11-20T06:00:00Z",
+    "state": "running",
+    "uuid": "0198a3b2-0000-7000-8000-000000000001"
+  },
+  "minimal": {
+    "pages": [],
+    "startedAt": "2026-11-20T06:00:00Z",
+    "state": "running",
+    "uuid": "0198a3b2-0000-7000-8000-000000000001"
+  }
+}

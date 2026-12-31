@@ -1,0 +1,34 @@
+{
+  "maximal": {
+    "action": "example",
+    "canCancel": true,
+    "cancelledAt": "2026-11-20T06:00:00Z",
+    "completedAt": "2026-11-20T06:00:00Z",
+    "completedSteps": [
+      "example"
+    ],
+    "confirmedAt": "2026-11-20T06:00:00Z",
+    "failure": "example",
+    "holdsWriters": true,
+    "isOpen": true,
+    "isRunning": true,
+    "phase": "example",
+    "requestedAt": "2026-11-20T06:00:00Z",
+    "status": "example",
+    "uuid": "0198a3b2-0000-7000-8000-000000000001",
+    "workloadName": "example",
+    "workloadUuid": "0198a3b2-0000-7000-8000-000000000001"
+  },
+  "minimal": {
+    "action": "example",
+    "canCancel": true,
+    "holdsWriters": true,
+    "isOpen": true,
+    "isRunning": true,
+    "phase": "example",
+    "status": "example",
+    "uuid": "0198a3b2-0000-7000-8000-000000000001",
+    "workloadName": "example",
+    "workloadUuid": "0198a3b2-0000-7000-8000-000000000001"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "maximal": {
+    "decisions": [
+      {
+        "answer": "example",
+        "decidedAt": "2026-11-20T06:00:00Z",
+        "decidedBy": {
+          "id": "example",
+          "kind": "person",
+          "name": "example"
+        },
+        "decisionUuid": "0198a3b2-0000-7000-8000-000000000001",
+        "number": 1,
+        "reason": "example",
+        "reviewUuid": "0198a3b2-0000-7000-8000-000000000001",
+        "webhook": {
+          "attempts": 1,
+          "deliveredAt": "2026-11-20T06:00:00Z",
+          "lastError": "example",
+          "nextAt": "2026-11-20T06:00:00Z",
+          "state": "due"
+        }
+      }
+    ],
+    "nextCursor": "example"
+  },
+  "minimal": {
+    "decisions": []
+  }
+}

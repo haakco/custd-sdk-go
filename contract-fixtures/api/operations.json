@@ -1,20 +1,21 @@
 {
   "source": {
-    "apiReviewedAt": "2026-12-29",
+    "apiReviewedAt": "2026-12-31",
     "sha256": {
       "accounting-api.openapi.yaml": "8407a94883eb0339cc071d82082b2e53376e49d94e09c4d188b491ac18a0ebe5",
-      "admin-api.openapi.yaml": "9b5b249eb3b39549b211acece7a6ee9addd919df0311c96fb13d6bc896ac577f",
-      "alerts-api.openapi.yaml": "b2c3499f2dc071e4ab9bc54fead1beeb6838e0337c483e87bba78d1dbd759513",
+      "admin-api.openapi.yaml": "e4aeb34055bccfe600a0261d1d78ab4699da3764beab19edbed1d5ed45669dfc",
+      "alerts-api.openapi.yaml": "9caf05a607079c943a47ccaf110e1b7135cf8b80d5aeba0d581836a7ebcee0ea",
       "analytics-api.openapi.yaml": "9ea9ede9d8c9c8959ab6e34ebacc13e059c858612d42800eedc07a18aa9c9e9b",
-      "api-operations.json": "d9d0cbb81e4fe86c1a07931c2a3361dddd09fc122c8c82a63b02f50deee32016",
+      "api-operations.json": "568c0eb75852ea740f40f171c9bcbe98ccb2979ab4e105640b873f73914d16a5",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
-      "files-api.openapi.yaml": "8f5814519b3314282ce4adb6e760098c05520c27bfdb838c2fe5d6390408695a",
+      "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
       "notification-api.openapi.yaml": "c16aeec02a5b82cfe456e709cd5270f1afcd109eddc9cc9c6a2f4e3223080360",
       "processing-api.openapi.yaml": "86ef5a5be50b132d860de6d8592b9fe5fd0c70e3d894b84695b1f9a52abaa87a",
       "project-secrets.openapi.yaml": "a3d54c8a454788b50cacff0687c4a98ae47b956f2df7fdd7114da2dd76000af6",
       "schema-registry.openapi.yaml": "eb7f1e2cd3ffcca497321ef2f0e1828a61e438bd699be60d0821b0a068e5c20c",
-      "support-api.openapi.yaml": "aaa9a4ffd46ab5b1984aae9912347e0e7811370b88ccc1db87dd126569a2ed0d"
+      "support-api.openapi.yaml": "aaa9a4ffd46ab5b1984aae9912347e0e7811370b88ccc1db87dd126569a2ed0d",
+      "workflow-api.openapi.yaml": "d89079d21f0cfe8fd72574ad1981918a905e24f264d4aa0cb26ffe8e0bab3978"
     }
   },
   "operations": [
@@ -12197,6 +12198,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api POST /internal/app-hosting/site-copy-credentials",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/app-hosting/site-copy-credentials",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api POST /internal/app-keys/revocations",
       "service": "admin-api",
       "method": "POST",
@@ -13893,6 +13902,14 @@
         }
       ],
       "example": "examples/setSiteTraceKeyEnabled.json"
+    },
+    {
+      "id": "admin-api PUT /internal/site-domains/company-domain-proofs",
+      "service": "admin-api",
+      "method": "PUT",
+      "path": "/internal/site-domains/company-domain-proofs",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
     },
     {
       "id": "alerts-api DELETE /api/v1/alerts/quiet-times/{uuid}",
@@ -15886,6 +15903,24 @@
       "operationId": "deleteAppHostingPrivateAccessTarget"
     },
     {
+      "id": "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}",
+      "service": "app-delivery",
+      "method": "DELETE",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}",
+      "sdk": "required",
+      "operationId": "deleteAppHostingSiteCopy",
+      "example": "examples/deleteAppHostingSiteCopy.json"
+    },
+    {
+      "id": "app-delivery DELETE /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}",
+      "service": "app-delivery",
+      "method": "DELETE",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}",
+      "sdk": "required",
+      "operationId": "discardAppHostingSiteCopyImport",
+      "example": "examples/discardAppHostingSiteCopyImport.json"
+    },
+    {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environment-limit",
       "service": "app-delivery",
       "method": "GET",
@@ -16229,6 +16264,88 @@
       "sdk": "required",
       "operationId": "getAppHostingScheduleRunLog",
       "example": "examples/getAppHostingScheduleRunLog.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies",
+      "sdk": "required",
+      "operationId": "listAppHostingSiteCopies",
+      "example": "examples/listAppHostingSiteCopies.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}",
+      "sdk": "required",
+      "operationId": "getAppHostingSiteCopy",
+      "example": "examples/getAppHostingSiteCopy.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail",
+      "sdk": "required",
+      "operationId": "listAppHostingSiteCopyCapturedMail",
+      "query": [
+        {
+          "name": "search",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listAppHostingSiteCopyCapturedMail.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail/{messageId}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail/{messageId}",
+      "sdk": "required",
+      "operationId": "getAppHostingSiteCopyCapturedMail",
+      "example": "examples/getAppHostingSiteCopyCapturedMail.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements/{taskUuid}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements/{taskUuid}",
+      "sdk": "required",
+      "operationId": "getAppHostingSiteCopyFileReplacement",
+      "example": "examples/getAppHostingSiteCopyFileReplacement.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}",
+      "sdk": "required",
+      "operationId": "getAppHostingSiteCopyImport",
+      "example": "examples/getAppHostingSiteCopyImport.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks/{taskUuid}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks/{taskUuid}",
+      "sdk": "required",
+      "operationId": "getAppHostingSiteCopyPageCheck",
+      "example": "examples/getAppHostingSiteCopyPageCheck.json"
+    },
+    {
+      "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}",
+      "service": "app-delivery",
+      "method": "GET",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}",
+      "sdk": "required",
+      "operationId": "getAppHostingSiteCopyRecovery",
+      "example": "examples/getAppHostingSiteCopyRecovery.json"
     },
     {
       "id": "app-delivery GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/status",
@@ -16850,6 +16967,130 @@
       "operationId": "giveAppHostingServerCredential"
     },
     {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies",
+      "sdk": "required",
+      "operationId": "createAppHostingSiteCopy",
+      "body": [
+        {
+          "name": "expiresInMinutes",
+          "required": false
+        }
+      ],
+      "example": "examples/createAppHostingSiteCopy.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/access-credential",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/access-credential",
+      "sdk": "required",
+      "operationId": "issueAppHostingSiteCopyAccessCredential",
+      "example": "examples/issueAppHostingSiteCopyAccessCredential.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements",
+      "sdk": "required",
+      "operationId": "replaceAppHostingSiteCopyFiles",
+      "body": [
+        {
+          "name": "files",
+          "required": true
+        }
+      ],
+      "example": "examples/replaceAppHostingSiteCopyFiles.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports",
+      "sdk": "required",
+      "operationId": "openAppHostingSiteCopyImport",
+      "body": [
+        {
+          "name": "files",
+          "required": true
+        }
+      ],
+      "example": "examples/openAppHostingSiteCopyImport.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/confirm",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/confirm",
+      "sdk": "required",
+      "operationId": "confirmAppHostingSiteCopyImport",
+      "body": [
+        {
+          "name": "phpVersion",
+          "required": false
+        }
+      ],
+      "example": "examples/confirmAppHostingSiteCopyImport.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/files",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/files",
+      "sdk": "required",
+      "operationId": "uploadAppHostingSiteCopyImportFile",
+      "example": "examples/uploadAppHostingSiteCopyImportFile.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/retry-staging",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/retry-staging",
+      "sdk": "required",
+      "operationId": "retryAppHostingSiteCopyImportStaging",
+      "example": "examples/retryAppHostingSiteCopyImportStaging.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks",
+      "sdk": "required",
+      "operationId": "checkAppHostingSiteCopyPages",
+      "body": [
+        {
+          "name": "checkoutPath",
+          "required": false
+        },
+        {
+          "name": "pages",
+          "required": false
+        }
+      ],
+      "example": "examples/checkAppHostingSiteCopyPages.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/cancel",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/cancel",
+      "sdk": "required",
+      "operationId": "cancelAppHostingSiteCopyRecovery",
+      "example": "examples/cancelAppHostingSiteCopyRecovery.json"
+    },
+    {
+      "id": "app-delivery POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/retry",
+      "service": "app-delivery",
+      "method": "POST",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/retry",
+      "sdk": "required",
+      "operationId": "retryAppHostingSiteCopyRecovery",
+      "example": "examples/retryAppHostingSiteCopyRecovery.json"
+    },
+    {
       "id": "app-delivery POST /api/v1/github/webhooks",
       "service": "app-delivery",
       "method": "POST",
@@ -16960,6 +17201,29 @@
           "required": true
         }
       ]
+    },
+    {
+      "id": "app-delivery PUT /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/settings",
+      "service": "app-delivery",
+      "method": "PUT",
+      "path": "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/settings",
+      "sdk": "required",
+      "operationId": "updateAppHostingSiteCopyImportSettings",
+      "body": [
+        {
+          "name": "checkOldLinks",
+          "required": true
+        },
+        {
+          "name": "oldAddress",
+          "required": true
+        },
+        {
+          "name": "tablePrefix",
+          "required": true
+        }
+      ],
+      "example": "examples/updateAppHostingSiteCopyImportSettings.json"
     },
     {
       "id": "billing DELETE /api/v1/billing/merchant",
@@ -18236,6 +18500,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "identity-api POST /internal/identity/client-bootstrap/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/client-bootstrap/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "identity-api POST /internal/identity/company-domains/{operation...}",
       "service": "identity-api",
       "method": "POST",
@@ -18252,10 +18524,26 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "identity-api POST /internal/identity/lookups/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/lookups/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "identity-api POST /internal/identity/machines/{operation...}",
       "service": "identity-api",
       "method": "POST",
       "path": "/internal/identity/machines/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/offboarding/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/offboarding/{operation...}",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -18280,6 +18568,22 @@
       "service": "identity-api",
       "method": "POST",
       "path": "/internal/identity/sign-in/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/identity/teams/{operation...}",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/identity/teams/{operation...}",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "identity-api POST /internal/site-copy-credentials",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/site-copy-credentials",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -21144,6 +21448,562 @@
       "method": "PUT",
       "path": "/api/v1/schemas/{eventType}/{version}/enabled",
       "sdk": "required"
+    },
+    {
+      "id": "workflow-api DELETE /api/v1/reviews/environments/{environmentUuid}/references/{reference}",
+      "service": "workflow-api",
+      "method": "DELETE",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/references/{reference}",
+      "sdk": "required",
+      "operationId": "eraseReviewReference",
+      "example": "examples/eraseReviewReference.json"
+    },
+    {
+      "id": "workflow-api DELETE /api/v1/workflows/environments/{environmentUuid}/references/{reference}",
+      "service": "workflow-api",
+      "method": "DELETE",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/references/{reference}",
+      "sdk": "required",
+      "operationId": "eraseWorkflowReference",
+      "example": "examples/eraseWorkflowReference.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/reviews",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/reviews",
+      "sdk": "required",
+      "operationId": "listCompanyReviews",
+      "query": [
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "typeKey",
+          "required": false
+        },
+        {
+          "name": "reference",
+          "required": false
+        },
+        {
+          "name": "fingerprint",
+          "required": false
+        },
+        {
+          "name": "answer",
+          "required": false
+        },
+        {
+          "name": "environmentUuid",
+          "required": false
+        }
+      ],
+      "example": "examples/listCompanyReviews.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/reviews/environments/{environmentUuid}/export",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/export",
+      "sdk": "required",
+      "operationId": "exportReviews",
+      "query": [
+        {
+          "name": "reference",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "workflow-api GET /api/v1/reviews/environments/{environmentUuid}/items",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/items",
+      "sdk": "required",
+      "operationId": "listReviews",
+      "query": [
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "typeKey",
+          "required": false
+        },
+        {
+          "name": "reference",
+          "required": false
+        },
+        {
+          "name": "fingerprint",
+          "required": false
+        },
+        {
+          "name": "answer",
+          "required": false
+        }
+      ],
+      "example": "examples/listReviews.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/reviews/environments/{environmentUuid}/items/{reviewUuid}",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/items/{reviewUuid}",
+      "sdk": "required",
+      "operationId": "getReview",
+      "example": "examples/getReview.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/reviews/environments/{environmentUuid}/items/{reviewUuid}/decisions",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/items/{reviewUuid}/decisions",
+      "sdk": "required",
+      "operationId": "listReviewDecisions",
+      "query": [
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listReviewDecisions.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/reviews/environments/{environmentUuid}/types",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/types",
+      "sdk": "required",
+      "operationId": "listReviewTypes",
+      "example": "examples/listReviewTypes.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/reviews/environments/{environmentUuid}/types/{typeKey}",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/types/{typeKey}",
+      "sdk": "required",
+      "operationId": "getReviewType",
+      "example": "examples/getReviewType.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments",
+      "sdk": "required",
+      "operationId": "listWorkflowEnvironments",
+      "example": "examples/listWorkflowEnvironments.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/definitions",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/definitions",
+      "sdk": "required",
+      "operationId": "listWorkflowDefinitions",
+      "example": "examples/listWorkflowDefinitions.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/definitions/{workflowKey}",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/definitions/{workflowKey}",
+      "sdk": "required",
+      "operationId": "getWorkflowDefinition",
+      "example": "examples/getWorkflowDefinition.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/export",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/export",
+      "sdk": "required",
+      "operationId": "exportWorkflowData",
+      "query": [
+        {
+          "name": "reference",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/runs",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/runs",
+      "sdk": "required",
+      "operationId": "listWorkflowRuns",
+      "query": [
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "reference",
+          "required": false
+        },
+        {
+          "name": "workflowKey",
+          "required": false
+        }
+      ],
+      "example": "examples/listWorkflowRuns.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}",
+      "sdk": "required",
+      "operationId": "getWorkflowRun",
+      "example": "examples/getWorkflowRun.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/steps",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/steps",
+      "sdk": "required",
+      "operationId": "listWorkflowRunSteps",
+      "query": [
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "example": "examples/listWorkflowRunSteps.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/settings",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/settings",
+      "sdk": "required",
+      "operationId": "getWorkflowSettings",
+      "example": "examples/getWorkflowSettings.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/signing-secret",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/signing-secret",
+      "sdk": "required",
+      "operationId": "getWorkflowSigningSecret",
+      "example": "examples/getWorkflowSigningSecret.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/environments/{environmentUuid}/usage",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/usage",
+      "sdk": "required",
+      "operationId": "getWorkflowUsage",
+      "query": [
+        {
+          "name": "days",
+          "required": false
+        }
+      ],
+      "example": "examples/getWorkflowUsage.json"
+    },
+    {
+      "id": "workflow-api GET /api/v1/workflows/runs",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/api/v1/workflows/runs",
+      "sdk": "required",
+      "operationId": "listCompanyWorkflowRuns",
+      "query": [
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "reference",
+          "required": false
+        },
+        {
+          "name": "workflowKey",
+          "required": false
+        },
+        {
+          "name": "environmentUuid",
+          "required": false
+        }
+      ],
+      "example": "examples/listCompanyWorkflowRuns.json"
+    },
+    {
+      "id": "workflow-api GET /health/live",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "workflow-api GET /health/ready",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "workflow-api GET /healthz",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/healthz",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "workflow-api GET /metrics",
+      "service": "workflow-api",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "workflow-api POST /api/v1/reviews/environments/{environmentUuid}/items",
+      "service": "workflow-api",
+      "method": "POST",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/items",
+      "sdk": "required",
+      "operationId": "createReview",
+      "body": [
+        {
+          "name": "evidence",
+          "required": true
+        },
+        {
+          "name": "fingerprint",
+          "required": true
+        },
+        {
+          "name": "reference",
+          "required": true
+        },
+        {
+          "name": "title",
+          "required": true
+        },
+        {
+          "name": "typeKey",
+          "required": true
+        }
+      ],
+      "example": "examples/createReview.json"
+    },
+    {
+      "id": "workflow-api POST /api/v1/reviews/environments/{environmentUuid}/items/{reviewUuid}/decisions",
+      "service": "workflow-api",
+      "method": "POST",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/items/{reviewUuid}/decisions",
+      "sdk": "required",
+      "operationId": "decideReview",
+      "body": [
+        {
+          "name": "answer",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "required": true
+        }
+      ],
+      "example": "examples/decideReview.json"
+    },
+    {
+      "id": "workflow-api POST /api/v1/workflows/environments/{environmentUuid}/runs",
+      "service": "workflow-api",
+      "method": "POST",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/runs",
+      "sdk": "required",
+      "operationId": "startWorkflowRun",
+      "body": [
+        {
+          "name": "input",
+          "required": false
+        },
+        {
+          "name": "reference",
+          "required": false
+        },
+        {
+          "name": "uniqueKey",
+          "required": false
+        },
+        {
+          "name": "workflowKey",
+          "required": true
+        }
+      ],
+      "example": "examples/startWorkflowRun.json"
+    },
+    {
+      "id": "workflow-api POST /api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/cancel",
+      "service": "workflow-api",
+      "method": "POST",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/cancel",
+      "sdk": "required",
+      "operationId": "cancelWorkflowRun",
+      "example": "examples/cancelWorkflowRun.json"
+    },
+    {
+      "id": "workflow-api POST /api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/retry",
+      "service": "workflow-api",
+      "method": "POST",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/runs/{runUuid}/retry",
+      "sdk": "required",
+      "operationId": "retryWorkflowRun",
+      "example": "examples/retryWorkflowRun.json"
+    },
+    {
+      "id": "workflow-api POST /api/v1/workflows/environments/{environmentUuid}/settings/test",
+      "service": "workflow-api",
+      "method": "POST",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/settings/test",
+      "sdk": "required",
+      "operationId": "testWorkflowSettings",
+      "example": "examples/testWorkflowSettings.json"
+    },
+    {
+      "id": "workflow-api POST /api/v1/workflows/environments/{environmentUuid}/signing-secret/rotate",
+      "service": "workflow-api",
+      "method": "POST",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/signing-secret/rotate",
+      "sdk": "required",
+      "operationId": "rotateWorkflowSigningSecret",
+      "body": [
+        {
+          "name": "revokePrevious",
+          "required": false
+        }
+      ],
+      "example": "examples/rotateWorkflowSigningSecret.json"
+    },
+    {
+      "id": "workflow-api POST /internal/workflows/removals",
+      "service": "workflow-api",
+      "method": "POST",
+      "path": "/internal/workflows/removals",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "workflow-api PUT /api/v1/reviews/environments/{environmentUuid}/types/{typeKey}",
+      "service": "workflow-api",
+      "method": "PUT",
+      "path": "/api/v1/reviews/environments/{environmentUuid}/types/{typeKey}",
+      "sdk": "required",
+      "operationId": "declareReviewType",
+      "body": [
+        {
+          "name": "answers",
+          "required": true
+        },
+        {
+          "name": "coversMatching",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "example": "examples/declareReviewType.json"
+    },
+    {
+      "id": "workflow-api PUT /api/v1/workflows/environments/{environmentUuid}/definitions/{workflowKey}",
+      "service": "workflow-api",
+      "method": "PUT",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/definitions/{workflowKey}",
+      "sdk": "required",
+      "operationId": "publishWorkflowDefinition",
+      "body": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "steps",
+          "required": true
+        }
+      ],
+      "example": "examples/publishWorkflowDefinition.json"
+    },
+    {
+      "id": "workflow-api PUT /api/v1/workflows/environments/{environmentUuid}/settings",
+      "service": "workflow-api",
+      "method": "PUT",
+      "path": "/api/v1/workflows/environments/{environmentUuid}/settings",
+      "sdk": "required",
+      "operationId": "putWorkflowSettings",
+      "body": [
+        {
+          "name": "callUrl",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "required": true
+        },
+        {
+          "name": "maxConcurrentCalls",
+          "required": false
+        },
+        {
+          "name": "retentionDays",
+          "required": false
+        }
+      ],
+      "example": "examples/putWorkflowSettings.json"
     }
   ]
 }

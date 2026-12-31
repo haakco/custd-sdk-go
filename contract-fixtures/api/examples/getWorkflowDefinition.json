@@ -1,0 +1,29 @@
+{
+  "maximal": {
+    "name": "example",
+    "publishedAt": "2026-11-20T06:00:00Z",
+    "steps": [
+      {
+        "days": 1,
+        "hours": 1,
+        "key": "example",
+        "kind": "call",
+        "minutes": 1,
+        "next": [
+          "example"
+        ],
+        "seconds": 1,
+        "untilInput": "example"
+      }
+    ],
+    "version": 1,
+    "workflowKey": "example"
+  },
+  "minimal": {
+    "name": "example",
+    "publishedAt": "2026-11-20T06:00:00Z",
+    "steps": [],
+    "version": 1,
+    "workflowKey": "example"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "answers": [
+      {
+        "key": "example",
+        "name": "example",
+        "personOnly": true
+      }
+    ],
+    "coversMatching": true,
+    "name": "example",
+    "typeKey": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "answers": [],
+    "coversMatching": true,
+    "name": "example",
+    "typeKey": "example",
+    "updatedAt": "2026-11-20T06:00:00Z"
+  }
+}

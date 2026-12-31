@@ -14,14 +14,14 @@ type ActiveAlertList struct {
 
 // ActiveAlert: Active alert response.
 type ActiveAlert struct {
+	SeriesFingerprint string             `json:"seriesFingerprint"`
+	Labels            map[string]string  `json:"labels"`
+	State             ActiveAlertState   `json:"state"`
 	RuleUUID          string             `json:"ruleUuid"`
 	RuleName          string             `json:"ruleName"`
 	Severity          AlertSeverity      `json:"severity"`
 	SourceType        AlertSourceType    `json:"sourceType"`
 	ConditionType     AlertConditionType `json:"conditionType"`
-	SeriesFingerprint string             `json:"seriesFingerprint"`
-	Labels            map[string]string  `json:"labels"`
-	State             ActiveAlertState   `json:"state"`
 	LastEvaluatedAt   time.Time          `json:"lastEvaluatedAt"`
 	FiringSince       *time.Time         `json:"firingSince,omitempty"`
 	LastBaselineValue *float64           `json:"lastBaselineValue,omitempty"`
@@ -73,9 +73,9 @@ type AlertEvent struct {
 	RuleName          string               `json:"ruleName"`
 	SeriesFingerprint string               `json:"seriesFingerprint"`
 	Labels            map[string]string    `json:"labels"`
+	OccurredAt        time.Time            `json:"occurredAt"`
 	FromState         AlertState           `json:"fromState"`
 	ToState           AlertState           `json:"toState"`
-	OccurredAt        time.Time            `json:"occurredAt"`
 	BaselineValue     *float64             `json:"baselineValue,omitempty"`
 	BatchUUID         string               `json:"batchUuid,omitempty"`
 	ObservedValue     *float64             `json:"observedValue,omitempty"`
@@ -224,10 +224,10 @@ type AlertDryRunResult struct {
 type AlertDryRunSeries struct {
 	SeriesFingerprint    string               `json:"seriesFingerprint"`
 	Labels               map[string]string    `json:"labels"`
-	HasData              bool                 `json:"hasData"`
-	InsufficientBaseline bool                 `json:"insufficientBaseline"`
 	Violated             bool                 `json:"violated"`
 	WouldState           AlertState           `json:"wouldState"`
+	HasData              bool                 `json:"hasData"`
+	InsufficientBaseline bool                 `json:"insufficientBaseline"`
 	BaselineValue        *float64             `json:"baselineValue,omitempty"`
 	ComputedDelta        *float64             `json:"computedDelta,omitempty"`
 	ObservedValue        *float64             `json:"observedValue,omitempty"`

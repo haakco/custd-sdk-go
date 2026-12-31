@@ -1,9 +1,12 @@
 package custd
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"time"
@@ -151,4 +154,35 @@ func (c *AppHostingClient) exportPrivateAccess(
 		ContentDisposition: file.header.Get("Content-Disposition"),
 		Metadata:           file.metadata,
 	}, nil
+}
+
+// UploadSiteCopyImportFile sends POST /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/files:
+// uploads one backup file as a multipart form with a single "file" part.
+func (c *AppHostingClient) UploadSiteCopyImportFile(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	importUUID string,
+	filename string,
+	data []byte,
+) (*AppHostingSiteCopyImport, error) {
+	body := &bytes.Buffer{}
+	writer := multipart.NewWriter(body)
+	part, err := writer.CreateFormFile("file", filename)
+	if err != nil {
+		return nil, fmt.Errorf("custd: build site copy import upload: %w", err)
+	}
+	if _, err := part.Write(data); err != nil {
+		return nil, fmt.Errorf("custd: build site copy import upload: %w", err)
+	}
+	if err := writer.Close(); err != nil {
+		return nil, fmt.Errorf("custd: build site copy import upload: %w", err)
+	}
+	return callFor[AppHostingSiteCopyImport](ctx, c.client, apiCall{
+		surface: appHostingSurface,
+		method:  http.MethodPost,
+		path:    "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/files",
+		values:  []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, importUUID},
+		body:    rawBody{writer.FormDataContentType(), body.Bytes()},
+	})
 }

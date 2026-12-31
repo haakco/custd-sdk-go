@@ -1,0 +1,22 @@
+{
+  "maximal": {
+    "from": "example",
+    "html": "example",
+    "id": "example",
+    "subject": "example",
+    "text": "example",
+    "to": [
+      "example"
+    ],
+    "truncated": true
+  },
+  "minimal": {
+    "from": "example",
+    "html": "example",
+    "id": "example",
+    "subject": "example",
+    "text": "example",
+    "to": [],
+    "truncated": true
+  }
+}

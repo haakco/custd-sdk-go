@@ -104,6 +104,7 @@ func allSurfaceRows() []surfaceRow {
 	rows = append(rows, alertsSurfaceRows...)
 	rows = append(rows, wave2SurfaceRows...)
 	rows = append(rows, steps2To6SurfaceRows...)
+	rows = append(rows, workflowSurfaceRows...)
 	return append(rows, argumentSurfaceRows...)
 }
 

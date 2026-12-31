@@ -1,0 +1,27 @@
+{
+  "maximal": {
+    "nextCursor": "example",
+    "steps": [
+      {
+        "attempts": 1,
+        "batch": 1,
+        "failure": {
+          "code": "refused",
+          "httpStatus": 1,
+          "message": "example"
+        },
+        "finishedAt": "2026-11-20T06:00:00Z",
+        "kind": "call",
+        "nextAt": "2026-11-20T06:00:00Z",
+        "output": {},
+        "startedAt": "2026-11-20T06:00:00Z",
+        "state": "due",
+        "stepKey": "example",
+        "stepNumber": 1
+      }
+    ]
+  },
+  "minimal": {
+    "steps": []
+  }
+}

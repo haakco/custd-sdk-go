@@ -23,10 +23,15 @@ import (
 // CancelAppHostingPrivateAccessRequest, DenyAppHostingPrivateAccessRequest,
 // CreateAppHostingPrivateAccessTarget, ListAppHostingPrivateAccessTargets,
 // UpdateAppHostingPrivateAccessTargetMode, DeleteAppHostingPrivateAccessTarget, Resources, Schedules,
-// ScheduleRunLog, PauseSchedule, ResumeSchedule, RunScheduleNow, SetSecret, GiveServerCredential, Status,
-// Usage, UsageLive, RestoreBucketObject, BucketVersions, DatabaseBackupSources, RefreshDatabaseBackupSources,
-// RequestDatabaseExport, DatabaseExports, DownloadDatabaseExport, RequestDatabaseRestore, DatabaseRestore,
-// EnsureOrgDatabase, ListOrgDatabases, StartOrgDatabaseFleetMigration, OrgDatabaseFleetMigration,
+// ScheduleRunLog, PauseSchedule, ResumeSchedule, RunScheduleNow, SetSecret, GiveServerCredential,
+// CreateSiteCopy, SiteCopies, SiteCopy, DeleteSiteCopy, IssueSiteCopyAccessCredential, SiteCopyCapturedMail,
+// SiteCopyCapturedMailMessage, ReplaceSiteCopyFiles, SiteCopyFileReplacement, OpenSiteCopyImport,
+// SiteCopyImport, DiscardSiteCopyImport, ConfirmSiteCopyImport, RetrySiteCopyImportStaging,
+// UpdateSiteCopyImportSettings, CheckSiteCopyPages, SiteCopyPageCheck, SiteCopyRecovery,
+// CancelSiteCopyRecovery, RetrySiteCopyRecovery, Status, Usage, UsageLive, RestoreBucketObject,
+// BucketVersions, DatabaseBackupSources, RefreshDatabaseBackupSources, RequestDatabaseExport,
+// DatabaseExports, DownloadDatabaseExport, RequestDatabaseRestore, DatabaseRestore, EnsureOrgDatabase,
+// ListOrgDatabases, StartOrgDatabaseFleetMigration, OrgDatabaseFleetMigration,
 // RetryOrgDatabaseFleetMigration, OrgDatabase, RestoreOrgDatabase, RetireOrgDatabase.
 type AppHostingEnvironment struct {
 	// The company that owns the project environment.
@@ -685,6 +690,263 @@ func (c *AppHostingClient) GiveServerCredential(ctx context.Context, target AppH
 		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/server-credential",
 		values:  []string{target.CompanySlug, target.ProjectEnvironmentUUID},
 		headers: map[string]string{"X-Custd-Owning-User-UUID": owningUserUUID},
+	})
+}
+
+// CreateSiteCopy sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies: create a temporary site
+// copy.
+func (c *AppHostingClient) CreateSiteCopy(ctx context.Context, target AppHostingEnvironment, req AppHostingSiteCopyRequest) (*AppHostingSiteCopy, error) {
+	return callFor[AppHostingSiteCopy](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+		body:   req,
+	})
+}
+
+// SiteCopies sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies: list temporary site
+// copies.
+func (c *AppHostingClient) SiteCopies(ctx context.Context, target AppHostingEnvironment) (*AppHostingSiteCopyList, error) {
+	return callFor[AppHostingSiteCopyList](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID},
+	})
+}
+
+// SiteCopy sends GET /api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}: read a temporary site copy.
+func (c *AppHostingClient) SiteCopy(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string) (*AppHostingSiteCopy, error) {
+	return callFor[AppHostingSiteCopy](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID},
+	})
+}
+
+// DeleteSiteCopy sends DELETE /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}: delete a
+// temporary site copy.
+func (c *AppHostingClient) DeleteSiteCopy(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string) (*AppHostingSiteCopy, error) {
+	return callFor[AppHostingSiteCopy](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodDelete, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID},
+	})
+}
+
+// IssueSiteCopyAccessCredential sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/access-
+// credential: issue a short-lived access credential for a temporary site copy.
+func (c *AppHostingClient) IssueSiteCopyAccessCredential(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string) (*AppHostingSiteCopyAccessCredential, error) {
+	return callFor[AppHostingSiteCopyAccessCredential](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/access-credential",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID},
+	})
+}
+
+// SiteCopyCapturedMail sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-
+// mail: list captured email messages from a temporary site copy.
+func (c *AppHostingClient) SiteCopyCapturedMail(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	search string,
+	limit int64,
+) (*AppHostingSiteCopyCapturedMailPage, error) {
+	return callFor[AppHostingSiteCopyCapturedMailPage](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID},
+		query: url.Values{
+			"search": queryText(search),
+			"limit":  queryInteger(limit),
+		},
+	})
+}
+
+// SiteCopyCapturedMailMessage sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-
+// mail/{messageId}: read one captured email message from a temporary site copy.
+func (c *AppHostingClient) SiteCopyCapturedMailMessage(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string, messageID string) (*AppHostingSiteCopyCapturedMailMessage, error) {
+	return callFor[AppHostingSiteCopyCapturedMailMessage](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/captured-mail/{messageId}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, messageID},
+	})
+}
+
+// ReplaceSiteCopyFiles sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-
+// replacements: replace named files atomically in a temporary site copy.
+func (c *AppHostingClient) ReplaceSiteCopyFiles(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	req AppHostingSiteCopyReplaceFilesRequest,
+) (*AppHostingSiteCopyFileReplacement, error) {
+	return callFor[AppHostingSiteCopyFileReplacement](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID},
+		body:   req,
+	})
+}
+
+// SiteCopyFileReplacement sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-
+// replacements/{taskUuid}: read a temporary site copy file-replacement task.
+func (c *AppHostingClient) SiteCopyFileReplacement(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string, taskUUID string) (*AppHostingSiteCopyFileReplacement, error) {
+	return callFor[AppHostingSiteCopyFileReplacement](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/file-replacements/{taskUuid}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, taskUUID},
+	})
+}
+
+// OpenSiteCopyImport sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports:
+// open a WordPress import upload on a temporary site copy.
+func (c *AppHostingClient) OpenSiteCopyImport(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	req AppHostingSiteCopyOpenImportRequest,
+) (*AppHostingSiteCopyImport, error) {
+	return callFor[AppHostingSiteCopyImport](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID},
+		body:   req,
+	})
+}
+
+// SiteCopyImport sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}/imports/{importUuid}: read a temporary site copy import.
+func (c *AppHostingClient) SiteCopyImport(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string, importUUID string) (*AppHostingSiteCopyImport, error) {
+	return callFor[AppHostingSiteCopyImport](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, importUUID},
+	})
+}
+
+// DiscardSiteCopyImport sends DELETE /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}/imports/{importUuid}: discard an unconfirmed site copy import.
+func (c *AppHostingClient) DiscardSiteCopyImport(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string, importUUID string) (*AppHostingSiteCopyImportDiscard, error) {
+	return callFor[AppHostingSiteCopyImportDiscard](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodDelete, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, importUUID},
+	})
+}
+
+// ConfirmSiteCopyImport sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}/imports/{importUuid}/confirm: confirm and start restoring a staged site copy import.
+func (c *AppHostingClient) ConfirmSiteCopyImport(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	importUUID string,
+	req AppHostingSiteCopyConfirmImportRequest,
+) (*AppHostingSiteCopyRecovery, error) {
+	return callFor[AppHostingSiteCopyRecovery](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/confirm",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, importUUID},
+		body:   req,
+	})
+}
+
+// RetrySiteCopyImportStaging sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}/imports/{importUuid}/retry-staging: retry staging a temporary site copy import.
+func (c *AppHostingClient) RetrySiteCopyImportStaging(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string, importUUID string) (*AppHostingSiteCopyImport, error) {
+	return callFor[AppHostingSiteCopyImport](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/retry-staging",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, importUUID},
+	})
+}
+
+// UpdateSiteCopyImportSettings sends PUT /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}/imports/{importUuid}/settings: update settings on a staged site copy import.
+func (c *AppHostingClient) UpdateSiteCopyImportSettings(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	importUUID string,
+	req AppHostingSiteCopyUpdateImportSettingsRequest,
+) (*AppHostingSiteCopyImport, error) {
+	return callFor[AppHostingSiteCopyImport](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPut, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/imports/{importUuid}/settings",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, importUUID},
+		body:   req,
+	})
+}
+
+// CheckSiteCopyPages sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-
+// checks: check named pages from inside a temporary site copy.
+func (c *AppHostingClient) CheckSiteCopyPages(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	req AppHostingSiteCopyCheckPagesRequest,
+) (*AppHostingSiteCopyPageCheck, error) {
+	return callFor[AppHostingSiteCopyPageCheck](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID},
+		body:   req,
+	})
+}
+
+// SiteCopyPageCheck sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-
+// checks/{taskUuid}: read a temporary site copy page-check task.
+func (c *AppHostingClient) SiteCopyPageCheck(ctx context.Context, target AppHostingEnvironment, siteCopyUUID string, taskUUID string) (*AppHostingSiteCopyPageCheck, error) {
+	return callFor[AppHostingSiteCopyPageCheck](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/page-checks/{taskUuid}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, taskUUID},
+	})
+}
+
+// SiteCopyRecovery sends GET /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}/recoveries/{recoveryUuid}: read a temporary site copy recovery.
+func (c *AppHostingClient) SiteCopyRecovery(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	recoveryUUID string,
+) (*AppHostingSiteCopyRecovery, error) {
+	return callFor[AppHostingSiteCopyRecovery](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodGet, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, recoveryUUID},
+	})
+}
+
+// CancelSiteCopyRecovery sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}/recoveries/{recoveryUuid}/cancel: cancel a temporary site copy recovery.
+func (c *AppHostingClient) CancelSiteCopyRecovery(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	recoveryUUID string,
+) (*AppHostingSiteCopyRecovery, error) {
+	return callFor[AppHostingSiteCopyRecovery](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/cancel",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, recoveryUUID},
+	})
+}
+
+// RetrySiteCopyRecovery sends POST /api/v1/app-
+// hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-
+// copies/{siteCopyUuid}/recoveries/{recoveryUuid}/retry: retry a temporary site copy recovery.
+func (c *AppHostingClient) RetrySiteCopyRecovery(
+	ctx context.Context,
+	target AppHostingEnvironment,
+	siteCopyUUID string,
+	recoveryUUID string,
+) (*AppHostingSiteCopyRecovery, error) {
+	return callFor[AppHostingSiteCopyRecovery](ctx, c.client, apiCall{
+		surface: appHostingSurface, method: http.MethodPost, path: "/api/v1/app-hosting/companies/{companySlug}/environments/{projectEnvironmentUuid}/site-copies/{siteCopyUuid}/recoveries/{recoveryUuid}/retry",
+		values: []string{target.CompanySlug, target.ProjectEnvironmentUUID, siteCopyUUID, recoveryUUID},
 	})
 }
 

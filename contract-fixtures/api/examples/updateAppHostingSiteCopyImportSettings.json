@@ -1,0 +1,53 @@
+{
+  "maximal": {
+    "archiveSha256": "example",
+    "awaitingFiles": [
+      "example"
+    ],
+    "bundleBytes": 1,
+    "consumedAt": "2026-11-20T06:00:00Z",
+    "databaseBytes": 1,
+    "detected": {
+      "completePrefixes": [
+        "example"
+      ],
+      "prefixSource": "example",
+      "sourceUrl": "example",
+      "tablePrefix": "example",
+      "version": "example",
+      "wordpressRoot": "example"
+    },
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "failedAt": "2026-11-20T06:00:00Z",
+    "failureReason": "example",
+    "fileCount": 1,
+    "inputLocation": "example",
+    "inputTreeSha256": "example",
+    "omissions": [
+      "example"
+    ],
+    "recoveryUuid": "0198a3b2-0000-7000-8000-000000000001",
+    "restartable": true,
+    "restartableUntil": "2026-11-20T06:00:00Z",
+    "settings": {
+      "checkOldLinks": true,
+      "oldAddress": "example",
+      "tablePrefix": "example"
+    },
+    "stagedAt": "2026-11-20T06:00:00Z",
+    "stagingRetryable": true,
+    "status": "uploading",
+    "uuid": "0198a3b2-0000-7000-8000-000000000001"
+  },
+  "minimal": {
+    "expiresAt": "2026-11-20T06:00:00Z",
+    "inputLocation": "example",
+    "restartable": true,
+    "settings": {
+      "checkOldLinks": true
+    },
+    "stagingRetryable": true,
+    "status": "uploading",
+    "uuid": "0198a3b2-0000-7000-8000-000000000001"
+  }
+}
