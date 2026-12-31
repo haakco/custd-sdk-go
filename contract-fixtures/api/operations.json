@@ -645,6 +645,24 @@
       "operationId": "clearAuthProjectBrandLogo"
     },
     {
+      "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}",
+      "sdk": "required",
+      "operationId": "removeApplicationPrincipalEmail",
+      "example": "examples/removeApplicationPrincipalEmail.json"
+    },
+    {
+      "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}",
+      "service": "admin-api",
+      "method": "DELETE",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}",
+      "sdk": "required",
+      "operationId": "removeApplicationPrincipalPhone",
+      "example": "examples/removeApplicationPrincipalPhone.json"
+    },
+    {
       "id": "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/domain/image-override",
       "service": "admin-api",
       "method": "DELETE",
@@ -1697,6 +1715,15 @@
       "sdk": "required",
       "operationId": "listAuthDirectories",
       "example": "examples/listAuthDirectories.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts",
+      "sdk": "required",
+      "operationId": "listApplicationPrincipalContacts",
+      "example": "examples/listApplicationPrincipalContacts.json"
     },
     {
       "id": "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/export",
@@ -5609,6 +5636,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api GET /internal/service-access/companies",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/internal/service-access/companies",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api GET /mcp/oauth/pi/client.json",
       "service": "admin-api",
       "method": "GET",
@@ -6689,6 +6724,58 @@
         }
       ],
       "example": "examples/actOnAuthDirectory.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails",
+      "sdk": "required",
+      "operationId": "addApplicationPrincipalEmail",
+      "body": [
+        {
+          "name": "email",
+          "required": true
+        }
+      ],
+      "example": "examples/addApplicationPrincipalEmail.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}/primary",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}/primary",
+      "sdk": "required",
+      "operationId": "promoteApplicationPrincipalEmail",
+      "example": "examples/promoteApplicationPrincipalEmail.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones",
+      "sdk": "required",
+      "operationId": "addApplicationPrincipalPhone",
+      "body": [
+        {
+          "name": "phone",
+          "required": true
+        },
+        {
+          "name": "region",
+          "required": false
+        }
+      ],
+      "example": "examples/addApplicationPrincipalPhone.json"
+    },
+    {
+      "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}/primary",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}/primary",
+      "sdk": "required",
+      "operationId": "promoteApplicationPrincipalPhone",
+      "example": "examples/promoteApplicationPrincipalPhone.json"
     },
     {
       "id": "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/erase",
@@ -12246,6 +12333,14 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "admin-api POST /internal/billing/signup-referrals",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/billing/signup-referrals",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "admin-api POST /internal/company-domains/cover",
       "service": "admin-api",
       "method": "POST",
@@ -12258,6 +12353,22 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/internal/error-releases/in-use",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/identity-removals/user-email-recipients",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/identity-removals/user-email-recipients",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/identity/audit-events",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/identity/audit-events",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -12282,6 +12393,14 @@
       "service": "admin-api",
       "method": "POST",
       "path": "/internal/service-access/authorize",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "admin-api POST /internal/service-access/company-ensure",
+      "service": "admin-api",
+      "method": "POST",
+      "path": "/internal/service-access/company-ensure",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -18218,6 +18337,20 @@
       "reason": "identity-provider callback or gateway hook"
     },
     {
+      "id": "identity-api DELETE /api/v1/app/profile/contacts/emails/{linkId}",
+      "service": "identity-api",
+      "method": "DELETE",
+      "path": "/api/v1/app/profile/contacts/emails/{linkId}",
+      "sdk": "required"
+    },
+    {
+      "id": "identity-api DELETE /api/v1/app/profile/contacts/phones/{linkId}",
+      "service": "identity-api",
+      "method": "DELETE",
+      "path": "/api/v1/app/profile/contacts/phones/{linkId}",
+      "sdk": "required"
+    },
+    {
       "id": "identity-api DELETE /api/v1/app/profile/photo",
       "service": "identity-api",
       "method": "DELETE",
@@ -18242,6 +18375,13 @@
       "sdk": "required",
       "operationId": "getCurrentAppProfile",
       "example": "examples/getCurrentAppProfile.json"
+    },
+    {
+      "id": "identity-api GET /api/v1/app/profile/contacts",
+      "service": "identity-api",
+      "method": "GET",
+      "path": "/api/v1/app/profile/contacts",
+      "sdk": "required"
     },
     {
       "id": "identity-api GET /api/v1/app/profile/photo",
@@ -18317,6 +18457,94 @@
       "reason": "browser CORS preflight"
     },
     {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/emails",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/emails",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/emails/{linkId}",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/emails/{linkId}",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/emails/{linkId}/primary",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/emails/{linkId}/primary",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/emails/{linkId}/verify",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/emails/{linkId}/verify",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/emails/{linkId}/verify/confirm",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/emails/{linkId}/verify/confirm",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/phones",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/phones",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/phones/{linkId}",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/phones/{linkId}",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/phones/{linkId}/primary",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/phones/{linkId}/primary",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/phones/{linkId}/verify",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/phones/{linkId}/verify",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
+      "id": "identity-api OPTIONS /api/v1/app/profile/contacts/phones/{linkId}/verify/confirm",
+      "service": "identity-api",
+      "method": "OPTIONS",
+      "path": "/api/v1/app/profile/contacts/phones/{linkId}/verify/confirm",
+      "sdk": "excluded",
+      "reason": "browser CORS preflight"
+    },
+    {
       "id": "identity-api OPTIONS /api/v1/app/profile/photo",
       "service": "identity-api",
       "method": "OPTIONS",
@@ -18369,6 +18597,62 @@
         }
       ],
       "example": "examples/initializeCurrentAppProfile.json"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/contacts/emails",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/contacts/emails",
+      "sdk": "required"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/contacts/emails/{linkId}/primary",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/contacts/emails/{linkId}/primary",
+      "sdk": "required"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/contacts/emails/{linkId}/verify",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/contacts/emails/{linkId}/verify",
+      "sdk": "required"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/contacts/emails/{linkId}/verify/confirm",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/contacts/emails/{linkId}/verify/confirm",
+      "sdk": "required"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/contacts/phones",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/contacts/phones",
+      "sdk": "required"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/contacts/phones/{linkId}/primary",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/contacts/phones/{linkId}/primary",
+      "sdk": "required"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/contacts/phones/{linkId}/verify",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/contacts/phones/{linkId}/verify",
+      "sdk": "required"
+    },
+    {
+      "id": "identity-api POST /api/v1/app/profile/contacts/phones/{linkId}/verify/confirm",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/api/v1/app/profile/contacts/phones/{linkId}/verify/confirm",
+      "sdk": "required"
     },
     {
       "id": "identity-api POST /api/v1/app/profile/photo",
@@ -18434,6 +18718,14 @@
       "path": "/directory-stores/stop",
       "sdk": "excluded",
       "reason": "private mutual-TLS auth-domain actuator transport"
+    },
+    {
+      "id": "identity-api POST /internal/admin/companies/sync",
+      "service": "identity-api",
+      "method": "POST",
+      "path": "/internal/admin/companies/sync",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
     },
     {
       "id": "identity-api POST /internal/application-profile",

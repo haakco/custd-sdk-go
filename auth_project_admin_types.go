@@ -19,6 +19,15 @@ const (
 	AuthProjectDirectoryRelease AuthProjectDirectoryAction = "release"
 )
 
+type AddContactEmailRequest struct {
+	Email string `json:"email"`
+}
+
+type AddContactPhoneRequest struct {
+	Phone  string `json:"phone"`
+	Region string `json:"region,omitempty"`
+}
+
 type AppAuditEvent struct {
 	// The app's id for this event. Same content: duplicate; other content: 409.
 	EventID string `json:"eventId"`
@@ -337,6 +346,16 @@ type ApplicationMembershipRevokeRequest struct {
 	OrganisationID string `json:"organisationId"`
 }
 
+type ApplicationPrincipalContacts struct {
+	ProjectID          string              `json:"projectId"`
+	EnvironmentID      string              `json:"environmentId"`
+	DirectoryID        string              `json:"directoryId"`
+	PrincipalID        string              `json:"principalId"`
+	Emails             []ContactEmailPoint `json:"emails"`
+	Phones             []ContactPhonePoint `json:"phones"`
+	DefaultPhoneRegion string              `json:"defaultPhoneRegion,omitempty"`
+}
+
 type ApplicationPrincipalErasure struct {
 	ProjectID      string `json:"projectId"`
 	EnvironmentID  string `json:"environmentId"`
@@ -368,6 +387,8 @@ type ApplicationPrincipalExport struct {
 	Identities     []ApplicationPrincipalIdentityExport   `json:"identities"`
 	Memberships    []ApplicationPrincipalMembershipView   `json:"memberships"`
 	ProfileValues  []ApplicationPrincipalProfileValueView `json:"profileValues"`
+	Emails         []ContactEmailPoint                    `json:"emails,omitzero"`
+	Phones         []ContactPhonePoint                    `json:"phones,omitzero"`
 	ProfileAddress *ApplicationProfileAddress             `json:"profileAddress,omitempty"`
 }
 
@@ -946,6 +967,7 @@ type AuthProjectSummary struct {
 	Purpose                 AuthProjectSummaryPurpose          `json:"purpose"`
 	IdentityMode            AuthProjectIdentityMode            `json:"identityMode"`
 	AudienceEntitlementMode AuthProjectAudienceEntitlementMode `json:"audienceEntitlementMode"`
+	DefaultPhoneRegion      *string                            `json:"defaultPhoneRegion,omitempty"`
 }
 
 type AuthProjectSummaryPurpose string
@@ -1114,6 +1136,32 @@ type AuthProjectCompanyBinding struct {
 	CompanyUUID string `json:"companyUuid"`
 }
 
+type ContactEmailPoint struct {
+	Email              string     `json:"email"`
+	ID                 string     `json:"id"`
+	IsPrimary          bool       `json:"isPrimary"`
+	Verified           bool       `json:"verified"`
+	CreatedAt          time.Time  `json:"createdAt"`
+	UpdatedAt          time.Time  `json:"updatedAt"`
+	VerificationMethod string     `json:"verificationMethod,omitempty"`
+	VerifiedAt         *time.Time `json:"verifiedAt,omitempty"`
+}
+
+type ContactPhonePoint struct {
+	ID                 string     `json:"id"`
+	IsPrimary          bool       `json:"isPrimary"`
+	Verified           bool       `json:"verified"`
+	CreatedAt          time.Time  `json:"createdAt"`
+	UpdatedAt          time.Time  `json:"updatedAt"`
+	E164               string     `json:"e164"`
+	Epp                string     `json:"epp,omitempty"`
+	International      string     `json:"international,omitempty"`
+	National           string     `json:"national,omitempty"`
+	NumberType         string     `json:"numberType,omitempty"`
+	VerificationMethod string     `json:"verificationMethod,omitempty"`
+	VerifiedAt         *time.Time `json:"verifiedAt,omitempty"`
+}
+
 type CreateClientReleaseRequest struct {
 	Version        string              `json:"version"`
 	Files          []ClientReleaseFile `json:"files"`
@@ -1215,7 +1263,10 @@ type AuthProjectDesiredState struct {
 	// A support page at a verified HTTPS application origin. Omitted or null keeps it, and an empty string
 	// clears it.
 	BrandSupportURL *string `json:"brandSupportUrl,omitempty"`
-	DisplayName     string  `json:"displayName,omitempty"`
+	// Optional uppercase ISO 3166-1 alpha-2 country code (e.g. ZA, GB, US) used as the default region for
+	// parsing local phone numbers. Omitted or null keeps the stored region; "" clears it.
+	DefaultPhoneRegion *string `json:"defaultPhoneRegion,omitempty"`
+	DisplayName        string  `json:"displayName,omitempty"`
 	// Who owns displayName: application, or hosting. Empty leaves it unsaid, which records application.
 	DisplayNameSource AuthProjectDisplayNameSource `json:"displayNameSource,omitempty"`
 	Hosting           *AuthProjectHosting          `json:"hosting,omitempty"`
@@ -1959,11 +2010,14 @@ type PrincipalImportResponse struct {
 
 type PrincipalImportRow struct {
 	Email            string   `json:"email"`
+	Emails           []string `json:"emails,omitzero"`
 	FirstName        string   `json:"firstName,omitempty"`
 	LastName         string   `json:"lastName,omitempty"`
 	OrganisationID   string   `json:"organisationId,omitempty"`
 	OrganisationSlug string   `json:"organisationSlug,omitempty"`
 	PasswordHash     string   `json:"passwordHash,omitempty"`
+	Phone            string   `json:"phone,omitempty"`
+	Phones           []string `json:"phones,omitzero"`
 	Role             string   `json:"role,omitempty"`
 	Roles            []string `json:"roles,omitzero"`
 }

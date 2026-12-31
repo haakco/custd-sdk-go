@@ -17,8 +17,10 @@ type ApplicationPrincipalListQuery struct {
 }
 
 // ApplicationPrincipalTarget carries parameters of ListPrincipalAudiences, GrantPrincipalAudience,
-// RevokePrincipalAudience, ErasePrincipal, ExportPrincipal, ListPrincipalMemberships, SetPrincipalProfile,
-// GetPrincipalProfile, RestorePrincipal, SuspendPrincipal.
+// RevokePrincipalAudience, ListPrincipalContacts, AddPrincipalEmail, RemovePrincipalEmail,
+// PromotePrincipalEmail, AddPrincipalPhone, RemovePrincipalPhone, PromotePrincipalPhone, ErasePrincipal,
+// ExportPrincipal, ListPrincipalMemberships, SetPrincipalProfile, GetPrincipalProfile, RestorePrincipal,
+// SuspendPrincipal.
 type ApplicationPrincipalTarget struct {
 	ProjectID     string
 	EnvironmentID string
@@ -1765,6 +1767,115 @@ func (c *AuthProjectAdminClient) RevokeInvitation(
 		headers:  options.headers(),
 		needsKey: true,
 		body:     req,
+	})
+}
+
+// ListPrincipalContacts sends GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/direct
+// ories/{directoryId}/principals/{providerSubject}/contacts: list one application principal's email and phone
+// contact points.
+func (c *AuthProjectAdminClient) ListPrincipalContacts(ctx context.Context, target ApplicationPrincipalTarget, options AuthProjectRequestOptions) (*ApplicationPrincipalContacts, error) {
+	return callFor[ApplicationPrincipalContacts](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts",
+		values:  []string{target.ProjectID, target.EnvironmentID, target.DirectoryID, target.ProviderSubject},
+		headers: options.headers(),
+	})
+}
+
+// AddPrincipalEmail sends POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directori
+// es/{directoryId}/principals/{providerSubject}/contacts/emails: add an email contact point to an application
+// principal.
+func (c *AuthProjectAdminClient) AddPrincipalEmail(
+	ctx context.Context,
+	target ApplicationPrincipalTarget,
+	req AddContactEmailRequest,
+	options AuthProjectRequestOptions,
+) (*ContactEmailPoint, error) {
+	return callFor[ContactEmailPoint](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails",
+		values:  []string{target.ProjectID, target.EnvironmentID, target.DirectoryID, target.ProviderSubject},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// RemovePrincipalEmail sends DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/dire
+// ctories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}: remove an email contact point
+// from an application principal.
+func (c *AuthProjectAdminClient) RemovePrincipalEmail(
+	ctx context.Context,
+	target ApplicationPrincipalTarget,
+	linkID string,
+	options AuthProjectRequestOptions,
+) (*ApplicationPrincipalContacts, error) {
+	return callFor[ApplicationPrincipalContacts](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}",
+		values:  []string{target.ProjectID, target.EnvironmentID, target.DirectoryID, target.ProviderSubject, linkID},
+		headers: options.headers(),
+	})
+}
+
+// PromotePrincipalEmail sends POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/direc
+// tories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}/primary: promote one linked
+// email contact point to primary.
+func (c *AuthProjectAdminClient) PromotePrincipalEmail(
+	ctx context.Context,
+	target ApplicationPrincipalTarget,
+	linkID string,
+	options AuthProjectRequestOptions,
+) (*ContactEmailPoint, error) {
+	return callFor[ContactEmailPoint](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}/primary",
+		values:  []string{target.ProjectID, target.EnvironmentID, target.DirectoryID, target.ProviderSubject, linkID},
+		headers: options.headers(),
+	})
+}
+
+// AddPrincipalPhone sends POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directori
+// es/{directoryId}/principals/{providerSubject}/contacts/phones: add a phone contact point to an application
+// principal.
+func (c *AuthProjectAdminClient) AddPrincipalPhone(
+	ctx context.Context,
+	target ApplicationPrincipalTarget,
+	req AddContactPhoneRequest,
+	options AuthProjectRequestOptions,
+) (*ContactPhonePoint, error) {
+	return callFor[ContactPhonePoint](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones",
+		values:  []string{target.ProjectID, target.EnvironmentID, target.DirectoryID, target.ProviderSubject},
+		headers: options.headers(),
+		body:    req,
+	})
+}
+
+// RemovePrincipalPhone sends DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/dire
+// ctories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}: remove a phone contact point
+// from an application principal.
+func (c *AuthProjectAdminClient) RemovePrincipalPhone(
+	ctx context.Context,
+	target ApplicationPrincipalTarget,
+	linkID string,
+	options AuthProjectRequestOptions,
+) (*ApplicationPrincipalContacts, error) {
+	return callFor[ApplicationPrincipalContacts](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodDelete, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}",
+		values:  []string{target.ProjectID, target.EnvironmentID, target.DirectoryID, target.ProviderSubject, linkID},
+		headers: options.headers(),
+	})
+}
+
+// PromotePrincipalPhone sends POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/direc
+// tories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}/primary: promote one linked
+// phone contact point to primary.
+func (c *AuthProjectAdminClient) PromotePrincipalPhone(
+	ctx context.Context,
+	target ApplicationPrincipalTarget,
+	linkID string,
+	options AuthProjectRequestOptions,
+) (*ContactPhonePoint, error) {
+	return callFor[ContactPhonePoint](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodPost, path: "/api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}/primary",
+		values:  []string{target.ProjectID, target.EnvironmentID, target.DirectoryID, target.ProviderSubject, linkID},
+		headers: options.headers(),
 	})
 }
 

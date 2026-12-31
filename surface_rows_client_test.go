@@ -46,6 +46,94 @@ var clientSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "identity-api GET /api/v1/app/profile/contacts",
+		path: "/api/v1/app/profile/contacts",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.ListCurrentAppProfileContacts(context.Background(), "a1")
+			return err
+		},
+	},
+	{
+		id:   "identity-api POST /api/v1/app/profile/contacts/emails",
+		path: "/api/v1/app/profile/contacts/emails",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AddCurrentAppProfileEmail(context.Background(), "a1", AddContactEmailRequest{Email: "a@example.com"})
+			return err
+		},
+	},
+	{
+		id:   "identity-api DELETE /api/v1/app/profile/contacts/emails/{linkId}",
+		path: "/api/v1/app/profile/contacts/emails/a2",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.RemoveCurrentAppProfileEmail(context.Background(), "a1", "a2")
+			return err
+		},
+	},
+	{
+		id:   "identity-api POST /api/v1/app/profile/contacts/emails/{linkId}/primary",
+		path: "/api/v1/app/profile/contacts/emails/a2/primary",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.PromoteCurrentAppProfileEmail(context.Background(), "a1", "a2")
+			return err
+		},
+	},
+	{
+		id:   "identity-api POST /api/v1/app/profile/contacts/emails/{linkId}/verify",
+		path: "/api/v1/app/profile/contacts/emails/a2/verify",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.StartCurrentAppProfileEmailVerification(context.Background(), "a1", "a2")
+			return err
+		},
+	},
+	{
+		id:   "identity-api POST /api/v1/app/profile/contacts/emails/{linkId}/verify/confirm",
+		path: "/api/v1/app/profile/contacts/emails/a2/verify/confirm",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.ConfirmCurrentAppProfileEmailVerification(context.Background(), "a1", "a2", ConfirmContactVerificationRequest{Code: "123456"})
+			return err
+		},
+	},
+	{
+		id:   "identity-api POST /api/v1/app/profile/contacts/phones",
+		path: "/api/v1/app/profile/contacts/phones",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.AddCurrentAppProfilePhone(context.Background(), "a1", AddContactPhoneRequest{Phone: "+27821234567"})
+			return err
+		},
+	},
+	{
+		id:   "identity-api DELETE /api/v1/app/profile/contacts/phones/{linkId}",
+		path: "/api/v1/app/profile/contacts/phones/a2",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.RemoveCurrentAppProfilePhone(context.Background(), "a1", "a2")
+			return err
+		},
+	},
+	{
+		id:   "identity-api POST /api/v1/app/profile/contacts/phones/{linkId}/primary",
+		path: "/api/v1/app/profile/contacts/phones/a2/primary",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.PromoteCurrentAppProfilePhone(context.Background(), "a1", "a2")
+			return err
+		},
+	},
+	{
+		id:   "identity-api POST /api/v1/app/profile/contacts/phones/{linkId}/verify",
+		path: "/api/v1/app/profile/contacts/phones/a2/verify",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.StartCurrentAppProfilePhoneVerification(context.Background(), "a1", "a2")
+			return err
+		},
+	},
+	{
+		id:   "identity-api POST /api/v1/app/profile/contacts/phones/{linkId}/verify/confirm",
+		path: "/api/v1/app/profile/contacts/phones/a2/verify/confirm",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.ConfirmCurrentAppProfilePhoneVerification(context.Background(), "a1", "a2", ConfirmContactVerificationRequest{Code: "123456"})
+			return err
+		},
+	},
+	{
 		id:   "analytics-api GET /api/v1/measurement/projects/{projectUuid}/decisions/{decisionUuid}/simulation-runs/{runUuid}",
 		path: "/api/v1/measurement/projects/a1/decisions/a2/simulation-runs/a3",
 		call: func(e *surfaceEnv) error {

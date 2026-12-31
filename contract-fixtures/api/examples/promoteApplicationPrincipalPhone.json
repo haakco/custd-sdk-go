@@ -1,0 +1,24 @@
+{
+  "maximal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "e164": "example",
+    "epp": "example",
+    "id": "example",
+    "international": "example",
+    "isPrimary": true,
+    "national": "example",
+    "numberType": "example",
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "verificationMethod": "example",
+    "verified": true,
+    "verifiedAt": "2026-11-20T06:00:00Z"
+  },
+  "minimal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "e164": "example",
+    "id": "example",
+    "isPrimary": true,
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "verified": true
+  }
+}

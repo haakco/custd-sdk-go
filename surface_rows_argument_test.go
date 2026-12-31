@@ -125,6 +125,36 @@ var argumentSurfaceRows = []surfaceRow{
 			ApplicationProfileValuesRequest{}, surfaceAuthOptions)
 		return err
 	}},
+	{id: "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts", path: "/api/v1/admin/auth-projects/a1/environments/a2/directories/a3/principals/a4/contacts", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.ListPrincipalContacts(context.Background(), surfacePrincipal, surfaceAuthOptions)
+		return err
+	}},
+	{id: "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails", path: "/api/v1/admin/auth-projects/a1/environments/a2/directories/a3/principals/a4/contacts/emails", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.AddPrincipalEmail(context.Background(), surfacePrincipal,
+			AddContactEmailRequest{Email: "a@example.com"}, surfaceAuthOptions)
+		return err
+	}},
+	{id: "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}", path: "/api/v1/admin/auth-projects/a1/environments/a2/directories/a3/principals/a4/contacts/emails/a5", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.RemovePrincipalEmail(context.Background(), surfacePrincipal, "a5", surfaceAuthOptions)
+		return err
+	}},
+	{id: "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/emails/{linkId}/primary", path: "/api/v1/admin/auth-projects/a1/environments/a2/directories/a3/principals/a4/contacts/emails/a5/primary", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.PromotePrincipalEmail(context.Background(), surfacePrincipal, "a5", surfaceAuthOptions)
+		return err
+	}},
+	{id: "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones", path: "/api/v1/admin/auth-projects/a1/environments/a2/directories/a3/principals/a4/contacts/phones", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.AddPrincipalPhone(context.Background(), surfacePrincipal,
+			AddContactPhoneRequest{Phone: "+27821234567", Region: "ZA"}, surfaceAuthOptions)
+		return err
+	}},
+	{id: "admin-api DELETE /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}", path: "/api/v1/admin/auth-projects/a1/environments/a2/directories/a3/principals/a4/contacts/phones/a5", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.RemovePrincipalPhone(context.Background(), surfacePrincipal, "a5", surfaceAuthOptions)
+		return err
+	}},
+	{id: "admin-api POST /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/directories/{directoryId}/principals/{providerSubject}/contacts/phones/{linkId}/primary", path: "/api/v1/admin/auth-projects/a1/environments/a2/directories/a3/principals/a4/contacts/phones/a5/primary", call: func(e *surfaceEnv) error {
+		_, err := e.client.Admin.AuthProjects.PromotePrincipalPhone(context.Background(), surfacePrincipal, "a5", surfaceAuthOptions)
+		return err
+	}},
 	{id: "admin-api GET /api/v1/admin/auth-projects/{projectId}/environments/{environmentId}/principals/{providerSubject}/audiences", path: "/api/v1/admin/auth-projects/a1/environments/a2/principals/a4/audiences", call: func(e *surfaceEnv) error {
 		_, err := e.client.Admin.AuthProjects.ListPrincipalAudiences(context.Background(), surfacePrincipal, surfaceAuthOptions)
 		return err

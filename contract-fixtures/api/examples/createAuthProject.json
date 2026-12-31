@@ -4,6 +4,7 @@
     "project": {
       "audienceEntitlementMode": "organisation_membership",
       "companyUuid": "0198a3b2-0000-7000-8000-000000000001",
+      "defaultPhoneRegion": "example",
       "environmentId": "example",
       "environmentSlug": "example",
       "identityMode": "isolated",

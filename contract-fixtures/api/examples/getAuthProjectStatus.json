@@ -45,6 +45,7 @@
       "brandPalette": "default",
       "brandPrivacyUrl": "example",
       "brandSupportUrl": "example",
+      "defaultPhoneRegion": "example",
       "displayName": "example",
       "displayNameSource": "",
       "hosting": {
