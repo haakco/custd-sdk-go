@@ -1,0 +1,115 @@
+{
+  "maximal": {
+    "builtinKey": "example",
+    "createdAt": "2026-11-20T06:00:00Z",
+    "createdBy": "example",
+    "defaultRange": "example",
+    "description": "example",
+    "folder": "example",
+    "isBuiltin": true,
+    "panels": [
+      {
+        "colSpan": 1,
+        "description": "example",
+        "displayConfig": {
+          "critical": 1.5,
+          "decimals": 1,
+          "stacked": true,
+          "unit": "example",
+          "warning": 1.5
+        },
+        "panelKind": "example",
+        "positionOrder": 1,
+        "queryConfig": {
+          "aggregate": "example",
+          "contains": "example",
+          "denominatorAggregate": "example",
+          "denominatorFilters": [
+            {
+              "in": [
+                "example"
+              ],
+              "label": "example",
+              "prefixes": [
+                "example"
+              ],
+              "value": "example"
+            }
+          ],
+          "denominatorMetric": "example",
+          "errorsOnly": true,
+          "filters": [
+            {
+              "in": [
+                "example"
+              ],
+              "label": "example",
+              "prefixes": [
+                "example"
+              ],
+              "value": "example"
+            }
+          ],
+          "groupBy": [
+            "example"
+          ],
+          "limit": 1,
+          "logRate": true,
+          "metric": "example",
+          "minDurationMs": 1,
+          "ratioScale": 1.5,
+          "route": "example",
+          "serviceName": "example",
+          "severity": "example",
+          "stepSeconds": 1,
+          "text": "example",
+          "topN": 1,
+          "topNBy": "example"
+        },
+        "querySource": "example",
+        "rowSpan": 1,
+        "sectionTitle": "example",
+        "title": "example",
+        "uuid": "example"
+      }
+    ],
+    "refreshSeconds": 1,
+    "slug": "example",
+    "tags": [
+      "example"
+    ],
+    "title": "example",
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "updatedBy": "example",
+    "uuid": "example",
+    "variables": [
+      {
+        "default": "example",
+        "label": "example",
+        "name": "example",
+        "options": [
+          "example"
+        ]
+      }
+    ],
+    "version": 1,
+    "visibility": "example"
+  },
+  "minimal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "defaultRange": "example",
+    "description": "example",
+    "folder": "example",
+    "isBuiltin": true,
+    "panels": [],
+    "refreshSeconds": 1,
+    "slug": "example",
+    "tags": [],
+    "title": "example",
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "uuid": "example",
+    "variables": [],
+    "version": 1,
+    "visibility": "example"
+  }
+}

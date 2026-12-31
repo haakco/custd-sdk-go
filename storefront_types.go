@@ -466,6 +466,7 @@ type StorefrontOffer struct {
 	PriceRevision             StorefrontPriceRevision      `json:"priceRevision"`
 	ComplementaryForOfferUUID string                       `json:"complementaryForOfferUuid,omitempty"`
 	DataSpaceCapacity         *StorefrontDataSpaceCapacity `json:"dataSpaceCapacity,omitempty"`
+	TelemetryRetention        *TelemetryRetentionGrant     `json:"telemetryRetention,omitempty"`
 }
 
 type OwnedStorefronts struct {
@@ -1042,6 +1043,10 @@ type StorefrontTax struct {
 type UsageTax struct {
 	Label string `json:"label"`
 	Rate  string `json:"rate"`
+}
+
+type TelemetryRetentionGrant struct {
+	RetentionDays int64 `json:"retentionDays"`
 }
 
 type StorefrontTotals struct {

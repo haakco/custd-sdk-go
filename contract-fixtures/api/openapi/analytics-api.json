@@ -6160,9 +6160,29 @@
       "LabelMatch": {
         "additionalProperties": false,
         "properties": {
+          "in": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "label": {
             "maxLength": 128,
             "type": "string"
+          },
+          "prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "value": {
             "maxLength": 1024,
@@ -6170,8 +6190,7 @@
           }
         },
         "required": [
-          "label",
-          "value"
+          "label"
         ],
         "type": "object"
       },
@@ -6200,6 +6219,12 @@
       "LogEntry": {
         "additionalProperties": false,
         "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
           "body": {
             "type": "string"
           },
@@ -6236,12 +6261,42 @@
       "LogFilter": {
         "additionalProperties": false,
         "properties": {
+          "attributeIn": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "description": "Multi-value attribute matches (max 5 keys).",
+            "type": "object"
+          },
+          "attributePrefixes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Attribute prefix matches (max 5).",
+            "type": "object"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Exact attribute matches (max 10 keys).",
+            "type": "object"
+          },
           "contains": {
             "description": "Text the log body must contain.",
             "type": "string"
           },
           "cursor": {
             "description": "Cursor from the previous page.",
+            "type": "string"
+          },
+          "environment": {
             "type": "string"
           },
           "from": {
@@ -6477,6 +6532,12 @@
       "LogRulePreviewLine": {
         "additionalProperties": false,
         "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
           "body": {
             "type": "string"
           },
@@ -10985,6 +11046,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "requestCount": {
+            "format": "int64",
+            "type": "integer"
+          },
           "route": {
             "type": "string"
           },
@@ -11342,6 +11407,11 @@
             },
             "type": "object"
           },
+          "lastObservedAt": {
+            "description": "Most recent observed sample time in this group.",
+            "format": "date-time",
+            "type": "string"
+          },
           "points": {
             "items": {
               "$ref": "#/components/schemas/SeriesPoint"
@@ -11383,14 +11453,16 @@
         "additionalProperties": false,
         "properties": {
           "aggregate": {
-            "description": "Omitted: rate for a counter, else avg.",
+            "description": "Omitted: counter rate or avg.",
             "enum": [
               "avg",
               "min",
               "max",
               "sum",
               "rate",
-              "last"
+              "last",
+              "increase",
+              "p95"
             ],
             "type": "string"
           },
@@ -11414,7 +11486,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 5,
+            "maxItems": 8,
             "type": [
               "array",
               "null"
@@ -11452,7 +11524,9 @@
               "max",
               "sum",
               "rate",
-              "last"
+              "last",
+              "increase",
+              "p95"
             ],
             "type": "string"
           },
@@ -11469,6 +11543,11 @@
             ],
             "type": "string"
           },
+          "lastObservedAt": {
+            "description": "Most recent observed sample time across all lines.",
+            "format": "date-time",
+            "type": "string"
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/SeriesLine"
@@ -11479,7 +11558,7 @@
             "type": "string"
           },
           "omittedLines": {
-            "description": "Groups over the 50 one answer holds.",
+            "description": "Groups over the 200 one answer holds.",
             "format": "int64",
             "type": "integer"
           },

@@ -1,0 +1,25 @@
+{
+  "maximal": {
+    "shares": [
+      {
+        "allowRangeChange": true,
+        "createdAt": "2026-11-20T06:00:00Z",
+        "createdBy": "example",
+        "dashboardUuid": "example",
+        "expiresAt": "2026-11-20T06:00:00Z",
+        "label": "example",
+        "lastAccessedAt": "2026-11-20T06:00:00Z",
+        "lockedRange": "example",
+        "lockedVariables": {
+          "key": "example"
+        },
+        "revokedAt": "2026-11-20T06:00:00Z",
+        "tokenPrefix": "example",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "shares": []
+  }
+}

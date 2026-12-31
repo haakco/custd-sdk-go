@@ -1,0 +1,1514 @@
+{
+  "paths": {
+    "/api/v1/dashboards": {
+      "get": {
+        "operationId": "listDashboards",
+        "summary": "List saved and built-in operational dashboards",
+        "parameters": [
+          {
+            "description": "Filter dashboards by exact folder name.",
+            "explode": false,
+            "in": "query",
+            "name": "folder",
+            "schema": {
+              "description": "Filter dashboards by exact folder name.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter dashboards containing this tag.",
+            "explode": false,
+            "in": "query",
+            "name": "tag",
+            "schema": {
+              "description": "Filter dashboards containing this tag.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case-insensitive substring match against title, slug, or description.",
+            "explode": false,
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "description": "Case-insensitive substring match against title, slug, or description.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Include built-in operational dashboards.",
+            "explode": false,
+            "in": "query",
+            "name": "includeBuiltins",
+            "schema": {
+              "default": true,
+              "description": "Include built-in operational dashboards.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDashboard",
+        "summary": "Create a saved dashboard with variables and ordered panels",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDashboardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/query-preview": {
+      "post": {
+        "operationId": "previewDashboardQuery",
+        "summary": "Dry-run an unsaved dashboard panel query",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelQueryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{uuid}": {
+      "delete": {
+        "operationId": "deleteDashboard",
+        "summary": "Soft-delete a saved dashboard and revoke its shares",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getDashboard",
+        "summary": "Get one saved or built-in dashboard with ordered panels",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateDashboard",
+        "summary": "Atomically update a saved dashboard using optimistic version locking",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDashboardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{uuid}/clone": {
+      "post": {
+        "operationId": "cloneDashboard",
+        "summary": "Clone a saved or built-in dashboard into an editable company copy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneDashboardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{uuid}/panels/{panelUuid}/query": {
+      "post": {
+        "operationId": "queryDashboardPanel",
+        "summary": "Execute one dashboard panel query against analytics-api",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "panelUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PanelQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelQueryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{uuid}/shares": {
+      "get": {
+        "operationId": "listDashboardShares",
+        "summary": "List read-only share links for a dashboard",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDashboardShare",
+        "summary": "Mint a fragment-token read-only dashboard share link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedShareResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{uuid}/shares/{shareUuid}": {
+      "delete": {
+        "operationId": "revokeDashboardShare",
+        "summary": "Revoke a dashboard share link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "shareUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/shared-dashboards/current": {
+      "get": {
+        "operationId": "getSharedDashboard",
+        "summary": "Resolve a public read-only shared dashboard by share token header",
+        "parameters": [
+          {
+            "description": "Opaque read-only dashboard share token.",
+            "in": "header",
+            "name": "X-Dashboard-Share-Token",
+            "required": true,
+            "schema": {
+              "description": "Opaque read-only dashboard share token.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedDashboardResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/shared-dashboards/current/panels/{panelUuid}/query": {
+      "post": {
+        "operationId": "querySharedDashboardPanel",
+        "summary": "Execute a panel belonging to a public read-only shared dashboard",
+        "parameters": [
+          {
+            "description": "Opaque read-only dashboard share token.",
+            "in": "header",
+            "name": "X-Dashboard-Share-Token",
+            "required": true,
+            "schema": {
+              "description": "Opaque read-only dashboard share token.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "panelUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PanelQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelQueryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CloneDashboardRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "private",
+              "company"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CreateDashboardRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultRange": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "panels": {
+            "items": {
+              "$ref": "#/components/schemas/PanelInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "refreshSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/Variable"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "visibility": {
+            "enum": [
+              "private",
+              "company"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "CreateShareRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allowRangeChange": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "lockedRange": {
+            "type": "string"
+          },
+          "lockedVariables": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "type": "object"
+      },
+      "CreatedShareResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "share": {
+            "$ref": "#/components/schemas/ShareResponse"
+          },
+          "token": {
+            "description": "One-time plaintext share token; embed in the URL fragment (#token).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "share",
+          "token"
+        ],
+        "type": "object"
+      },
+      "DashboardListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "dashboards": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "dashboards"
+        ],
+        "type": "object"
+      },
+      "DashboardResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "builtinKey": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "defaultRange": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "isBuiltin": {
+            "type": "boolean"
+          },
+          "panels": {
+            "items": {
+              "$ref": "#/components/schemas/PanelResponse"
+            },
+            "type": "array"
+          },
+          "refreshSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/Variable"
+            },
+            "type": "array"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "visibility": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "panels",
+          "uuid",
+          "slug",
+          "title",
+          "description",
+          "folder",
+          "tags",
+          "visibility",
+          "isBuiltin",
+          "defaultRange",
+          "refreshSeconds",
+          "variables",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "LabelMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "in": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "type": "object"
+      },
+      "LogRow": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timestamp",
+          "serviceName",
+          "body"
+        ],
+        "type": "object"
+      },
+      "PanelDisplayConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "critical": {
+            "format": "double",
+            "type": "number"
+          },
+          "decimals": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "stacked": {
+            "type": "boolean"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "warning": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "PanelInput": {
+        "additionalProperties": false,
+        "properties": {
+          "colSpan": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "displayConfig": {
+            "$ref": "#/components/schemas/PanelDisplayConfig"
+          },
+          "panelKind": {
+            "enum": [
+              "timeseries",
+              "stat",
+              "table",
+              "ranked_bar",
+              "logs",
+              "traces",
+              "text"
+            ],
+            "type": "string"
+          },
+          "positionOrder": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "queryConfig": {
+            "$ref": "#/components/schemas/PanelQueryConfig"
+          },
+          "querySource": {
+            "enum": [
+              "metric",
+              "logs",
+              "log_rate",
+              "traces",
+              "route_health"
+            ],
+            "type": "string"
+          },
+          "rowSpan": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sectionTitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "panelKind",
+          "queryConfig",
+          "displayConfig"
+        ],
+        "type": "object"
+      },
+      "PanelQueryConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "type": "string"
+          },
+          "contains": {
+            "type": "string"
+          },
+          "denominatorAggregate": {
+            "type": "string"
+          },
+          "denominatorFilters": {
+            "items": {
+              "$ref": "#/components/schemas/LabelMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "denominatorMetric": {
+            "type": "string"
+          },
+          "errorsOnly": {
+            "type": "boolean"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/LabelMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "groupBy": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "limit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "logRate": {
+            "type": "boolean"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "minDurationMs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ratioScale": {
+            "format": "double",
+            "type": "number"
+          },
+          "route": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "stepSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "topN": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "topNBy": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PanelQueryRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "variables": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "PanelQueryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/LogRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "omittedLines": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "routeHealth": {
+            "items": {
+              "$ref": "#/components/schemas/RouteHealthRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/QuerySeries"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "traces": {
+            "items": {
+              "$ref": "#/components/schemas/TraceRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "start",
+          "end"
+        ],
+        "type": "object"
+      },
+      "PanelResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "colSpan": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "displayConfig": {
+            "$ref": "#/components/schemas/PanelDisplayConfig"
+          },
+          "panelKind": {
+            "type": "string"
+          },
+          "positionOrder": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "queryConfig": {
+            "$ref": "#/components/schemas/PanelQueryConfig"
+          },
+          "querySource": {
+            "type": "string"
+          },
+          "rowSpan": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sectionTitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "title",
+          "description",
+          "panelKind",
+          "queryConfig",
+          "displayConfig"
+        ],
+        "type": "object"
+      },
+      "QueryPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "value"
+        ],
+        "type": "object"
+      },
+      "QueryPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "panelKind": {
+            "enum": [
+              "timeseries",
+              "stat",
+              "table",
+              "ranked_bar",
+              "logs",
+              "traces",
+              "text"
+            ],
+            "type": "string"
+          },
+          "queryConfig": {
+            "$ref": "#/components/schemas/PanelQueryConfig"
+          },
+          "querySource": {
+            "enum": [
+              "metric",
+              "logs",
+              "log_rate",
+              "traces",
+              "route_health"
+            ],
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "variables": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "panelKind",
+          "queryConfig"
+        ],
+        "type": "object"
+      },
+      "QuerySeries": {
+        "additionalProperties": false,
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "latest": {
+            "format": "double",
+            "type": "number"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/QueryPoint"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "labels",
+          "points"
+        ],
+        "type": "object"
+      },
+      "RouteHealthRow": {
+        "additionalProperties": false,
+        "properties": {
+          "errorCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "method": {
+            "type": "string"
+          },
+          "p95DurationMs": {
+            "format": "double",
+            "type": "number"
+          },
+          "requestCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "route": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "slowSqlCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "serviceName",
+          "route",
+          "requestCount",
+          "errorCount",
+          "p95DurationMs",
+          "slowSqlCount"
+        ],
+        "type": "object"
+      },
+      "ShareListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/ShareResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "shares"
+        ],
+        "type": "object"
+      },
+      "SharePolicyFields": {
+        "additionalProperties": false,
+        "properties": {
+          "allowRangeChange": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lockedRange": {
+            "type": "string"
+          },
+          "lockedVariables": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "lockedVariables",
+          "allowRangeChange"
+        ],
+        "type": "object"
+      },
+      "ShareResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "allowRangeChange": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "dashboardUuid": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "lastAccessedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lockedRange": {
+            "type": "string"
+          },
+          "lockedVariables": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tokenPrefix": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "dashboardUuid",
+          "label",
+          "tokenPrefix",
+          "lockedVariables",
+          "allowRangeChange",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "SharedDashboardResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "dashboard": {
+            "$ref": "#/components/schemas/DashboardResponse"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/SharePolicyFields"
+          }
+        },
+        "required": [
+          "dashboard",
+          "policy"
+        ],
+        "type": "object"
+      },
+      "TraceRow": {
+        "additionalProperties": false,
+        "properties": {
+          "durationMs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "errorCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "httpRoute": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "spanCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "startTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "traceId",
+          "serviceName",
+          "durationMs",
+          "spanCount",
+          "errorCount",
+          "startTime"
+        ],
+        "type": "object"
+      },
+      "UpdateDashboardRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultRange": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "panels": {
+            "items": {
+              "$ref": "#/components/schemas/PanelInput"
+            },
+            "type": "array"
+          },
+          "refreshSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/Variable"
+            },
+            "type": "array"
+          },
+          "version": {
+            "description": "Current dashboard version for optimistic concurrency control.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "visibility": {
+            "enum": [
+              "private",
+              "company"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
+      "Variable": {
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

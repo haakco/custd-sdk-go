@@ -6,6 +6,7 @@
         "lastSeenAt": "2026-11-20T06:00:00Z",
         "method": "example",
         "p95Ms": 1,
+        "requestCount": 1,
         "route": "example",
         "sampledRequests": 1,
         "serverErrors": 1,

@@ -5,6 +5,7 @@ package custd
 import (
 	"fmt"
 	"log/slog"
+	"time"
 )
 
 type AuthDomainMonitoringInventory struct {
@@ -53,6 +54,20 @@ func (v SiteStatusSubscriptionToken) GoString() string { return v.String() }
 
 // LogValue hides the secrets the value holds.
 func (v SiteStatusSubscriptionToken) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+// SharedDashboardPolicy: Share policy fields.
+type SharedDashboardPolicy struct {
+	LockedVariables  map[string]string `json:"lockedVariables"`
+	AllowRangeChange bool              `json:"allowRangeChange"`
+	ExpiresAt        *time.Time        `json:"expiresAt,omitempty"`
+	LockedRange      string            `json:"lockedRange,omitempty"`
+}
+
+// SharedDashboard: Shared dashboard response.
+type SharedDashboard struct {
+	Dashboard Dashboard             `json:"dashboard"`
+	Policy    SharedDashboardPolicy `json:"policy"`
+}
 
 // EventIngestResult: Event batch result.
 type EventIngestResult struct {

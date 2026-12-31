@@ -1,0 +1,38 @@
+{
+  "maximal": {
+    "activeAllowances": [
+      {
+        "invoiceUuid": "example",
+        "lineNumber": 1,
+        "retentionDays": 1,
+        "validFrom": "2026-11-20T06:00:00Z",
+        "validUntil": "2026-11-20T06:00:00Z"
+      }
+    ],
+    "defaultDays": 1,
+    "effectiveLogsDays": 1,
+    "effectiveTracesDays": 1,
+    "enforcementEnabled": true,
+    "legalHold": true,
+    "upgradeOffers": [
+      {
+        "amount": "example",
+        "billingInterval": "example",
+        "currency": "example",
+        "name": "example",
+        "offerUuid": "example",
+        "priceRevisionUuid": "example",
+        "retentionDays": 1
+      }
+    ]
+  },
+  "minimal": {
+    "activeAllowances": [],
+    "defaultDays": 1,
+    "effectiveLogsDays": 1,
+    "effectiveTracesDays": 1,
+    "enforcementEnabled": true,
+    "legalHold": true,
+    "upgradeOffers": []
+  }
+}

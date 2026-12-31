@@ -4374,6 +4374,9 @@
           },
           "priceRevision": {
             "$ref": "#/components/schemas/PriceRevision"
+          },
+          "telemetryRetention": {
+            "$ref": "#/components/schemas/TelemetryRetentionGrant"
           }
         },
         "required": [
@@ -6136,6 +6139,19 @@
         "required": [
           "label",
           "rate"
+        ],
+        "type": "object"
+      },
+      "TelemetryRetentionGrant": {
+        "additionalProperties": false,
+        "properties": {
+          "retentionDays": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "retentionDays"
         ],
         "type": "object"
       },

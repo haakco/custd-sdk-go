@@ -1,0 +1,63 @@
+{
+  "maximal": {
+    "end": "2026-11-20T06:00:00Z",
+    "logs": [
+      {
+        "body": "example",
+        "route": "example",
+        "serviceName": "example",
+        "severity": "example",
+        "timestamp": "2026-11-20T06:00:00Z",
+        "traceId": "example"
+      }
+    ],
+    "omittedLines": 1,
+    "routeHealth": [
+      {
+        "errorCount": 1,
+        "method": "example",
+        "p95DurationMs": 1.5,
+        "requestCount": 1,
+        "route": "example",
+        "serviceName": "example",
+        "slowSqlCount": 1
+      }
+    ],
+    "series": [
+      {
+        "labels": {
+          "key": "example"
+        },
+        "latest": 1.5,
+        "points": [
+          {
+            "time": "2026-11-20T06:00:00Z",
+            "value": 1.5
+          }
+        ]
+      }
+    ],
+    "source": "example",
+    "start": "2026-11-20T06:00:00Z",
+    "text": "example",
+    "traces": [
+      {
+        "durationMs": 1,
+        "errorCount": 1,
+        "httpRoute": "example",
+        "serviceName": "example",
+        "spanCount": 1,
+        "startTime": "2026-11-20T06:00:00Z",
+        "statusCode": 1,
+        "traceId": "example"
+      }
+    ],
+    "truncated": true,
+    "unit": "example"
+  },
+  "minimal": {
+    "end": "2026-11-20T06:00:00Z",
+    "source": "example",
+    "start": "2026-11-20T06:00:00Z"
+  }
+}

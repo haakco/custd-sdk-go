@@ -6,11 +6,13 @@
       "aggregate": "avg",
       "end": "2026-11-20T06:00:00Z",
       "kind": "gauge",
+      "lastObservedAt": "2026-11-20T06:00:00Z",
       "lines": [
         {
           "labels": {
             "key": "example"
           },
+          "lastObservedAt": "2026-11-20T06:00:00Z",
           "points": [
             {
               "time": "2026-11-20T06:00:00Z",

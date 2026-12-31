@@ -449,8 +449,12 @@ type AnalyticsLabelFilter struct {
 type TelemetryMetricLabelMatch struct {
 	// At most 128 characters.
 	Label string `json:"label"`
+	// At most 50 items.
+	In []string `json:"in,omitzero"`
+	// At most 10 items.
+	Prefixes []string `json:"prefixes,omitzero"`
 	// At most 1024 characters.
-	Value string `json:"value"`
+	Value string `json:"value,omitempty"`
 }
 
 // TelemetryMetricLabels: Label values.
@@ -461,21 +465,29 @@ type TelemetryMetricLabels struct {
 }
 
 type TelemetryLogEntry struct {
-	Timestamp   time.Time `json:"timestamp"`
-	ServiceName string    `json:"serviceName"`
-	Body        string    `json:"body"`
-	CommitSHA   string    `json:"commitSha,omitempty"`
-	Environment string    `json:"environment,omitempty"`
-	Route       string    `json:"route,omitempty"`
-	Severity    string    `json:"severity,omitempty"`
-	TraceID     string    `json:"traceId,omitempty"`
+	Timestamp   time.Time         `json:"timestamp"`
+	ServiceName string            `json:"serviceName"`
+	Body        string            `json:"body"`
+	Attributes  map[string]string `json:"attributes,omitzero"`
+	CommitSHA   string            `json:"commitSha,omitempty"`
+	Environment string            `json:"environment,omitempty"`
+	Route       string            `json:"route,omitempty"`
+	Severity    string            `json:"severity,omitempty"`
+	TraceID     string            `json:"traceId,omitempty"`
 }
 
 type TelemetryLogFilter struct {
+	// Multi-value attribute matches (max 5 keys).
+	AttributeIn map[string][]string `json:"attributeIn,omitzero"`
+	// Attribute prefix matches (max 5).
+	AttributePrefixes map[string]string `json:"attributePrefixes,omitzero"`
+	// Exact attribute matches (max 10 keys).
+	Attributes map[string]string `json:"attributes,omitzero"`
 	// Text the log body must contain.
 	Contains string `json:"contains,omitempty"`
 	// Cursor from the previous page.
-	Cursor string `json:"cursor,omitempty"`
+	Cursor      string `json:"cursor,omitempty"`
+	Environment string `json:"environment,omitempty"`
 	// Start of the window; omitted means 24 hours before to.
 	From        *time.Time `json:"from,omitempty"`
 	Limit       *int64     `json:"limit,omitempty"`
@@ -560,16 +572,17 @@ type LogRulePreview struct {
 }
 
 type LogRulePreviewLine struct {
-	Timestamp   time.Time `json:"timestamp"`
-	ServiceName string    `json:"serviceName"`
-	Body        string    `json:"body"`
-	CommitSHA   string    `json:"commitSha,omitempty"`
-	Environment string    `json:"environment,omitempty"`
-	Number      *float64  `json:"number,omitempty"`
-	Route       string    `json:"route,omitempty"`
-	Severity    string    `json:"severity,omitempty"`
-	Split       string    `json:"split,omitempty"`
-	TraceID     string    `json:"traceId,omitempty"`
+	Timestamp   time.Time         `json:"timestamp"`
+	ServiceName string            `json:"serviceName"`
+	Body        string            `json:"body"`
+	Attributes  map[string]string `json:"attributes,omitzero"`
+	CommitSHA   string            `json:"commitSha,omitempty"`
+	Environment string            `json:"environment,omitempty"`
+	Number      *float64          `json:"number,omitempty"`
+	Route       string            `json:"route,omitempty"`
+	Severity    string            `json:"severity,omitempty"`
+	Split       string            `json:"split,omitempty"`
+	TraceID     string            `json:"traceId,omitempty"`
 }
 
 // TelemetryMetric: Metric info.
@@ -670,6 +683,7 @@ type TelemetryRuntimeHealth struct {
 	// Empty means every method. In an answer UNKNOWN means none was recorded.
 	Method          string             `json:"method,omitempty"`
 	P95MS           *int64             `json:"p95Ms,omitempty"`
+	RequestCount    *int64             `json:"requestCount,omitempty"`
 	SampledRequests *int64             `json:"sampledRequests,omitempty"`
 	SlowSQL         []TelemetrySlowSQL `json:"slowSql,omitzero"`
 }
@@ -761,6 +775,8 @@ type TelemetryMetricLine struct {
 	// How many stored series the line is made of.
 	Series int64                  `json:"series"`
 	Points []TelemetryMetricPoint `json:"points"`
+	// Most recent observed sample time in this group.
+	LastObservedAt *time.Time `json:"lastObservedAt,omitempty"`
 }
 
 // TelemetryMetricPoint: Series point.
@@ -773,13 +789,13 @@ type TelemetryMetricPoint struct {
 type TelemetryMetricQuery struct {
 	// 1 to 256 characters.
 	Metric string `json:"metric"`
-	// Omitted: rate for a counter, else avg.
+	// Omitted: counter rate or avg.
 	Aggregate TelemetryMetricAggregate `json:"aggregate,omitempty"`
 	// At most 10 items.
 	Filters []TelemetryMetricLabelMatch `json:"filters,omitzero"`
 	// Omitted means one hour before to.
 	From *time.Time `json:"from,omitempty"`
-	// Labels to split lines by. At most 5 items.
+	// Labels to split lines by. At most 8 items.
 	GroupBy []string `json:"groupBy,omitzero"`
 	// Omitted picks a step that gives about 300 points. At least 0.
 	StepSeconds *int64 `json:"stepSeconds,omitempty"`
@@ -787,16 +803,18 @@ type TelemetryMetricQuery struct {
 	To *time.Time `json:"to,omitempty"`
 }
 
-// TelemetryMetricAggregate: Omitted: rate for a counter, else avg.
+// TelemetryMetricAggregate: Omitted: counter rate or avg.
 type TelemetryMetricAggregate string
 
 const (
-	TelemetryMetricAggregateAvg  TelemetryMetricAggregate = "avg"
-	TelemetryMetricAggregateMin  TelemetryMetricAggregate = "min"
-	TelemetryMetricAggregateMax  TelemetryMetricAggregate = "max"
-	TelemetryMetricAggregateSum  TelemetryMetricAggregate = "sum"
-	TelemetryMetricAggregateRate TelemetryMetricAggregate = "rate"
-	TelemetryMetricAggregateLast TelemetryMetricAggregate = "last"
+	TelemetryMetricAggregateAvg      TelemetryMetricAggregate = "avg"
+	TelemetryMetricAggregateMin      TelemetryMetricAggregate = "min"
+	TelemetryMetricAggregateMax      TelemetryMetricAggregate = "max"
+	TelemetryMetricAggregateSum      TelemetryMetricAggregate = "sum"
+	TelemetryMetricAggregateRate     TelemetryMetricAggregate = "rate"
+	TelemetryMetricAggregateLast     TelemetryMetricAggregate = "last"
+	TelemetryMetricAggregateIncrease TelemetryMetricAggregate = "increase"
+	TelemetryMetricAggregateP95      TelemetryMetricAggregate = "p95"
 )
 
 // TelemetryMetricSeries: Series query result.
@@ -808,9 +826,11 @@ type TelemetryMetricSeries struct {
 	End         time.Time                `json:"end"`
 	StepSeconds int64                    `json:"stepSeconds"`
 	Lines       []TelemetryMetricLine    `json:"lines"`
-	// Groups over the 50 one answer holds.
-	OmittedLines int64  `json:"omittedLines"`
-	Unit         string `json:"unit,omitempty"`
+	// Groups over the 200 one answer holds.
+	OmittedLines int64 `json:"omittedLines"`
+	// Most recent observed sample time across all lines.
+	LastObservedAt *time.Time `json:"lastObservedAt,omitempty"`
+	Unit           string     `json:"unit,omitempty"`
 }
 
 type TelemetryServiceDependency struct {

@@ -102,3 +102,28 @@ func (c *CustdClient) GetSharedSiteReport(ctx context.Context, token string) (*A
 		values: []string{token},
 	})
 }
+
+// GetSharedDashboard sends GET /api/v1/shared-dashboards/current: resolve a public read-only shared dashboard
+// by share token header.
+func (c *CustdClient) GetSharedDashboard(ctx context.Context, xDashboardShareToken string) (*SharedDashboard, error) {
+	return callFor[SharedDashboard](ctx, c, apiCall{
+		surface: publicSurface, method: http.MethodGet, path: "/api/v1/shared-dashboards/current",
+		headers: map[string]string{"X-Dashboard-Share-Token": xDashboardShareToken},
+	})
+}
+
+// QuerySharedDashboardPanel sends POST /api/v1/shared-dashboards/current/panels/{panelUuid}/query: execute a
+// panel belonging to a public read-only shared dashboard.
+func (c *CustdClient) QuerySharedDashboardPanel(
+	ctx context.Context,
+	xDashboardShareToken string,
+	panelUUID string,
+	req DashboardPanelQueryRequest,
+) (*DashboardPanelQueryResult, error) {
+	return callFor[DashboardPanelQueryResult](ctx, c, apiCall{
+		surface: publicSurface, method: http.MethodPost, path: "/api/v1/shared-dashboards/current/panels/{panelUuid}/query",
+		values:  []string{panelUUID},
+		headers: map[string]string{"X-Dashboard-Share-Token": xDashboardShareToken},
+		body:    req,
+	})
+}

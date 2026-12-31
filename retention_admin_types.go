@@ -105,3 +105,31 @@ type RetentionStoreBreakdown struct {
 	SampleSubjects    []string `json:"sampleSubjects"`
 	LegalHoldCount    int64    `json:"legalHoldCount"`
 }
+
+type TelemetryRetentionAllowance struct {
+	InvoiceUUID   string    `json:"invoiceUuid"`
+	LineNumber    int64     `json:"lineNumber"`
+	RetentionDays int64     `json:"retentionDays"`
+	ValidFrom     time.Time `json:"validFrom"`
+	ValidUntil    time.Time `json:"validUntil"`
+}
+
+type TelemetryRetentionStatus struct {
+	DefaultDays         int64                            `json:"defaultDays"`
+	EffectiveLogsDays   int64                            `json:"effectiveLogsDays"`
+	EffectiveTracesDays int64                            `json:"effectiveTracesDays"`
+	EnforcementEnabled  bool                             `json:"enforcementEnabled"`
+	LegalHold           bool                             `json:"legalHold"`
+	ActiveAllowances    []TelemetryRetentionAllowance    `json:"activeAllowances"`
+	UpgradeOffers       []TelemetryRetentionUpgradeOffer `json:"upgradeOffers"`
+}
+
+type TelemetryRetentionUpgradeOffer struct {
+	OfferUUID         string `json:"offerUuid"`
+	PriceRevisionUUID string `json:"priceRevisionUuid"`
+	Name              string `json:"name"`
+	BillingInterval   string `json:"billingInterval"`
+	Currency          string `json:"currency"`
+	Amount            string `json:"amount"`
+	RetentionDays     int64  `json:"retentionDays"`
+}

@@ -618,6 +618,14 @@ var adminSurfaceRows = []surfaceRow{
 		},
 	},
 	{
+		id:   "admin-api GET /api/v1/companies/{slug}/telemetry/retention",
+		path: "/api/v1/companies/a1/telemetry/retention",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Admin.Retention.GetTelemetryRetention(context.Background(), "a1")
+			return err
+		},
+	},
+	{
 		id:   "admin-api POST /api/v1/admin/storage/alerts/{tenantSlug}",
 		path: "/api/v1/admin/storage/alerts/a1",
 		call: func(e *surfaceEnv) error {

@@ -41,6 +41,7 @@ var (
 	appNotificationsSurface = apiSurface{name: "app notifications", needsAnswer: true}
 	accountingSurface       = apiSurface{name: "accounting", needsAnswer: true}
 	alertsSurface           = apiSurface{name: "alerts", needsAnswer: true}
+	dashboardsSurface       = apiSurface{name: "dashboards", needsAnswer: true}
 	projectSecretsSurface   = apiSurface{name: "project secrets", needsAnswer: true}
 	workflowsSurface        = apiSurface{name: "workflows", needsAnswer: true}
 	reviewsSurface          = apiSurface{name: "reviews", needsAnswer: true}

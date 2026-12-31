@@ -37,6 +37,7 @@ type CustdClient struct {
 	App              *AppClient
 	AppHosting       *AppHostingClient
 	AppNotifications *AppNotificationsClient
+	Dashboards       *DashboardsClient
 	Files            *FilesClient
 	Measurement      *MeasurementClient
 	Parsers          *ParserClient
@@ -83,6 +84,7 @@ func NewClient(config *ClientConfig) *CustdClient {
 	c.Analytics = newAnalyticsEventClient(c)
 	c.AppHosting = &AppHostingClient{client: c}
 	c.AppNotifications = &AppNotificationsClient{client: c}
+	c.Dashboards = &DashboardsClient{client: c}
 	c.Files = &FilesClient{client: c}
 	c.Measurement = newMeasurementClient(c)
 	c.Parsers = newParserClient(c)

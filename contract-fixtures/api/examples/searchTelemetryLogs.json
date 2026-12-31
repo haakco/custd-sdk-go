@@ -5,6 +5,9 @@
     "cursor": "example",
     "data": [
       {
+        "attributes": {
+          "key": "example"
+        },
         "body": "example",
         "commitSha": "example",
         "environment": "example",

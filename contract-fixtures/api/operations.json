@@ -3,12 +3,13 @@
     "apiReviewedAt": "2026-12-31",
     "sha256": {
       "accounting-api.openapi.yaml": "8407a94883eb0339cc071d82082b2e53376e49d94e09c4d188b491ac18a0ebe5",
-      "admin-api.openapi.yaml": "e4aeb34055bccfe600a0261d1d78ab4699da3764beab19edbed1d5ed45669dfc",
+      "admin-api.openapi.yaml": "60b26230351d138df52b994ffb37a0fc08be42115f8d0eb7cf93e45f8712e0ad",
       "alerts-api.openapi.yaml": "9caf05a607079c943a47ccaf110e1b7135cf8b80d5aeba0d581836a7ebcee0ea",
-      "analytics-api.openapi.yaml": "9ea9ede9d8c9c8959ab6e34ebacc13e059c858612d42800eedc07a18aa9c9e9b",
-      "api-operations.json": "568c0eb75852ea740f40f171c9bcbe98ccb2979ab4e105640b873f73914d16a5",
-      "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
-      "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
+      "analytics-api.openapi.yaml": "a068dfd11aeb864dec17e3f82182dea2ec2636014e79500fe84297be547ba741",
+      "api-operations.json": "0cb1f476b91895135a8e041ef5d0e33620845d33b980bbf2fd9dcbae49a03130",
+      "billing.openapi.yaml": "717784a95c3d3d11f1d92bd9bfb0b16b028c6e47a6332e2b894847f46b698054",
+      "dashboards-api.openapi.yaml": "beef1514b2649fba1311308726274efc292774ea1aebb80f61ef0243ca73ceaf",
+      "files-api.openapi.yaml": "8f5814519b3314282ce4adb6e760098c05520c27bfdb838c2fe5d6390408695a",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
       "notification-api.openapi.yaml": "c16aeec02a5b82cfe456e709cd5270f1afcd109eddc9cc9c6a2f4e3223080360",
       "processing-api.openapi.yaml": "86ef5a5be50b132d860de6d8592b9fe5fd0c70e3d894b84695b1f9a52abaa87a",
@@ -3814,6 +3815,15 @@
       "sdk": "required",
       "operationId": "getMcpApproval",
       "example": "examples/getMcpApproval.json"
+    },
+    {
+      "id": "admin-api GET /api/v1/companies/{slug}/telemetry/retention",
+      "service": "admin-api",
+      "method": "GET",
+      "path": "/api/v1/companies/{slug}/telemetry/retention",
+      "sdk": "required",
+      "operationId": "getTelemetryRetention",
+      "example": "examples/getTelemetryRetention.json"
     },
     {
       "id": "admin-api GET /api/v1/data-spaces",
@@ -15743,11 +15753,27 @@
       "operationId": "searchTelemetryLogs",
       "body": [
         {
+          "name": "attributeIn",
+          "required": false
+        },
+        {
+          "name": "attributePrefixes",
+          "required": false
+        },
+        {
+          "name": "attributes",
+          "required": false
+        },
+        {
           "name": "contains",
           "required": false
         },
         {
           "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "environment",
           "required": false
         },
         {
@@ -15903,6 +15929,14 @@
       "example": "examples/searchTelemetryTraces.json"
     },
     {
+      "id": "analytics-api POST /internal/telemetry/companies/{companyUuid}/health/lookup",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/internal/telemetry/companies/{companyUuid}/health/lookup",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "analytics-api POST /internal/telemetry/companies/{companyUuid}/logs/evaluate",
       "service": "analytics-api",
       "method": "POST",
@@ -15911,10 +15945,26 @@
       "reason": "infrastructure, debug or private internal transport"
     },
     {
+      "id": "analytics-api POST /internal/telemetry/companies/{companyUuid}/logs/search",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/internal/telemetry/companies/{companyUuid}/logs/search",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "analytics-api POST /internal/telemetry/companies/{companyUuid}/metrics/query",
       "service": "analytics-api",
       "method": "POST",
       "path": "/internal/telemetry/companies/{companyUuid}/metrics/query",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "analytics-api POST /internal/telemetry/companies/{companyUuid}/traces/search",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/internal/telemetry/companies/{companyUuid}/traces/search",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },
@@ -17808,6 +17858,373 @@
       "method": "PUT",
       "path": "/api/v1/storefronts/{storefront}/carts/{cart}/lines/{offer}",
       "sdk": "required"
+    },
+    {
+      "id": "dashboards-api DELETE /api/v1/dashboards/{uuid}",
+      "service": "dashboards-api",
+      "method": "DELETE",
+      "path": "/api/v1/dashboards/{uuid}",
+      "sdk": "required",
+      "operationId": "deleteDashboard"
+    },
+    {
+      "id": "dashboards-api DELETE /api/v1/dashboards/{uuid}/shares/{shareUuid}",
+      "service": "dashboards-api",
+      "method": "DELETE",
+      "path": "/api/v1/dashboards/{uuid}/shares/{shareUuid}",
+      "sdk": "required",
+      "operationId": "revokeDashboardShare"
+    },
+    {
+      "id": "dashboards-api GET /api/v1/dashboards",
+      "service": "dashboards-api",
+      "method": "GET",
+      "path": "/api/v1/dashboards",
+      "sdk": "required",
+      "operationId": "listDashboards",
+      "query": [
+        {
+          "name": "folder",
+          "required": false
+        },
+        {
+          "name": "tag",
+          "required": false
+        },
+        {
+          "name": "search",
+          "required": false
+        },
+        {
+          "name": "includeBuiltins",
+          "required": false
+        }
+      ],
+      "example": "examples/listDashboards.json"
+    },
+    {
+      "id": "dashboards-api GET /api/v1/dashboards/{uuid}",
+      "service": "dashboards-api",
+      "method": "GET",
+      "path": "/api/v1/dashboards/{uuid}",
+      "sdk": "required",
+      "operationId": "getDashboard",
+      "example": "examples/getDashboard.json"
+    },
+    {
+      "id": "dashboards-api GET /api/v1/dashboards/{uuid}/shares",
+      "service": "dashboards-api",
+      "method": "GET",
+      "path": "/api/v1/dashboards/{uuid}/shares",
+      "sdk": "required",
+      "operationId": "listDashboardShares",
+      "example": "examples/listDashboardShares.json"
+    },
+    {
+      "id": "dashboards-api GET /api/v1/shared-dashboards/current",
+      "service": "dashboards-api",
+      "method": "GET",
+      "path": "/api/v1/shared-dashboards/current",
+      "sdk": "required",
+      "operationId": "getSharedDashboard",
+      "example": "examples/getSharedDashboard.json"
+    },
+    {
+      "id": "dashboards-api GET /health/live",
+      "service": "dashboards-api",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "dashboards-api GET /health/ready",
+      "service": "dashboards-api",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "dashboards-api GET /healthz",
+      "service": "dashboards-api",
+      "method": "GET",
+      "path": "/healthz",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "dashboards-api GET /metrics",
+      "service": "dashboards-api",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "dashboards-api PATCH /api/v1/dashboards/{uuid}",
+      "service": "dashboards-api",
+      "method": "PATCH",
+      "path": "/api/v1/dashboards/{uuid}",
+      "sdk": "required",
+      "operationId": "updateDashboard",
+      "body": [
+        {
+          "name": "defaultRange",
+          "required": false
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "folder",
+          "required": false
+        },
+        {
+          "name": "panels",
+          "required": false
+        },
+        {
+          "name": "refreshSeconds",
+          "required": false
+        },
+        {
+          "name": "slug",
+          "required": false
+        },
+        {
+          "name": "tags",
+          "required": false
+        },
+        {
+          "name": "title",
+          "required": false
+        },
+        {
+          "name": "variables",
+          "required": false
+        },
+        {
+          "name": "version",
+          "required": true
+        },
+        {
+          "name": "visibility",
+          "required": false
+        }
+      ],
+      "example": "examples/updateDashboard.json"
+    },
+    {
+      "id": "dashboards-api POST /api/v1/dashboards",
+      "service": "dashboards-api",
+      "method": "POST",
+      "path": "/api/v1/dashboards",
+      "sdk": "required",
+      "operationId": "createDashboard",
+      "body": [
+        {
+          "name": "defaultRange",
+          "required": false
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "folder",
+          "required": false
+        },
+        {
+          "name": "panels",
+          "required": false
+        },
+        {
+          "name": "refreshSeconds",
+          "required": false
+        },
+        {
+          "name": "slug",
+          "required": false
+        },
+        {
+          "name": "tags",
+          "required": false
+        },
+        {
+          "name": "title",
+          "required": true
+        },
+        {
+          "name": "variables",
+          "required": false
+        },
+        {
+          "name": "visibility",
+          "required": false
+        }
+      ],
+      "example": "examples/createDashboard.json"
+    },
+    {
+      "id": "dashboards-api POST /api/v1/dashboards/query-preview",
+      "service": "dashboards-api",
+      "method": "POST",
+      "path": "/api/v1/dashboards/query-preview",
+      "sdk": "required",
+      "operationId": "previewDashboardQuery",
+      "body": [
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "panelKind",
+          "required": true
+        },
+        {
+          "name": "queryConfig",
+          "required": true
+        },
+        {
+          "name": "querySource",
+          "required": false
+        },
+        {
+          "name": "range",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": false
+        },
+        {
+          "name": "variables",
+          "required": false
+        }
+      ],
+      "example": "examples/previewDashboardQuery.json"
+    },
+    {
+      "id": "dashboards-api POST /api/v1/dashboards/{uuid}/clone",
+      "service": "dashboards-api",
+      "method": "POST",
+      "path": "/api/v1/dashboards/{uuid}/clone",
+      "sdk": "required",
+      "operationId": "cloneDashboard",
+      "body": [
+        {
+          "name": "folder",
+          "required": false
+        },
+        {
+          "name": "slug",
+          "required": false
+        },
+        {
+          "name": "title",
+          "required": false
+        },
+        {
+          "name": "visibility",
+          "required": false
+        }
+      ],
+      "example": "examples/cloneDashboard.json"
+    },
+    {
+      "id": "dashboards-api POST /api/v1/dashboards/{uuid}/panels/{panelUuid}/query",
+      "service": "dashboards-api",
+      "method": "POST",
+      "path": "/api/v1/dashboards/{uuid}/panels/{panelUuid}/query",
+      "sdk": "required",
+      "operationId": "queryDashboardPanel",
+      "body": [
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "range",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": false
+        },
+        {
+          "name": "variables",
+          "required": false
+        }
+      ],
+      "example": "examples/queryDashboardPanel.json"
+    },
+    {
+      "id": "dashboards-api POST /api/v1/dashboards/{uuid}/shares",
+      "service": "dashboards-api",
+      "method": "POST",
+      "path": "/api/v1/dashboards/{uuid}/shares",
+      "sdk": "required",
+      "operationId": "createDashboardShare",
+      "body": [
+        {
+          "name": "allowRangeChange",
+          "required": false
+        },
+        {
+          "name": "expiresAt",
+          "required": false
+        },
+        {
+          "name": "label",
+          "required": true
+        },
+        {
+          "name": "lockedRange",
+          "required": false
+        },
+        {
+          "name": "lockedVariables",
+          "required": false
+        }
+      ],
+      "example": "examples/createDashboardShare.json"
+    },
+    {
+      "id": "dashboards-api POST /api/v1/shared-dashboards/current/panels/{panelUuid}/query",
+      "service": "dashboards-api",
+      "method": "POST",
+      "path": "/api/v1/shared-dashboards/current/panels/{panelUuid}/query",
+      "sdk": "required",
+      "operationId": "querySharedDashboardPanel",
+      "body": [
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "range",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": false
+        },
+        {
+          "name": "variables",
+          "required": false
+        }
+      ],
+      "example": "examples/querySharedDashboardPanel.json"
+    },
+    {
+      "id": "dashboards-api POST /internal/dashboards/removals",
+      "service": "dashboards-api",
+      "method": "POST",
+      "path": "/internal/dashboards/removals",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
     },
     {
       "id": "files-api DELETE /api/v1/files/environments/{envId}/buckets/{bucketId}",

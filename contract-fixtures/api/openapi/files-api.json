@@ -544,6 +544,454 @@
         }
       }
     },
+    "/api/v1/files/environments/{envId}/sqlite-backups": {
+      "get": {
+        "operationId": "listEnvironmentSqliteBackups",
+        "summary": "List managed SQLite backups for an environment",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createEnvironmentSqliteBackup",
+        "summary": "Create a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SqliteBackupCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupCreatedDatabaseResponse"
+                }
+              }
+            },
+            "description": "Idempotent replay of an existing managed SQLite backup database."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupCreatedDatabaseResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/health": {
+      "get": {
+        "operationId": "getEnvironmentSqliteBackupsHealth",
+        "summary": "Get inline-safe SQLite backup health for an environment",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupHealthResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}": {
+      "delete": {
+        "operationId": "deleteEnvironmentSqliteBackup",
+        "summary": "Cancel a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupDatabaseResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getEnvironmentSqliteBackup",
+        "summary": "Get a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupDatabaseResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials": {
+      "post": {
+        "operationId": "rotateEnvironmentSqliteBackupCredential",
+        "summary": "Rotate an S3 credential for a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupIssuedCredentialResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials/{credentialId}": {
+      "delete": {
+        "operationId": "revokeEnvironmentSqliteBackupCredential",
+        "summary": "Revoke an S3 credential for a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup credential UUID.",
+            "in": "path",
+            "name": "credentialId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup credential UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/downloads": {
+      "post": {
+        "operationId": "requestEnvironmentSqliteBackupDownload",
+        "summary": "Request a point-in-time SQLite backup restore download",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SqliteBackupRequestDownloadRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/operations": {
+      "get": {
+        "operationId": "listEnvironmentSqliteBackupOperations",
+        "summary": "List download and verify operations for a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupOperationsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/verify": {
+      "post": {
+        "operationId": "triggerEnvironmentSqliteBackupVerify",
+        "summary": "Trigger an out-of-band SQLite backup integrity verification",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
     "/api/v1/files/organisations/{orgId}/export": {
       "get": {
         "operationId": "exportOrganisationFiles",
@@ -1084,454 +1532,6 @@
               }
             },
             "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/files/environments/{envId}/sqlite-backups": {
-      "get": {
-        "operationId": "listEnvironmentSqliteBackups",
-        "summary": "List managed SQLite backups for an environment",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SqliteBackupListResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        }
-      },
-      "post": {
-        "operationId": "createEnvironmentSqliteBackup",
-        "summary": "Create a managed SQLite backup database",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SqliteBackupCreateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SqliteBackupCreatedDatabaseResponse"
-                }
-              }
-            },
-            "description": "Idempotent replay of an existing managed SQLite backup database."
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SqliteBackupCreatedDatabaseResponse"
-                }
-              }
-            },
-            "description": "Created"
-          }
-        }
-      }
-    },
-    "/api/v1/files/environments/{envId}/sqlite-backups/health": {
-      "get": {
-        "operationId": "getEnvironmentSqliteBackupsHealth",
-        "summary": "Get inline-safe SQLite backup health for an environment",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SqliteBackupHealthResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}": {
-      "delete": {
-        "operationId": "deleteEnvironmentSqliteBackup",
-        "summary": "Cancel a managed SQLite backup database",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "SQLite backup UUID.",
-            "in": "path",
-            "name": "backupId",
-            "required": true,
-            "schema": {
-              "description": "SQLite backup UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SqliteBackupDatabaseResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        }
-      },
-      "get": {
-        "operationId": "getEnvironmentSqliteBackup",
-        "summary": "Get a managed SQLite backup database",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "SQLite backup UUID.",
-            "in": "path",
-            "name": "backupId",
-            "required": true,
-            "schema": {
-              "description": "SQLite backup UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SqliteBackupDatabaseResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials": {
-      "post": {
-        "operationId": "rotateEnvironmentSqliteBackupCredential",
-        "summary": "Rotate an S3 credential for a managed SQLite backup database",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "SQLite backup UUID.",
-            "in": "path",
-            "name": "backupId",
-            "required": true,
-            "schema": {
-              "description": "SQLite backup UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SqliteBackupIssuedCredentialResponse"
-                }
-              }
-            },
-            "description": "Created"
-          }
-        }
-      }
-    },
-    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials/{credentialId}": {
-      "delete": {
-        "operationId": "revokeEnvironmentSqliteBackupCredential",
-        "summary": "Revoke an S3 credential for a managed SQLite backup database",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "SQLite backup UUID.",
-            "in": "path",
-            "name": "backupId",
-            "required": true,
-            "schema": {
-              "description": "SQLite backup UUID.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "SQLite backup credential UUID.",
-            "in": "path",
-            "name": "credentialId",
-            "required": true,
-            "schema": {
-              "description": "SQLite backup credential UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/downloads": {
-      "post": {
-        "operationId": "requestEnvironmentSqliteBackupDownload",
-        "summary": "Request a point-in-time SQLite backup restore download",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "SQLite backup UUID.",
-            "in": "path",
-            "name": "backupId",
-            "required": true,
-            "schema": {
-              "description": "SQLite backup UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SqliteBackupRequestDownloadRequest"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "202": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Operation"
-                }
-              }
-            },
-            "description": "Accepted"
-          }
-        }
-      }
-    },
-    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/operations": {
-      "get": {
-        "operationId": "listEnvironmentSqliteBackupOperations",
-        "summary": "List download and verify operations for a managed SQLite backup database",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "SQLite backup UUID.",
-            "in": "path",
-            "name": "backupId",
-            "required": true,
-            "schema": {
-              "description": "SQLite backup UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SqliteBackupOperationsResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/verify": {
-      "post": {
-        "operationId": "triggerEnvironmentSqliteBackupVerify",
-        "summary": "Trigger an out-of-band SQLite backup integrity verification",
-        "parameters": [
-          {
-            "description": "Project environment UUID.",
-            "in": "path",
-            "name": "envId",
-            "required": true,
-            "schema": {
-              "description": "Project environment UUID.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "SQLite backup UUID.",
-            "in": "path",
-            "name": "backupId",
-            "required": true,
-            "schema": {
-              "description": "SQLite backup UUID.",
-              "type": "string"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "202": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Operation"
-                }
-              }
-            },
-            "description": "Accepted"
           }
         }
       }

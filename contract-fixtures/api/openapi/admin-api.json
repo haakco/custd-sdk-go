@@ -30428,6 +30428,41 @@
         }
       }
     },
+    "/api/v1/companies/{slug}/telemetry/retention": {
+      "get": {
+        "operationId": "getTelemetryRetention",
+        "summary": "Get a company's telemetry retention posture and paid allowances",
+        "parameters": [
+          {
+            "description": "Company slug.",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "Company slug.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryRetentionStatus"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/data-spaces": {
       "get": {
         "operationId": "listDataSpaces",
@@ -32474,6 +32509,7 @@
                 "site_ai_allowance",
                 "storage_alert_triggered",
                 "app_schedule_incident",
+                "sqlite_backup_alert",
                 "telemetry_alert"
               ],
               "type": "string"
@@ -32526,6 +32562,7 @@
                 "site_ai_allowance",
                 "storage_alert_triggered",
                 "app_schedule_incident",
+                "sqlite_backup_alert",
                 "telemetry_alert"
               ],
               "type": "string"
@@ -89754,6 +89791,120 @@
         ],
         "type": "object"
       },
+      "TelemetryRetentionAllowance": {
+        "additionalProperties": false,
+        "properties": {
+          "invoiceUuid": {
+            "type": "string"
+          },
+          "lineNumber": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "retentionDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "validFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "validUntil": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceUuid",
+          "lineNumber",
+          "retentionDays",
+          "validFrom",
+          "validUntil"
+        ],
+        "type": "object"
+      },
+      "TelemetryRetentionStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "activeAllowances": {
+            "items": {
+              "$ref": "#/components/schemas/TelemetryRetentionAllowance"
+            },
+            "type": "array"
+          },
+          "defaultDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "effectiveLogsDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "effectiveTracesDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "enforcementEnabled": {
+            "type": "boolean"
+          },
+          "legalHold": {
+            "type": "boolean"
+          },
+          "upgradeOffers": {
+            "items": {
+              "$ref": "#/components/schemas/TelemetryRetentionUpgradeOffer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "defaultDays",
+          "effectiveLogsDays",
+          "effectiveTracesDays",
+          "enforcementEnabled",
+          "legalHold",
+          "activeAllowances",
+          "upgradeOffers"
+        ],
+        "type": "object"
+      },
+      "TelemetryRetentionUpgradeOffer": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "billingInterval": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offerUuid": {
+            "type": "string"
+          },
+          "priceRevisionUuid": {
+            "type": "string"
+          },
+          "retentionDays": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "offerUuid",
+          "priceRevisionUuid",
+          "name",
+          "billingInterval",
+          "currency",
+          "amount",
+          "retentionDays"
+        ],
+        "type": "object"
+      },
       "TemporalTrust": {
         "additionalProperties": false,
         "properties": {
@@ -89904,6 +90055,7 @@
               "site_status_page_update",
               "storage_alert_triggered",
               "app_schedule_incident",
+              "sqlite_backup_alert",
               "telemetry_alert"
             ],
             "type": "string"

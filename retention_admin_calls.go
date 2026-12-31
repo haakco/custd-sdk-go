@@ -16,7 +16,7 @@ type RetentionRunsPage struct {
 	Offset int64
 }
 
-// RetentionAdminClient: Retention policies and their runs.
+// RetentionAdminClient: Retention policies, telemetry retention posture and their runs.
 type RetentionAdminClient struct {
 	admin *AdminClient
 }
@@ -81,5 +81,14 @@ func (c *RetentionAdminClient) ListRuns(ctx context.Context, tenantSlug string, 
 			"limit":  queryInteger(query.Limit),
 			"offset": queryInteger(query.Offset),
 		},
+	})
+}
+
+// GetTelemetryRetention sends GET /api/v1/companies/{slug}/telemetry/retention: get a company's telemetry
+// retention posture and paid allowances.
+func (c *RetentionAdminClient) GetTelemetryRetention(ctx context.Context, slug string) (*TelemetryRetentionStatus, error) {
+	return callFor[TelemetryRetentionStatus](ctx, c.admin.client, apiCall{
+		surface: adminSurface, method: http.MethodGet, path: "/api/v1/companies/{slug}/telemetry/retention",
+		values: []string{slug},
 	})
 }

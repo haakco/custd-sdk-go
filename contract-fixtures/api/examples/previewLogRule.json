@@ -3,6 +3,9 @@
     "from": "2026-11-20T06:00:00Z",
     "lines": [
       {
+        "attributes": {
+          "key": "example"
+        },
         "body": "example",
         "commitSha": "example",
         "environment": "example",
