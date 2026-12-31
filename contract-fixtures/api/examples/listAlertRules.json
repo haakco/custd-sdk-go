@@ -1,0 +1,65 @@
+{
+  "maximal": {
+    "rules": [
+      {
+        "conditionConfig": {
+          "baselineOffsetSeconds": 1,
+          "deltaMode": "absolute",
+          "noDataAfterSeconds": 1,
+          "operator": "gt",
+          "threshold": 1.5,
+          "zeroBaselineBehavior": "skip"
+        },
+        "conditionType": "threshold",
+        "createdAt": "2026-11-20T06:00:00Z",
+        "description": "example",
+        "enabled": true,
+        "evalIntervalSeconds": 1,
+        "forDurationSeconds": 1,
+        "groupByLabels": [
+          "example"
+        ],
+        "groupIntervalSeconds": 1,
+        "groupWaitSeconds": 1,
+        "lastError": "example",
+        "lastEvaluatedAt": "2026-11-20T06:00:00Z",
+        "name": "example",
+        "nextEvalAt": "2026-11-20T06:00:00Z",
+        "queryConfig": {
+          "aggregate": "avg",
+          "contains": "example",
+          "filters": [
+            {
+              "label": "example",
+              "value": "example"
+            }
+          ],
+          "logRate": true,
+          "metric": "example",
+          "route": "example",
+          "serviceName": "example",
+          "severity": "example",
+          "stepSeconds": 1
+        },
+        "quietTimeUuids": [
+          "example"
+        ],
+        "repeatIntervalSeconds": 1,
+        "sendRecovery": true,
+        "severity": "info",
+        "sourceType": "metric",
+        "summary": {
+          "firingCount": 1,
+          "noDataCount": 1,
+          "pendingCount": 1
+        },
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "uuid": "example",
+        "windowSeconds": 1
+      }
+    ]
+  },
+  "minimal": {
+    "rules": []
+  }
+}

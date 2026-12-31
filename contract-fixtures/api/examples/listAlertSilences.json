@@ -1,0 +1,23 @@
+{
+  "maximal": {
+    "silences": [
+      {
+        "createdAt": "2026-11-20T06:00:00Z",
+        "createdBy": "example",
+        "endsAt": "2026-11-20T06:00:00Z",
+        "matchLabels": {
+          "key": "example"
+        },
+        "reason": "example",
+        "revokedAt": "2026-11-20T06:00:00Z",
+        "ruleUuid": "example",
+        "startsAt": "2026-11-20T06:00:00Z",
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "uuid": "example"
+      }
+    ]
+  },
+  "minimal": {
+    "silences": []
+  }
+}

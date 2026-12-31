@@ -30465,7 +30465,8 @@
                 "site_ai_allowance",
                 "storage_alert_triggered",
                 "app_schedule_incident",
-                "sqlite_backup_alert"
+                "sqlite_backup_alert",
+                "telemetry_alert"
               ],
               "type": "string"
             }
@@ -30517,7 +30518,8 @@
                 "site_ai_allowance",
                 "storage_alert_triggered",
                 "app_schedule_incident",
-                "sqlite_backup_alert"
+                "sqlite_backup_alert",
+                "telemetry_alert"
               ],
               "type": "string"
             }
@@ -86977,7 +86979,8 @@
               "site_status_page_update",
               "storage_alert_triggered",
               "app_schedule_incident",
-              "sqlite_backup_alert"
+              "sqlite_backup_alert",
+              "telemetry_alert"
             ],
             "type": "string"
           },

@@ -4,6 +4,7 @@
     "sha256": {
       "accounting-api.openapi.yaml": "8407a94883eb0339cc071d82082b2e53376e49d94e09c4d188b491ac18a0ebe5",
       "admin-api.openapi.yaml": "9b5b249eb3b39549b211acece7a6ee9addd919df0311c96fb13d6bc896ac577f",
+      "alerts-api.openapi.yaml": "b2c3499f2dc071e4ab9bc54fead1beeb6838e0337c483e87bba78d1dbd759513",
       "analytics-api.openapi.yaml": "9ea9ede9d8c9c8959ab6e34ebacc13e059c858612d42800eedc07a18aa9c9e9b",
       "api-operations.json": "d9d0cbb81e4fe86c1a07931c2a3361dddd09fc122c8c82a63b02f50deee32016",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
@@ -13894,6 +13895,543 @@
       "example": "examples/setSiteTraceKeyEnabled.json"
     },
     {
+      "id": "alerts-api DELETE /api/v1/alerts/quiet-times/{uuid}",
+      "service": "alerts-api",
+      "method": "DELETE",
+      "path": "/api/v1/alerts/quiet-times/{uuid}",
+      "sdk": "required",
+      "operationId": "deleteAlertQuietTime"
+    },
+    {
+      "id": "alerts-api DELETE /api/v1/alerts/rules/{uuid}",
+      "service": "alerts-api",
+      "method": "DELETE",
+      "path": "/api/v1/alerts/rules/{uuid}",
+      "sdk": "required",
+      "operationId": "deleteAlertRule"
+    },
+    {
+      "id": "alerts-api DELETE /api/v1/alerts/silences/{uuid}",
+      "service": "alerts-api",
+      "method": "DELETE",
+      "path": "/api/v1/alerts/silences/{uuid}",
+      "sdk": "required",
+      "operationId": "revokeAlertSilence"
+    },
+    {
+      "id": "alerts-api GET /api/v1/alerts/active",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/api/v1/alerts/active",
+      "sdk": "required",
+      "operationId": "listActiveAlerts",
+      "query": [
+        {
+          "name": "ruleUuid",
+          "required": false
+        },
+        {
+          "name": "state",
+          "required": false
+        }
+      ],
+      "example": "examples/listActiveAlerts.json"
+    },
+    {
+      "id": "alerts-api GET /api/v1/alerts/history",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/api/v1/alerts/history",
+      "sdk": "required",
+      "operationId": "listAlertHistory",
+      "query": [
+        {
+          "name": "ruleUuid",
+          "required": false
+        },
+        {
+          "name": "state",
+          "required": false
+        },
+        {
+          "name": "suppressedOnly",
+          "required": false
+        },
+        {
+          "name": "from",
+          "required": false
+        },
+        {
+          "name": "to",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        }
+      ],
+      "example": "examples/listAlertHistory.json"
+    },
+    {
+      "id": "alerts-api GET /api/v1/alerts/quiet-times",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/api/v1/alerts/quiet-times",
+      "sdk": "required",
+      "operationId": "listAlertQuietTimes",
+      "example": "examples/listAlertQuietTimes.json"
+    },
+    {
+      "id": "alerts-api GET /api/v1/alerts/quiet-times/{uuid}",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/api/v1/alerts/quiet-times/{uuid}",
+      "sdk": "required",
+      "operationId": "getAlertQuietTime",
+      "example": "examples/getAlertQuietTime.json"
+    },
+    {
+      "id": "alerts-api GET /api/v1/alerts/rules",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/api/v1/alerts/rules",
+      "sdk": "required",
+      "operationId": "listAlertRules",
+      "example": "examples/listAlertRules.json"
+    },
+    {
+      "id": "alerts-api GET /api/v1/alerts/rules/{uuid}",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/api/v1/alerts/rules/{uuid}",
+      "sdk": "required",
+      "operationId": "getAlertRule",
+      "example": "examples/getAlertRule.json"
+    },
+    {
+      "id": "alerts-api GET /api/v1/alerts/silences",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/api/v1/alerts/silences",
+      "sdk": "required",
+      "operationId": "listAlertSilences",
+      "query": [
+        {
+          "name": "activeOnly",
+          "required": false
+        }
+      ],
+      "example": "examples/listAlertSilences.json"
+    },
+    {
+      "id": "alerts-api GET /api/v1/alerts/silences/{uuid}",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/api/v1/alerts/silences/{uuid}",
+      "sdk": "required",
+      "operationId": "getAlertSilence",
+      "example": "examples/getAlertSilence.json"
+    },
+    {
+      "id": "alerts-api GET /health/live",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/health/live",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "alerts-api GET /health/ready",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/health/ready",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "alerts-api GET /healthz",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/healthz",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "alerts-api GET /metrics",
+      "service": "alerts-api",
+      "method": "GET",
+      "path": "/metrics",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "alerts-api PATCH /api/v1/alerts/quiet-times/{uuid}",
+      "service": "alerts-api",
+      "method": "PATCH",
+      "path": "/api/v1/alerts/quiet-times/{uuid}",
+      "sdk": "required",
+      "operationId": "updateAlertQuietTime",
+      "body": [
+        {
+          "name": "daysOfWeek",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "endMinute",
+          "required": false
+        },
+        {
+          "name": "matchLabels",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "startMinute",
+          "required": false
+        },
+        {
+          "name": "timezone",
+          "required": false
+        }
+      ],
+      "example": "examples/updateAlertQuietTime.json"
+    },
+    {
+      "id": "alerts-api PATCH /api/v1/alerts/rules/{uuid}",
+      "service": "alerts-api",
+      "method": "PATCH",
+      "path": "/api/v1/alerts/rules/{uuid}",
+      "sdk": "required",
+      "operationId": "updateAlertRule",
+      "body": [
+        {
+          "name": "conditionConfig",
+          "required": false
+        },
+        {
+          "name": "conditionType",
+          "required": false
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "evalIntervalSeconds",
+          "required": false
+        },
+        {
+          "name": "forDurationSeconds",
+          "required": false
+        },
+        {
+          "name": "groupByLabels",
+          "required": false
+        },
+        {
+          "name": "groupIntervalSeconds",
+          "required": false
+        },
+        {
+          "name": "groupWaitSeconds",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "queryConfig",
+          "required": false
+        },
+        {
+          "name": "quietTimeUuids",
+          "required": false
+        },
+        {
+          "name": "repeatIntervalSeconds",
+          "required": false
+        },
+        {
+          "name": "sendRecovery",
+          "required": false
+        },
+        {
+          "name": "severity",
+          "required": false
+        },
+        {
+          "name": "sourceType",
+          "required": false
+        },
+        {
+          "name": "windowSeconds",
+          "required": false
+        }
+      ],
+      "example": "examples/updateAlertRule.json"
+    },
+    {
+      "id": "alerts-api POST /api/v1/alerts/quiet-times",
+      "service": "alerts-api",
+      "method": "POST",
+      "path": "/api/v1/alerts/quiet-times",
+      "sdk": "required",
+      "operationId": "createAlertQuietTime",
+      "body": [
+        {
+          "name": "daysOfWeek",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "endMinute",
+          "required": true
+        },
+        {
+          "name": "matchLabels",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "startMinute",
+          "required": true
+        },
+        {
+          "name": "timezone",
+          "required": true
+        }
+      ],
+      "example": "examples/createAlertQuietTime.json"
+    },
+    {
+      "id": "alerts-api POST /api/v1/alerts/rules",
+      "service": "alerts-api",
+      "method": "POST",
+      "path": "/api/v1/alerts/rules",
+      "sdk": "required",
+      "operationId": "createAlertRule",
+      "body": [
+        {
+          "name": "conditionConfig",
+          "required": true
+        },
+        {
+          "name": "conditionType",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "evalIntervalSeconds",
+          "required": true
+        },
+        {
+          "name": "forDurationSeconds",
+          "required": false
+        },
+        {
+          "name": "groupByLabels",
+          "required": false
+        },
+        {
+          "name": "groupIntervalSeconds",
+          "required": false
+        },
+        {
+          "name": "groupWaitSeconds",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "queryConfig",
+          "required": true
+        },
+        {
+          "name": "quietTimeUuids",
+          "required": false
+        },
+        {
+          "name": "repeatIntervalSeconds",
+          "required": false
+        },
+        {
+          "name": "sendRecovery",
+          "required": false
+        },
+        {
+          "name": "severity",
+          "required": true
+        },
+        {
+          "name": "sourceType",
+          "required": true
+        },
+        {
+          "name": "windowSeconds",
+          "required": true
+        }
+      ],
+      "example": "examples/createAlertRule.json"
+    },
+    {
+      "id": "alerts-api POST /api/v1/alerts/rules/evaluate",
+      "service": "alerts-api",
+      "method": "POST",
+      "path": "/api/v1/alerts/rules/evaluate",
+      "sdk": "required",
+      "operationId": "evaluateAlertRule",
+      "body": [
+        {
+          "name": "conditionConfig",
+          "required": true
+        },
+        {
+          "name": "conditionType",
+          "required": true
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "enabled",
+          "required": false
+        },
+        {
+          "name": "evalIntervalSeconds",
+          "required": true
+        },
+        {
+          "name": "forDurationSeconds",
+          "required": false
+        },
+        {
+          "name": "groupByLabels",
+          "required": false
+        },
+        {
+          "name": "groupIntervalSeconds",
+          "required": false
+        },
+        {
+          "name": "groupWaitSeconds",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "queryConfig",
+          "required": true
+        },
+        {
+          "name": "quietTimeUuids",
+          "required": false
+        },
+        {
+          "name": "repeatIntervalSeconds",
+          "required": false
+        },
+        {
+          "name": "sendRecovery",
+          "required": false
+        },
+        {
+          "name": "severity",
+          "required": true
+        },
+        {
+          "name": "sourceType",
+          "required": true
+        },
+        {
+          "name": "windowSeconds",
+          "required": true
+        }
+      ],
+      "example": "examples/evaluateAlertRule.json"
+    },
+    {
+      "id": "alerts-api POST /api/v1/alerts/rules/{uuid}/test",
+      "service": "alerts-api",
+      "method": "POST",
+      "path": "/api/v1/alerts/rules/{uuid}/test",
+      "sdk": "required",
+      "operationId": "testAlertRule",
+      "example": "examples/testAlertRule.json"
+    },
+    {
+      "id": "alerts-api POST /api/v1/alerts/silences",
+      "service": "alerts-api",
+      "method": "POST",
+      "path": "/api/v1/alerts/silences",
+      "sdk": "required",
+      "operationId": "createAlertSilence",
+      "body": [
+        {
+          "name": "endsAt",
+          "required": true
+        },
+        {
+          "name": "matchLabels",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "required": true
+        },
+        {
+          "name": "ruleUuid",
+          "required": false
+        },
+        {
+          "name": "startsAt",
+          "required": true
+        }
+      ],
+      "example": "examples/createAlertSilence.json"
+    },
+    {
+      "id": "alerts-api POST /internal/alerts/removals",
+      "service": "alerts-api",
+      "method": "POST",
+      "path": "/internal/alerts/removals",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
       "id": "analytics-api ANY /.well-known/oauth-protected-resource",
       "service": "analytics-api",
       "method": "ANY",
@@ -15227,6 +15765,22 @@
         }
       ],
       "example": "examples/searchTelemetryTraces.json"
+    },
+    {
+      "id": "analytics-api POST /internal/telemetry/companies/{companyUuid}/logs/evaluate",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/internal/telemetry/companies/{companyUuid}/logs/evaluate",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "analytics-api POST /internal/telemetry/companies/{companyUuid}/metrics/query",
+      "service": "analytics-api",
+      "method": "POST",
+      "path": "/internal/telemetry/companies/{companyUuid}/metrics/query",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
     },
     {
       "id": "analytics-api PUT /api/v1/telemetry/log-rules/{name}",

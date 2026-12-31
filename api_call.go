@@ -40,6 +40,7 @@ var (
 	filesSurface            = apiSurface{name: "files", needsAnswer: true}
 	appNotificationsSurface = apiSurface{name: "app notifications", needsAnswer: true}
 	accountingSurface       = apiSurface{name: "accounting", needsAnswer: true}
+	alertsSurface           = apiSurface{name: "alerts", needsAnswer: true}
 	projectSecretsSurface   = apiSurface{name: "project secrets", needsAnswer: true}
 	publicSurface           = apiSurface{name: "public", needsAnswer: true, public: true}
 	profileSurface          = apiSurface{name: "application profile", needsAnswer: true, public: true, needsToken: true}

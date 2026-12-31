@@ -17,6 +17,7 @@ const (
 	NotificationDestinationEventStorageAlertTriggered NotificationDestinationEvent = "storage_alert_triggered"
 	NotificationDestinationEventAppScheduleIncident   NotificationDestinationEvent = "app_schedule_incident"
 	NotificationDestinationEventSqliteBackupAlert     NotificationDestinationEvent = "sqlite_backup_alert"
+	NotificationDestinationEventTelemetryAlert        NotificationDestinationEvent = "telemetry_alert"
 )
 
 // NotificationDestination: Tenant destination.
@@ -56,6 +57,7 @@ const (
 	NotificationEventSlugStorageAlertTriggered NotificationEventSlug = "storage_alert_triggered"
 	NotificationEventSlugAppScheduleIncident   NotificationEventSlug = "app_schedule_incident"
 	NotificationEventSlugSqliteBackupAlert     NotificationEventSlug = "sqlite_backup_alert"
+	NotificationEventSlugTelemetryAlert        NotificationEventSlug = "telemetry_alert"
 )
 
 // NotificationDestinationRequest: Tenant destination request.

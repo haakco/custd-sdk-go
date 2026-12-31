@@ -1,0 +1,1745 @@
+{
+  "paths": {
+    "/api/v1/alerts/active": {
+      "get": {
+        "operationId": "listActiveAlerts",
+        "summary": "List currently pending, firing, or no_data alerts",
+        "parameters": [
+          {
+            "description": "Filter active alerts to a single rule UUID.",
+            "explode": false,
+            "in": "query",
+            "name": "ruleUuid",
+            "schema": {
+              "description": "Filter active alerts to a single rule UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by active alert state.",
+            "explode": false,
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "description": "Filter by active alert state.",
+              "enum": [
+                "pending",
+                "firing",
+                "no_data"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveAlertListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/history": {
+      "get": {
+        "operationId": "listAlertHistory",
+        "summary": "List paginated alert state transition history",
+        "parameters": [
+          {
+            "description": "Filter transition events to a single rule UUID.",
+            "explode": false,
+            "in": "query",
+            "name": "ruleUuid",
+            "schema": {
+              "description": "Filter transition events to a single rule UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by resulting state.",
+            "explode": false,
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "description": "Filter by resulting state.",
+              "enum": [
+                "ok",
+                "pending",
+                "firing",
+                "no_data"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Return only suppressed alert events.",
+            "explode": false,
+            "in": "query",
+            "name": "suppressedOnly",
+            "schema": {
+              "description": "Return only suppressed alert events.",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Lower inclusive RFC 3339 bound on occurredAt.",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Lower inclusive RFC 3339 bound on occurredAt.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Upper inclusive RFC 3339 bound on occurredAt.",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "Upper inclusive RFC 3339 bound on occurredAt.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page size (default 50, max 200).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Page size (default 50, max 200).",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Zero-based pagination offset.",
+            "explode": false,
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "description": "Zero-based pagination offset.",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertHistoryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/quiet-times": {
+      "get": {
+        "operationId": "listAlertQuietTimes",
+        "summary": "List recurring notification quiet times",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuietTimeListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAlertQuietTime",
+        "summary": "Create a recurring IANA-timezone quiet time",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuietTimeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuietTimeResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/quiet-times/{uuid}": {
+      "delete": {
+        "operationId": "deleteAlertQuietTime",
+        "summary": "Soft-delete a recurring quiet time",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getAlertQuietTime",
+        "summary": "Get one recurring quiet time",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuietTimeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateAlertQuietTime",
+        "summary": "Update a recurring quiet time",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuietTimeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuietTimeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/rules": {
+      "get": {
+        "operationId": "listAlertRules",
+        "summary": "List alert rules with active summary counts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAlertRule",
+        "summary": "Create a metric or log alert rule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/rules/evaluate": {
+      "post": {
+        "operationId": "evaluateAlertRule",
+        "summary": "Dry-run an unsaved alert rule payload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DryRunResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/rules/{uuid}": {
+      "delete": {
+        "operationId": "deleteAlertRule",
+        "summary": "Soft-delete an alert rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getAlertRule",
+        "summary": "Get one alert rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateAlertRule",
+        "summary": "Update an alert rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/rules/{uuid}/test": {
+      "post": {
+        "operationId": "testAlertRule",
+        "summary": "Dry-run a saved alert rule without mutating state or notifying",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DryRunResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/silences": {
+      "get": {
+        "operationId": "listAlertSilences",
+        "summary": "List one-off alert silences",
+        "parameters": [
+          {
+            "description": "Return only currently active non-revoked silences.",
+            "explode": false,
+            "in": "query",
+            "name": "activeOnly",
+            "schema": {
+              "description": "Return only currently active non-revoked silences.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SilenceListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAlertSilence",
+        "summary": "Create a one-off timed alert silence",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSilenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SilenceResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/silences/{uuid}": {
+      "delete": {
+        "operationId": "revokeAlertSilence",
+        "summary": "Revoke an active alert silence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getAlertSilence",
+        "summary": "Get one alert silence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SilenceResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActiveAlertListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/ActiveAlertResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "alerts"
+        ],
+        "type": "object"
+      },
+      "ActiveAlertResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "conditionType": {
+            "enum": [
+              "threshold",
+              "rate_of_change",
+              "no_data"
+            ],
+            "type": "string"
+          },
+          "firingSince": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "lastBaselineValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "lastDataAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastEvaluatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastNotifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "pendingSince": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ruleName": {
+            "type": "string"
+          },
+          "ruleUuid": {
+            "type": "string"
+          },
+          "seriesFingerprint": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "sourceType": {
+            "enum": [
+              "metric",
+              "log"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "firing",
+              "no_data"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleUuid",
+          "ruleName",
+          "severity",
+          "sourceType",
+          "conditionType",
+          "seriesFingerprint",
+          "labels",
+          "state",
+          "lastEvaluatedAt"
+        ],
+        "type": "object"
+      },
+      "AlertEventResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "baselineValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "batchUuid": {
+            "type": "string"
+          },
+          "fromState": {
+            "enum": [
+              "ok",
+              "pending",
+              "firing",
+              "no_data"
+            ],
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "observedValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ruleName": {
+            "type": "string"
+          },
+          "ruleUuid": {
+            "type": "string"
+          },
+          "seriesFingerprint": {
+            "type": "string"
+          },
+          "suppressedBy": {
+            "enum": [
+              "quiet_time",
+              "silence"
+            ],
+            "type": "string"
+          },
+          "toState": {
+            "enum": [
+              "ok",
+              "pending",
+              "firing",
+              "no_data"
+            ],
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "ruleUuid",
+          "ruleName",
+          "seriesFingerprint",
+          "labels",
+          "fromState",
+          "toState",
+          "occurredAt"
+        ],
+        "type": "object"
+      },
+      "AlertHistoryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AlertEventResponse"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "offset": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "events",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
+      "ConditionConfigDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "baselineOffsetSeconds": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "deltaMode": {
+            "enum": [
+              "absolute",
+              "percent"
+            ],
+            "type": "string"
+          },
+          "noDataAfterSeconds": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "operator": {
+            "enum": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "eq",
+              "neq"
+            ],
+            "type": "string"
+          },
+          "threshold": {
+            "format": "double",
+            "type": "number"
+          },
+          "zeroBaselineBehavior": {
+            "enum": [
+              "skip",
+              "fire_on_nonzero"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CreateQuietTimeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "daysOfWeek": {
+            "description": "Days of week: 0=Sunday through 6=Saturday.",
+            "items": {
+              "format": "int32",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "endMinute": {
+            "format": "int64",
+            "maximum": 1439,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "matchLabels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "startMinute": {
+            "format": "int64",
+            "maximum": 1439,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "timezone": {
+            "description": "IANA timezone name, e.g. Africa/Johannesburg.",
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "timezone",
+          "daysOfWeek",
+          "startMinute",
+          "endMinute"
+        ],
+        "type": "object"
+      },
+      "CreateRuleRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "conditionConfig": {
+            "$ref": "#/components/schemas/ConditionConfigDTO"
+          },
+          "conditionType": {
+            "enum": [
+              "threshold",
+              "rate_of_change",
+              "no_data"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "evalIntervalSeconds": {
+            "format": "int64",
+            "maximum": 86400,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "forDurationSeconds": {
+            "format": "int64",
+            "maximum": 604800,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "groupByLabels": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "groupIntervalSeconds": {
+            "format": "int64",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "groupWaitSeconds": {
+            "format": "int64",
+            "maximum": 3600,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "queryConfig": {
+            "$ref": "#/components/schemas/QueryConfigDTO"
+          },
+          "quietTimeUuids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "repeatIntervalSeconds": {
+            "format": "int64",
+            "maximum": 604800,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sendRecovery": {
+            "type": "boolean"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "sourceType": {
+            "enum": [
+              "metric",
+              "log"
+            ],
+            "type": "string"
+          },
+          "windowSeconds": {
+            "format": "int64",
+            "maximum": 604800,
+            "minimum": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "sourceType",
+          "conditionType",
+          "severity",
+          "queryConfig",
+          "conditionConfig",
+          "evalIntervalSeconds",
+          "windowSeconds"
+        ],
+        "type": "object"
+      },
+      "CreateSilenceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "endsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "matchLabels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ruleUuid": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "startsAt",
+          "endsAt",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "DryRunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "evaluatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/DryRunSeriesResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "evaluatedAt",
+          "series"
+        ],
+        "type": "object"
+      },
+      "DryRunSeriesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "baselineValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "computedDelta": {
+            "format": "double",
+            "type": "number"
+          },
+          "hasData": {
+            "type": "boolean"
+          },
+          "insufficientBaseline": {
+            "type": "boolean"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "observedValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "samples": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "seriesFingerprint": {
+            "type": "string"
+          },
+          "suppressedBy": {
+            "enum": [
+              "quiet_time",
+              "silence"
+            ],
+            "type": "string"
+          },
+          "violated": {
+            "type": "boolean"
+          },
+          "wouldState": {
+            "enum": [
+              "ok",
+              "pending",
+              "firing",
+              "no_data"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "seriesFingerprint",
+          "labels",
+          "hasData",
+          "insufficientBaseline",
+          "violated",
+          "wouldState"
+        ],
+        "type": "object"
+      },
+      "LabelFilterDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 1024,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object"
+      },
+      "QueryConfigDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "enum": [
+              "avg",
+              "min",
+              "max",
+              "sum",
+              "rate",
+              "last"
+            ],
+            "type": "string"
+          },
+          "contains": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/LabelFilterDTO"
+            },
+            "maxItems": 10,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "logRate": {
+            "description": "Evaluate matching logs in logs per minute instead of raw count.",
+            "type": "boolean"
+          },
+          "metric": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "route": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "serviceName": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "severity": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "stepSeconds": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "QuietTimeListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "quietTimes": {
+            "items": {
+              "$ref": "#/components/schemas/QuietTimeResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "quietTimes"
+        ],
+        "type": "object"
+      },
+      "QuietTimeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "daysOfWeek": {
+            "items": {
+              "format": "int32",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "endMinute": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "matchLabels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startMinute": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "timezone",
+          "daysOfWeek",
+          "startMinute",
+          "endMinute",
+          "matchLabels",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RuleListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "type": "object"
+      },
+      "RuleResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "conditionConfig": {
+            "$ref": "#/components/schemas/ConditionConfigDTO"
+          },
+          "conditionType": {
+            "enum": [
+              "threshold",
+              "rate_of_change",
+              "no_data"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "evalIntervalSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "forDurationSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "groupByLabels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "groupIntervalSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "groupWaitSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastError": {
+            "type": "string"
+          },
+          "lastEvaluatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nextEvalAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "queryConfig": {
+            "$ref": "#/components/schemas/QueryConfigDTO"
+          },
+          "quietTimeUuids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "repeatIntervalSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sendRecovery": {
+            "type": "boolean"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "sourceType": {
+            "enum": [
+              "metric",
+              "log"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RuleSummaryDTO"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "windowSeconds": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "description",
+          "enabled",
+          "sourceType",
+          "conditionType",
+          "severity",
+          "queryConfig",
+          "conditionConfig",
+          "evalIntervalSeconds",
+          "windowSeconds",
+          "forDurationSeconds",
+          "groupByLabels",
+          "groupWaitSeconds",
+          "groupIntervalSeconds",
+          "repeatIntervalSeconds",
+          "sendRecovery",
+          "quietTimeUuids",
+          "nextEvalAt",
+          "lastError",
+          "summary",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RuleSummaryDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "firingCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "noDataCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pendingCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "firingCount",
+          "pendingCount",
+          "noDataCount"
+        ],
+        "type": "object"
+      },
+      "SilenceListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "silences": {
+            "items": {
+              "$ref": "#/components/schemas/SilenceResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "silences"
+        ],
+        "type": "object"
+      },
+      "SilenceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "matchLabels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ruleUuid": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "matchLabels",
+          "startsAt",
+          "endsAt",
+          "reason",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "UpdateQuietTimeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "daysOfWeek": {
+            "items": {
+              "format": "int32",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "endMinute": {
+            "format": "int64",
+            "maximum": 1439,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "matchLabels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "startMinute": {
+            "format": "int64",
+            "maximum": 1439,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "timezone": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateRuleRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "conditionConfig": {
+            "$ref": "#/components/schemas/ConditionConfigDTO"
+          },
+          "conditionType": {
+            "enum": [
+              "threshold",
+              "rate_of_change",
+              "no_data"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "evalIntervalSeconds": {
+            "format": "int64",
+            "maximum": 86400,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "forDurationSeconds": {
+            "format": "int64",
+            "maximum": 604800,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "groupByLabels": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "type": "array"
+          },
+          "groupIntervalSeconds": {
+            "format": "int64",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "groupWaitSeconds": {
+            "format": "int64",
+            "maximum": 3600,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "queryConfig": {
+            "$ref": "#/components/schemas/QueryConfigDTO"
+          },
+          "quietTimeUuids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "repeatIntervalSeconds": {
+            "format": "int64",
+            "maximum": 604800,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sendRecovery": {
+            "type": "boolean"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "sourceType": {
+            "enum": [
+              "metric",
+              "log"
+            ],
+            "type": "string"
+          },
+          "windowSeconds": {
+            "format": "int64",
+            "maximum": 604800,
+            "minimum": 10,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

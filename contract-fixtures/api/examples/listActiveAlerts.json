@@ -1,0 +1,28 @@
+{
+  "maximal": {
+    "alerts": [
+      {
+        "conditionType": "threshold",
+        "firingSince": "2026-11-20T06:00:00Z",
+        "labels": {
+          "key": "example"
+        },
+        "lastBaselineValue": 1.5,
+        "lastDataAt": "2026-11-20T06:00:00Z",
+        "lastEvaluatedAt": "2026-11-20T06:00:00Z",
+        "lastNotifiedAt": "2026-11-20T06:00:00Z",
+        "lastValue": 1.5,
+        "pendingSince": "2026-11-20T06:00:00Z",
+        "ruleName": "example",
+        "ruleUuid": "example",
+        "seriesFingerprint": "example",
+        "severity": "info",
+        "sourceType": "metric",
+        "state": "pending"
+      }
+    ]
+  },
+  "minimal": {
+    "alerts": []
+  }
+}

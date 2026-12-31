@@ -1,0 +1,30 @@
+{
+  "maximal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "daysOfWeek": [
+      1
+    ],
+    "enabled": true,
+    "endMinute": 1,
+    "matchLabels": {
+      "key": "example"
+    },
+    "name": "example",
+    "startMinute": 1,
+    "timezone": "example",
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "uuid": "example"
+  },
+  "minimal": {
+    "createdAt": "2026-11-20T06:00:00Z",
+    "daysOfWeek": [],
+    "enabled": true,
+    "endMinute": 1,
+    "matchLabels": {},
+    "name": "example",
+    "startMinute": 1,
+    "timezone": "example",
+    "updatedAt": "2026-11-20T06:00:00Z",
+    "uuid": "example"
+  }
+}

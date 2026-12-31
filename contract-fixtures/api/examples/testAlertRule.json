@@ -1,0 +1,28 @@
+{
+  "maximal": {
+    "evaluatedAt": "2026-11-20T06:00:00Z",
+    "series": [
+      {
+        "baselineValue": 1.5,
+        "computedDelta": 1.5,
+        "hasData": true,
+        "insufficientBaseline": true,
+        "labels": {
+          "key": "example"
+        },
+        "observedValue": 1.5,
+        "samples": [
+          "example"
+        ],
+        "seriesFingerprint": "example",
+        "suppressedBy": "quiet_time",
+        "violated": true,
+        "wouldState": "ok"
+      }
+    ]
+  },
+  "minimal": {
+    "evaluatedAt": "2026-11-20T06:00:00Z",
+    "series": []
+  }
+}
