@@ -1,0 +1,40 @@
+{
+  "maximal": {
+    "attempt": 1,
+    "createdAt": "example",
+    "databaseBytes": 1,
+    "downloadExpiresAt": "example",
+    "downloadObjectKey": "example",
+    "downloadUrl": "example",
+    "failureReason": "example",
+    "finishedAt": "example",
+    "integrityDetail": "example",
+    "integrityStatus": "example",
+    "operationType": "example",
+    "startedAt": "example",
+    "status": "example",
+    "targetEnvironmentUuid": "example",
+    "targetSqliteOperationUuid": "example",
+    "targetTimestamp": "example",
+    "uuid": "example"
+  },
+  "minimal": {
+    "attempt": 1,
+    "createdAt": "example",
+    "databaseBytes": 1,
+    "downloadExpiresAt": "example",
+    "downloadObjectKey": "example",
+    "downloadUrl": "example",
+    "failureReason": "example",
+    "finishedAt": "example",
+    "integrityDetail": "example",
+    "integrityStatus": "example",
+    "operationType": "example",
+    "startedAt": "example",
+    "status": "example",
+    "targetEnvironmentUuid": "example",
+    "targetSqliteOperationUuid": "example",
+    "targetTimestamp": "example",
+    "uuid": "example"
+  }
+}

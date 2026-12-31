@@ -261,6 +261,92 @@ var wave2SurfaceRows = []surfaceRow{
 		},
 	},
 
+	// Files API: managed SQLite backups (10)
+	{
+		id:   "files-api POST /api/v1/files/environments/{envId}/sqlite-backups",
+		path: "/api/v1/files/environments/env-1/sqlite-backups",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.CreateSqliteBackup(context.Background(), "env-1", SqliteBackupCreateRequest{
+				Name:       "orders-db",
+				DBPathHint: "/data/orders.db",
+			})
+			return err
+		},
+	},
+	{
+		id:   "files-api GET /api/v1/files/environments/{envId}/sqlite-backups",
+		path: "/api/v1/files/environments/env-1/sqlite-backups",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.ListSqliteBackups(context.Background(), "env-1")
+			return err
+		},
+	},
+	{
+		id:   "files-api GET /api/v1/files/environments/{envId}/sqlite-backups/health",
+		path: "/api/v1/files/environments/env-1/sqlite-backups/health",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.GetSqliteBackupsHealth(context.Background(), "env-1")
+			return err
+		},
+	},
+	{
+		id:   "files-api GET /api/v1/files/environments/{envId}/sqlite-backups/{backupId}",
+		path: "/api/v1/files/environments/env-1/sqlite-backups/bkp-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.GetSqliteBackup(context.Background(), "env-1", "bkp-1")
+			return err
+		},
+	},
+	{
+		id:   "files-api DELETE /api/v1/files/environments/{envId}/sqlite-backups/{backupId}",
+		path: "/api/v1/files/environments/env-1/sqlite-backups/bkp-1",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.DeleteSqliteBackup(context.Background(), "env-1", "bkp-1")
+			return err
+		},
+	},
+	{
+		id:   "files-api POST /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials",
+		path: "/api/v1/files/environments/env-1/sqlite-backups/bkp-1/credentials",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.RotateSqliteBackupCredential(context.Background(), "env-1", "bkp-1")
+			return err
+		},
+	},
+	{
+		id:   "files-api DELETE /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials/{credentialId}",
+		path: "/api/v1/files/environments/env-1/sqlite-backups/bkp-1/credentials/cred-1",
+		call: func(e *surfaceEnv) error {
+			return e.client.Files.RevokeSqliteBackupCredential(context.Background(), "env-1", "bkp-1", "cred-1")
+		},
+	},
+	{
+		id:   "files-api POST /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/downloads",
+		path: "/api/v1/files/environments/env-1/sqlite-backups/bkp-1/downloads",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.RequestSqliteBackupDownload(context.Background(), "env-1", "bkp-1", SqliteBackupRequestDownloadRequest{
+				TargetTimestamp: "2026-12-30T14:30:00Z",
+			})
+			return err
+		},
+	},
+	{
+		id:   "files-api GET /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/operations",
+		path: "/api/v1/files/environments/env-1/sqlite-backups/bkp-1/operations",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.ListSqliteBackupOperations(context.Background(), "env-1", "bkp-1")
+			return err
+		},
+	},
+	{
+		id:   "files-api POST /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/verify",
+		path: "/api/v1/files/environments/env-1/sqlite-backups/bkp-1/verify",
+		call: func(e *surfaceEnv) error {
+			_, err := e.client.Files.TriggerSqliteBackupVerify(context.Background(), "env-1", "bkp-1")
+			return err
+		},
+	},
+
 	// Notification API: environment notifications & captured messages (14)
 	{
 		id:   "notification-api POST /v1/notifications/environments/{environmentId}/templates",

@@ -1,0 +1,26 @@
+{
+  "maximal": {
+    "databases": [
+      {
+        "backupId": "example",
+        "cancelledAt": "example",
+        "databaseBytes": 1,
+        "healthReason": "example",
+        "healthStatus": "example",
+        "lagSeconds": 1,
+        "lastHeartbeatAt": "example",
+        "lastSyncedAt": "example",
+        "lastVerifiedAt": "example",
+        "lastVerifyDetail": "example",
+        "lastVerifyStatus": "example",
+        "name": "example",
+        "newestRestoreAt": "example",
+        "oldestRestoreAt": "example",
+        "storedBytes": 1
+      }
+    ]
+  },
+  "minimal": {
+    "databases": []
+  }
+}

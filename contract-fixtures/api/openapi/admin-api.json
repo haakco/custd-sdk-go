@@ -28556,65 +28556,6 @@
         }
       }
     },
-    "/api/v1/data-spaces/site-checks": {
-      "get": {
-        "operationId": "listDataSpaceSiteChecks",
-        "summary": "List site checks across owned data spaces",
-        "parameters": [
-          {
-            "description": "Platform administrator only: parent company to act for.",
-            "explode": false,
-            "in": "query",
-            "name": "parentCompanySlug",
-            "schema": {
-              "description": "Platform administrator only: parent company to act for.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "nextCursor from the previous page.",
-            "explode": false,
-            "in": "query",
-            "name": "cursor",
-            "schema": {
-              "description": "nextCursor from the previous page.",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Max verified domains per page (default 1000).",
-            "explode": false,
-            "in": "query",
-            "name": "limit",
-            "schema": {
-              "default": 1000,
-              "description": "Max verified domains per page (default 1000).",
-              "format": "int64",
-              "maximum": 1000,
-              "minimum": 1,
-              "type": "integer"
-            }
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataSpaceSiteCheckList"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/api/v1/data-spaces/usage": {
       "get": {
         "operationId": "getDataSpaceUsage",
@@ -30523,7 +30464,8 @@
                 "site_incident",
                 "site_ai_allowance",
                 "storage_alert_triggered",
-                "app_schedule_incident"
+                "app_schedule_incident",
+                "sqlite_backup_alert"
               ],
               "type": "string"
             }
@@ -30574,7 +30516,8 @@
                 "site_incident",
                 "site_ai_allowance",
                 "storage_alert_triggered",
-                "app_schedule_incident"
+                "app_schedule_incident",
+                "sqlite_backup_alert"
               ],
               "type": "string"
             }
@@ -40246,6 +40189,65 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TenantStorageLocationView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/data-spaces/site-checks": {
+      "get": {
+        "operationId": "listDataSpaceSiteChecks",
+        "summary": "List site checks across owned data spaces",
+        "parameters": [
+          {
+            "description": "Platform administrator only: parent company to act for.",
+            "explode": false,
+            "in": "query",
+            "name": "parentCompanySlug",
+            "schema": {
+              "description": "Platform administrator only: parent company to act for.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextCursor from the previous page.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "nextCursor from the previous page.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Max verified domains per page (default 1000).",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 1000,
+              "description": "Max verified domains per page (default 1000).",
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSpaceSiteCheckList"
                 }
               }
             },
@@ -86974,7 +86976,8 @@
               "site_status_page_confirm",
               "site_status_page_update",
               "storage_alert_triggered",
-              "app_schedule_incident"
+              "app_schedule_incident",
+              "sqlite_backup_alert"
             ],
             "type": "string"
           },

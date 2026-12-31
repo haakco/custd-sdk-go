@@ -3,11 +3,11 @@
     "apiReviewedAt": "2026-12-29",
     "sha256": {
       "accounting-api.openapi.yaml": "8407a94883eb0339cc071d82082b2e53376e49d94e09c4d188b491ac18a0ebe5",
-      "admin-api.openapi.yaml": "3bde3fbf8c9f90a1c66e44aa7223d62974b677fc829c23bbdabdf592b9d52b2c",
+      "admin-api.openapi.yaml": "9b5b249eb3b39549b211acece7a6ee9addd919df0311c96fb13d6bc896ac577f",
       "analytics-api.openapi.yaml": "9ea9ede9d8c9c8959ab6e34ebacc13e059c858612d42800eedc07a18aa9c9e9b",
-      "api-operations.json": "0badb4df87daec5a76a9ba5baf5fdc4ec9b940647cf9d53f94a7914fabd19738",
+      "api-operations.json": "d9d0cbb81e4fe86c1a07931c2a3361dddd09fc122c8c82a63b02f50deee32016",
       "billing.openapi.yaml": "11291625e74c27be4979f01a5d14a212812009bb25e9e3a71e4b84809de421f8",
-      "files-api.openapi.yaml": "b29dd7560f47126712058f8e92d921db3ed2867f62249f4a292634c6a0f71590",
+      "files-api.openapi.yaml": "8f5814519b3314282ce4adb6e760098c05520c27bfdb838c2fe5d6390408695a",
       "ingest-api.openapi.yaml": "6840dd56690e2d313805518204a30c7bd48b486ff7efe9cd76da0eab5f6ee5a9",
       "notification-api.openapi.yaml": "c16aeec02a5b82cfe456e709cd5270f1afcd109eddc9cc9c6a2f4e3223080360",
       "processing-api.openapi.yaml": "86ef5a5be50b132d860de6d8592b9fe5fd0c70e3d894b84695b1f9a52abaa87a",
@@ -16889,6 +16889,23 @@
       "operationId": "revokeEnvironmentBucketCredential"
     },
     {
+      "id": "files-api DELETE /api/v1/files/environments/{envId}/sqlite-backups/{backupId}",
+      "service": "files-api",
+      "method": "DELETE",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}",
+      "sdk": "required",
+      "operationId": "deleteEnvironmentSqliteBackup",
+      "example": "examples/deleteEnvironmentSqliteBackup.json"
+    },
+    {
+      "id": "files-api DELETE /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials/{credentialId}",
+      "service": "files-api",
+      "method": "DELETE",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials/{credentialId}",
+      "sdk": "required",
+      "operationId": "revokeEnvironmentSqliteBackupCredential"
+    },
+    {
       "id": "files-api DELETE /api/v1/files/organisations/{orgId}/files/{fileId}",
       "service": "files-api",
       "method": "DELETE",
@@ -16975,6 +16992,42 @@
         }
       ],
       "example": "examples/listEnvironmentBucketVersions.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/environments/{envId}/sqlite-backups",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups",
+      "sdk": "required",
+      "operationId": "listEnvironmentSqliteBackups",
+      "example": "examples/listEnvironmentSqliteBackups.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/environments/{envId}/sqlite-backups/health",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups/health",
+      "sdk": "required",
+      "operationId": "getEnvironmentSqliteBackupsHealth",
+      "example": "examples/getEnvironmentSqliteBackupsHealth.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/environments/{envId}/sqlite-backups/{backupId}",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}",
+      "sdk": "required",
+      "operationId": "getEnvironmentSqliteBackup",
+      "example": "examples/getEnvironmentSqliteBackup.json"
+    },
+    {
+      "id": "files-api GET /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/operations",
+      "service": "files-api",
+      "method": "GET",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/operations",
+      "sdk": "required",
+      "operationId": "listEnvironmentSqliteBackupOperations",
+      "example": "examples/listEnvironmentSqliteBackupOperations.json"
     },
     {
       "id": "files-api GET /api/v1/files/organisations/{orgId}/export",
@@ -17137,6 +17190,62 @@
       "example": "examples/restoreEnvironmentBucketObject.json"
     },
     {
+      "id": "files-api POST /api/v1/files/environments/{envId}/sqlite-backups",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups",
+      "sdk": "required",
+      "operationId": "createEnvironmentSqliteBackup",
+      "body": [
+        {
+          "name": "dbPathHint",
+          "required": false
+        },
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "purchaseKey",
+          "required": false
+        }
+      ],
+      "example": "examples/createEnvironmentSqliteBackup.json"
+    },
+    {
+      "id": "files-api POST /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials",
+      "sdk": "required",
+      "operationId": "rotateEnvironmentSqliteBackupCredential",
+      "example": "examples/rotateEnvironmentSqliteBackupCredential.json"
+    },
+    {
+      "id": "files-api POST /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/downloads",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/downloads",
+      "sdk": "required",
+      "operationId": "requestEnvironmentSqliteBackupDownload",
+      "body": [
+        {
+          "name": "targetTimestamp",
+          "required": false
+        }
+      ],
+      "example": "examples/requestEnvironmentSqliteBackupDownload.json"
+    },
+    {
+      "id": "files-api POST /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/verify",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/verify",
+      "sdk": "required",
+      "operationId": "triggerEnvironmentSqliteBackupVerify",
+      "example": "examples/triggerEnvironmentSqliteBackupVerify.json"
+    },
+    {
       "id": "files-api POST /api/v1/files/organisations/{orgId}/files",
       "service": "files-api",
       "method": "POST",
@@ -17206,6 +17315,22 @@
       "service": "files-api",
       "method": "POST",
       "path": "/internal/files/removals",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api POST /internal/files/sqlite-backups/ack-alerts",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/internal/files/sqlite-backups/ack-alerts",
+      "sdk": "excluded",
+      "reason": "infrastructure, debug or private internal transport"
+    },
+    {
+      "id": "files-api POST /internal/files/sqlite-backups/check-alerts",
+      "service": "files-api",
+      "method": "POST",
+      "path": "/internal/files/sqlite-backups/check-alerts",
       "sdk": "excluded",
       "reason": "infrastructure, debug or private internal transport"
     },

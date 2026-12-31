@@ -199,3 +199,101 @@ func (c *FilesClient) ListBucketVersions(ctx context.Context, envID string, buck
 		},
 	})
 }
+
+// CreateSqliteBackup sends POST /api/v1/files/environments/{envId}/sqlite-backups: create a managed SQLite
+// backup database.
+func (c *FilesClient) CreateSqliteBackup(ctx context.Context, envID string, req SqliteBackupCreateRequest) (*SqliteBackupCreatedDatabaseResponse, error) {
+	return callFor[SqliteBackupCreatedDatabaseResponse](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodPost, path: "/api/v1/files/environments/{envId}/sqlite-backups",
+		values: []string{envID},
+		body:   req,
+	})
+}
+
+// ListSqliteBackups sends GET /api/v1/files/environments/{envId}/sqlite-backups: list managed SQLite backups
+// for an environment.
+func (c *FilesClient) ListSqliteBackups(ctx context.Context, envID string) (*SqliteBackupListResponse, error) {
+	return callFor[SqliteBackupListResponse](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodGet, path: "/api/v1/files/environments/{envId}/sqlite-backups",
+		values: []string{envID},
+	})
+}
+
+// GetSqliteBackupsHealth sends GET /api/v1/files/environments/{envId}/sqlite-backups/health: get inline-safe
+// SQLite backup health for an environment.
+func (c *FilesClient) GetSqliteBackupsHealth(ctx context.Context, envID string) (*SqliteBackupHealthResponse, error) {
+	return callFor[SqliteBackupHealthResponse](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodGet, path: "/api/v1/files/environments/{envId}/sqlite-backups/health",
+		values: []string{envID},
+	})
+}
+
+// GetSqliteBackup sends GET /api/v1/files/environments/{envId}/sqlite-backups/{backupId}: get a managed
+// SQLite backup database.
+func (c *FilesClient) GetSqliteBackup(ctx context.Context, envID string, backupID string) (*SqliteBackupDatabaseResponse, error) {
+	return callFor[SqliteBackupDatabaseResponse](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodGet, path: "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}",
+		values: []string{envID, backupID},
+	})
+}
+
+// DeleteSqliteBackup sends DELETE /api/v1/files/environments/{envId}/sqlite-backups/{backupId}: cancel a
+// managed SQLite backup database.
+func (c *FilesClient) DeleteSqliteBackup(ctx context.Context, envID string, backupID string) (*SqliteBackupDatabaseResponse, error) {
+	return callFor[SqliteBackupDatabaseResponse](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodDelete, path: "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}",
+		values: []string{envID, backupID},
+	})
+}
+
+// RotateSqliteBackupCredential sends POST /api/v1/files/environments/{envId}/sqlite-
+// backups/{backupId}/credentials: rotate an S3 credential for a managed SQLite backup database.
+func (c *FilesClient) RotateSqliteBackupCredential(ctx context.Context, envID string, backupID string) (*SqliteBackupIssuedCredentialResponse, error) {
+	return callFor[SqliteBackupIssuedCredentialResponse](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodPost, path: "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials",
+		values: []string{envID, backupID},
+	})
+}
+
+// RevokeSqliteBackupCredential sends DELETE /api/v1/files/environments/{envId}/sqlite-
+// backups/{backupId}/credentials/{credentialId}: revoke an S3 credential for a managed SQLite backup
+// database.
+func (c *FilesClient) RevokeSqliteBackupCredential(ctx context.Context, envID string, backupID string, credentialID string) error {
+	return callNothing(ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodDelete, path: "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials/{credentialId}",
+		values: []string{envID, backupID, credentialID},
+	})
+}
+
+// RequestSqliteBackupDownload sends POST /api/v1/files/environments/{envId}/sqlite-
+// backups/{backupId}/downloads: request a point-in-time SQLite backup restore download.
+func (c *FilesClient) RequestSqliteBackupDownload(
+	ctx context.Context,
+	envID string,
+	backupID string,
+	req SqliteBackupRequestDownloadRequest,
+) (*SqliteBackupOperation, error) {
+	return callFor[SqliteBackupOperation](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodPost, path: "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/downloads",
+		values: []string{envID, backupID},
+		body:   optionalBody(req),
+	})
+}
+
+// ListSqliteBackupOperations sends GET /api/v1/files/environments/{envId}/sqlite-
+// backups/{backupId}/operations: list download and verify operations for a managed SQLite backup database.
+func (c *FilesClient) ListSqliteBackupOperations(ctx context.Context, envID string, backupID string) (*SqliteBackupOperationsResponse, error) {
+	return callFor[SqliteBackupOperationsResponse](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodGet, path: "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/operations",
+		values: []string{envID, backupID},
+	})
+}
+
+// TriggerSqliteBackupVerify sends POST /api/v1/files/environments/{envId}/sqlite-backups/{backupId}/verify:
+// trigger an out-of-band SQLite backup integrity verification.
+func (c *FilesClient) TriggerSqliteBackupVerify(ctx context.Context, envID string, backupID string) (*SqliteBackupOperation, error) {
+	return callFor[SqliteBackupOperation](ctx, c.client, apiCall{
+		surface: filesSurface, method: http.MethodPost, path: "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/verify",
+		values: []string{envID, backupID},
+	})
+}

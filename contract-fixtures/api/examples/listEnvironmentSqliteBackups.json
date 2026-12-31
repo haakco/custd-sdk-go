@@ -1,0 +1,109 @@
+{
+  "maximal": {
+    "currency": "example",
+    "databases": [
+      {
+        "appendOnly": true,
+        "backupId": "example",
+        "backupPath": "example",
+        "backupsDeletedAt": "example",
+        "bucket": "example",
+        "cancelledAt": "example",
+        "companyId": "example",
+        "configs": {
+          "backupPath": "example",
+          "bucket": "example",
+          "dockerInstallGuide": "example",
+          "dockerYaml": "example",
+          "endpoint": "example",
+          "heartbeatUrl": "example",
+          "linuxInstallGuide": "example",
+          "linuxYaml": "example",
+          "region": "example",
+          "restoreCommand": "example",
+          "windowsInstallGuide": "example",
+          "windowsYaml": "example"
+        },
+        "createdAt": "2026-11-20T06:00:00Z",
+        "createdBySubject": "example",
+        "credentials": [
+          {
+            "accessKeyHint": "example",
+            "activatedAt": "example",
+            "createdAt": "example",
+            "revokedAt": "example",
+            "state": "example",
+            "uuid": "example"
+          }
+        ],
+        "currency": "example",
+        "dataLocation": "example",
+        "databaseBytes": 1,
+        "dbPathHint": "example",
+        "deleteBackupsAfter": "example",
+        "encryption": "example",
+        "endpoint": "example",
+        "environmentId": "example",
+        "estimatedMonthlyCentsInclVat": 1,
+        "healthReason": "example",
+        "healthStatus": "example",
+        "lagSeconds": 1,
+        "lastHeartbeatAt": "example",
+        "lastObservedTxid": "example",
+        "lastSyncedAt": "example",
+        "lastVerifiedAt": "example",
+        "lastVerifyDetail": "example",
+        "lastVerifyExtensionsNote": "example",
+        "lastVerifyStatus": "example",
+        "name": "example",
+        "newestRestoreAt": "example",
+        "oldestRestoreAt": "example",
+        "operations": [
+          {
+            "attempt": 1,
+            "createdAt": "example",
+            "databaseBytes": 1,
+            "downloadExpiresAt": "example",
+            "downloadObjectKey": "example",
+            "downloadUrl": "example",
+            "failureReason": "example",
+            "finishedAt": "example",
+            "integrityDetail": "example",
+            "integrityStatus": "example",
+            "operationType": "example",
+            "startedAt": "example",
+            "status": "example",
+            "targetEnvironmentUuid": "example",
+            "targetSqliteOperationUuid": "example",
+            "targetTimestamp": "example",
+            "uuid": "example"
+          }
+        ],
+        "projectId": "example",
+        "purchaseKey": "example",
+        "region": "example",
+        "retentionDays": 1,
+        "storedBytes": 1,
+        "updatedAt": "2026-11-20T06:00:00Z",
+        "writeOnce": true
+      }
+    ],
+    "limits": {
+      "dataLocation": "example",
+      "heartbeatRateLimitPerMinute": 1,
+      "lagAlertSeconds": 1,
+      "lagFailedSeconds": 1,
+      "maxDatabaseBytes": 1,
+      "maxRestoreDownloadsPerDay": 1,
+      "maxStoredBytesPerDatabase": 1
+    },
+    "totalEstimatedMonthlyCentsInclVat": 1,
+    "totalStoredBytes": 1
+  },
+  "minimal": {
+    "currency": "example",
+    "databases": [],
+    "totalEstimatedMonthlyCentsInclVat": 1,
+    "totalStoredBytes": 1
+  }
+}

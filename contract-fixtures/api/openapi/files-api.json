@@ -544,6 +544,454 @@
         }
       }
     },
+    "/api/v1/files/environments/{envId}/sqlite-backups": {
+      "get": {
+        "operationId": "listEnvironmentSqliteBackups",
+        "summary": "List managed SQLite backups for an environment",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createEnvironmentSqliteBackup",
+        "summary": "Create a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SqliteBackupCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupCreatedDatabaseResponse"
+                }
+              }
+            },
+            "description": "Idempotent replay of an existing managed SQLite backup database."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupCreatedDatabaseResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/health": {
+      "get": {
+        "operationId": "getEnvironmentSqliteBackupsHealth",
+        "summary": "Get inline-safe SQLite backup health for an environment",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupHealthResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}": {
+      "delete": {
+        "operationId": "deleteEnvironmentSqliteBackup",
+        "summary": "Cancel a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupDatabaseResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getEnvironmentSqliteBackup",
+        "summary": "Get a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupDatabaseResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials": {
+      "post": {
+        "operationId": "rotateEnvironmentSqliteBackupCredential",
+        "summary": "Rotate an S3 credential for a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupIssuedCredentialResponse"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/credentials/{credentialId}": {
+      "delete": {
+        "operationId": "revokeEnvironmentSqliteBackupCredential",
+        "summary": "Revoke an S3 credential for a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup credential UUID.",
+            "in": "path",
+            "name": "credentialId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup credential UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/downloads": {
+      "post": {
+        "operationId": "requestEnvironmentSqliteBackupDownload",
+        "summary": "Request a point-in-time SQLite backup restore download",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SqliteBackupRequestDownloadRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/operations": {
+      "get": {
+        "operationId": "listEnvironmentSqliteBackupOperations",
+        "summary": "List download and verify operations for a managed SQLite backup database",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteBackupOperationsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/files/environments/{envId}/sqlite-backups/{backupId}/verify": {
+      "post": {
+        "operationId": "triggerEnvironmentSqliteBackupVerify",
+        "summary": "Trigger an out-of-band SQLite backup integrity verification",
+        "parameters": [
+          {
+            "description": "Project environment UUID.",
+            "in": "path",
+            "name": "envId",
+            "required": true,
+            "schema": {
+              "description": "Project environment UUID.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "SQLite backup UUID.",
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "schema": {
+              "description": "SQLite backup UUID.",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        }
+      }
+    },
     "/api/v1/files/organisations/{orgId}/export": {
       "get": {
         "operationId": "exportOrganisationFiles",
@@ -1255,6 +1703,62 @@
         ],
         "type": "object"
       },
+      "ConfigBundle": {
+        "additionalProperties": false,
+        "properties": {
+          "backupPath": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "dockerInstallGuide": {
+            "type": "string"
+          },
+          "dockerYaml": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "heartbeatUrl": {
+            "type": "string"
+          },
+          "linuxInstallGuide": {
+            "type": "string"
+          },
+          "linuxYaml": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "restoreCommand": {
+            "type": "string"
+          },
+          "windowsInstallGuide": {
+            "type": "string"
+          },
+          "windowsYaml": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "bucket",
+          "region",
+          "backupPath",
+          "heartbeatUrl",
+          "linuxYaml",
+          "linuxInstallGuide",
+          "dockerYaml",
+          "dockerInstallGuide",
+          "windowsYaml",
+          "windowsInstallGuide",
+          "restoreCommand"
+        ],
+        "type": "object"
+      },
       "CreateBucketRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1483,6 +1987,48 @@
         ],
         "type": "object"
       },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "dataLocation": {
+            "type": "string"
+          },
+          "heartbeatRateLimitPerMinute": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lagAlertSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lagFailedSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxDatabaseBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxRestoreDownloadsPerDay": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxStoredBytesPerDatabase": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxDatabaseBytes",
+          "maxStoredBytesPerDatabase",
+          "heartbeatRateLimitPerMinute",
+          "maxRestoreDownloadsPerDay",
+          "lagAlertSeconds",
+          "lagFailedSeconds",
+          "dataLocation"
+        ],
+        "type": "object"
+      },
       "ListBucketsResponse": {
         "additionalProperties": false,
         "properties": {
@@ -1667,6 +2213,117 @@
         ],
         "type": "object"
       },
+      "Operation": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "databaseBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "downloadExpiresAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "downloadObjectKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "downloadUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failureReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "integrityDetail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "integrityStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operationType": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetEnvironmentUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetSqliteOperationUuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetTimestamp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "operationType",
+          "status",
+          "attempt",
+          "targetTimestamp",
+          "targetEnvironmentUuid",
+          "targetSqliteOperationUuid",
+          "databaseBytes",
+          "integrityStatus",
+          "integrityDetail",
+          "failureReason",
+          "downloadUrl",
+          "downloadObjectKey",
+          "downloadExpiresAt",
+          "startedAt",
+          "finishedAt",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "RestoreBucketObjectRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1703,6 +2360,374 @@
           "maxBytes",
           "maxFiles"
         ],
+        "type": "object"
+      },
+      "SqliteBackupCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dbPathHint": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "purchaseKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "SqliteBackupCreatedDatabaseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "credential": {
+            "$ref": "#/components/schemas/SqliteBackupIssuedCredentialResponse"
+          },
+          "database": {
+            "$ref": "#/components/schemas/SqliteBackupDatabaseResponse"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "database",
+          "replayed"
+        ],
+        "type": "object"
+      },
+      "SqliteBackupDatabaseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "appendOnly": {
+            "type": "boolean"
+          },
+          "backupId": {
+            "type": "string"
+          },
+          "backupPath": {
+            "type": "string"
+          },
+          "backupsDeletedAt": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "configs": {
+            "$ref": "#/components/schemas/ConfigBundle"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBySubject": {
+            "type": "string"
+          },
+          "credentials": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialSummary"
+            },
+            "type": "array"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "dataLocation": {
+            "type": "string"
+          },
+          "databaseBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "dbPathHint": {
+            "type": "string"
+          },
+          "deleteBackupsAfter": {
+            "type": "string"
+          },
+          "encryption": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "estimatedMonthlyCentsInclVat": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "healthReason": {
+            "type": "string"
+          },
+          "healthStatus": {
+            "type": "string"
+          },
+          "lagSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastHeartbeatAt": {
+            "type": "string"
+          },
+          "lastObservedTxid": {
+            "type": "string"
+          },
+          "lastSyncedAt": {
+            "type": "string"
+          },
+          "lastVerifiedAt": {
+            "type": "string"
+          },
+          "lastVerifyDetail": {
+            "type": "string"
+          },
+          "lastVerifyExtensionsNote": {
+            "type": "string"
+          },
+          "lastVerifyStatus": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "newestRestoreAt": {
+            "type": "string"
+          },
+          "oldestRestoreAt": {
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            },
+            "type": "array"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "purchaseKey": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "retentionDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "storedBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "writeOnce": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "backupId",
+          "companyId",
+          "projectId",
+          "environmentId",
+          "name",
+          "purchaseKey",
+          "backupPath",
+          "dbPathHint",
+          "retentionDays",
+          "healthStatus",
+          "lagSeconds",
+          "storedBytes",
+          "databaseBytes",
+          "estimatedMonthlyCentsInclVat",
+          "currency",
+          "writeOnce",
+          "appendOnly",
+          "credentials",
+          "operations",
+          "createdBySubject",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "SqliteBackupHealthItem": {
+        "additionalProperties": false,
+        "properties": {
+          "backupId": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": "string"
+          },
+          "databaseBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "healthReason": {
+            "type": "string"
+          },
+          "healthStatus": {
+            "type": "string"
+          },
+          "lagSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastHeartbeatAt": {
+            "type": "string"
+          },
+          "lastSyncedAt": {
+            "type": "string"
+          },
+          "lastVerifiedAt": {
+            "type": "string"
+          },
+          "lastVerifyDetail": {
+            "type": "string"
+          },
+          "lastVerifyStatus": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "newestRestoreAt": {
+            "type": "string"
+          },
+          "oldestRestoreAt": {
+            "type": "string"
+          },
+          "storedBytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "backupId",
+          "name",
+          "healthStatus",
+          "lagSeconds",
+          "storedBytes",
+          "databaseBytes"
+        ],
+        "type": "object"
+      },
+      "SqliteBackupHealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "databases": {
+            "items": {
+              "$ref": "#/components/schemas/SqliteBackupHealthItem"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "databases"
+        ],
+        "type": "object"
+      },
+      "SqliteBackupIssuedCredentialResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "accessKeyHint": {
+            "type": "string"
+          },
+          "accessKeyId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "credentialId": {
+            "type": "string"
+          },
+          "secretAccessKey": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "credentialId",
+          "accessKeyId",
+          "secretAccessKey",
+          "accessKeyHint",
+          "state",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "SqliteBackupListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "databases": {
+            "items": {
+              "$ref": "#/components/schemas/SqliteBackupDatabaseResponse"
+            },
+            "type": "array"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "totalEstimatedMonthlyCentsInclVat": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalStoredBytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "databases",
+          "totalStoredBytes",
+          "totalEstimatedMonthlyCentsInclVat",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "SqliteBackupOperationsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "type": "object"
+      },
+      "SqliteBackupRequestDownloadRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "targetTimestamp": {
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "UpdateBucketVersioningRequest": {

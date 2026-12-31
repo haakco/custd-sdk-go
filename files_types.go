@@ -54,6 +54,34 @@ type FileBucketVersioning struct {
 	NoncurrentRetentionDays *int64 `json:"noncurrentRetentionDays,omitempty"`
 }
 
+type SqliteBackupConfigBundle struct {
+	Endpoint            string `json:"endpoint"`
+	Bucket              string `json:"bucket"`
+	Region              string `json:"region"`
+	BackupPath          string `json:"backupPath"`
+	HeartbeatURL        string `json:"heartbeatUrl"`
+	LinuxYaml           string `json:"linuxYaml"`
+	LinuxInstallGuide   string `json:"linuxInstallGuide"`
+	DockerYaml          string `json:"dockerYaml"`
+	DockerInstallGuide  string `json:"dockerInstallGuide"`
+	WindowsYaml         string `json:"windowsYaml"`
+	WindowsInstallGuide string `json:"windowsInstallGuide"`
+	RestoreCommand      string `json:"restoreCommand"`
+}
+
+// String hides the secrets the value holds.
+func (v SqliteBackupConfigBundle) String() string {
+	type plain SqliteBackupConfigBundle
+	v.HeartbeatURL = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SqliteBackupConfigBundle) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SqliteBackupConfigBundle) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
 type CreateBucketRequest struct {
 	Name                    string `json:"name"`
 	Encryption              string `json:"encryption,omitempty"`
@@ -146,6 +174,16 @@ func (v IssuedBucketCredential) GoString() string { return v.String() }
 // LogValue hides the secrets the value holds.
 func (v IssuedBucketCredential) LogValue() slog.Value { return slog.StringValue(v.String()) }
 
+type SqliteBackupLimits struct {
+	MaxDatabaseBytes            int64  `json:"maxDatabaseBytes"`
+	MaxStoredBytesPerDatabase   int64  `json:"maxStoredBytesPerDatabase"`
+	HeartbeatRateLimitPerMinute int64  `json:"heartbeatRateLimitPerMinute"`
+	MaxRestoreDownloadsPerDay   int64  `json:"maxRestoreDownloadsPerDay"`
+	LagAlertSeconds             int64  `json:"lagAlertSeconds"`
+	LagFailedSeconds            int64  `json:"lagFailedSeconds"`
+	DataLocation                string `json:"dataLocation"`
+}
+
 type ListBucketsResponse struct {
 	Buckets []FileBucket `json:"buckets"`
 }
@@ -202,6 +240,39 @@ type BucketObjectVersionPage struct {
 	NextVersionIDMarker string                `json:"nextVersionIdMarker,omitempty"`
 }
 
+type SqliteBackupOperation struct {
+	UUID                      string  `json:"uuid"`
+	OperationType             string  `json:"operationType"`
+	Status                    string  `json:"status"`
+	Attempt                   int64   `json:"attempt"`
+	TargetTimestamp           *string `json:"targetTimestamp"`
+	TargetEnvironmentUUID     *string `json:"targetEnvironmentUuid"`
+	TargetSqliteOperationUUID *string `json:"targetSqliteOperationUuid"`
+	DatabaseBytes             int64   `json:"databaseBytes"`
+	IntegrityStatus           *string `json:"integrityStatus"`
+	IntegrityDetail           *string `json:"integrityDetail"`
+	FailureReason             *string `json:"failureReason"`
+	DownloadURL               *string `json:"downloadUrl"`
+	DownloadObjectKey         *string `json:"downloadObjectKey"`
+	DownloadExpiresAt         *string `json:"downloadExpiresAt"`
+	StartedAt                 *string `json:"startedAt"`
+	FinishedAt                *string `json:"finishedAt"`
+	CreatedAt                 string  `json:"createdAt"`
+}
+
+// String hides the secrets the value holds.
+func (v SqliteBackupOperation) String() string {
+	type plain SqliteBackupOperation
+	v.DownloadURL = new(hiddenSecret)
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SqliteBackupOperation) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SqliteBackupOperation) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
 type RestoreBucketObjectRequest struct {
 	Key       string `json:"key"`
 	VersionID string `json:"versionId"`
@@ -212,6 +283,174 @@ type RestoreBucketObjectRequest struct {
 type SetFileQuotaRequest struct {
 	MaxBytes int64 `json:"maxBytes"`
 	MaxFiles int64 `json:"maxFiles"`
+}
+
+type SqliteBackupCreateRequest struct {
+	Name        string `json:"name"`
+	DBPathHint  string `json:"dbPathHint,omitempty"`
+	PurchaseKey string `json:"purchaseKey,omitempty"`
+}
+
+type SqliteBackupCreatedDatabaseResponse struct {
+	Database   SqliteBackupDatabaseResponse          `json:"database"`
+	Replayed   bool                                  `json:"replayed"`
+	Credential *SqliteBackupIssuedCredentialResponse `json:"credential,omitempty"`
+}
+
+// String hides the secrets the value holds.
+func (v SqliteBackupCreatedDatabaseResponse) String() string {
+	type plain SqliteBackupCreatedDatabaseResponse
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SqliteBackupCreatedDatabaseResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SqliteBackupCreatedDatabaseResponse) LogValue() slog.Value {
+	return slog.StringValue(v.String())
+}
+
+type SqliteBackupDatabaseResponse struct {
+	BackupID                     string                    `json:"backupId"`
+	CompanyID                    string                    `json:"companyId"`
+	ProjectID                    string                    `json:"projectId"`
+	EnvironmentID                string                    `json:"environmentId"`
+	Name                         string                    `json:"name"`
+	PurchaseKey                  string                    `json:"purchaseKey"`
+	BackupPath                   string                    `json:"backupPath"`
+	DBPathHint                   string                    `json:"dbPathHint"`
+	RetentionDays                int64                     `json:"retentionDays"`
+	HealthStatus                 string                    `json:"healthStatus"`
+	LagSeconds                   int64                     `json:"lagSeconds"`
+	StoredBytes                  int64                     `json:"storedBytes"`
+	DatabaseBytes                int64                     `json:"databaseBytes"`
+	EstimatedMonthlyCentsInclVat int64                     `json:"estimatedMonthlyCentsInclVat"`
+	Currency                     string                    `json:"currency"`
+	WriteOnce                    bool                      `json:"writeOnce"`
+	AppendOnly                   bool                      `json:"appendOnly"`
+	Credentials                  []BucketCredentialSummary `json:"credentials"`
+	Operations                   []SqliteBackupOperation   `json:"operations"`
+	CreatedBySubject             string                    `json:"createdBySubject"`
+	CreatedAt                    time.Time                 `json:"createdAt"`
+	UpdatedAt                    time.Time                 `json:"updatedAt"`
+	BackupsDeletedAt             string                    `json:"backupsDeletedAt,omitempty"`
+	Bucket                       string                    `json:"bucket,omitempty"`
+	CancelledAt                  string                    `json:"cancelledAt,omitempty"`
+	Configs                      *SqliteBackupConfigBundle `json:"configs,omitempty"`
+	DataLocation                 string                    `json:"dataLocation,omitempty"`
+	DeleteBackupsAfter           string                    `json:"deleteBackupsAfter,omitempty"`
+	Encryption                   string                    `json:"encryption,omitempty"`
+	Endpoint                     string                    `json:"endpoint,omitempty"`
+	HealthReason                 string                    `json:"healthReason,omitempty"`
+	LastHeartbeatAt              string                    `json:"lastHeartbeatAt,omitempty"`
+	LastObservedTxid             string                    `json:"lastObservedTxid,omitempty"`
+	LastSyncedAt                 string                    `json:"lastSyncedAt,omitempty"`
+	LastVerifiedAt               string                    `json:"lastVerifiedAt,omitempty"`
+	LastVerifyDetail             string                    `json:"lastVerifyDetail,omitempty"`
+	LastVerifyExtensionsNote     string                    `json:"lastVerifyExtensionsNote,omitempty"`
+	LastVerifyStatus             string                    `json:"lastVerifyStatus,omitempty"`
+	NewestRestoreAt              string                    `json:"newestRestoreAt,omitempty"`
+	OldestRestoreAt              string                    `json:"oldestRestoreAt,omitempty"`
+	Region                       string                    `json:"region,omitempty"`
+}
+
+// String hides the secrets the value holds.
+func (v SqliteBackupDatabaseResponse) String() string {
+	type plain SqliteBackupDatabaseResponse
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SqliteBackupDatabaseResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SqliteBackupDatabaseResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type SqliteBackupHealthItem struct {
+	BackupID         string `json:"backupId"`
+	Name             string `json:"name"`
+	HealthStatus     string `json:"healthStatus"`
+	LagSeconds       int64  `json:"lagSeconds"`
+	StoredBytes      int64  `json:"storedBytes"`
+	DatabaseBytes    int64  `json:"databaseBytes"`
+	CancelledAt      string `json:"cancelledAt,omitempty"`
+	HealthReason     string `json:"healthReason,omitempty"`
+	LastHeartbeatAt  string `json:"lastHeartbeatAt,omitempty"`
+	LastSyncedAt     string `json:"lastSyncedAt,omitempty"`
+	LastVerifiedAt   string `json:"lastVerifiedAt,omitempty"`
+	LastVerifyDetail string `json:"lastVerifyDetail,omitempty"`
+	LastVerifyStatus string `json:"lastVerifyStatus,omitempty"`
+	NewestRestoreAt  string `json:"newestRestoreAt,omitempty"`
+	OldestRestoreAt  string `json:"oldestRestoreAt,omitempty"`
+}
+
+type SqliteBackupHealthResponse struct {
+	Databases []SqliteBackupHealthItem `json:"databases"`
+}
+
+type SqliteBackupIssuedCredentialResponse struct {
+	CredentialID    string `json:"credentialId"`
+	AccessKeyID     string `json:"accessKeyId"`
+	SecretAccessKey string `json:"secretAccessKey"`
+	AccessKeyHint   string `json:"accessKeyHint"`
+	State           string `json:"state"`
+	CreatedAt       string `json:"createdAt"`
+}
+
+// String hides the secrets the value holds.
+func (v SqliteBackupIssuedCredentialResponse) String() string {
+	type plain SqliteBackupIssuedCredentialResponse
+	v.SecretAccessKey = hiddenSecret
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SqliteBackupIssuedCredentialResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SqliteBackupIssuedCredentialResponse) LogValue() slog.Value {
+	return slog.StringValue(v.String())
+}
+
+type SqliteBackupListResponse struct {
+	Databases                         []SqliteBackupDatabaseResponse `json:"databases"`
+	TotalStoredBytes                  int64                          `json:"totalStoredBytes"`
+	TotalEstimatedMonthlyCentsInclVat int64                          `json:"totalEstimatedMonthlyCentsInclVat"`
+	Currency                          string                         `json:"currency"`
+	Limits                            *SqliteBackupLimits            `json:"limits,omitempty"`
+}
+
+// String hides the secrets the value holds.
+func (v SqliteBackupListResponse) String() string {
+	type plain SqliteBackupListResponse
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SqliteBackupListResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SqliteBackupListResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type SqliteBackupOperationsResponse struct {
+	Operations []SqliteBackupOperation `json:"operations"`
+}
+
+// String hides the secrets the value holds.
+func (v SqliteBackupOperationsResponse) String() string {
+	type plain SqliteBackupOperationsResponse
+	return fmt.Sprintf("%+v", plain(v))
+}
+
+// GoString hides the secrets the value holds.
+func (v SqliteBackupOperationsResponse) GoString() string { return v.String() }
+
+// LogValue hides the secrets the value holds.
+func (v SqliteBackupOperationsResponse) LogValue() slog.Value { return slog.StringValue(v.String()) }
+
+type SqliteBackupRequestDownloadRequest struct {
+	TargetTimestamp string `json:"targetTimestamp,omitempty"`
 }
 
 type UpdateBucketVersioningRequest struct {
