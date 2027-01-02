@@ -810,6 +810,23 @@ makes a temporary copy of a WordPress site. `NewWorkflowHandler` answers the sig
 that Custd makes to your app, and needs a result store in your own database.
 [How to use them](https://github.com/haakco/custd-sdk/blob/main/docs/workflows.md).
 
+## The visitor's address (hosted apps)
+
+Custd sends each request to a hosted app with a signed `X-Custd-Visitor-Address` header. Check it, and fall back to
+`X-Forwarded-For` read past the platform's proxies. [Both ways explained](https://github.com/haakco/custd-sdk#the-visitors-address-hosted-apps).
+
+```go
+address, ok := custd.VerifyVisitorAddress(custd.VisitorAddressInput{
+    PublicKey:     os.Getenv(custd.VisitorPublicKeyEnv),
+    EnvironmentID: os.Getenv("CUSTD_ENVIRONMENT_ID"),
+    Header:        r.Header.Get(custd.VisitorAddressHeader),
+})
+if !ok {
+    address, ok = custd.ForwardedVisitorAddress(
+        strings.Join(r.Header.Values("X-Forwarded-For"), ","), os.Getenv(custd.TrustedProxyCIDRsEnv))
+}
+```
+
 ## Local development tunneling (`custdctl apps dev`)
 
 Webhook and durable job URLs that target `localhost` are tunneled over the open `custdctl apps dev` WebSocket, so no

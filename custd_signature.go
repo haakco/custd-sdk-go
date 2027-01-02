@@ -106,8 +106,7 @@ type signatureCheck struct {
 }
 
 func (c signatureCheck) accepts(timestamp, hexSignature string) bool {
-	signedAt, err := strconv.ParseInt(timestamp, 10, 64)
-	if err != nil || !c.isRecent(signedAt) {
+	if !c.isRecentText(timestamp) {
 		return false
 	}
 	signature, err := hex.DecodeString(hexSignature)
@@ -126,6 +125,11 @@ func (c signatureCheck) accepts(timestamp, hexSignature string) bool {
 		}
 	}
 	return false
+}
+
+func (c signatureCheck) isRecentText(timestamp string) bool {
+	signedAt, err := strconv.ParseInt(timestamp, 10, 64)
+	return err == nil && c.isRecent(signedAt)
 }
 
 func (c signatureCheck) isRecent(signedAt int64) bool {

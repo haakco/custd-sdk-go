@@ -1,0 +1,225 @@
+{
+  "description": "X-Custd-Visitor-Address: t=<unix>,ip=<address>,v1=<hex Ed25519 signature of \"custd-visitor-address-v1\\n<environmentId>\\n<t>\\n<ip>\">, checked with the base64 public key in CUSTD_VISITOR_PUBLIC_KEY. forwarded: the fallback, X-Forwarded-For read from the right past CUSTD_TRUSTED_PROXY_CIDRS. Every SDK must reach the same answer without throwing.",
+  "cases": [
+    {
+      "name": "accepts a signed IPv4 address",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "accepts a signed IPv6 address",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=2001:db8::7,v1=daa62c5ac68813db812f676eaafd9b263e47bc05609782805c132493c47b781ece6b1cd35be60fce3de8a953e543f8dc3df8ea87c0282ea0771d0deb98868f05",
+      "address": "2001:db8::7"
+    },
+    {
+      "name": "accepts a time 300 seconds old",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600300,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "accepts a time 300 seconds ahead",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797599700,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "refuses a time 301 seconds old",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600301,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": null
+    },
+    {
+      "name": "refuses a time 301 seconds ahead",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797599699,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": null
+    },
+    {
+      "name": "refuses a changed address",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.8,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": null
+    },
+    {
+      "name": "refuses a changed time",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600001,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": null
+    },
+    {
+      "name": "refuses another environment's header",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=9cdd04dbb156670f29edb6b5fa51658dded9508e8482d9b2737885b7a36f34425973a4c806967574ce3f8be1523fd7797d8768ecbdcfe562391e858df4af2609",
+      "address": null
+    },
+    {
+      "name": "refuses another key's signature",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=fef1fa864512533af8dc25ca967653f72e80439f6c37437974459fa4455790853cbdbb227c83e4aea4b7ae03542a35adfa9bbdb3104598928f8399d155c81f0a",
+      "address": null
+    },
+    {
+      "name": "refuses two joined headers",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a, t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": null
+    },
+    {
+      "name": "refuses an upper case signature",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3E4DC28CC067DA8077E5B6A13D1F1BB53D84D1C6A8524E33054293F8FA9C4165BB8DDEA88FF5EC088E53B5D79EB737002E1F1DDBDFA1FE79E00CC69F4531EB0A",
+      "address": null
+    },
+    {
+      "name": "refuses a short signature",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb",
+      "address": null
+    },
+    {
+      "name": "refuses a trailing line feed",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a\n",
+      "address": null
+    },
+    {
+      "name": "refuses an empty header",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "",
+      "address": null
+    },
+    {
+      "name": "refuses an empty environment",
+      "publicKey": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+      "environmentId": "",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=90cd9d30ef8a48aff6f02304bdc470360844cc29162b816abbf1a971f915b867358991f970cb8921995f3d297bd4b434dbcbacff64f75e9425d8d8a0290c3501",
+      "address": null
+    },
+    {
+      "name": "refuses an empty public key",
+      "publicKey": "",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": null
+    },
+    {
+      "name": "refuses a public key that is not base64",
+      "publicKey": "not a key!",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": null
+    },
+    {
+      "name": "refuses a public key of the wrong length",
+      "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "environmentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "nowUnix": 1797600000,
+      "header": "t=1797600000,ip=203.0.113.7,v1=3e4dc28cc067da8077e5b6a13d1f1bb53d84d1c6a8524e33054293f8fa9c4165bb8ddea88ff5ec088e53b5d79eb737002e1f1ddbdfa1fe79e00cc69f4531eb0a",
+      "address": null
+    }
+  ],
+  "forwarded": [
+    {
+      "name": "takes the last address that is not a proxy",
+      "forwardedFor": "203.0.113.7, 10.42.1.2, 10.42.3.4",
+      "trustedProxyCidrs": "10.42.0.0/16,fd00::/8",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "ignores what the caller put first",
+      "forwardedFor": "198.51.100.9, 203.0.113.7, 10.42.1.2",
+      "trustedProxyCidrs": "10.42.0.0/16,fd00::/8",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "reads IPv6 through IPv6 proxies",
+      "forwardedFor": "2001:db8::7, fd00::1",
+      "trustedProxyCidrs": "10.42.0.0/16,fd00::/8",
+      "address": "2001:db8::7"
+    },
+    {
+      "name": "takes the last address when no proxy is named",
+      "forwardedFor": "198.51.100.9, 203.0.113.7",
+      "trustedProxyCidrs": "",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "trusts a bare address",
+      "forwardedFor": "203.0.113.7, 192.0.2.1",
+      "trustedProxyCidrs": "192.0.2.1",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "trusts a single address",
+      "forwardedFor": "203.0.113.7, 192.0.2.1",
+      "trustedProxyCidrs": "192.0.2.1/32",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "matches a prefix inside a byte",
+      "forwardedFor": "203.0.113.7, 172.31.9.9",
+      "trustedProxyCidrs": "172.16.0.0/12",
+      "address": "203.0.113.7"
+    },
+    {
+      "name": "answers nothing when every address is a proxy",
+      "forwardedFor": "10.42.1.2",
+      "trustedProxyCidrs": "10.42.0.0/16,fd00::/8",
+      "address": null
+    },
+    {
+      "name": "answers nothing at an entry that is not an address",
+      "forwardedFor": "203.0.113.7, unknown, 10.42.1.2",
+      "trustedProxyCidrs": "10.42.0.0/16,fd00::/8",
+      "address": null
+    },
+    {
+      "name": "answers nothing for an empty header",
+      "forwardedFor": "",
+      "trustedProxyCidrs": "10.42.0.0/16,fd00::/8",
+      "address": null
+    },
+    {
+      "name": "answers nothing when a named proxy range is invalid",
+      "forwardedFor": "203.0.113.7",
+      "trustedProxyCidrs": "10.42.0.0/33",
+      "address": null
+    }
+  ]
+}
